@@ -70,6 +70,10 @@ def reach_kernel(Q, Tin, Sin, LWsky, LWveg, f0, ea, cb, Ta, P, nseg, nsub, Tout,
                 vol[i] = vnew
             a_tot += asurf[i]
             v_tot += vol[i]
+        if first:       # the reach fills at Tin[0] on day 1: that is the initial inventory, not a gain (review 29 Nov 2026)
+            e_old = 0.0
+            for i in range(nseg):
+                e_old += RHOC * vol[i] * tw[i] - ice[i]
         first = False
         tsum = 0.0
         for k in range(nsub):
