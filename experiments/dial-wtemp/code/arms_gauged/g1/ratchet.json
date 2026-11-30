@@ -1,0 +1,139 @@
+{
+ "arm_id": "g1_chronos",
+ "label": "Chronos-2 (Small), zero-shot time-series foundation model on observed water temperature + air-temperature covariate",
+ "approach": "G1",
+ "family": "tsfm",
+ "family_label": "Time-series foundation model (generic prior, lens)",
+ "group": "gauged",
+ "protocols": [
+  "gauged"
+ ],
+ "numpy_only": false,
+ "numpy_only_reason": "runs the pretrained Chronos-2 network (autogluon/chronos-2-small) through torch + transformers + the chronos-forecasting package (installed in ../.venv); no training",
+ "compute": {
+  "train_cpu_hours": 0.0,
+  "notes": "no training or fine-tuning. Rung evaluation, one thread: r0 dev gate 2,117 s, r0 sim val (30 sims) 592 s, r1 dev gate 4,803 s, r1 sim val (30 sims) 4,600 s = 3.36 CPU-h; plus about 1.2 CPU-h lost to two container restarts (aborted r1 dev gate and r0 sim val) and ~0.1 h of timing tests. Predict (released r1): 0.031 s CPU per target day per lead (each lead its own forward pass; 512-day context with 2 variates); peak RSS 0.87 GB. Main exam estimate ~3.3 CPU-h (44 basins x 2,922 days x 3 leads), vs ~0.5 h for r0 (Chronos-Bolt, one pass for all leads)."
+ },
+ "feature_engineering": "none learned: the context is the raw observed daily water temperature up to t - lead (512 days, NaN = missing) plus the batch's daily mean air temperature (ERA5-Land T_mean) over the context and the forecast days up to the target day",
+ "real_labels": {
+  "dev_use": [
+   "gate"
+  ],
+  "notes": "zero real-train labels; nothing is fitted. Each basin's own tw_obs up to t - lead (the gauged protocol) is the model's context at predict time. Dev used only for the rung gate (lead 3); no widening (dev cov90 0.90-0.93 as is)."
+ },
+ "members": [
+  {
+   "id": "k0",
+   "k": 0,
+   "subset": "none",
+   "rep": 0
+  }
+ ],
+ "headline": "k0",
+ "extra_files": [
+  "../.venv/lib/python3.13/site-packages"
+ ],
+ "margin": 0.01,
+ "rule": "ARMS_GUIDE section 6, non-learner arm on lead 3: keep a rung if the dev median RMSE at lead 3 (k0, 10 dev basins, arms_common/evaluate_dev.py) falls by > 0.10 degC AND the gauged sim val skill at lead 3 (median NSE vs Tw_obs) does not fall by more than 0.01. Sim val = a fixed subset of the FROZEN val set, every 20th sim (30 of 600), the same for both rungs (compute: Chronos on one shared thread).",
+ "rungs": [
+  {
+   "id": "r0",
+   "change": "base: amazon/chronos-bolt-small (Chronos-Bolt Small, weights sha256 06a6a19bbe74bc10a9cd193bd4bf2bf638ae07f7e0d51653ae7ab8ea968a21dd), univariate (observed water temperature only), context 512 days, median as mean, q05/q95 extrapolated from 0.1/0.9 with a Gaussian tail ratio. Code archived in work/r0/predict.py; weights dropped from the folder after r1 was released.",
+   "decision": "base",
+   "why": "first rung; beats persistence at leads 3 and 7 on dev (paired bootstrap win), ties at lead 1",
+   "dev_rmse": 1.353,
+   "dev_rmse_L1_L3_L7": [
+    0.728,
+    1.353,
+    1.778
+   ],
+   "dev_crps_L1_L3_L7": [
+    0.356,
+    0.66,
+    0.852
+   ],
+   "dev_cov90_L1_L3_L7": [
+    0.934,
+    0.903,
+    0.898
+   ],
+   "dev_hot_rmse_L1_L3_L7": [
+    0.765,
+    1.518,
+    2.01
+   ],
+   "dev_persistence_rmse_L1_L3_L7": [
+    0.728,
+    1.497,
+    2.027
+   ],
+   "dev_vs_persistence_L1_L3_L7": [
+    "tie",
+    "win",
+    "win"
+   ],
+   "sim_skill_L1_L3_L7": [
+    0.9817,
+    0.9291,
+    0.8931
+   ],
+   "sim_rmse_L1_L3_L7": [
+    0.984,
+    1.842,
+    2.298
+   ],
+   "dev_predict_cpu_s": 2117.0,
+   "sim_val_cpu_s": 591.5
+  },
+  {
+   "id": "r1",
+   "change": "model -> autogluon/chronos-2-small (Chronos-2 Small, weights sha256 492290ae82bb89f9769e3479ce90b3179de1f33e600c34daa0352531538b23cd) with the daily mean air temperature as a covariate (past over the context; future over s+1..r only, i.e. known weather up to the target day as in this hindcast protocol); each lead its own pass; native q05/q95",
+   "decision": "released",
+   "why": "dev lead-3 median RMSE 1.353 -> 0.987 (-0.366 degC, paired bootstrap win vs r0 [-0.705, -0.283]) and sim skill at lead 3 0.9291 -> 0.9705 (+0.0414); better at every lead on both",
+   "dev_rmse": 0.987,
+   "dev_rmse_L1_L3_L7": [
+    0.648,
+    0.987,
+    1.212
+   ],
+   "dev_crps_L1_L3_L7": [
+    0.313,
+    0.47,
+    0.571
+   ],
+   "dev_cov90_L1_L3_L7": [
+    0.927,
+    0.904,
+    0.901
+   ],
+   "dev_hot_rmse_L1_L3_L7": [
+    0.847,
+    1.161,
+    1.276
+   ],
+   "dev_persistence_rmse_L1_L3_L7": [
+    0.728,
+    1.497,
+    2.027
+   ],
+   "dev_vs_persistence_L1_L3_L7": [
+    "win",
+    "win",
+    "win"
+   ],
+   "sim_skill_L1_L3_L7": [
+    0.9877,
+    0.9705,
+    0.9544
+   ],
+   "sim_rmse_L1_L3_L7": [
+    0.831,
+    1.272,
+    1.424
+   ],
+   "dev_predict_cpu_s": 4802.5,
+   "sim_val_cpu_s": 4599.8
+  }
+ ],
+ "released": "r1"
+}

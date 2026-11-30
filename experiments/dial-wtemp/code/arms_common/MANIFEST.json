@@ -1,0 +1,185 @@
+{
+ "what": "Water Temperature Dial, arms_common: shared StreamHeat banks + FROZEN simulated validation set",
+ "built": "2026-11-28T06:46:46Z",
+ "seed": 20261128,
+ "years": 4,
+ "rows": {
+  "T": 1826,
+  "n_warm": 365,
+  "n_target": 1460
+ },
+ "X_channels": [
+  "P",
+  "T_mean",
+  "T_min",
+  "T_max",
+  "SRAD",
+  "LRAD_net",
+  "vp",
+  "wind",
+  "PET",
+  "pressure",
+  "SWE_era5",
+  "q_mm"
+ ],
+ "Y_channels": [
+  "tw",
+  "tw_obs",
+  "tw_p0",
+  "te",
+  "tin",
+  "logbeta"
+ ],
+ "banks": {
+  "std": {
+   "code": 1,
+   "n": 6000,
+   "wide": 1.0,
+   "dtype": "float16",
+   "chunk": 200,
+   "n_sims": 6000,
+   "failed_draws": 0,
+   "build_wall_s": 498.0,
+   "bytes": {
+    "X.npy": 262944128,
+    "Y.npy": 131472128,
+    "side.npz": 1441472,
+    "meta.parquet": 2592346
+   },
+   "sha256": {
+    "X.npy": "16d21b4afaefaa0688f97df896f1c5f7c83c6dc0a85bfdcfb3d22d9346f8a337",
+    "Y.npy": "a0b9cef0d56e2e973eee738d85f7be631b05cbfd6528c622595e9d2ae69cf037",
+    "side.npz": "4ca82a9f1dc272ed5a86cbc3bdc0a15479a5899ada090a05e8c0a4be851c9ebc",
+    "meta.parquet": "ac41d900bc1abd0bb2c23c35d74e3d3cf66aa040d620450091268923370a4fd8"
+   },
+   "summary": {
+    "prior_counts": {
+     "default": 3000,
+     "camels": 3000
+    },
+    "model_counts": {
+     "sacsma": 1581,
+     "gr4j": 1553,
+     "hbv": 1442,
+     "vic_lite": 1424
+    },
+    "forcing_basins": 466,
+    "perturbed_share": 0.49366666666666664,
+    "ledger_ok_share": 1.0,
+    "tw_mean_median": 12.180330495006608,
+    "tw_max_p99": 38.371826420112576,
+    "p0_rmse_median": 1.6583453864741404
+   }
+  },
+  "wide": {
+   "code": 1,
+   "n": 6000,
+   "wide": 2.0,
+   "dtype": "float16",
+   "chunk": 200,
+   "n_sims": 6000,
+   "failed_draws": 0,
+   "build_wall_s": 489.8,
+   "bytes": {
+    "X.npy": 262944128,
+    "Y.npy": 131472128,
+    "side.npz": 1441472,
+    "meta.parquet": 2494380
+   },
+   "sha256": {
+    "X.npy": "16d21b4afaefaa0688f97df896f1c5f7c83c6dc0a85bfdcfb3d22d9346f8a337",
+    "Y.npy": "08cacdd568a703a03f9ce6dc5fd5c70928c8bf0487360424cd52d94e389306ab",
+    "side.npz": "4ca82a9f1dc272ed5a86cbc3bdc0a15479a5899ada090a05e8c0a4be851c9ebc",
+    "meta.parquet": "6621a79f7fc2ba9e0424ccb47a46f5dc5f03e9b027704f4c409b88c955528196"
+   },
+   "summary": {
+    "prior_counts": {
+     "default": 3000,
+     "camels": 3000
+    },
+    "model_counts": {
+     "sacsma": 1581,
+     "gr4j": 1553,
+     "hbv": 1442,
+     "vic_lite": 1424
+    },
+    "forcing_basins": 466,
+    "perturbed_share": 0.49366666666666664,
+    "ledger_ok_share": 1.0,
+    "tw_mean_median": 11.95044157666991,
+    "tw_max_p99": 42.99898438082885,
+    "p0_rmse_median": 2.683229820367658
+   }
+  },
+  "val": {
+   "code": 9,
+   "n": 600,
+   "wide": 1.0,
+   "dtype": "float32",
+   "chunk": 200,
+   "n_sims": 600,
+   "failed_draws": 0,
+   "build_wall_s": 43.3,
+   "bytes": {
+    "X.npy": 52588928,
+    "Y.npy": 26294528,
+    "side.npz": 135872,
+    "meta.parquet": 286991
+   },
+   "sha256": {
+    "X.npy": "2501d2badda81fb5a8483e4e891f6e581f75ae0e9a1f6cefa8f5b28f98f250f7",
+    "Y.npy": "b3d8b1331082fbe2575dc13658d978be70ea9aadd0dbe2e048d09dbb328aa7ef",
+    "side.npz": "33a17e14337be183d651a203930d733b6fc5ba055c130d58f2e20a618e64317d",
+    "meta.parquet": "2bf90bc213105a8dd179bb24090c135200a563d1669f99a3917f68fc36f4d1f5"
+   },
+   "summary": {
+    "prior_counts": {
+     "default": 300,
+     "camels": 300
+    },
+    "model_counts": {
+     "gr4j": 162,
+     "vic_lite": 155,
+     "sacsma": 143,
+     "hbv": 140
+    },
+    "forcing_basins": 348,
+    "perturbed_share": 0.45,
+    "ledger_ok_share": 1.0,
+    "tw_mean_median": 12.287528489445048,
+    "tw_max_p99": 37.99187572008353,
+    "p0_rmse_median": 1.7042897482290331
+   },
+   "frozen": true
+  }
+ },
+ "provenance": {
+  "streamheat_version": "1.0.0",
+  "splits_sha256": "eafb78c48fe419070ed39244cb32fe0410b98ce25e8ec74e116e39d28c642f5d",
+  "free_forcing_basins": 466,
+  "free_forcing_until": "2015-09-30",
+  "harness_bake.py": "91336fd40491cb836cd562375f6181dc6f6c0996b0cdc5d4dab1b313726469a3",
+  "harness_features.py": "1104806116c96fff7f20c97c617001358f6d01ac936d851b01008dfba0e91e32",
+  "harness_config.py": "553ecfdee19652e068358681fac7986b62c759dbaf64104d5b112797c8e639c2",
+  "streamheat_code_sha256": "7e9c2d2b89e2923ad900aeb34980494f20b502b0238d7a3c13d88763f0a32680"
+ },
+ "code_sha256": {
+  "banks.py": "6372985925eb458bcffb46279c1764cd40ae291b7f25ce9b4fb0fd1553325612",
+  "build_banks.py": "eef2c4ed8f359c4b2aab339332fecde4d82f8ecda60d6d9495e1af56c23440a7"
+ },
+ "total_bytes": 876108501,
+ "total_bytes_on_disk": 613164373,
+ "notes": [
+  "std and wide share seeds: their X.npy (inputs) are byte-identical and hard-linked; only Y differs",
+  "bank files are read-only (chmod a-w); verify with banks.verify(name)"
+ ],
+ "frozen_files": {
+  "learner.py": "305884b9d22de2c75358f1faf74c8f0448db7fe2d6b49e9e3f38b6c7a52762a6",
+  "norm.json": "ff1844652ebf79a70464d6dc422b71a1ee345221c65c3639b1fbdd83f9f3bb67",
+  "banks.py": "6372985925eb458bcffb46279c1764cd40ae291b7f25ce9b4fb0fd1553325612",
+  "evaluate_dev.py": "b4ef9512c68d7feb3610ba34fbb06a59aa951e5263e066096fa02d3af128e4ce",
+  "templates/predict_learner.py": "74a2dedaafecc13edae1f503956d0f5d017177fc32a3d02c9e23fc1a71372479",
+  "pretrained/s1_r0_seed0.pt": "01121c70f559e4ac95b22e90cf7bcd896e0c7e96fd7fb5a0827127f9ad0eb904",
+  "pretrained/s1_r0_seed0.npz": "40a38407852d0e2017c84777c23b3cf58cd7a2fa3511d258dd109a1ced4fd2d6"
+ }
+}

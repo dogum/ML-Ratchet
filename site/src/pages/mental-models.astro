@@ -9,7 +9,7 @@ import WiringDiagram from '../components/mental-models/WiringDiagram.astro';
 import Lenses from '../components/mental-models/Lenses.astro';
 import RealDataDial from '../components/mental-models/RealDataDial.astro';
 import Exam2Chart from '../components/mental-models/Exam2Chart.astro';
-import { APPROACHES, GUESS_DIFF, LENSES, STOPS, NODE_INFO, EDGE_INFO, NEIGHBOURS, REJECT_LABEL, rejectReason, type Explainer, type RejectReason } from '../lib/mental-models';
+import { APPROACHES, GUESS_DIFF, LENSES, STOPS, STOP_EVIDENCE, DIAL_WTEMP, NODE_INFO, EDGE_INFO, NEIGHBOURS, REJECT_LABEL, rejectReason, type Explainer, type RejectReason } from '../lib/mental-models';
 import { collectionStats, getModels, getModel, ghFile, type ExamRow, type RealDataRole } from '../lib/data';
 import { url } from '../lib/url';
 
@@ -289,9 +289,9 @@ const toc = [
     <header class="sec-head reveal">
       <p class="kicker">07 · An explainer, with possible directions</p>
       <h2 class="section">Why no real training data, <em>and where that line could move</em></h2>
-      <p class="muted">The no-real-labels rule keeps the exam meaningful, and it has a cost: where a simulator cannot reach, real data could help. How far real data reaches is a dial with seven stops. Stops 0 to 2 describe this repository today. Stops 3 to 6, the signals and the recipe below are possible directions, not plans; the <a href={url('backlog/')}>backlog</a> lists the idea.</p>
+      <p class="muted">The no-real-labels rule keeps the exam meaningful, and it has a cost: where a simulator cannot reach, real data could help. How far real data reaches is a dial with seven stops. Stops 0 to 2 describe this repository today. No model in the collection is trained at stops 3 to 6. One method experiment has measured every stop on a single problem, daily stream temperature with one fixed learner (the <a href={ghFile(DIAL_WTEMP.doc)}>Water Temperature Dial</a>, {DIAL_WTEMP.date}); its result is shown under each stop. It is evidence for that problem, not a change to how the collection’s models are trained. The signals and the recipe below remain possible directions, not plans; the <a href={url('backlog/')}>backlog</a> lists the idea.</p>
     </header>
-    <RealDataDial stops={stops} start={2} />
+    <RealDataDial stops={stops} start={2} evidence={STOP_EVIDENCE} evidenceLink={ghFile(DIAL_WTEMP.doc)} />
     <div class="grid2">
       <div class="frame pad">
         <h3 class="display h3">Signals that a stop past 2 would pay</h3>
@@ -360,6 +360,23 @@ const toc = [
         <a class="btn ghost" href={ghFile('docs/experiments/bakeoff-vehicle.md')}>Vehicle write-up</a>
       </div>
     </div>
+    <div class="frame pad pw reveal" id="dial">
+      <p class="kicker">Measured · method experiment · 27–28 Nov 2026</p>
+      <h3 class="display h3">The Water Temperature Dial: where should real labels enter?</h3>
+      <p class="small">The bake-offs varied the learner. This experiment held one learner fixed and varied the approach: each stop of the real-data dial above became an arm, on daily stream water temperature, with real-label arms trained at 10 to 526 station-years. One exam scored every arm.</p>
+      <ul class="ticks">
+        <li><b>Real labels help where they exist.</b> On 44 unseen gauges, physics plus a learned residual scores 1.15 °C RMSE against 1.57 °C for sim-only.</li>
+        <li><b>Simulation pre-training plus real fine-tuning never lost to sim-only</b> (3 wins, 4 ties), and it was the only real-label approach whose 90 % bands stayed honest.</li>
+        <li><b>In unseen regions every approach tied sim-only</b>, and with only 10 station-years of labels nothing beat it.</li>
+      </ul>
+      <ul class="ticks wait">
+        <li><b>One problem, plentiful labels, a 10-basin dev set.</b> Whether the collection's label-rich models should gain a fine-tuned sibling ladder is an open question, not a plan.</li>
+      </ul>
+      <div class="next">
+        <a class="btn" href={url('experiments/dial-wtemp/')}>The Dial page <span class="arrow">→</span></a>
+        <a class="btn ghost" href={ghFile(DIAL_WTEMP.doc)}>Write-up</a>
+      </div>
+    </div>
   </section>
 
   <section class="sec wrap" id="neighbours">
@@ -408,8 +425,9 @@ const toc = [
       <a href={url('vehicle/')}>docs/vehicle-platform.md</a>, every <code>models/*/model.yaml</code> (including its <code>approach</code> block) and
       <code>ratchet.yaml</code>, and <code>shared/vehicle</code> (roadsim/CALIBRATION.md, roadsim/LIMITS.md, data/DATA.md, data/D3.md).
       Counts and EnergyNet’s exam numbers are read at build time. Section 02’s other approaches are general practice, with
-      references. Section 06’s lens names are this page’s framing. Section 07’s stops 3 to 6, its signals and its recipe are
-      possible directions; nothing in the repository commits to them. Reading RoadSim’s 700 W on-road term as a discrepancy
+      references. Section 06’s lens names are this page’s framing. Section 07’s stops 3 to 6 are measured on one problem in
+      <code>{DIAL_WTEMP.doc}</code> (exam {DIAL_WTEMP.run}); its signals and its recipe are possible directions; nothing in
+      the repository commits to them. Reading RoadSim’s 700 W on-road term as a discrepancy
       term is an interpretation of CALIBRATION.md rung C6. Section 07’s Prior Wars counts come from
       <code>experiments/priorwars/results.json</code>; <code>tests/test_priorwars.py</code> checks them.
     </p>

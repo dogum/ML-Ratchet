@@ -1,0 +1,196 @@
+{
+ "arm_id": "r5_blackbox",
+ "label": "Shared LSTM on real labels only (black box: no sims, no physics)",
+ "approach": "R5",
+ "family": "lstm",
+ "family_label": "LSTM (shared learner)",
+ "group": "real",
+ "protocols": [
+  "ungauged"
+ ],
+ "numpy_only": true,
+ "numpy_only_reason": "",
+ "compute": {
+  "train_cpu_hours": 2.183,
+  "notes": "single thread; rungs screened on kall (r5_r0 0.1269 h, r5_r1 0.1307 h, r5_r2 0.1358 h, final (14 members; kall reused) 1.7897 h)"
+ },
+ "feature_engineering": "shared learner inputs (16 daily + 18 static from the batch) + 2 extra channels: trailing 7- and 30-day mean air temperature (T_mean) from the batch forcing",
+ "real_labels": {
+  "dev_use": [
+   "gate"
+  ],
+  "notes": "real-train labels via tempdata.LabelBudget, all 15 curve subsets; k0 uses none"
+ },
+ "members": [
+  {
+   "id": "k0",
+   "k": 0,
+   "subset": "none",
+   "rep": 0
+  },
+  {
+   "id": "k0010_r0",
+   "k": 10,
+   "subset": "k0010_r0",
+   "rep": 0
+  },
+  {
+   "id": "k0010_r1",
+   "k": 10,
+   "subset": "k0010_r1",
+   "rep": 1
+  },
+  {
+   "id": "k0010_r2",
+   "k": 10,
+   "subset": "k0010_r2",
+   "rep": 2
+  },
+  {
+   "id": "k0010_r3",
+   "k": 10,
+   "subset": "k0010_r3",
+   "rep": 3
+  },
+  {
+   "id": "k0010_r4",
+   "k": 10,
+   "subset": "k0010_r4",
+   "rep": 4
+  },
+  {
+   "id": "k0030_r0",
+   "k": 30,
+   "subset": "k0030_r0",
+   "rep": 0
+  },
+  {
+   "id": "k0030_r1",
+   "k": 30,
+   "subset": "k0030_r1",
+   "rep": 1
+  },
+  {
+   "id": "k0030_r2",
+   "k": 30,
+   "subset": "k0030_r2",
+   "rep": 2
+  },
+  {
+   "id": "k0030_r3",
+   "k": 30,
+   "subset": "k0030_r3",
+   "rep": 3
+  },
+  {
+   "id": "k0100_r0",
+   "k": 100,
+   "subset": "k0100_r0",
+   "rep": 0
+  },
+  {
+   "id": "k0100_r1",
+   "k": 100,
+   "subset": "k0100_r1",
+   "rep": 1
+  },
+  {
+   "id": "k0100_r2",
+   "k": 100,
+   "subset": "k0100_r2",
+   "rep": 2
+  },
+  {
+   "id": "k0300_r0",
+   "k": 300,
+   "subset": "k0300_r0",
+   "rep": 0
+  },
+  {
+   "id": "k0300_r1",
+   "k": 300,
+   "subset": "k0300_r1",
+   "rep": 1
+  },
+  {
+   "id": "kall",
+   "k": 526,
+   "subset": "kall",
+   "rep": 0
+  }
+ ],
+ "headline": "kall",
+ "extra_files": [
+  "../../arms_common/learner.py"
+ ],
+ "margin": 0.01,
+ "rule": "ARMS_GUIDE section 6 (real-label arms): keep a rung if the kall dev median RMSE falls by > 0.10 degC AND the frozen sim val skill (median NSE, 600 sims) does not fall by more than 0.01",
+ "rungs": [
+  {
+   "id": "r0",
+   "change": "base",
+   "on": null,
+   "spec": {
+    "init": false,
+    "mix": 0.0,
+    "freeze": [],
+    "basin_uniform": false,
+    "extras": null
+   },
+   "dev_rmse": 1.3265,
+   "dev_bias": 0.024,
+   "dev_cov90": 0.573,
+   "dev_hot_rmse": 1.813,
+   "simval_skill": 0.8589,
+   "decision": "base",
+   "why": "base recipe (ARMS_GUIDE section 5)"
+  },
+  {
+   "id": "r1",
+   "change": "sample windows basin-uniformly (not station-year-uniformly)",
+   "on": "r0",
+   "spec": {
+    "init": false,
+    "mix": 0.0,
+    "freeze": [],
+    "basin_uniform": true,
+    "extras": null
+   },
+   "dev_rmse": 1.5929,
+   "dev_bias": -0.082,
+   "dev_cov90": 0.466,
+   "dev_hot_rmse": 1.932,
+   "simval_skill": 0.8574,
+   "decision": "rejected",
+   "why": "vs r0: dev kall median RMSE +0.266 degC (paired bootstrap 95 % [-0.09, +0.34], tie), sim val skill -0.0015; hot-day RMSE 1.93 vs 1.81"
+  },
+  {
+   "id": "r2",
+   "change": "extra inputs: trailing 7- and 30-day mean air temperature (no physics)",
+   "on": "r0",
+   "spec": {
+    "init": false,
+    "mix": 0.0,
+    "freeze": [],
+    "basin_uniform": false,
+    "extras": "airmem"
+   },
+   "dev_rmse": 1.2219,
+   "dev_bias": -0.065,
+   "dev_cov90": 0.56,
+   "dev_hot_rmse": 1.833,
+   "simval_skill": 0.8599,
+   "decision": "released",
+   "why": "vs r0: dev kall median RMSE -0.105 degC (paired bootstrap 95 % [-0.27, +0.44], tie), sim val skill +0.0010; hot-day RMSE 1.83 vs 1.81"
+  }
+ ],
+ "released": "r2",
+ "k0_member": "fallback: the UNTRAINED shared learner (torch default init, seed 0, zero steps, no labels, no sims); it predicts about 10 degC everywhere (the head centre)",
+ "released_spec": {
+  "init": false,
+  "mix": 0.0,
+  "freeze": [],
+  "basin_uniform": false,
+  "extras": "airmem"
+ }
+}

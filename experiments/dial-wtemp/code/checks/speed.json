@@ -1,0 +1,14 @@
+{
+ "written": "2026-11-28 01:02",
+ "streamheat_version": "1.0.0",
+ "simulate_basin_decade_s": 0.043584156036376956,
+ "simulate_basin_decade_nolabels_s": 0.04815268516540527,
+ "watersim_hydrology_decade_s": 0.01430826187133789,
+ "heat_only_decade_s": 0.02254037857055664,
+ "batch_1000_thermal_sets_decade_s": 9.707541346549988,
+ "batch_200_sets_new_inflow_each_decade_s": 2.1709855794906616,
+ "bank_per_basin_4yr_weather_s": 0.02739902138710022,
+ "bank_per_basin_4yr_mix_s": 0.08153448104858399,
+ "realtime_factor_simulate": 7240612844.186051,
+ "kernel_note": "NSUB = 6 sub-steps per day; numba True"
+}

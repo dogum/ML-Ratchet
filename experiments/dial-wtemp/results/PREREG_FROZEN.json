@@ -1,0 +1,19 @@
+{
+ "sha256": "99d5f31f448f18e5c5508322acdef354d7f080694311f16dd25d4e75c9c0c0bf",
+ "at": "2026-11-28T12:49:50",
+ "registered_arms": [
+  "a1_enkf_streamheat",
+  "climatology",
+  "g1_chronos",
+  "logistic",
+  "p0_physics",
+  "r1_calib_discrepancy",
+  "r2_phys_residual",
+  "r3_phys_penalty",
+  "r4_pretrain_finetune",
+  "r5_blackbox",
+  "s1_simonly",
+  "s2_domrand",
+  "s3_domadapt"
+ ]
+}

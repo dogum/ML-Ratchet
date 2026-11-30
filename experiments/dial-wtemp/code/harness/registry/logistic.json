@@ -1,0 +1,231 @@
+{
+ "arm_id": "logistic",
+ "arm_dir": "/home/claude/wtemp/harness/arms_ref/logistic",
+ "hash": "31012f513d2b3e1c0423cfec5d8d35340eb6944dd357d9cd1df6af3527f29f5e",
+ "files": {
+  "card.md": "22d11c95317914d8a6b3dbb01b452b538f17b04acb4790856e5c82fbd10808f0",
+  "fit.py": "b4cf000c5e2cc9906cb22ab6bbf8b4332357c7f240a4444b2999b9d3e043a5e0",
+  "labels_used.json": "f40727c5a32c6ca7cd9879730f1b3c4325c2b9ca6e43485687b85862b76cbd82",
+  "params.json": "499b5df5c92700aebd3f28eaa161edbdf38e4ee99c806bc4e50620d2c840675c",
+  "predict.py": "1d1fc37515779b55536131882a990d7076728e4867b3c61720db18b4aa3b2237",
+  "ratchet.json": "1c2e03caee1f34465a17eff137f5e10d514dd53e35339b9c8bc82eb5610ce4c7"
+ },
+ "protocols": [
+  "ungauged"
+ ],
+ "members": [
+  {
+   "id": "k0010_r0",
+   "k": 10,
+   "subset": "k0010_r0",
+   "rep": 0
+  },
+  {
+   "id": "k0010_r1",
+   "k": 10,
+   "subset": "k0010_r1",
+   "rep": 1
+  },
+  {
+   "id": "k0010_r2",
+   "k": 10,
+   "subset": "k0010_r2",
+   "rep": 2
+  },
+  {
+   "id": "k0010_r3",
+   "k": 10,
+   "subset": "k0010_r3",
+   "rep": 3
+  },
+  {
+   "id": "k0010_r4",
+   "k": 10,
+   "subset": "k0010_r4",
+   "rep": 4
+  },
+  {
+   "id": "k0030_r0",
+   "k": 30,
+   "subset": "k0030_r0",
+   "rep": 0
+  },
+  {
+   "id": "k0030_r1",
+   "k": 30,
+   "subset": "k0030_r1",
+   "rep": 1
+  },
+  {
+   "id": "k0030_r2",
+   "k": 30,
+   "subset": "k0030_r2",
+   "rep": 2
+  },
+  {
+   "id": "k0030_r3",
+   "k": 30,
+   "subset": "k0030_r3",
+   "rep": 3
+  },
+  {
+   "id": "k0100_r0",
+   "k": 100,
+   "subset": "k0100_r0",
+   "rep": 0
+  },
+  {
+   "id": "k0100_r1",
+   "k": 100,
+   "subset": "k0100_r1",
+   "rep": 1
+  },
+  {
+   "id": "k0100_r2",
+   "k": 100,
+   "subset": "k0100_r2",
+   "rep": 2
+  },
+  {
+   "id": "k0300_r0",
+   "k": 300,
+   "subset": "k0300_r0",
+   "rep": 0
+  },
+  {
+   "id": "k0300_r1",
+   "k": 300,
+   "subset": "k0300_r1",
+   "rep": 1
+  },
+  {
+   "id": "kall",
+   "k": 526,
+   "subset": "kall",
+   "rep": 0
+  }
+ ],
+ "headline": "kall",
+ "labels": {
+  "k0010_r0": {
+   "k": 10,
+   "n_labels": 3252,
+   "subset": "k0010_r0"
+  },
+  "k0010_r1": {
+   "k": 10,
+   "n_labels": 3253,
+   "subset": "k0010_r1"
+  },
+  "k0010_r2": {
+   "k": 10,
+   "n_labels": 3160,
+   "subset": "k0010_r2"
+  },
+  "k0010_r3": {
+   "k": 10,
+   "n_labels": 2711,
+   "subset": "k0010_r3"
+  },
+  "k0010_r4": {
+   "k": 10,
+   "n_labels": 3393,
+   "subset": "k0010_r4"
+  },
+  "k0030_r0": {
+   "k": 30,
+   "n_labels": 9803,
+   "subset": "k0030_r0"
+  },
+  "k0030_r1": {
+   "k": 30,
+   "n_labels": 9348,
+   "subset": "k0030_r1"
+  },
+  "k0030_r2": {
+   "k": 30,
+   "n_labels": 9873,
+   "subset": "k0030_r2"
+  },
+  "k0030_r3": {
+   "k": 30,
+   "n_labels": 9018,
+   "subset": "k0030_r3"
+  },
+  "k0100_r0": {
+   "k": 100,
+   "n_labels": 32169,
+   "subset": "k0100_r0"
+  },
+  "k0100_r1": {
+   "k": 100,
+   "n_labels": 31447,
+   "subset": "k0100_r1"
+  },
+  "k0100_r2": {
+   "k": 100,
+   "n_labels": 32634,
+   "subset": "k0100_r2"
+  },
+  "k0300_r0": {
+   "k": 300,
+   "n_labels": 96071,
+   "subset": "k0300_r0"
+  },
+  "k0300_r1": {
+   "k": 300,
+   "n_labels": 94408,
+   "subset": "k0300_r1"
+  },
+  "kall": {
+   "k": 526,
+   "n_labels": 167655,
+   "subset": "kall"
+  }
+ },
+ "meta": {
+  "label": "Air-to-water logistic regression (Mohseni et al. 1998), pooled",
+  "approach": "baseline",
+  "family": "regression",
+  "family_label": "Classical baseline",
+  "group": "ref",
+  "reference": true,
+  "numpy_only": true,
+  "numpy_only_reason": "",
+  "compute": {
+   "train_cpu_hours": 0.01,
+   "notes": "fit.py, all members, one thread"
+  },
+  "released": "r0",
+  "feature_engineering": "trailing mean of ERA5-Land T_mean over w days (w in 1,3,5,7,10,14 chosen by least squares on the member labels)",
+  "real_labels": {
+   "dev_use": [
+    "none"
+   ],
+   "notes": "real-train labels via LabelBudget, one member per curve subset"
+  }
+ },
+ "smoke": {
+  "load_cpu_s": 0.0,
+  "ungauged": {
+   "dev_rmse_headline": [
+    1.598,
+    2.648,
+    2.916
+   ]
+  },
+  "determinism_maxdiff": 0.0,
+  "predict_cpu_ms_per_target_day": {
+   "ungauged": 0.0001
+  },
+  "files_used": [
+   "harness/arms_ref/logistic/params.json",
+   "harness/arms_ref/logistic/predict.py",
+   "harness/arms_ref/logistic/ratchet.json"
+  ],
+  "exam_cpu_estimate_min": 0.0
+ },
+ "harness_hash": "2d168d914bc23496e91b40a592f5728623976692aac342d35344c3f7257110cc",
+ "registered_at": "2026-11-28T00:31:17",
+ "history": []
+}

@@ -1,0 +1,18 @@
+{
+ "what": "P0 bands, zero real labels: empirical quantiles of (Tw_obs - physics) on the TRAINING std bank (sims 0..599; not\nthe frozen val set), where physics = physics_shared.p0_mean(batch) exactly as P0 predicts on a real batch (spec from the\nbatch, the sim's discharge as 'observed' discharge, StreamHeat defaults). Pooled over every target day.\nWrites p0_physics/p0_bands.json (offsets q05..q95 in degC; the widen factor is fitted on dev later by p0_widen.py).",
+ "n_sims": 600,
+ "n_days": 876000,
+ "offsets_degC": {
+  "q05": -4.0910489007470066,
+  "q25": -1.5366638290896302,
+  "q50": -0.04200348281698396,
+  "q75": 1.237278990371863,
+  "q95": 4.146560320208219
+ },
+ "resid_mean": -0.10535290087007843,
+ "resid_rmse": 2.4926821705591045,
+ "physics_shared_sha256": "1ab44b7a71301f9e648005a489db2481983c5f6488535ccd2e4a781f55b2f38a",
+ "cpu_s": 17.8,
+ "widen_factor": 1.02,
+ "widen_note": "widen-only factor on dev (pooled 5-95 % coverage over dev labelled days >= 0.90; f >= 1). cov90 at f = 1: pooled 0.895, per-basin median 0.924"
+}

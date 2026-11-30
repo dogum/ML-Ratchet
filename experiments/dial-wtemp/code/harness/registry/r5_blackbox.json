@@ -1,0 +1,272 @@
+{
+ "arm_id": "r5_blackbox",
+ "arm_dir": "/home/claude/wtemp/arms_reallearn/r5_blackbox",
+ "hash": "6b80026bd3cb3f0f768af8984925b142c46bbb800ac3226514dc08db173ad0e8",
+ "files": {
+  "../../arms_common/learner.py": "305884b9d22de2c75358f1faf74c8f0448db7fe2d6b49e9e3f38b6c7a52762a6",
+  "card.md": "a0dc7442da6d9b3e1f9de8ce6bf47afc99f315d4e7569fea077902e5a002f7ba",
+  "labels_used.json": "5515e289bf582f55c6c1ee6e7a1fce057e476123131cc15b6b1fa90bd06b761b",
+  "predict.py": "7bf9a90ba5b44f3aaaf18d2d44237212992bc7d49aac7bce8a1ae04bc74402f8",
+  "ratchet.json": "797466f8a2f1e4164c14ff61062921de148ddbe8df501313667ba9564cfe9d64",
+  "weights/k0.npz": "970c1e75a8813eaa47c34b9d35b2c9a4e15ce6ad8221ac3d0f2ff25e78b81a9e",
+  "weights/k0010_r0.npz": "75403ea496da6e99f8939104ae4b461a032609c27af7d522c227b12729d7ce39",
+  "weights/k0010_r1.npz": "4b321a2e417f5801dd00f537bfe28519caac3b3a1086f861db3567804b340f8f",
+  "weights/k0010_r2.npz": "3bf088fea79708f8925858c06e58282f9a2d6f229ae30e8f84e96c1fb8e2a48a",
+  "weights/k0010_r3.npz": "fb0578312ad0a143400291c3a5364343b52fae1205d8c7c244d7f6ef4e9a3070",
+  "weights/k0010_r4.npz": "5527f92eb30d75b0707d365d05945fd0672c0f55909696dbf0ad763e6e88b259",
+  "weights/k0030_r0.npz": "030b4a957fdee116732882d1a1c9a2bfb73ca6bf8a4fac08de851f94554d6ff0",
+  "weights/k0030_r1.npz": "55538f11c0e043ace9c1e19920334f09eb0169081d92edebc27a0ac7b541806a",
+  "weights/k0030_r2.npz": "2cdb2af83204086eda8d86fe0ee3203d8b8850b2a862143e41f22fb56b7d7270",
+  "weights/k0030_r3.npz": "88a9008be6afdd6f8d33812ad37232fdff3558c0ffa0ea8b5266a1ea29fa7e8f",
+  "weights/k0100_r0.npz": "b713a92da489d8bb2895d7004c5013dfbf533f4ad84ef1a6859a935a21be6350",
+  "weights/k0100_r1.npz": "9aa438dc1deccd0708b8a486a2ae03028426b74743f4aa1ecac6fe53be7b7678",
+  "weights/k0100_r2.npz": "d9b26a0fb4a21d358b26125a467a3bb4a13ceedc0b4b98b770f6f3bbf1c1f68d",
+  "weights/k0300_r0.npz": "370f952e2f7e75656c0b90ccd73c446faca4ba04b600d1a2089873857abafc2d",
+  "weights/k0300_r1.npz": "a52aff5d812f76e20a7e2bbb3aa8b2738b244f02296e7099a463c73f8896c057",
+  "weights/kall.npz": "86a6e5bbc4fa4f85b1bad4b2d80fc6f09ad6fe46b75b3a6f40d4a00b6e56ee04"
+ },
+ "protocols": [
+  "ungauged"
+ ],
+ "members": [
+  {
+   "id": "k0",
+   "k": 0,
+   "subset": "none",
+   "rep": 0
+  },
+  {
+   "id": "k0010_r0",
+   "k": 10,
+   "subset": "k0010_r0",
+   "rep": 0
+  },
+  {
+   "id": "k0010_r1",
+   "k": 10,
+   "subset": "k0010_r1",
+   "rep": 1
+  },
+  {
+   "id": "k0010_r2",
+   "k": 10,
+   "subset": "k0010_r2",
+   "rep": 2
+  },
+  {
+   "id": "k0010_r3",
+   "k": 10,
+   "subset": "k0010_r3",
+   "rep": 3
+  },
+  {
+   "id": "k0010_r4",
+   "k": 10,
+   "subset": "k0010_r4",
+   "rep": 4
+  },
+  {
+   "id": "k0030_r0",
+   "k": 30,
+   "subset": "k0030_r0",
+   "rep": 0
+  },
+  {
+   "id": "k0030_r1",
+   "k": 30,
+   "subset": "k0030_r1",
+   "rep": 1
+  },
+  {
+   "id": "k0030_r2",
+   "k": 30,
+   "subset": "k0030_r2",
+   "rep": 2
+  },
+  {
+   "id": "k0030_r3",
+   "k": 30,
+   "subset": "k0030_r3",
+   "rep": 3
+  },
+  {
+   "id": "k0100_r0",
+   "k": 100,
+   "subset": "k0100_r0",
+   "rep": 0
+  },
+  {
+   "id": "k0100_r1",
+   "k": 100,
+   "subset": "k0100_r1",
+   "rep": 1
+  },
+  {
+   "id": "k0100_r2",
+   "k": 100,
+   "subset": "k0100_r2",
+   "rep": 2
+  },
+  {
+   "id": "k0300_r0",
+   "k": 300,
+   "subset": "k0300_r0",
+   "rep": 0
+  },
+  {
+   "id": "k0300_r1",
+   "k": 300,
+   "subset": "k0300_r1",
+   "rep": 1
+  },
+  {
+   "id": "kall",
+   "k": 526,
+   "subset": "kall",
+   "rep": 0
+  }
+ ],
+ "headline": "kall",
+ "labels": {
+  "k0": {
+   "k": 0,
+   "n_labels": 0
+  },
+  "k0010_r0": {
+   "k": 10,
+   "n_labels": 3252,
+   "subset": "k0010_r0"
+  },
+  "k0010_r1": {
+   "k": 10,
+   "n_labels": 3253,
+   "subset": "k0010_r1"
+  },
+  "k0010_r2": {
+   "k": 10,
+   "n_labels": 3160,
+   "subset": "k0010_r2"
+  },
+  "k0010_r3": {
+   "k": 10,
+   "n_labels": 2711,
+   "subset": "k0010_r3"
+  },
+  "k0010_r4": {
+   "k": 10,
+   "n_labels": 3393,
+   "subset": "k0010_r4"
+  },
+  "k0030_r0": {
+   "k": 30,
+   "n_labels": 9803,
+   "subset": "k0030_r0"
+  },
+  "k0030_r1": {
+   "k": 30,
+   "n_labels": 9348,
+   "subset": "k0030_r1"
+  },
+  "k0030_r2": {
+   "k": 30,
+   "n_labels": 9873,
+   "subset": "k0030_r2"
+  },
+  "k0030_r3": {
+   "k": 30,
+   "n_labels": 9018,
+   "subset": "k0030_r3"
+  },
+  "k0100_r0": {
+   "k": 100,
+   "n_labels": 32169,
+   "subset": "k0100_r0"
+  },
+  "k0100_r1": {
+   "k": 100,
+   "n_labels": 31447,
+   "subset": "k0100_r1"
+  },
+  "k0100_r2": {
+   "k": 100,
+   "n_labels": 32634,
+   "subset": "k0100_r2"
+  },
+  "k0300_r0": {
+   "k": 300,
+   "n_labels": 96071,
+   "subset": "k0300_r0"
+  },
+  "k0300_r1": {
+   "k": 300,
+   "n_labels": 94408,
+   "subset": "k0300_r1"
+  },
+  "kall": {
+   "k": 526,
+   "n_labels": 167655,
+   "subset": "kall"
+  }
+ },
+ "meta": {
+  "label": "Shared LSTM on real labels only (black box: no sims, no physics)",
+  "approach": "R5",
+  "family": "lstm",
+  "family_label": "LSTM (shared learner)",
+  "group": "real",
+  "reference": null,
+  "numpy_only": true,
+  "numpy_only_reason": "",
+  "compute": {
+   "train_cpu_hours": 2.183,
+   "notes": "single thread; rungs screened on kall (r5_r0 0.1269 h, r5_r1 0.1307 h, r5_r2 0.1358 h, final (14 members; kall reused) 1.7897 h)"
+  },
+  "released": "r2",
+  "feature_engineering": "shared learner inputs (16 daily + 18 static from the batch) + 2 extra channels: trailing 7- and 30-day mean air temperature (T_mean) from the batch forcing",
+  "real_labels": {
+   "dev_use": [
+    "gate"
+   ],
+   "notes": "real-train labels via tempdata.LabelBudget, all 15 curve subsets; k0 uses none"
+  }
+ },
+ "smoke": {
+  "load_cpu_s": 0.0,
+  "ungauged": {
+   "dev_rmse_headline": [
+    1.011,
+    1.617,
+    1.056
+   ]
+  },
+  "determinism_maxdiff": 0.0,
+  "predict_cpu_ms_per_target_day": {
+   "ungauged": 0.0268
+  },
+  "files_used": [
+   "arms_common/learner.py",
+   "arms_reallearn/r5_blackbox/predict.py",
+   "arms_reallearn/r5_blackbox/ratchet.json",
+   "arms_reallearn/r5_blackbox/weights/k0.npz",
+   "arms_reallearn/r5_blackbox/weights/k0010_r0.npz",
+   "arms_reallearn/r5_blackbox/weights/k0010_r1.npz",
+   "arms_reallearn/r5_blackbox/weights/k0010_r2.npz",
+   "arms_reallearn/r5_blackbox/weights/k0010_r3.npz",
+   "arms_reallearn/r5_blackbox/weights/k0010_r4.npz",
+   "arms_reallearn/r5_blackbox/weights/k0030_r0.npz",
+   "arms_reallearn/r5_blackbox/weights/k0030_r1.npz",
+   "arms_reallearn/r5_blackbox/weights/k0030_r2.npz",
+   "arms_reallearn/r5_blackbox/weights/k0030_r3.npz",
+   "arms_reallearn/r5_blackbox/weights/k0100_r0.npz",
+   "arms_reallearn/r5_blackbox/weights/k0100_r1.npz",
+   "arms_reallearn/r5_blackbox/weights/k0100_r2.npz",
+   "arms_reallearn/r5_blackbox/weights/k0300_r0.npz",
+   "arms_reallearn/r5_blackbox/weights/k0300_r1.npz",
+   "arms_reallearn/r5_blackbox/weights/kall.npz"
+  ],
+  "exam_cpu_estimate_min": 4.5
+ },
+ "harness_hash": "2d168d914bc23496e91b40a592f5728623976692aac342d35344c3f7257110cc",
+ "registered_at": "2026-11-28T10:18:17",
+ "history": []
+}

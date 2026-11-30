@@ -1,0 +1,1043 @@
+{
+ "written": "2026-11-28 01:02",
+ "streamheat_version": "1.0.0",
+ "what": "heat ledger: sum of fluxes (SW, LW in/out, evaporation, convection, deep-ground conduction, advected in/out) = change of storage (water sensible heat, sediment heat, ice latent heat), reference 0 C",
+ "n_runs": 114,
+ "n_ok": 114,
+ "worst_closure_rel": 1.3024392051137544e-16,
+ "worst_daily_residual_rel": 2.4390430179399396e-13,
+ "runs_with_ice": 91,
+ "tw_min_overall": 0.0,
+ "tw_max_overall": 43.08929867455822,
+ "restart_max_abs_diff_C": 0.0,
+ "restart_ledger_additivity_max_rel": 2.80639497720067e-16,
+ "runs": [
+  {
+   "run": "camels_01169000/hbv/degree_day",
+   "ok": true,
+   "closure_rel": 4.216933324408448e-17,
+   "max_daily_rel": 6.030214079708196e-16,
+   "ice_days": 133,
+   "tw_min": 0.0,
+   "tw_max": 24.29004024811552
+  },
+  {
+   "run": "camels_01169000/hbv/energy_balance",
+   "ok": true,
+   "closure_rel": 1.0250525691062122e-16,
+   "max_daily_rel": 7.926769661264622e-16,
+   "ice_days": 156,
+   "tw_min": 0.0,
+   "tw_max": 24.23903473575179
+  },
+  {
+   "run": "camels_01169000/gr4j/degree_day",
+   "ok": true,
+   "closure_rel": 1.5750842638320014e-17,
+   "max_daily_rel": 6.565520325236496e-16,
+   "ice_days": 133,
+   "tw_min": 0.0,
+   "tw_max": 26.761113468178582
+  },
+  {
+   "run": "camels_01169000/gr4j/energy_balance",
+   "ok": true,
+   "closure_rel": 5.819171128796883e-17,
+   "max_daily_rel": 7.503078154001557e-16,
+   "ice_days": 160,
+   "tw_min": 0.0,
+   "tw_max": 26.73256580424314
+  },
+  {
+   "run": "camels_01169000/sacsma/degree_day",
+   "ok": true,
+   "closure_rel": 8.036791921182784e-17,
+   "max_daily_rel": 7.983189356357831e-16,
+   "ice_days": 67,
+   "tw_min": 0.0,
+   "tw_max": 25.571476660760244
+  },
+  {
+   "run": "camels_01169000/sacsma/energy_balance",
+   "ok": true,
+   "closure_rel": 2.527906987992902e-17,
+   "max_daily_rel": 7.332772610701468e-16,
+   "ice_days": 89,
+   "tw_min": 0.0,
+   "tw_max": 25.47265604962924
+  },
+  {
+   "run": "camels_01169000/vic_lite/degree_day",
+   "ok": true,
+   "closure_rel": 3.2675455286883893e-17,
+   "max_daily_rel": 8.048595475830281e-16,
+   "ice_days": 24,
+   "tw_min": 0.0,
+   "tw_max": 25.68459999126834
+  },
+  {
+   "run": "camels_01169000/vic_lite/energy_balance",
+   "ok": true,
+   "closure_rel": 2.7353186769995812e-17,
+   "max_daily_rel": 8.622209348574636e-16,
+   "ice_days": 30,
+   "tw_min": 0.0,
+   "tw_max": 25.575540658287633
+  },
+  {
+   "run": "camels_01169000/obsQ",
+   "ok": true,
+   "closure_rel": 6.695286569891205e-17,
+   "max_daily_rel": 1.0265599589400735e-15,
+   "ice_days": 10,
+   "tw_min": 0.0,
+   "tw_max": 25.450488782724253
+  },
+  {
+   "run": "camels_01181000/hbv/degree_day",
+   "ok": true,
+   "closure_rel": 2.1119464518248635e-17,
+   "max_daily_rel": 6.125542494997674e-16,
+   "ice_days": 94,
+   "tw_min": 0.0,
+   "tw_max": 25.00267853470422
+  },
+  {
+   "run": "camels_01181000/hbv/energy_balance",
+   "ok": true,
+   "closure_rel": 5.088652357495987e-17,
+   "max_daily_rel": 7.610668676722568e-16,
+   "ice_days": 105,
+   "tw_min": 0.0,
+   "tw_max": 24.95041212731201
+  },
+  {
+   "run": "camels_01181000/gr4j/degree_day",
+   "ok": true,
+   "closure_rel": 2.8587446951591686e-17,
+   "max_daily_rel": 6.508618362856611e-16,
+   "ice_days": 99,
+   "tw_min": 0.0,
+   "tw_max": 27.222503979202752
+  },
+  {
+   "run": "camels_01181000/gr4j/energy_balance",
+   "ok": true,
+   "closure_rel": 1.591890672823672e-17,
+   "max_daily_rel": 6.82677313476901e-16,
+   "ice_days": 117,
+   "tw_min": 0.0,
+   "tw_max": 27.194114080143155
+  },
+  {
+   "run": "camels_01181000/sacsma/degree_day",
+   "ok": true,
+   "closure_rel": 1.714403717178387e-17,
+   "max_daily_rel": 7.1260760987207545e-16,
+   "ice_days": 47,
+   "tw_min": 0.0,
+   "tw_max": 25.619565093616824
+  },
+  {
+   "run": "camels_01181000/sacsma/energy_balance",
+   "ok": true,
+   "closure_rel": 2.5369516244804908e-17,
+   "max_daily_rel": 7.349318122263353e-16,
+   "ice_days": 62,
+   "tw_min": 0.0,
+   "tw_max": 25.538245550046458
+  },
+  {
+   "run": "camels_01181000/vic_lite/degree_day",
+   "ok": true,
+   "closure_rel": 1.6861765724438885e-17,
+   "max_daily_rel": 8.175717009245356e-16,
+   "ice_days": 20,
+   "tw_min": 0.0,
+   "tw_max": 26.470516039967034
+  },
+  {
+   "run": "camels_01181000/vic_lite/energy_balance",
+   "ok": true,
+   "closure_rel": 4.7083132607639154e-17,
+   "max_daily_rel": 7.306578484635887e-16,
+   "ice_days": 20,
+   "tw_min": 0.0,
+   "tw_max": 26.368825077935117
+  },
+  {
+   "run": "camels_01181000/obsQ",
+   "ok": true,
+   "closure_rel": 1.0541834085059611e-16,
+   "max_daily_rel": 1.0492528974699124e-15,
+   "ice_days": 17,
+   "tw_min": 0.0,
+   "tw_max": 27.5977797655877
+  },
+  {
+   "run": "camels_01365000/hbv/degree_day",
+   "ok": true,
+   "closure_rel": 2.947583918205372e-17,
+   "max_daily_rel": 4.76119982512177e-16,
+   "ice_days": 62,
+   "tw_min": 0.0,
+   "tw_max": 23.559805988817683
+  },
+  {
+   "run": "camels_01365000/hbv/energy_balance",
+   "ok": true,
+   "closure_rel": 1.484653415858576e-17,
+   "max_daily_rel": 5.170624561340992e-16,
+   "ice_days": 73,
+   "tw_min": 0.0,
+   "tw_max": 23.417783050729824
+  },
+  {
+   "run": "camels_01365000/gr4j/degree_day",
+   "ok": true,
+   "closure_rel": 9.187968500413432e-17,
+   "max_daily_rel": 3.912528770933665e-16,
+   "ice_days": 89,
+   "tw_min": 0.0,
+   "tw_max": 27.674342140290108
+  },
+  {
+   "run": "camels_01365000/gr4j/energy_balance",
+   "ok": true,
+   "closure_rel": 1.2138148188501114e-17,
+   "max_daily_rel": 3.9532757296222876e-16,
+   "ice_days": 100,
+   "tw_min": 0.0,
+   "tw_max": 27.589672446592328
+  },
+  {
+   "run": "camels_01365000/sacsma/degree_day",
+   "ok": true,
+   "closure_rel": 4.875567698034396e-18,
+   "max_daily_rel": 4.513972426182958e-16,
+   "ice_days": 45,
+   "tw_min": 0.0,
+   "tw_max": 25.239866217161033
+  },
+  {
+   "run": "camels_01365000/sacsma/energy_balance",
+   "ok": true,
+   "closure_rel": 7.814026057352842e-17,
+   "max_daily_rel": 4.2892579455467527e-16,
+   "ice_days": 55,
+   "tw_min": 0.0,
+   "tw_max": 25.149814876717304
+  },
+  {
+   "run": "camels_01365000/vic_lite/degree_day",
+   "ok": true,
+   "closure_rel": 4.410316704841622e-18,
+   "max_daily_rel": 4.27659269670838e-16,
+   "ice_days": 2,
+   "tw_min": 0.05912562309673267,
+   "tw_max": 24.241760265930026
+  },
+  {
+   "run": "camels_01365000/vic_lite/energy_balance",
+   "ok": true,
+   "closure_rel": 7.807533452875885e-18,
+   "max_daily_rel": 4.518084317088543e-16,
+   "ice_days": 6,
+   "tw_min": 0.0,
+   "tw_max": 24.092000651061166
+  },
+  {
+   "run": "camels_01365000/obsQ",
+   "ok": true,
+   "closure_rel": 4.581722896423884e-18,
+   "max_daily_rel": 4.722678898816547e-16,
+   "ice_days": 0,
+   "tw_min": 1.1921057835042033,
+   "tw_max": 24.92263918389843
+  },
+  {
+   "run": "camels_01510000/hbv/degree_day",
+   "ok": true,
+   "closure_rel": 5.038534285779179e-19,
+   "max_daily_rel": 8.456220461165188e-16,
+   "ice_days": 39,
+   "tw_min": 0.0,
+   "tw_max": 22.86396655126242
+  },
+  {
+   "run": "camels_01510000/hbv/energy_balance",
+   "ok": true,
+   "closure_rel": 3.907294276378726e-17,
+   "max_daily_rel": 7.346127634325424e-16,
+   "ice_days": 52,
+   "tw_min": 0.0,
+   "tw_max": 22.835684134922587
+  },
+  {
+   "run": "camels_01510000/gr4j/degree_day",
+   "ok": true,
+   "closure_rel": 1.2547367298382896e-17,
+   "max_daily_rel": 9.62082424373244e-16,
+   "ice_days": 95,
+   "tw_min": 0.0,
+   "tw_max": 26.84792867089473
+  },
+  {
+   "run": "camels_01510000/gr4j/energy_balance",
+   "ok": true,
+   "closure_rel": 1.103660468664726e-17,
+   "max_daily_rel": 8.141693831914532e-16,
+   "ice_days": 105,
+   "tw_min": 0.0,
+   "tw_max": 26.781443312052314
+  },
+  {
+   "run": "camels_01510000/sacsma/degree_day",
+   "ok": true,
+   "closure_rel": 5.461723681665188e-17,
+   "max_daily_rel": 9.002242150256491e-16,
+   "ice_days": 47,
+   "tw_min": 0.0,
+   "tw_max": 25.829716453430922
+  },
+  {
+   "run": "camels_01510000/sacsma/energy_balance",
+   "ok": true,
+   "closure_rel": 2.4734139736717908e-17,
+   "max_daily_rel": 1.2782919435147482e-15,
+   "ice_days": 55,
+   "tw_min": 0.0,
+   "tw_max": 25.74935501262753
+  },
+  {
+   "run": "camels_01510000/vic_lite/degree_day",
+   "ok": true,
+   "closure_rel": 1.3024392051137544e-16,
+   "max_daily_rel": 1.1195602914689094e-15,
+   "ice_days": 0,
+   "tw_min": 0.44573943319870674,
+   "tw_max": 25.683772990570287
+  },
+  {
+   "run": "camels_01510000/vic_lite/energy_balance",
+   "ok": true,
+   "closure_rel": 1.9076672421556933e-17,
+   "max_daily_rel": 9.881763150485286e-16,
+   "ice_days": 3,
+   "tw_min": 0.004044258257980248,
+   "tw_max": 25.714489435274547
+  },
+  {
+   "run": "camels_01510000/obsQ",
+   "ok": true,
+   "closure_rel": 6.875660834163272e-18,
+   "max_daily_rel": 1.7892925204429125e-15,
+   "ice_days": 8,
+   "tw_min": 0.0,
+   "tw_max": 26.84676635562417
+  },
+  {
+   "run": "camels_01548500/hbv/degree_day",
+   "ok": true,
+   "closure_rel": 1.9957781036023517e-17,
+   "max_daily_rel": 3.3304338945912202e-15,
+   "ice_days": 130,
+   "tw_min": 0.0,
+   "tw_max": 24.834512259132225
+  },
+  {
+   "run": "camels_01548500/hbv/energy_balance",
+   "ok": true,
+   "closure_rel": 4.823052205520701e-18,
+   "max_daily_rel": 3.441753378613643e-15,
+   "ice_days": 147,
+   "tw_min": 0.0,
+   "tw_max": 24.793064296021345
+  },
+  {
+   "run": "camels_01548500/gr4j/degree_day",
+   "ok": true,
+   "closure_rel": 1.7113358690675654e-18,
+   "max_daily_rel": 1.797290708896205e-15,
+   "ice_days": 101,
+   "tw_min": 0.0,
+   "tw_max": 27.14194952437124
+  },
+  {
+   "run": "camels_01548500/gr4j/energy_balance",
+   "ok": true,
+   "closure_rel": 2.971132265387612e-18,
+   "max_daily_rel": 1.9600989313523583e-15,
+   "ice_days": 116,
+   "tw_min": 0.0,
+   "tw_max": 27.094645482619896
+  },
+  {
+   "run": "camels_01548500/sacsma/degree_day",
+   "ok": true,
+   "closure_rel": 3.334987153065127e-17,
+   "max_daily_rel": 1.808922176020275e-15,
+   "ice_days": 61,
+   "tw_min": 0.0,
+   "tw_max": 25.681402143044632
+  },
+  {
+   "run": "camels_01548500/sacsma/energy_balance",
+   "ok": true,
+   "closure_rel": 9.55850914253309e-20,
+   "max_daily_rel": 1.7596100125473372e-15,
+   "ice_days": 69,
+   "tw_min": 0.0,
+   "tw_max": 25.621291305306595
+  },
+  {
+   "run": "camels_01548500/vic_lite/degree_day",
+   "ok": true,
+   "closure_rel": 2.3074526393816594e-17,
+   "max_daily_rel": 2.789980613138275e-15,
+   "ice_days": 56,
+   "tw_min": 0.0,
+   "tw_max": 26.190142077133633
+  },
+  {
+   "run": "camels_01548500/vic_lite/energy_balance",
+   "ok": true,
+   "closure_rel": 8.788431533552227e-17,
+   "max_daily_rel": 2.6968394810922635e-15,
+   "ice_days": 53,
+   "tw_min": 0.0,
+   "tw_max": 26.211839929202316
+  },
+  {
+   "run": "camels_01548500/obsQ",
+   "ok": true,
+   "closure_rel": 8.950668034520405e-17,
+   "max_daily_rel": 2.8578403108408013e-15,
+   "ice_days": 32,
+   "tw_min": 0.0,
+   "tw_max": 27.00323335367303
+  },
+  {
+   "run": "camels_01605500/hbv/degree_day",
+   "ok": true,
+   "closure_rel": 3.494139664072641e-17,
+   "max_daily_rel": 9.148048227917816e-16,
+   "ice_days": 0,
+   "tw_min": 1.0378065075198373,
+   "tw_max": 21.96022624584322
+  },
+  {
+   "run": "camels_01605500/hbv/energy_balance",
+   "ok": true,
+   "closure_rel": 8.334188255394779e-17,
+   "max_daily_rel": 7.863327023207134e-16,
+   "ice_days": 0,
+   "tw_min": 0.7451975011866443,
+   "tw_max": 21.999761438418123
+  },
+  {
+   "run": "camels_01605500/gr4j/degree_day",
+   "ok": true,
+   "closure_rel": 1.0000508660618753e-17,
+   "max_daily_rel": 7.90887756712917e-16,
+   "ice_days": 23,
+   "tw_min": 0.0,
+   "tw_max": 26.495143413478203
+  },
+  {
+   "run": "camels_01605500/gr4j/energy_balance",
+   "ok": true,
+   "closure_rel": 1.4914935565370692e-17,
+   "max_daily_rel": 9.29236002905166e-16,
+   "ice_days": 32,
+   "tw_min": 0.0,
+   "tw_max": 26.4138578942959
+  },
+  {
+   "run": "camels_01605500/sacsma/degree_day",
+   "ok": true,
+   "closure_rel": 5.601712415786752e-17,
+   "max_daily_rel": 1.0067058939899536e-15,
+   "ice_days": 8,
+   "tw_min": 0.0,
+   "tw_max": 26.065688268884823
+  },
+  {
+   "run": "camels_01605500/sacsma/energy_balance",
+   "ok": true,
+   "closure_rel": 3.252679186287082e-17,
+   "max_daily_rel": 1.1601359399627588e-15,
+   "ice_days": 15,
+   "tw_min": 0.0,
+   "tw_max": 25.988107787270906
+  },
+  {
+   "run": "camels_01605500/vic_lite/degree_day",
+   "ok": true,
+   "closure_rel": 3.5892101816473195e-17,
+   "max_daily_rel": 1.2508623750627741e-15,
+   "ice_days": 2,
+   "tw_min": 0.0,
+   "tw_max": 25.275345011869035
+  },
+  {
+   "run": "camels_01605500/vic_lite/energy_balance",
+   "ok": true,
+   "closure_rel": 3.809721238770145e-17,
+   "max_daily_rel": 1.068342050938908e-15,
+   "ice_days": 1,
+   "tw_min": 0.01477228968804606,
+   "tw_max": 25.343132701238023
+  },
+  {
+   "run": "camels_01605500/obsQ",
+   "ok": true,
+   "closure_rel": 2.095881370887797e-19,
+   "max_daily_rel": 8.383139485639015e-16,
+   "ice_days": 19,
+   "tw_min": 0.0,
+   "tw_max": 25.597410109639867
+  },
+  {
+   "run": "camels_01664000/hbv/degree_day",
+   "ok": true,
+   "closure_rel": 7.362510833265274e-18,
+   "max_daily_rel": 1.5934110886764732e-15,
+   "ice_days": 0,
+   "tw_min": 0.8363552234513185,
+   "tw_max": 30.098181071233636
+  },
+  {
+   "run": "camels_01664000/hbv/energy_balance",
+   "ok": true,
+   "closure_rel": 8.449752575594051e-17,
+   "max_daily_rel": 1.595347941456596e-15,
+   "ice_days": 0,
+   "tw_min": 0.8585723985739525,
+   "tw_max": 30.09957000431262
+  },
+  {
+   "run": "camels_01664000/gr4j/degree_day",
+   "ok": true,
+   "closure_rel": 2.4072783153742345e-17,
+   "max_daily_rel": 1.555768532282652e-15,
+   "ice_days": 4,
+   "tw_min": 0.0,
+   "tw_max": 31.080641924730983
+  },
+  {
+   "run": "camels_01664000/gr4j/energy_balance",
+   "ok": true,
+   "closure_rel": 2.6235134582725818e-17,
+   "max_daily_rel": 1.948760100418489e-15,
+   "ice_days": 4,
+   "tw_min": 0.0,
+   "tw_max": 31.06791292976605
+  },
+  {
+   "run": "camels_01664000/sacsma/degree_day",
+   "ok": true,
+   "closure_rel": 6.216243336092466e-17,
+   "max_daily_rel": 2.2322793333199623e-15,
+   "ice_days": 0,
+   "tw_min": 0.7716134242492659,
+   "tw_max": 31.430738866355284
+  },
+  {
+   "run": "camels_01664000/sacsma/energy_balance",
+   "ok": true,
+   "closure_rel": 1.3811611860428837e-17,
+   "max_daily_rel": 1.843147249560512e-15,
+   "ice_days": 0,
+   "tw_min": 0.7709994544730326,
+   "tw_max": 31.44393069673012
+  },
+  {
+   "run": "camels_01664000/vic_lite/degree_day",
+   "ok": true,
+   "closure_rel": 3.7377599113550034e-17,
+   "max_daily_rel": 2.3880523390678632e-15,
+   "ice_days": 1,
+   "tw_min": 0.1336274123342573,
+   "tw_max": 30.534695232208218
+  },
+  {
+   "run": "camels_01664000/vic_lite/energy_balance",
+   "ok": true,
+   "closure_rel": 2.809948761367504e-17,
+   "max_daily_rel": 2.1049864735989737e-15,
+   "ice_days": 1,
+   "tw_min": 0.008170901027482446,
+   "tw_max": 30.545619899408226
+  },
+  {
+   "run": "camels_01664000/obsQ",
+   "ok": true,
+   "closure_rel": 3.4198135520487636e-17,
+   "max_daily_rel": 5.817287877446627e-15,
+   "ice_days": 0,
+   "tw_min": 1.4823068270328876,
+   "tw_max": 31.493297811565082
+  },
+  {
+   "run": "camels_02017500/hbv/degree_day",
+   "ok": true,
+   "closure_rel": 4.7736063751375695e-18,
+   "max_daily_rel": 6.383577729885654e-16,
+   "ice_days": 0,
+   "tw_min": 1.8304226865260054,
+   "tw_max": 25.77483282055724
+  },
+  {
+   "run": "camels_02017500/hbv/energy_balance",
+   "ok": true,
+   "closure_rel": 1.604679415103785e-17,
+   "max_daily_rel": 5.931064333171522e-16,
+   "ice_days": 0,
+   "tw_min": 1.8661988733123829,
+   "tw_max": 25.73114835621601
+  },
+  {
+   "run": "camels_02017500/gr4j/degree_day",
+   "ok": true,
+   "closure_rel": 1.9668543441310088e-17,
+   "max_daily_rel": 5.38134502245994e-16,
+   "ice_days": 1,
+   "tw_min": 0.1212461736690288,
+   "tw_max": 28.189783368478317
+  },
+  {
+   "run": "camels_02017500/gr4j/energy_balance",
+   "ok": true,
+   "closure_rel": 1.1397718931553758e-17,
+   "max_daily_rel": 5.837133343969578e-16,
+   "ice_days": 2,
+   "tw_min": 0.0,
+   "tw_max": 28.1606286546367
+  },
+  {
+   "run": "camels_02017500/sacsma/degree_day",
+   "ok": true,
+   "closure_rel": 2.1676768023902703e-17,
+   "max_daily_rel": 5.951701626208552e-16,
+   "ice_days": 0,
+   "tw_min": 1.0189731561931392,
+   "tw_max": 26.45232594759065
+  },
+  {
+   "run": "camels_02017500/sacsma/energy_balance",
+   "ok": true,
+   "closure_rel": 1.977250552615129e-17,
+   "max_daily_rel": 6.124835055570363e-16,
+   "ice_days": 0,
+   "tw_min": 1.0328462058665429,
+   "tw_max": 26.503751468624454
+  },
+  {
+   "run": "camels_02017500/vic_lite/degree_day",
+   "ok": true,
+   "closure_rel": 8.283921532443014e-17,
+   "max_daily_rel": 8.179175548243201e-16,
+   "ice_days": 1,
+   "tw_min": 0.010054159523254775,
+   "tw_max": 27.497388187669667
+  },
+  {
+   "run": "camels_02017500/vic_lite/energy_balance",
+   "ok": true,
+   "closure_rel": 1.6368533451420376e-17,
+   "max_daily_rel": 6.446135792124508e-16,
+   "ice_days": 2,
+   "tw_min": 0.0,
+   "tw_max": 27.5214060517447
+  },
+  {
+   "run": "camels_02017500/obsQ",
+   "ok": true,
+   "closure_rel": 1.8304832422098415e-18,
+   "max_daily_rel": 5.893827638833104e-16,
+   "ice_days": 5,
+   "tw_min": 0.0,
+   "tw_max": 28.09435514302106
+  },
+  {
+   "run": "gen0/sacsma",
+   "ok": true,
+   "closure_rel": 6.2847722822807975e-18,
+   "max_daily_rel": 1.7517350871019774e-13,
+   "ice_days": 1048,
+   "tw_min": 0.0,
+   "tw_max": 24.351638709450285
+  },
+  {
+   "run": "gen1/gr4j",
+   "ok": true,
+   "closure_rel": 6.426150288787436e-17,
+   "max_daily_rel": 6.300186538299394e-16,
+   "ice_days": 346,
+   "tw_min": 0.0,
+   "tw_max": 30.555981673127246
+  },
+  {
+   "run": "gen2/vic_lite",
+   "ok": true,
+   "closure_rel": 4.389508535441153e-17,
+   "max_daily_rel": 3.006790121787842e-15,
+   "ice_days": 0,
+   "tw_min": 3.3577322015015834,
+   "tw_max": 43.08929867455822
+  },
+  {
+   "run": "gen3/hbv",
+   "ok": true,
+   "closure_rel": 2.0325393276333513e-17,
+   "max_daily_rel": 1.4893317692889245e-14,
+   "ice_days": 1153,
+   "tw_min": 0.0,
+   "tw_max": 23.29650292649133
+  },
+  {
+   "run": "gen4/vic_lite",
+   "ok": true,
+   "closure_rel": 9.929461102549232e-17,
+   "max_daily_rel": 1.895153314319025e-15,
+   "ice_days": 0,
+   "tw_min": 11.07417262698933,
+   "tw_max": 38.856226147451316
+  },
+  {
+   "run": "gen5/gr4j",
+   "ok": true,
+   "closure_rel": 1.1787495526892884e-17,
+   "max_daily_rel": 2.1635104197999e-15,
+   "ice_days": 1,
+   "tw_min": 0.05579177964660146,
+   "tw_max": 28.491526002480622
+  },
+  {
+   "run": "gen6/sacsma",
+   "ok": true,
+   "closure_rel": 3.653447375338604e-17,
+   "max_daily_rel": 6.176380654734658e-16,
+   "ice_days": 817,
+   "tw_min": 0.0,
+   "tw_max": 15.034036628390263
+  },
+  {
+   "run": "gen7/vic_lite",
+   "ok": true,
+   "closure_rel": 8.211585713486825e-18,
+   "max_daily_rel": 3.3272195663633995e-15,
+   "ice_days": 0,
+   "tw_min": 0.12652692631454862,
+   "tw_max": 32.427423838926764
+  },
+  {
+   "run": "gen8/sacsma",
+   "ok": true,
+   "closure_rel": 2.2607360540001124e-18,
+   "max_daily_rel": 8.470841227762364e-16,
+   "ice_days": 367,
+   "tw_min": 0.0,
+   "tw_max": 33.34198303073897
+  },
+  {
+   "run": "gen9/hbv",
+   "ok": true,
+   "closure_rel": 3.4788385427784923e-17,
+   "max_daily_rel": 1.4138360256397711e-14,
+   "ice_days": 1037,
+   "tw_min": 0.0,
+   "tw_max": 29.1445509955881
+  },
+  {
+   "run": "gen10/vic_lite",
+   "ok": true,
+   "closure_rel": 2.3788637353350024e-17,
+   "max_daily_rel": 4.623524106408116e-16,
+   "ice_days": 0,
+   "tw_min": 0.6083704478736934,
+   "tw_max": 28.53882736604452
+  },
+  {
+   "run": "gen11/gr4j",
+   "ok": true,
+   "closure_rel": 4.5362234518794e-18,
+   "max_daily_rel": 7.940362911607675e-16,
+   "ice_days": 95,
+   "tw_min": 0.0,
+   "tw_max": 29.231503710275707
+  },
+  {
+   "run": "gen12/gr4j",
+   "ok": true,
+   "closure_rel": 2.1499579227954167e-17,
+   "max_daily_rel": 8.470284687254624e-15,
+   "ice_days": 1135,
+   "tw_min": 0.0,
+   "tw_max": 16.132249800399098
+  },
+  {
+   "run": "gen13/hbv",
+   "ok": true,
+   "closure_rel": 4.9971154856804295e-17,
+   "max_daily_rel": 1.7619805878181181e-16,
+   "ice_days": 0,
+   "tw_min": 0.05807171709133294,
+   "tw_max": 20.564099963485138
+  },
+  {
+   "run": "gen14/vic_lite",
+   "ok": true,
+   "closure_rel": 1.548700765751137e-17,
+   "max_daily_rel": 5.776930008398681e-15,
+   "ice_days": 476,
+   "tw_min": 0.0,
+   "tw_max": 33.64339337994641
+  },
+  {
+   "run": "gen15/hbv",
+   "ok": true,
+   "closure_rel": 5.3933336563323853e-17,
+   "max_daily_rel": 2.4390430179399396e-13,
+   "ice_days": 1104,
+   "tw_min": 0.0,
+   "tw_max": 23.04468843963805
+  },
+  {
+   "run": "gen16/gr4j",
+   "ok": true,
+   "closure_rel": 2.7242145197569843e-17,
+   "max_daily_rel": 1.831597309961472e-14,
+   "ice_days": 1061,
+   "tw_min": 0.0,
+   "tw_max": 25.39622155315335
+  },
+  {
+   "run": "gen17/hbv",
+   "ok": true,
+   "closure_rel": 3.357812211850789e-17,
+   "max_daily_rel": 5.938594483967261e-16,
+   "ice_days": 5,
+   "tw_min": 0.0,
+   "tw_max": 29.662556084967747
+  },
+  {
+   "run": "gen18/sacsma",
+   "ok": true,
+   "closure_rel": 7.156725346952893e-17,
+   "max_daily_rel": 1.463815017268845e-14,
+   "ice_days": 1274,
+   "tw_min": 0.0,
+   "tw_max": 16.571647349711384
+  },
+  {
+   "run": "gen19/sacsma",
+   "ok": true,
+   "closure_rel": 3.0488570913697333e-18,
+   "max_daily_rel": 2.6406497450947533e-16,
+   "ice_days": 218,
+   "tw_min": 0.0,
+   "tw_max": 26.579447869833754
+  },
+  {
+   "run": "gen20/hbv",
+   "ok": true,
+   "closure_rel": 1.7900607810655502e-17,
+   "max_daily_rel": 4.554493527014992e-16,
+   "ice_days": 61,
+   "tw_min": 0.0,
+   "tw_max": 29.57772445306536
+  },
+  {
+   "run": "gen21/hbv",
+   "ok": true,
+   "closure_rel": 6.399850026054815e-17,
+   "max_daily_rel": 1.0983298772469673e-14,
+   "ice_days": 921,
+   "tw_min": 0.0,
+   "tw_max": 14.949954258778085
+  },
+  {
+   "run": "gen22/vic_lite",
+   "ok": true,
+   "closure_rel": 1.0084855698306501e-16,
+   "max_daily_rel": 3.985987203014306e-15,
+   "ice_days": 0,
+   "tw_min": 0.810846142256599,
+   "tw_max": 28.81391839308165
+  },
+  {
+   "run": "gen23/hbv",
+   "ok": true,
+   "closure_rel": 6.952772592774269e-17,
+   "max_daily_rel": 1.850721125907029e-16,
+   "ice_days": 0,
+   "tw_min": 1.9244208918552477,
+   "tw_max": 39.556606145974484
+  },
+  {
+   "run": "gen24/gr4j",
+   "ok": true,
+   "closure_rel": 1.675250145209577e-17,
+   "max_daily_rel": 1.4714515251276428e-14,
+   "ice_days": 1191,
+   "tw_min": 0.0,
+   "tw_max": 13.314469210069744
+  },
+  {
+   "run": "gen25/sacsma",
+   "ok": true,
+   "closure_rel": 4.6974717300896855e-18,
+   "max_daily_rel": 1.723664354678814e-15,
+   "ice_days": 3,
+   "tw_min": 0.0,
+   "tw_max": 33.840973084910765
+  },
+  {
+   "run": "gen26/gr4j",
+   "ok": true,
+   "closure_rel": 5.515622479492961e-17,
+   "max_daily_rel": 2.588073559640914e-15,
+   "ice_days": 470,
+   "tw_min": 0.0,
+   "tw_max": 19.766192027614046
+  },
+  {
+   "run": "gen27/gr4j",
+   "ok": true,
+   "closure_rel": 1.4672122596541743e-17,
+   "max_daily_rel": 1.5931508756303143e-14,
+   "ice_days": 1093,
+   "tw_min": 0.0,
+   "tw_max": 22.62310063083508
+  },
+  {
+   "run": "gen28/vic_lite",
+   "ok": true,
+   "closure_rel": 2.2345891060456356e-17,
+   "max_daily_rel": 3.854289681730547e-16,
+   "ice_days": 501,
+   "tw_min": 0.0,
+   "tw_max": 27.051296298473755
+  },
+  {
+   "run": "gen29/vic_lite",
+   "ok": true,
+   "closure_rel": 5.380252835849646e-17,
+   "max_daily_rel": 2.0666188388121276e-16,
+   "ice_days": 45,
+   "tw_min": 0.0,
+   "tw_max": 33.882544189008264
+  },
+  {
+   "run": "camelsprior0/sacsma",
+   "ok": true,
+   "closure_rel": 2.609000846199037e-17,
+   "max_daily_rel": 3.686468514319425e-15,
+   "ice_days": 101,
+   "tw_min": 0.0,
+   "tw_max": 31.129961617822925
+  },
+  {
+   "run": "camelsprior1/vic_lite",
+   "ok": true,
+   "closure_rel": 5.753473138097037e-17,
+   "max_daily_rel": 6.290716962575901e-15,
+   "ice_days": 674,
+   "tw_min": 0.0,
+   "tw_max": 27.190772085152812
+  },
+  {
+   "run": "camelsprior2/sacsma",
+   "ok": true,
+   "closure_rel": 1.0682735213506336e-17,
+   "max_daily_rel": 3.978814802092979e-16,
+   "ice_days": 0,
+   "tw_min": 1.6329708283296736,
+   "tw_max": 21.39042782329111
+  },
+  {
+   "run": "camelsprior3/gr4j",
+   "ok": true,
+   "closure_rel": 3.162258490695237e-17,
+   "max_daily_rel": 2.5623539035732066e-15,
+   "ice_days": 841,
+   "tw_min": 0.0,
+   "tw_max": 17.661569050702386
+  },
+  {
+   "run": "camelsprior4/sacsma",
+   "ok": true,
+   "closure_rel": 2.820647439868378e-17,
+   "max_daily_rel": 1.4505021806055843e-15,
+   "ice_days": 15,
+   "tw_min": 0.0,
+   "tw_max": 22.996630172521293
+  },
+  {
+   "run": "camelsprior5/hbv",
+   "ok": true,
+   "closure_rel": 3.298170934991499e-17,
+   "max_daily_rel": 2.158319036585374e-16,
+   "ice_days": 6,
+   "tw_min": 0.0,
+   "tw_max": 11.80728991761332
+  },
+  {
+   "run": "camelsprior6/hbv",
+   "ok": true,
+   "closure_rel": 3.277875539540564e-18,
+   "max_daily_rel": 5.129468958545916e-16,
+   "ice_days": 99,
+   "tw_min": 0.0,
+   "tw_max": 24.20279162656395
+  },
+  {
+   "run": "camelsprior7/gr4j",
+   "ok": true,
+   "closure_rel": 6.820716108486421e-19,
+   "max_daily_rel": 5.925012691439812e-16,
+   "ice_days": 147,
+   "tw_min": 0.0,
+   "tw_max": 36.322527061098235
+  },
+  {
+   "run": "camelsprior8/vic_lite",
+   "ok": true,
+   "closure_rel": 1.0399559751753191e-17,
+   "max_daily_rel": 3.5277051419933095e-15,
+   "ice_days": 0,
+   "tw_min": 0.3825772060216018,
+   "tw_max": 21.705660229822772
+  },
+  {
+   "run": "camelsprior9/gr4j",
+   "ok": true,
+   "closure_rel": 2.4493516156663253e-17,
+   "max_daily_rel": 1.9834727539451918e-15,
+   "ice_days": 0,
+   "tw_min": 2.321461030048748,
+   "tw_max": 29.444365078342702
+  },
+  {
+   "run": "corner_low",
+   "ok": true,
+   "closure_rel": 9.322336845394043e-17,
+   "max_daily_rel": 1.7789818284833073e-15,
+   "ice_days": 11,
+   "tw_min": 0.0,
+   "tw_max": 26.13052541754017
+  },
+  {
+   "run": "corner_high",
+   "ok": true,
+   "closure_rel": 4.928203977796413e-18,
+   "max_daily_rel": 4.707715160108635e-15,
+   "ice_days": 489,
+   "tw_min": 0.0,
+   "tw_max": 20.386015000232792
+  }
+ ],
+ "pass": true
+}

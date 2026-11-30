@@ -1,0 +1,10 @@
+{
+ "member": {
+  "id": "k0",
+  "k": 0,
+  "subset": "none",
+  "rep": 0
+ },
+ "params": {},
+ "note": "k = 0: no real labels, nothing to calibrate; StreamHeat default thermal parameters (= P0 physics)"
+}

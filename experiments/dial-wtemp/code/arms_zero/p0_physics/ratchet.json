@@ -1,0 +1,51 @@
+{
+ "arm_id": "p0_physics",
+ "label": "StreamHeat physics only (default parameters, uncalibrated)",
+ "approach": "P0",
+ "family": "physics",
+ "family_label": "StreamHeat heat budget (no learner)",
+ "group": "zero",
+ "protocols": [
+  "ungauged"
+ ],
+ "numpy_only": false,
+ "numpy_only_reason": "StreamHeat (numpy + numba kernels, WaterSim hydrology); no torch",
+ "compute": {
+  "train_cpu_hours": 0.0,
+  "notes": "no training; band offsets from 600 sims (18 s CPU)"
+ },
+ "feature_engineering": "none: StreamHeat on the batch (spec from attrs/lat/lon/forcing climate, observed discharge)",
+ "real_labels": {
+  "dev_use": [
+   "gate",
+   "widen"
+  ],
+  "notes": "no real-train labels; dev only for the gate and the widen-only band factor"
+ },
+ "members": [
+  {
+   "id": "k0",
+   "k": 0,
+   "subset": "none",
+   "rep": 0
+  }
+ ],
+ "headline": "k0",
+ "extra_files": [
+  "../../arms_common/physics_shared.py",
+  "../../streamheat/streamheat",
+  "../../streamheat/vendor",
+  "../../streamheat/vendor/watersim/__pycache__/watersim_src.sha1"
+ ],
+ "margin": 0.01,
+ "rule": "no rungs: P0 is uncalibrated by definition (ARMS_GUIDE section 6)",
+ "rungs": [
+  {
+   "id": "r0",
+   "change": "base",
+   "decision": "released",
+   "why": "P0 has no rungs"
+  }
+ ],
+ "released": "r0"
+}

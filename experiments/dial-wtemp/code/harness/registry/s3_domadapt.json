@@ -1,0 +1,76 @@
+{
+ "arm_id": "s3_domadapt",
+ "arm_dir": "/home/claude/wtemp/arms_zero/s3_domadapt",
+ "hash": "b1bcbb9da82355804568a978b3e2b22bba0fe8dd1bbe8155d27d375c745ea979",
+ "files": {
+  "../../arms_common/learner.py": "305884b9d22de2c75358f1faf74c8f0448db7fe2d6b49e9e3f38b6c7a52762a6",
+  "card.md": "26928205f757943a4d04ece7ee868fe53a9bdc0746dd365d19667e0fd9b097cc",
+  "predict.py": "74a2dedaafecc13edae1f503956d0f5d017177fc32a3d02c9e23fc1a71372479",
+  "ratchet.json": "d5d3ae5c717227357544a8b5564417184ce05fe5038dee17d609cd85d6969f46",
+  "weights/k0.npz": "6667d6aed52fc65af3ba3c63f3cdbba754ae9508db607e56924bcda22d815a49"
+ },
+ "protocols": [
+  "ungauged"
+ ],
+ "members": [
+  {
+   "id": "k0",
+   "k": 0,
+   "subset": "none",
+   "rep": 0
+  }
+ ],
+ "headline": "k0",
+ "labels": {
+  "k0": {
+   "k": 0,
+   "n_labels": 0
+  }
+ },
+ "meta": {
+  "label": "Shared LSTM on StreamHeat sims + unlabelled real inputs, CORAL hidden-state alignment (domain adaptation)",
+  "approach": "S3",
+  "family": "lstm",
+  "family_label": "LSTM (shared learner)",
+  "group": "zero",
+  "reference": null,
+  "numpy_only": true,
+  "numpy_only_reason": "",
+  "compute": {
+   "train_cpu_hours": 0.465,
+   "notes": "training CPU of the 3 rungs (r0 0.158, r1 0.154, r2 0.153; one thread, 4,000 steps x 32 windows each, incl. building the unlabelled pool, ~466 basin reads, each run). Evaluation ~1.5 CPU-min per rung."
+  },
+  "released": "r2",
+  "feature_engineering": "shared learner inputs only (16 dynamic channels + 18 static); no extras. Unlabelled real inputs enter training only through the CORAL loss.",
+  "real_labels": {
+   "dev_use": [
+    "gate"
+   ],
+   "notes": "zero real temperatures anywhere in training. Unlabelled real INPUTS (forcing + discharge + attributes) of the 466 splits.json free_forcing basins, dates <= 2015-09-30 (harness rule 4). Dev: rung gate only."
+  }
+ },
+ "smoke": {
+  "load_cpu_s": 0.0,
+  "ungauged": {
+   "dev_rmse_headline": [
+    1.283,
+    2.062,
+    1.291
+   ]
+  },
+  "determinism_maxdiff": 0.0,
+  "predict_cpu_ms_per_target_day": {
+   "ungauged": 0.0184
+  },
+  "files_used": [
+   "arms_common/learner.py",
+   "arms_zero/s3_domadapt/predict.py",
+   "arms_zero/s3_domadapt/ratchet.json",
+   "arms_zero/s3_domadapt/weights/k0.npz"
+  ],
+  "exam_cpu_estimate_min": 0.2
+ },
+ "harness_hash": "2d168d914bc23496e91b40a592f5728623976692aac342d35344c3f7257110cc",
+ "registered_at": "2026-11-28T07:04:06",
+ "history": []
+}

@@ -1,0 +1,904 @@
+<title>Water Temperature Dial</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a field gauge log. One reading column; the dial is a wide instrument panel near the top; charts sit on
+   white "chart paper" panels, tables scroll inside their own frames. Cool water (physics, sims) to warm (real labels). */
+:root {
+  --bg: #eef2f3; --panel: #ffffff; --panel-2: #f6f8f9; --ink: #10222c; --ink-2: #3b4f5a; --ink-3: #66787f;
+  --rule: #d3dde1; --grid: #e4ebee; --axis: #b9c6cc;
+  --sim: #1f6f9a; --real: #c4541a; --sim-wash: #e1eef5; --real-wash: #f8e7dc;
+  --win: #18794e; --loss: #b4302f; --tie: #66787f; --win-wash: #def1e6; --loss-wash: #f7e0df;
+  --c-r4: #257de0; --c-r5: #e8622a; --c-r2: #00a383; --c-r3: #c98a00; --c-r1: #d1477a; --c-s1: #6a4ce2;
+  --c-s2: #8a7bd6; --c-s3: #46379e; --c-p0: #7d6548; --c-ref: #8a979d; --c-a1: #0f4a96; --c-g1: #0a8a3a; --c-obs: #10222c;
+  --t-cold: #2a6fb3; --t-mid: #eef0f0; --t-hot: #c63b2f;
+  --f-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif;
+  --f-body: "Public Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+  --f-data: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --radius: 6px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0d161b; --panel: #141f26; --panel-2: #18252d; --ink: #e3ecef; --ink-2: #b2c2c9; --ink-3: #8597a0;
+  --rule: #2a3a43; --grid: #22313a; --axis: #3c4f59;
+  --sim: #5fb0dc; --real: #f08a4e; --sim-wash: #16303f; --real-wash: #3a2418;
+  --win: #4cc98a; --loss: #f07c79; --tie: #8597a0; --win-wash: #143326; --loss-wash: #3b1d1d;
+  --c-r4: #3d8fe8; --c-r5: #ee7440; --c-r2: #14b893; --c-r3: #d28e05; --c-r1: #e2649a; --c-s1: #9887ef;
+  --c-s2: #b7acf3; --c-s3: #7b6ce0; --c-p0: #b8996f; --c-ref: #8f9ea5; --c-a1: #6ea6f0; --c-g1: #3fbf6b; --c-obs: #f1f6f8;
+  --t-cold: #3d86cf; --t-mid: #26333a; --t-hot: #e0574a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0d161b; --panel: #141f26; --panel-2: #18252d; --ink: #e3ecef; --ink-2: #b2c2c9; --ink-3: #8597a0;
+  --rule: #2a3a43; --grid: #22313a; --axis: #3c4f59;
+  --sim: #5fb0dc; --real: #f08a4e; --sim-wash: #16303f; --real-wash: #3a2418;
+  --win: #4cc98a; --loss: #f07c79; --tie: #8597a0; --win-wash: #143326; --loss-wash: #3b1d1d;
+  --c-r4: #3d8fe8; --c-r5: #ee7440; --c-r2: #14b893; --c-r3: #d28e05; --c-r1: #e2649a; --c-s1: #9887ef;
+  --c-s2: #b7acf3; --c-s3: #7b6ce0; --c-p0: #b8996f; --c-ref: #8f9ea5; --c-a1: #6ea6f0; --c-g1: #3fbf6b; --c-obs: #f1f6f8;
+  --t-cold: #3d86cf; --t-mid: #26333a; --t-hot: #e0574a; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font: 400 16px/1.55 var(--f-body); }
+.wrap { max-width: 1140px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; letter-spacing: -0.01em }
+h1 { font-size: clamp(2.4rem, 7vw, 4.6rem); font-weight: 800; line-height: 0.95 }
+h2 { font-size: clamp(1.55rem, 3.3vw, 2.15rem); font-weight: 700; line-height: 1.1 }
+h3 { font-size: 1.12rem; font-weight: 700; line-height: 1.25 }
+p { margin: 0 }
+a { color: var(--sim) }
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, label:focus-within { outline: 2px solid var(--sim); outline-offset: 2px }
+.kicker { font: 500 0.72rem/1.3 var(--f-data); text-transform: uppercase; letter-spacing: 0.09em; color: var(--ink-3) }
+.num { font-family: var(--f-data); font-variant-numeric: tabular-nums }
+.lede { max-width: 68ch; color: var(--ink-2); font-size: 1.05rem }
+.prose { max-width: 70ch; display: grid; gap: 10px; color: var(--ink-2) }
+.prose b { color: var(--ink) }
+section.sec { padding-block: 52px 6px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px }
+section.sec > * { min-width: 0 }
+.sec-head { display: grid; gap: 8px }
+.panel { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); padding: clamp(12px, 2.2vw, 22px); min-width: 0 }
+.small { font-size: 0.9rem; color: var(--ink-2) }
+.note { font-size: 0.84rem; color: var(--ink-3); max-width: 80ch }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px }
+.grid2 > * { min-width: 0 }
+.tframe { overflow-x: auto; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--panel) }
+table { border-collapse: collapse; width: 100%; font-size: 0.88rem }
+th, td { padding: 7px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--grid) }
+th { font: 500 0.7rem/1.2 var(--f-data); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); background: var(--panel-2); position: sticky; top: 0 }
+td.l, th.l { text-align: left }
+td { font-family: var(--f-data); font-variant-numeric: tabular-nums }
+td.name { font-family: var(--f-body); font-weight: 600; white-space: normal; min-width: 11em }
+td.name small { display: block; font-weight: 400; color: var(--ink-3); font-size: 0.76rem }
+tr.ref td { color: var(--ink-3) }
+tr.ref td.name { font-weight: 400 }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 7px; vertical-align: 0 }
+.pill { display: inline-block; font: 500 0.7rem/1 var(--f-data); padding: 4px 7px; border-radius: 99px; text-transform: uppercase; letter-spacing: 0.04em; border: 1px solid currentColor }
+.pill.win { color: var(--win); background: var(--win-wash); border-color: transparent }
+.pill.loss { color: var(--loss); background: var(--loss-wash); border-color: transparent }
+.pill.tie { color: var(--tie) }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--rule); border-radius: var(--radius); overflow: hidden; background: var(--panel) }
+.seg button { font: 500 0.8rem/1 var(--f-data); color: var(--ink-2); background: transparent; border: 0; border-right: 1px solid var(--rule); padding: 8px 11px; cursor: pointer }
+.seg button:last-child { border-right: 0 }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--panel) }
+select { font: 500 0.88rem var(--f-body); color: var(--ink); background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); padding: 7px 9px; max-width: 100% }
+.chart { position: relative; width: 100%; min-width: 0 }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible }
+.chart text { font-family: var(--f-data); font-size: 11px; fill: var(--ink-3) }
+.chart .lab { font-family: var(--f-body); font-size: 12px; font-weight: 600; fill: var(--ink-2) }
+.tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); box-shadow: 0 4px 14px rgba(0,0,0,0.12); padding: 8px 10px; font: 400 0.8rem/1.4 var(--f-body); color: var(--ink); min-width: 140px; max-width: 260px; z-index: 5 }
+.tip b { font-weight: 700 }
+.tip .num { font-size: 0.78rem }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.84rem; color: var(--ink-2) }
+.legend span { display: inline-flex; align-items: center }
+
+/* hero */
+.hero { padding-block: 40px 8px; display: grid; gap: 18px }
+.hero .headline { font-family: var(--f-display); font-weight: 500; font-size: clamp(1.2rem, 2.4vw, 1.6rem); line-height: 1.3; max-width: 46ch; text-wrap: pretty }
+.hero .headline em { font-style: normal; color: var(--real) }
+.hero .headline strong { font-weight: 700; color: var(--sim) }
+.stripe { width: 100%; height: 46px; display: block; border-radius: 4px }
+.stripe-cap { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px }
+.tile { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); padding: 14px 16px; display: grid; gap: 4px; align-content: start }
+.tile .v { font-family: var(--f-display); font-weight: 700; font-size: 2rem; line-height: 1 }
+.tile .v small { font-size: 1rem; font-weight: 500; color: var(--ink-3) }
+.tile p { font-size: 0.88rem; color: var(--ink-2) }
+
+/* dial */
+.dial { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); padding: clamp(14px, 2.4vw, 26px); display: grid; gap: 16px }
+.track { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px }
+.stopb { font: inherit; color: var(--ink); cursor: pointer; text-align: center; background: var(--panel-2); border: 1px solid var(--rule); border-radius: var(--radius); padding: 8px 2px 7px; min-width: 0 }
+.stopb b { display: block; font-family: var(--f-display); font-weight: 700; font-size: 1.6rem; line-height: 1 }
+.stopb small { display: block; font: 500 0.6rem/1.3 var(--f-data); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.stopb .arms { font: 500 0.66rem/1.2 var(--f-data); color: var(--ink-2); margin-top: 3px; display: block }
+.stopb.in { border-color: var(--real); background: var(--real-wash) }
+.stopb.sim.in { border-color: var(--sim); background: var(--sim-wash) }
+.stopb[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 1px }
+input[type="range"] { width: 100%; accent-color: var(--real) }
+.ends { display: flex; justify-content: space-between; gap: 10px; font: 500 0.66rem/1.3 var(--f-data); color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.05em }
+.offdial { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
+.offdial button { font: 500 0.76rem/1 var(--f-data); background: var(--panel-2); color: var(--ink-2); border: 1px dashed var(--axis); border-radius: 99px; padding: 6px 10px; cursor: pointer }
+.offdial button[aria-pressed="true"] { border-style: solid; border-color: var(--ink); color: var(--ink) }
+.dbody { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 22px; align-items: start }
+@media (max-width: 860px) { .dbody { grid-template-columns: minmax(0, 1fr) } }
+.dtext { display: grid; gap: 10px; min-width: 0 }
+.dtext h3 { font-size: clamp(1.4rem, 2.6vw, 1.9rem) }
+.claim { font-family: var(--f-display); font-size: clamp(1.1rem, 2vw, 1.35rem); line-height: 1.3; font-weight: 500; border-left: 3px solid var(--real); padding-left: 12px }
+.claim.sim { border-left-color: var(--sim) }
+.acards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px }
+.acard { border: 1px solid var(--rule); border-radius: var(--radius); padding: 12px; display: grid; gap: 8px; background: var(--panel-2); min-width: 0 }
+.acard h4 { margin: 0; font: 700 0.98rem/1.25 var(--f-body); display: flex; gap: 8px; align-items: baseline }
+.acard h4 .tag { font: 500 0.7rem var(--f-data); color: var(--ink-3) }
+.kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 10px }
+.kv div { display: grid; gap: 1px }
+.kv dt { font: 500 0.62rem/1.2 var(--f-data); text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-3) }
+.kv dd { margin: 0; font: 500 0.98rem/1.2 var(--f-data); font-variant-numeric: tabular-nums }
+.acard p { font-size: 0.84rem; color: var(--ink-2) }
+
+/* scorecard */
+.score { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px }
+@media (min-width: 900px) { .score { grid-template-columns: repeat(6, minmax(0, 1fr)) } .score > .hcard { grid-column: span 2 } .score > .hcard:nth-child(n+4) { grid-column: span 3 } }
+.hcard { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); padding: 14px 16px; display: grid; gap: 8px; align-content: start }
+.hcard .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px }
+.hcard .id { font-family: var(--f-display); font-weight: 800; font-size: 1.5rem }
+.verdict { font: 600 0.72rem/1 var(--f-data); text-transform: uppercase; letter-spacing: 0.05em; padding: 5px 8px; border-radius: 4px }
+.verdict.yes { background: var(--win-wash); color: var(--win) }
+.verdict.part { background: var(--sim-wash); color: var(--sim) }
+.verdict.no { background: var(--loss-wash); color: var(--loss) }
+.hcard .q { font-size: 0.86rem; color: var(--ink-3); font-style: italic }
+.hcard .a { font-size: 0.92rem; color: var(--ink-2) }
+.hcard ul { margin: 0; padding-left: 18px; font-size: 0.84rem; color: var(--ink-2) }
+.hcard li { font-family: var(--f-data); font-size: 0.78rem }
+
+/* explorer */
+.xp { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 16px; align-items: start }
+@media (max-width: 860px) { .xp { grid-template-columns: minmax(0, 1fr) } }
+.chips { display: flex; flex-wrap: wrap; gap: 6px }
+.chip { display: inline-flex; align-items: center; gap: 6px; font: 500 0.78rem/1 var(--f-data); border: 1px solid var(--rule); border-radius: 99px; padding: 6px 9px; cursor: pointer; background: var(--panel); color: var(--ink-2); user-select: none }
+.chip input { position: absolute; opacity: 0; width: 1px; height: 1px }
+.chip .sw { margin: 0; width: 12px; height: 3px; border-radius: 2px }
+.chip.on { border-color: var(--ink-2); color: var(--ink) }
+.chip:not(.on) .sw { opacity: 0.25 }
+.side { display: grid; gap: 10px; font-size: 0.88rem }
+.side h3 { font-size: 1rem }
+.side table { font-size: 0.8rem }
+.side td, .side th { padding: 4px 6px }
+
+.limits { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px }
+.limits div { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); padding: 12px 14px; display: grid; gap: 4px; font-size: 0.9rem; color: var(--ink-2) }
+.limits b { color: var(--ink); font-size: 0.95rem }
+footer { padding-block: 40px 60px; color: var(--ink-3); font-size: 0.84rem; display: grid; gap: 8px }
+.prov { background: var(--loss-wash); color: var(--loss); padding: 8px 12px; border-radius: var(--radius); font-weight: 600 }
+@media (prefers-reduced-motion: no-preference) { .stopb, .seg button, .chip { transition: background 0.15s, border-color 0.15s } }
+</style>
+
+<div class="wrap">
+  <header class="hero" id="top">
+    <p class="kicker">ML Ratchet · method experiment · the real-data dial, measured · exam run once, 28 Nov 2026</p>
+    <h1>Water Temperature Dial</h1>
+    <p class="headline" id="headline">Hold one learner fixed and turn the dial from physics to real data. On stream gauges it had never seen, <em>526 station-years of real labels</em> beat the <strong>simulation-trained</strong> network by about 0.4 °C. <strong>The simulator alone was worth about 100 station-years</strong>, no real-label approach beat it in regions no arm had seen, and physics did not win the extremes.</p>
+    <div id="prov"></div>
+    <div>
+      <canvas class="stripe" id="stripe" width="1200" height="46" aria-label="Daily water temperature stripe"></canvas>
+      <div class="stripe-cap note"><span id="stripe-cap">Daily mean water temperature, one exam gauge, WY2016–2023 (USGS NWIS). Blue cold, red warm; gaps are missing days.</span><span class="num">0 °C → 20 °C+</span></div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+  </header>
+
+  <section class="sec" id="dial">
+    <div class="sec-head">
+      <p class="kicker">The real-data dial · seven stops · every stop measured on the same exam</p>
+      <h2>Turn the dial</h2>
+      <p class="lede">ML Ratchet's <a href="https://dogum.github.io/ML-Ratchet/mental-models/#real-data" target="_blank" rel="noopener">Mental models page</a> describes how far real data reaches toward a network's weights as a dial with seven stops, and lists stops 3–6 as possible directions. Here each stop is an arm: the same one-layer LSTM (64 units, 4,000 steps), the same inputs, the same exam. Only where physics and real labels enter changes. Move the slider; the curve on the right highlights the arms at that stop.</p>
+    </div>
+    <div class="dial" id="dialbox">
+      <div class="track" id="track" role="group" aria-label="Dial stops"></div>
+      <div>
+        <label class="kicker" for="dial-range">How far real data reaches toward the network's weights</label>
+        <input type="range" id="dial-range" min="0" max="6" step="1" value="1">
+        <div class="ends"><span>stops 0–2: the repository today (0 real labels)</span><span>stops 4–6: trained on real labels</span></div>
+      </div>
+      <div class="offdial"><span class="kicker">Off the dial:</span><span id="offdial"></span></div>
+      <div class="dbody">
+        <div class="dtext" id="dtext"></div>
+        <div>
+          <div class="row" style="justify-content: space-between"><p class="kicker" id="dcurve-k">Learning curve · main exam</p>
+            <div class="seg" id="dper" role="group" aria-label="Exam set"></div></div>
+          <div class="chart" id="dcurve"></div>
+          <p class="note">Median RMSE over basins (°C) against real-train station-years k. Lines: mean over repeats; shaded band and whiskers: best to worst repeat (5 repeats at k = 10, 4 at 30, 3 at 100, 2 at 300, 1 at 526). Dashed lines are zero-label rows (S1 sims only, P0 physics only).</p>
+        </div>
+      </div>
+      <div class="acards" id="acards"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="curves">
+    <div class="sec-head">
+      <p class="kicker">Headline chart · skill against real labels · every approach</p>
+      <h2>Learning curves</h2>
+      <p class="lede">Each real-label arm was trained from scratch on 15 frozen, nested subsets of the 526 real-train station-years (k = 10 ×5 repeats, 30 ×4, 100 ×3, 300 ×2, all ×1), plus its own k = 0 member. Zero-label arms are single points. Lower is better.</p>
+    </div>
+    <div class="panel">
+      <div class="row" style="justify-content: space-between; margin-bottom: 8px">
+        <div class="seg" id="cper" role="group" aria-label="Exam set"></div>
+        <div class="seg" id="cmet" role="group" aria-label="Metric"></div>
+      </div>
+      <div class="chart" id="cchart"></div>
+      <div class="legend" id="clegend" style="margin-top: 8px"></div>
+      <p class="note" style="margin-top: 8px">x positions are the k grid, evenly spaced. R5's k = 0 member is the untrained network (no labels, no sims) and sits far above the frame; its value is printed at the top. R1 and R2 share their k = 0 member (identical weights: with no labels R1's calibration is the default physics).</p>
+    </div>
+    <div class="prose" id="curves-text"></div>
+  </section>
+
+  <section class="sec" id="scorecard">
+    <div class="sec-head">
+      <p class="kicker">Pre-registered before any exam number existed · PREREG.md frozen 28 Nov 2026 12:49, sha256 99d5f31f448f…</p>
+      <h2>Hypothesis scorecard</h2>
+      <p class="lede">Each test as written. Paired bootstrap over basins of the difference in median RMSE (10,000 resamples, seed 20261127); a win or loss only when the 95 % interval excludes 0.</p>
+    </div>
+    <div class="score" id="hcards"></div>
+  </section>
+
+  <section class="sec" id="boards">
+    <div class="sec-head">
+      <p class="kicker">Boards · headline member of each arm (k = 526 for real-label arms)</p>
+      <h2>Every board</h2>
+      <p class="lede"><b>Main</b>: 44 held-out gauges × WY2016–2023. <b>Temporal</b>: the 36 real-train gauges in the unseen exam years. <b>Region</b>: 25 gauges in HUC2 03 (South Atlantic-Gulf) and 10 (Missouri), all years; no arm saw any data from either region. <b>Gauged</b>: observed water temperature up to day t − lead is an input.</p>
+    </div>
+    <div class="row"><div class="seg" id="bsel" role="group" aria-label="Board"></div></div>
+    <div class="tframe"><table id="btable"></table></div>
+    <p class="note" id="bnote"></p>
+  </section>
+
+  <section class="sec" id="extremes">
+    <div class="sec-head">
+      <p class="kicker">Extremes exam · frozen before the exam</p>
+      <h2>Hot days, heat waves and the 2021 heat dome</h2>
+      <p class="lede"><b>Hot</b>: each basin's top 5 % observed days (chosen on the observation, so every model reads low there). <b>Heat wave</b>: days when the 3-day mean air maximum reaches the basin's 1981–2010 99th percentile, plus 3 days (chosen on forcing only). <b>Heat dome</b>: 25 June – 10 July 2021 at Pacific Northwest gauges.</p>
+    </div>
+    <div class="panel">
+      <div class="row" style="margin-bottom: 10px"><div class="seg" id="xper" role="group" aria-label="Exam set"></div></div>
+      <div class="grid2" id="xgrid"></div>
+      <p class="note" style="margin-top: 10px">Median over basins of each basin's RMSE on its extreme days (°C); the number after the value is the median bias (prediction − observation).</p>
+    </div>
+    <div class="prose" id="ext-text"></div>
+  </section>
+
+  <section class="sec" id="region">
+    <div class="sec-head">
+      <p class="kicker">Region-shift exam · HUC2 03 and 10 held out of everything</p>
+      <h2>What happens in a region nobody trained on</h2>
+    </div>
+    <div class="panel"><div class="chart" id="rchart"></div>
+      <div class="legend" style="margin-top: 6px"><span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="var(--ink-2)" stroke-width="2"></circle></svg>&nbsp;temporal (seen gauges, unseen years)</span><span><svg width="14" height="14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" fill="var(--ink-3)"></rect></svg>&nbsp;main (unseen gauges)</span><span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="var(--real)"></circle></svg>&nbsp;region (unseen regions)</span></div>
+    </div>
+    <div class="prose" id="region-text"></div>
+  </section>
+
+  <section class="sec" id="explorer">
+    <div class="sec-head">
+      <p class="kicker">Station explorer · seeded pick of exam gauges · the exam's saved daily series</p>
+      <h2>Read the river</h2>
+      <p class="lede">Five main-exam gauges drawn with the experiment's seed (20261127); the Pacific Northwest one has labelled heat-dome days. Toggle approaches over the observed daily mean. Every line is the arm's headline member on the ungauged protocol, except A1 and G1, which forecast 3 days ahead from the observed record.</p>
+    </div>
+    <div class="panel">
+      <div class="row" style="justify-content: space-between; margin-bottom: 10px">
+        <select id="xg" aria-label="Gauge"></select>
+        <div class="seg" id="xwy" role="group" aria-label="Water year"></div>
+      </div>
+      <div class="chips" id="xchips" style="margin-bottom: 8px"></div>
+      <div class="row" style="margin-bottom: 6px"><label class="kicker" for="xband">90 % band of</label><select id="xband"></select></div>
+      <div class="xp">
+        <div class="chart" id="xchart"></div>
+        <aside class="side" id="xside"></aside>
+      </div>
+      <p class="note" style="margin-top: 8px">Water year y runs 1 October (y − 1) to 30 September y. The dashed line at 20 °C marks a commonly used stress level for trout and salmon. The shaded span in WY2021 is the heat dome (25 June – 10 July 2021).</p>
+    </div>
+  </section>
+
+  <section class="sec" id="fails">
+    <div class="sec-head">
+      <p class="kicker">PREREG section 7 · fixed rule: the 5 basins with the largest RMSE for each arm</p>
+      <h2>Where each approach fails</h2>
+    </div>
+    <div class="grid2">
+      <div class="panel"><h3>Gauges that are worst for many arms</h3><p class="note" style="margin: 4px 0 8px">Count = arms (of 12 ungauged rows) with the gauge in their worst five.</p><div class="tframe" id="fshared"></div></div>
+      <div class="panel"><h3>Median RMSE by basin class, main exam</h3><p class="note" style="margin: 4px 0 8px">Classes from the batch (a gauge can be in several); n = basins.</p><div class="tframe" id="fclass"></div></div>
+    </div>
+    <div class="tframe" id="fworst"></div>
+    <div class="prose" id="fail-text"></div>
+  </section>
+
+  <section class="sec" id="compute">
+    <div class="sec-head">
+      <p class="kicker">Compute · single-thread CPU-hours</p>
+      <h2>Compute against skill</h2>
+    </div>
+    <div class="grid2">
+      <div class="panel"><div class="chart" id="pchart"></div></div>
+      <div class="tframe" id="ptable"></div>
+    </div>
+    <div class="prose" id="compute-text"></div>
+  </section>
+
+  <section class="sec" id="earlier">
+    <div class="sec-head">
+      <p class="kicker">Against the collection's earlier experiments</p>
+      <h2>What this adds to the bake-offs and Prior Wars</h2>
+    </div>
+    <div class="prose" id="earlier-text"></div>
+  </section>
+
+  <section class="sec" id="limits">
+    <div class="sec-head">
+      <p class="kicker">Read the numbers with these in mind</p>
+      <h2>Limits</h2>
+    </div>
+    <div class="limits" id="limits-list"></div>
+  </section>
+
+  <footer>
+    <p id="foot-run"></p>
+    <p>Links: <a href="https://dogum.github.io/ML-Ratchet/mental-models/#real-data" target="_blank" rel="noopener">Mental models · the real-data dial</a> · <a href="https://dogum.github.io/ML-Ratchet/model-families/" target="_blank" rel="noopener">Model families</a> · <a href="https://dogum.github.io/ML-Ratchet/experiments/prior-wars/" target="_blank" rel="noopener">Prior Wars</a></p>
+    <p>Data: USGS NWIS daily water temperature (00010) and discharge, public domain; CAMELS (Newman et al. 2015; Addor et al. 2017) and Caravan v1.6 ERA5-Land forcing (Kratzert et al. 2023), CC BY 4.0. Methods credited: Mohseni et al. 1998 (logistic), Toffolon &amp; Piccolroaz 2015 (air2stream), Ansari et al. 2024/2025 (Chronos, Apache-2.0). Physics: StreamHeat (this experiment) coupled to WaterSim.</p>
+  </footer>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+(function () {
+'use strict';
+const D = DATA;
+const $ = (s, r) => (r || document).querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs || {}) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function h(tag, attrs, html) { const e = document.createElement(tag); for (const k in attrs || {}) e.setAttribute(k, attrs[k]); if (html != null) e.innerHTML = html; return e; }
+const f2 = (x) => (x == null || !isFinite(x)) ? '–' : x.toFixed(2);
+const f1 = (x) => (x == null || !isFinite(x)) ? '–' : x.toFixed(1);
+const sgn = (x) => (x == null || !isFinite(x)) ? '–' : (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(2);
+const cv = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const KS = [0, 10, 30, 100, 300, 526];
+
+// ------------------------------------------------------------------ the approaches
+const ARMS = {
+  P0: { name: 'Physics only', what: 'StreamHeat heat budget, default parameters, no learner', stop: '–', labels: '0', col: '--c-p0', dash: '6 4' },
+  S1: { name: 'Sim-only learner', what: 'LSTM on 6,000 StreamHeat sims, thermal prior calibrated on the 10 dev basins', stop: '0–2', labels: '0', col: '--c-s1', dash: '4 3' },
+  S2: { name: 'Domain randomisation', what: 'LSTM on sims with thermal prior ranges ×2', stop: '0–2', labels: '0', col: '--c-s2', dash: '2 3' },
+  S3: { name: 'Domain adaptation', what: 'LSTM on sims + unlabelled real inputs (forcing, discharge), CORAL alignment', stop: '3', labels: '0', col: '--c-s3', dash: '8 3 2 3' },
+  R1: { name: 'Calibration + learned discrepancy', what: 'StreamHeat calibrated on the member’s labels, LSTM learns obs − calibrated physics', stop: '4', labels: 'k', col: '--c-r1' },
+  R2: { name: 'Physics + learned residual', what: 'Uncalibrated StreamHeat outputs as inputs, LSTM learns obs − physics', stop: '4–5', labels: 'k', col: '--c-r2' },
+  R3: { name: 'Physics-penalised learner', what: 'LSTM on real labels + energy-balance penalty in the loss (PINN-style)', stop: '4–5', labels: 'k', col: '--c-r3' },
+  R4: { name: 'Sim pretrain + real fine-tune', what: 'S1 recipe pretrained on sims, fine-tuned on real labels (25 % sims mixed in)', stop: '5', labels: 'k', col: '--c-r4' },
+  R5: { name: 'Black box', what: 'LSTM on real labels only (+ trailing 7/30-day air temperature)', stop: '6', labels: 'k', col: '--c-r5' },
+  G1: { name: 'Foundation model, zero-shot', what: 'Chronos-2 Small on the observed record + air temperature, gauged only', stop: '–', labels: '0', col: '--c-g1' },
+  A1: { name: 'Data assimilation', what: 'Ensemble Kalman filter on StreamHeat with observations up to t − lead, gauged only', stop: '–', labels: '0', col: '--c-a1' },
+  Logistic: { name: 'Air-to-water logistic', what: 'Mohseni et al. 1998, pooled over real-train', stop: 'ref', labels: 'k', col: '--c-ref', dash: '1 3' },
+  Clim: { name: 'Day-of-year climatology', what: 'pooled real-train', stop: 'ref', labels: 'k', col: '--c-ref' },
+  'air2stream (pooled)': { name: 'air2stream, pooled', what: 'Toffolon & Piccolroaz 2015, fitted on all real-train', stop: 'ref', labels: '526', col: '--c-ref', dash: '5 2' },
+  Persistence: { name: 'Persistence', what: 'last observation at t − lead', stop: 'ref', labels: '–', col: '--c-ref' },
+  'own air2stream': { name: 'own air2stream', what: 'fitted on the gauge’s own train years', stop: 'ref', labels: 'own', col: '--c-ref' },
+  'own logistic': { name: 'own logistic', what: 'fitted on the gauge’s own train years', stop: 'ref', labels: 'own', col: '--c-ref' },
+  'own DOY mean': { name: 'own day-of-year mean', what: 'the gauge’s own train years', stop: 'ref', labels: 'own', col: '--c-ref' },
+};
+const LEARN = ['R1', 'R2', 'R3', 'R4', 'R5'];
+const ZERO = ['S1', 'S2', 'S3', 'P0'];
+const ORDER = ['P0', 'S1', 'S2', 'S3', 'R1', 'R2', 'R3', 'R4', 'R5', 'G1', 'A1'];
+const col = (a) => cv((ARMS[a] || {}).col || '--c-ref');
+
+// ------------------------------------------------------------------ helpers on DATA
+const B = D.boards, CU = D.curves;
+const brm = (board, a) => (B[board] && B[board][a]) ? B[board][a].rmse : null;
+const curve = (per, a) => (CU[per] || {})[a] || {};
+const vsv = (per, a, b) => ((D.vs[per] || {})[a] || {})[b];
+
+// ------------------------------------------------------------------ tooltip
+function tipFor(host) {
+  let t = host.querySelector('.tip');
+  if (!t) { t = h('div', { class: 'tip', hidden: '' }); host.appendChild(t); }
+  return {
+    show(html, x, y) {
+      t.innerHTML = html; t.hidden = false;
+      const w = host.clientWidth, tw = t.offsetWidth, th = t.offsetHeight;
+      let left = x + 14; if (left + tw > w) left = Math.max(0, x - tw - 14);
+      let top = y - th - 10; if (top < 0) top = y + 14;
+      t.style.left = left + 'px'; t.style.top = top + 'px';
+    },
+    hide() { t.hidden = true; },
+  };
+}
+function nudge(items, minGap, lo, hi) {   // items: [{y}] sorted, spread to minGap inside [lo, hi]
+  items.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < items.length; i++) if (items[i].y - items[i - 1].y < minGap) items[i].y = items[i - 1].y + minGap;
+  const over = items.length ? items[items.length - 1].y - hi : 0;
+  if (over > 0) { items[items.length - 1].y -= over; for (let i = items.length - 2; i >= 0; i--) if (items[i + 1].y - items[i].y < minGap) items[i].y = items[i + 1].y - minGap; }
+  for (const it of items) it.y = Math.max(lo, it.y);
+  return items;
+}
+
+// ------------------------------------------------------------------ learning-curve chart
+function curveChart(host, opt) {
+  host.innerHTML = '';
+  const W = Math.max(300, host.clientWidth || 700), narrow = W < 520;
+  const Hh = opt.height || (narrow ? 320 : 380);
+  const m = { l: 44, r: narrow ? 84 : 128, t: 26, b: 38 };
+  const per = opt.per, met = opt.metric || 'mean';
+  const svg = el('svg', { viewBox: `0 0 ${W} ${Hh}`, role: 'img', 'aria-label': `Learning curves, ${per}` }, host);
+  const vals = [];
+  for (const a of LEARN) for (const k of KS) { const p = curve(per, a)[k]; if (p && !(a === 'R5' && k === 0)) vals.push(p[met], met === 'mean' ? p.max : p[met] + (p.hot_sd || 0)); }
+  const refs = [];
+  for (const a of ['S1', 'P0']) { const p = curve(per, a)[0]; if (p) refs.push({ a, v: p[met] }); }
+  if (!opt.compact) for (const a of ['Logistic', 'air2stream (pooled)']) { const p = curve(per, a)[526]; if (p) refs.push({ a, v: p[met] }); }
+  refs.forEach((r) => vals.push(r.v));
+  let y0 = Math.floor(Math.min(...vals) * 2) / 2 - 0.25, y1 = Math.ceil(Math.max(...vals) * 2) / 2 + 0.1;
+  y0 = Math.max(0, y0);
+  const X = (i) => m.l + 18 + i * (W - m.l - m.r - 36) / (KS.length - 1);
+  const Y = (v) => m.t + (y1 - v) / (y1 - y0) * (Hh - m.t - m.b);
+  // grid + axes
+  const step = (y1 - y0) > 3 ? 1 : 0.5;
+  for (let v = Math.ceil(y0 / step) * step; v <= y1 + 1e-9; v += step) {
+    el('line', { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: cv('--grid'), 'stroke-width': 1 }, svg);
+    el('text', { x: m.l - 6, y: Y(v) + 4, 'text-anchor': 'end' }, svg, v.toFixed(1));
+  }
+  el('text', { x: m.l - 6, y: m.t - 12, 'text-anchor': 'start' }, svg, met === 'mean' ? 'median RMSE °C' : 'hot-day RMSE °C');
+  KS.forEach((k, i) => el('text', { x: X(i), y: Hh - m.b + 18, 'text-anchor': 'middle' }, svg, k === 526 ? (narrow ? 'all' : '526 (all)') : String(k)));
+  el('text', { x: (m.l + W - m.r) / 2, y: Hh - 4, 'text-anchor': 'middle' }, svg, 'real-train station-years k');
+  const tip = tipFor(host);
+  const focus = opt.focus;
+  const dim = (a) => focus && !focus.includes(a);
+  const labels = [];
+  // reference lines (zero-label rows)
+  for (const r of refs) {
+    const isZero = r.a === 'S1' || r.a === 'P0';
+    const o = dim(r.a) ? 0.35 : 1;
+    el('line', { x1: m.l, x2: W - m.r, y1: Y(r.v), y2: Y(r.v), stroke: col(r.a), 'stroke-width': isZero ? 1.6 : 1.2, 'stroke-dasharray': ARMS[r.a].dash || '4 3', opacity: o }, svg);
+    labels.push({ y: Y(r.v), t: (r.a === 'air2stream (pooled)' ? 'air2stream' : r.a) + ' ' + f2(r.v), c: isZero ? col(r.a) : cv('--ink-3'), o, ref: 1 });
+  }
+  // zero-label points S2, S3 at k = 0
+  for (const a of ['S2', 'S3']) {
+    const p = curve(per, a)[0]; if (!p) continue;
+    const o = dim(a) ? 0.3 : 1;
+    const g = el('g', { opacity: o }, svg);
+    el('path', { d: `M${X(0) - 6},${Y(p[met])} l6,-6 l6,6 l-6,6 z`, fill: col(a), stroke: cv('--panel'), 'stroke-width': 1.5 }, g);
+    el('text', { x: X(0) - 12, y: Y(p[met]) + 4, 'text-anchor': 'end', class: 'lab', style: `fill:${cv('--ink-2')}` }, g, a);
+    const hit = el('circle', { cx: X(0), cy: Y(p[met]), r: 12, fill: 'transparent' }, svg);
+    hit.addEventListener('pointerenter', () => tip.show(`<b>${a}</b> · ${ARMS[a].name}<br><span class="num">${f2(p[met])} °C · 0 real labels</span>`, X(0), Y(p[met])));
+    hit.addEventListener('pointerleave', () => tip.hide());
+  }
+  // real-label arms
+  const arms = LEARN.slice().sort((a, b) => (focus ? (focus.includes(a) ? 1 : 0) - (focus.includes(b) ? 1 : 0) : 0));
+  for (const a of arms) {
+    const c = curve(per, a); if (!c[526]) continue;
+    const o = dim(a) ? 0.18 : 1, c0 = col(a);
+    const g = el('g', { opacity: o }, svg);
+    const pts = KS.map((k, i) => c[k] ? { k, i, p: c[k] } : null).filter(Boolean).filter((d) => !(a === 'R5' && d.k === 0));
+    if (met === 'mean' && (!focus || !dim(a)) && pts.length > 1) {   // repeat band: best to worst repeat at each k
+      const up = pts.map((d) => X(d.i) + ',' + Y(d.p.max)), dn = pts.slice().reverse().map((d) => X(d.i) + ',' + Y(d.p.min));
+      el('path', { d: 'M' + up.join('L') + 'L' + dn.join('L') + 'Z', fill: c0, 'fill-opacity': focus ? 0.16 : 0.07, stroke: 'none' }, g);
+    }
+    if (met === 'mean') for (const d of pts) if (d.p.n > 1) el('line', { x1: X(d.i), x2: X(d.i), y1: Y(d.p.min), y2: Y(d.p.max), stroke: c0, 'stroke-width': 2, 'stroke-linecap': 'round', opacity: 0.55 }, g);
+    if (met !== 'mean') for (const d of pts) if (d.p.n > 1) el('line', { x1: X(d.i), x2: X(d.i), y1: Y(d.p[met] - d.p.hot_sd), y2: Y(d.p[met] + d.p.hot_sd), stroke: c0, 'stroke-width': 2, 'stroke-linecap': 'round', opacity: 0.55 }, g);
+    el('path', { d: pts.map((d, j) => (j ? 'L' : 'M') + X(d.i) + ',' + Y(d.p[met])).join(''), fill: 'none', stroke: c0, 'stroke-width': focus && !dim(a) ? 2.6 : 2, 'stroke-linejoin': 'round' }, g);
+    for (const d of pts) {
+      el('circle', { cx: X(d.i), cy: Y(d.p[met]), r: 4.5, fill: c0, stroke: cv('--panel'), 'stroke-width': 1.5 }, g);
+      const hit = el('circle', { cx: X(d.i), cy: Y(d.p[met]), r: 11, fill: 'transparent' }, svg);
+      hit.addEventListener('pointerenter', () => {
+        const rng = d.p.n > 1 ? (met === 'mean' ? `<br>repeats ${d.p.n}: ${f2(d.p.min)}–${f2(d.p.max)} (sd ${f2(d.p.sd)})` : `<br>repeats ${d.p.n}, sd ${f2(d.p.hot_sd)}`) : '';
+        tip.show(`<b>${a}</b> · ${ARMS[a].name}<br><span class="num">k = ${d.k}: ${f2(d.p[met])} °C${rng}</span>`, X(d.i), Y(d.p[met]));
+      });
+      hit.addEventListener('pointerleave', () => tip.hide());
+    }
+    labels.push({ y: Y(c[526][met]), t: `${a} ${f2(c[526][met])}`, c: c0, o, arm: 1 });
+    if (a === 'R5' && c[0] && !opt.compact) el('text', { x: X(0) + 6, y: m.t + 4, 'text-anchor': 'start', style: `fill:${c0}`, opacity: o }, svg, `↑ R5 k=0 (untrained): ${f1(c[0][met])}`);
+  }
+  // right-hand labels, nudged apart
+  nudge(labels, 14, m.t, Hh - m.b);
+  for (const L of labels) el('text', { x: W - m.r + 8, y: L.y + 4, class: 'lab', style: `fill:${L.c}`, opacity: L.o }, svg, L.t);
+}
+
+// ------------------------------------------------------------------ hero
+(function hero() {
+  if (D.provisional) $('#prov').innerHTML = '<p class="prov">PROVISIONAL BUILD: partial exam outputs, not for release.</p>';
+  const g = D.gauges.find((x) => x.pnw) || D.gauges[0];
+  const obs = dec(g.obs);
+  const cvs = $('#stripe'), ctx = cvs.getContext('2d');
+  cvs.width = obs.length; const H0 = cvs.height;
+  const cold = hex(cv('--t-cold')), mid = hex(cv('--t-mid')), hot = hex(cv('--t-hot'));
+  ctx.fillStyle = cv('--panel-2'); ctx.fillRect(0, 0, cvs.width, H0);
+  obs.forEach((v, i) => {
+    if (!isFinite(v)) return;
+    const t = Math.max(0, Math.min(1, v / 20));
+    const cc = t < 0.5 ? mix(cold, mid, t / 0.5) : mix(mid, hot, (t - 0.5) / 0.5);
+    ctx.fillStyle = `rgb(${cc.join(',')})`; ctx.fillRect(i, 0, 1, H0);
+  });
+  $('#stripe-cap').textContent = `Daily mean water temperature, ${title(g.name)} (USGS ${g.site}), WY2016–2023, an exam gauge no arm trained on. Blue cold, red warm; pale gaps are missing days.`;
+  const best = Object.entries(B['main/ungauged']).filter(([a]) => ARMS[a] && ARMS[a].stop !== 'ref').sort((a, b) => a[1].rmse - b[1].rmse)[0];
+  const s1 = B['main/ungauged'].S1.rmse, sv = D.s1val.main.k_to_match_s1;
+  const reg = D.s1val.region.kall_vs_s1, regWins = Object.values(reg).filter((r) => r.verdict === 'win').length;
+  const tiles = [
+    [f2(best[1].rmse), '°C', `${best[0]}, ${ARMS[best[0]].name.toLowerCase()}, all 526 station-years: the best median RMSE on unseen gauges (44 basins, WY2016–2023).`],
+    [f2(s1), '°C', 'S1, the simulation-trained network with zero real labels. The classical air2stream fitted on every label: ' + f2(brm('main/ungauged', 'air2stream (pooled)')) + ' °C.'],
+    [`${sv.R1}–${sv.R5}`, 'station-years', `Labels needed to match S1 on unseen gauges: R1/R2 ${sv.R1}, black box R5 ${sv.R5}; sim-pretrained R4 only ${sv.R4}.`],
+    [`${regWins} of 5`, '', 'Real-label arms (k = 526) that beat sims-only S1 in the unseen regions. All five are ties.'],
+  ];
+  const T = $('#tiles');
+  for (const [v, u, t] of tiles) { const d = h('div', { class: 'tile' }); d.innerHTML = `<div class="v num">${v} <small>${u}</small></div><p>${t}</p>`; T.appendChild(d); }
+})();
+function dec(b64) {
+  const bin = atob(b64), n = bin.length / 2, out = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v >= 32768) v -= 65536; out[i] = v === -32768 ? NaN : v / 10; }
+  return out;
+}
+function hex(s) { s = s.replace('#', ''); if (s.length === 3) s = s.split('').map((c) => c + c).join(''); return [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16)); }
+function mix(a, b, t) { return a.map((v, i) => Math.round(v + (b[i] - v) * t)); }
+function title(s) {
+  let t = s.trim().replace(/\.$/, '').toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase());
+  t = t.replace(/\b(Ab|Abv|Nr|Near|At|Bl|In|Of|Above|Below)\b/g, (m) => m.toLowerCase()).replace(/\bC\b/, 'Creek').replace(/\bR\b/, 'River');
+  return t.replace(/[ ,]+([A-Za-z]{2})\.?$/, (m, st) => ', ' + st.toUpperCase()).replace(/^(\w)/, (m) => m.toUpperCase());
+}
+
+// ------------------------------------------------------------------ the dial
+const STOPS = [
+  { short: 'Backdrop', name: 'Backdrop', arms: ['S2'], sim: 1,
+    what: 'Real weather sits underneath the simulations: every StreamHeat sim is driven by a real ERA5-Land forcing window from basins outside the exam. Nothing real is a label. S2 keeps the simulator uncalibrated and widens every thermal prior two-fold (domain randomisation).',
+    claim: () => `Trained on physics over real weather, with wide priors: ${f2(brm('main/ungauged', 'S2'))} °C on unseen gauges, a tie with the uncalibrated sim-only base recipe (${f2(D.stop_s1r0)} °C) and behind S1.` },
+  { short: 'Calibrate', name: 'Calibrate the simulator', arms: ['S1'], sim: 1,
+    what: 'The 10 dev basins set the thermal prior the simulator draws from (shading, groundwater, width–depth). S1 is ML Ratchet’s standard recipe: the network learns only from simulations, with zero real labels.',
+    claim: () => `Calibrating the simulator on 10 dev basins was the largest zero-label gain measured: S1 ${f2(brm('main/ungauged', 'S1'))} °C against ${f2(D.stop_s1r0)} °C for the same recipe on the standard bank (a win), and 1.04 °C better than the physics alone (P0, ${f2(brm('main/ungauged', 'P0'))} °C).` },
+  { short: 'Gate', name: 'Gate and error bars', arms: ['S1', 'P0'], sim: 1,
+    what: 'Dev basins decide whether a rung is kept and set widen-only error bars. Every arm here passed the same 10-basin gate; P0 (StreamHeat alone, default parameters) is the physics the learners start from.',
+    claim: () => `The repository's claim holds at this stop: trained on physics, graded on reality. S1's 90 % bands cover ${Math.round(100 * B['main/ungauged'].S1.cov90)} % of exam days (nominal 90); P0's cover ${Math.round(100 * B['main/ungauged'].P0.cov90)} %.` },
+  { short: 'Unlabelled', name: 'Unlabelled real inputs', arms: ['S3'], sim: 1,
+    what: 'S3 trains on sims plus real forcing and discharge from 466 free CAMELS basins, with no water temperatures, and aligns the LSTM’s hidden states between the two (CORAL). It starts from the standard bank, not S1’s calibrated one.',
+    claim: () => `Unlabelled real inputs bought ${f2(-D.stop_s3)} °C over the same recipe without them (a tie), far less than calibration; S3 (${f2(brm('main/ungauged', 'S3'))} °C) loses to S1 on unseen gauges.` },
+  { short: 'Discrepancy', name: 'A learned discrepancy', arms: ['R1', 'R2'], sim: 0,
+    what: 'Real labels enter, but physics stays underneath. R1 calibrates StreamHeat on the member’s labels and the LSTM learns what the calibrated physics misses. R2 gives the LSTM the uncalibrated physics (water temperature, equilibrium and inflow temperature, exchange number) and learns obs − physics.',
+    claim: () => `The best rows on every ungauged board: R2 ${f2(brm('main/ungauged', 'R2'))} °C and R1 ${f2(brm('main/ungauged', 'R1'))} °C on unseen gauges with all labels. They need about ${D.s1val.main.k_to_match_s1.R2} station-years to match S1, and in unseen regions they tie it.` },
+  { short: 'Fine-tune', name: 'Fine-tune on real labels', arms: ['R4', 'R3'], sim: 0,
+    what: 'R4 starts from the sim-trained network and fine-tunes it on real labels (keeping a quarter of each batch simulated). R3 trains on real labels with an energy-balance penalty in the loss, the PINN-style route.',
+    claim: () => `Pretraining makes small label budgets safe: R4 is the flattest curve (${f2(curve('main', 'R4')[10].mean)} °C at k = 10, sd ${f2(curve('main', 'R4')[10].sd)}) and matches S1 by k = ${D.s1val.main.k_to_match_s1.R4}. It ends at ${f2(brm('main/ungauged', 'R4'))} °C, a tie with the black box. The physics penalty (R3, ${f2(brm('main/ungauged', 'R3'))} °C) is the weakest real-label arm.` },
+  { short: 'Real-first', name: 'Real-first, no physics', arms: ['R5'], sim: 0,
+    what: 'R5 is the black box: the same LSTM trained on real labels only. No simulations, no physics channels. Its k = 0 member is the untrained network.',
+    claim: () => `With all 526 station-years the black box (${f2(brm('main/ungauged', 'R5'))} °C) ties the physics-anchored arms on unseen gauges; with 10 it is the noisiest curve (sd ${f2(curve('main', 'R5')[10].sd)} °C between repeats), and it needs about ${D.s1val.main.k_to_match_s1.R5} station-years to reach S1.` },
+];
+D.stop_s1r0 = D.stop_effects ? D.stop_effects.main['S1 r0 std bank (R4 k0)'] : curve('main', 'R4')[0].mean;
+D.stop_s3 = D.stop_effects ? D.stop_effects.main['S3 (std + CORAL) vs S1 r0 std'].diff : null;
+const OFF = [
+  { id: 'P0', t: 'P0 physics only' }, { id: 'A1', t: 'A1 assimilation (gauged)' }, { id: 'G1', t: 'G1 Chronos (gauged)' },
+];
+let dialStop = 1, dialPer = 'main', offSel = null;
+function armCard(a) {
+  const d = h('div', { class: 'acard' });
+  const gauged = a === 'A1' || a === 'G1';
+  const lab = ARMS[a].labels === 'k' ? '526 station-years (headline)' : '0 real labels';
+  let kv;
+  if (gauged) {
+    kv = [1, 3, 7].map((L) => [`lead ${L} d`, f2(brm(`main/gauged_L${L}`, a))]);
+    kv.push(['persist. L3', f2(brm('main/gauged_L3', 'Persistence'))]);
+    const ex = D.ext['main/gauged_L3/hot'] || {}, hw = D.ext['main/gauged_L3/heatwave'] || {}, pn = D.ext['main/gauged_L3/pnw2021'] || {};
+    kv.push(['hot L3', f2((ex[a] || {}).rmse)], ['heat wave L3', f2((hw[a] || {}).rmse)]);
+  } else {
+    kv = [['unseen gauges', f2(brm('main/ungauged', a))], ['seen gauges', f2(brm('temporal/ungauged', a))], ['unseen region', f2(brm('region/ungauged', a))],
+      ['hot days', f2(((D.ext['main/ungauged/hot'] || {})[a] || {}).rmse)], ['heat waves', f2(((D.ext['main/ungauged/heatwave'] || {})[a] || {}).rmse)], ['heat dome', f2(((D.ext['temporal/ungauged/pnw2021'] || {})[a] || {}).rmse)]];
+  }
+  const cov = gauged ? brm('main/gauged_L3', a) && B['main/gauged_L3'][a].cov90 : B['main/ungauged'][a] && B['main/ungauged'][a].cov90;
+  let extra = '';
+  if (LEARN.includes(a)) {
+    const c = curve('main', a);
+    extra = `Curve (unseen gauges): ${KS.filter((k) => c[k]).map((k) => `k=${k} ${f2(c[k].mean)}`).join(' · ')}. Matches S1 at k = ${D.s1val.main.k_to_match_s1[a] ?? 'never'}.`;
+  }
+  d.innerHTML = `<h4><span class="sw" style="background:${col(a)}"></span>${a} · ${ARMS[a].name}</h4>
+    <p>${ARMS[a].what}. <span class="num">${lab}</span>.</p>
+    <dl class="kv">${kv.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+    <p class="num" style="font-size:0.76rem">median RMSE °C${gauged ? ', main exam' : '; heat dome on the temporal set'} · 90 % band coverage ${cov != null ? Math.round(cov * 100) + ' %' : '–'}</p>
+    ${extra ? `<p style="font-size:0.8rem">${extra}</p>` : ''}`;
+  return d;
+}
+function renderDial() {
+  const s = STOPS[dialStop];
+  document.querySelectorAll('.stopb').forEach((b, j) => { b.classList.toggle('in', j <= dialStop && !offSel); b.setAttribute('aria-pressed', String(j === dialStop && !offSel)); });
+  document.querySelectorAll('#offdial button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.a === offSel)));
+  $('#dial-range').value = dialStop;
+  const T = $('#dtext'), A = $('#acards');
+  T.innerHTML = ''; A.innerHTML = '';
+  if (offSel) {
+    const a = offSel, o = {
+      P0: ['Physics alone', 'StreamHeat’s heat budget with default parameters and no learner: the physics every sim arm is built on. It is the floor the dial starts from.', `The physics alone scores ${f2(brm('main/ungauged', 'P0'))} °C on unseen gauges; learning on its simulations (S1) cuts that by more than a degree.`],
+      A1: ['Assimilation, gauged track', 'A1 runs an ensemble Kalman filter on StreamHeat and corrects its state with every observation up to day t − lead. Zero training labels; the observations enter at prediction time.', D.hypA1],
+      G1: ['A generic prior, gauged track', 'G1 is Chronos-2 Small, a pretrained time-series foundation model, given the observed record and the air temperature. It knows nothing about rivers. Its released rung changed the model and added the covariate at once.', D.hypG1],
+    }[a];
+    T.innerHTML = `<p class="kicker">Off the dial · ${a}</p><h3>${o[0]}</h3><p class="small">${o[1]}</p><p class="claim sim">${o[2] || ''}</p>`;
+    A.appendChild(armCard(a));
+    curveChart($('#dcurve'), { per: dialPer, focus: a === 'P0' ? ['P0'] : [], compact: 1, height: 300 });
+    return;
+  }
+  T.innerHTML = `<p class="kicker">Stop ${dialStop} · ${s.sim ? 'zero real labels' : 'real labels in training'} · arms ${s.arms.join(', ')}</p>
+    <h3>${s.name}</h3><p class="small">${s.what}</p><p class="claim ${s.sim ? 'sim' : ''}">${s.claim()}</p>
+    <p class="small" style="margin-top:4px">On the <a href="https://dogum.github.io/ML-Ratchet/mental-models/#real-data" target="_blank" rel="noopener">Mental models page</a> this stop is ${dialStop <= 2 ? '“in the repository”' : dialStop === 3 ? '“partly there · possible direction”' : '“possible direction”'}. The learner is the River Bake-off’s LSTM control (<a href="https://dogum.github.io/ML-Ratchet/model-families/" target="_blank" rel="noopener">Model families</a>).</p>`;
+  for (const a of s.arms) A.appendChild(armCard(a));
+  $('#dcurve-k').textContent = `Learning curve · ${{ main: 'unseen gauges', temporal: 'seen gauges, unseen years', region: 'unseen regions' }[dialPer]}`;
+  curveChart($('#dcurve'), { per: dialPer, focus: s.arms, compact: 1, height: 300 });
+}
+(function dialInit() {
+  const tr = $('#track');
+  STOPS.forEach((s, i) => {
+    const b = h('button', { type: 'button', class: 'stopb' + (s.sim ? ' sim' : ''), 'data-i': i, 'aria-pressed': 'false' });
+    b.innerHTML = `<b>${i}</b><small>${s.short}</small><span class="arms">${s.arms.join(' ')}</span>`;
+    b.addEventListener('click', () => { offSel = null; dialStop = i; renderDial(); });
+    tr.appendChild(b);
+  });
+  $('#dial-range').addEventListener('input', (e) => { offSel = null; dialStop = +e.target.value; renderDial(); });
+  const od = $('#offdial');
+  OFF.forEach((o) => { const b = h('button', { type: 'button', 'data-a': o.id, 'aria-pressed': 'false' }, o.t); b.addEventListener('click', () => { offSel = offSel === o.id ? null : o.id; renderDial(); }); od.appendChild(b); });
+  seg($('#dper'), [['main', 'unseen gauges'], ['temporal', 'seen gauges'], ['region', 'unseen regions']], 'main', (v) => { dialPer = v; renderDial(); });
+})();
+function seg(host, opts, cur, cb) {
+  host.innerHTML = '';
+  for (const [v, t] of opts) {
+    const b = h('button', { type: 'button', 'aria-pressed': String(v === cur) }, t);
+    b.addEventListener('click', () => { host.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true'); cb(v); });
+    host.appendChild(b);
+  }
+}
+
+// ------------------------------------------------------------------ learning curves section
+let cPer = 'main', cMet = 'mean';
+function renderCurves() { curveChart($('#cchart'), { per: cPer, metric: cMet }); }
+seg($('#cper'), [['main', 'unseen gauges'], ['temporal', 'seen gauges, unseen years'], ['region', 'unseen regions']], 'main', (v) => { cPer = v; renderCurves(); });
+seg($('#cmet'), [['mean', 'all days'], ['hot_mean', 'hot days']], 'mean', (v) => { cMet = v; renderCurves(); });
+$('#clegend').innerHTML = LEARN.concat(['S1', 'S2', 'S3', 'P0']).map((a) => `<span><span class="sw" style="background:${col(a)}"></span>${a} ${ARMS[a].name}</span>`).join('') + '<span><span class="sw" style="background:var(--c-ref)"></span>logistic, air2stream (pooled, all labels)</span>';
+
+// ------------------------------------------------------------------ scorecard
+(function score() {
+  const H = D.hyp, host = $('#hcards');
+  const vcls = (v) => /^SUPPORTED/.test(v) ? 'yes' : /MIXED/.test(v) ? 'part' : 'no';
+  const ci = (r) => r && r.diff != null ? `${sgn(r.diff)} [${sgn(r.ci95[0])}, ${sgn(r.ci95[1])}]` : 'n/a';
+  const cards = [];
+  const h1 = H.H1; cards.push(['H1', 'Real data wins the average day', h1, `${h1.n_win} of 5 real-label arms beat S1 on unseen gauges; ${h1.n_tie} tie${h1.n_tie === 1 ? '' : 's'}.`,
+    Object.entries(h1.tests).map(([a, r]) => `${a} − S1: ${ci(r)} ${r.verdict}`)]);
+  const m = H.H2.by_period.main;
+  const h2l = []; for (const a in m) for (const k of ['hot', 'heatwave']) { const r = m[a][k].rmse_R5_minus_arm, b = m[a][k].absbias_R5_minus_arm; h2l.push(`R5 − ${a} ${k}: ${ci(r)} ${r.verdict === 'loss' ? '(R5 worse)' : r.verdict === 'win' ? '(R5 better)' : 'tie'}`); }
+  cards.push(['H2', 'Physics wins the extremes', H.H2, `On unseen gauges all ${H.H2.main_cells} hot / heat-wave comparisons of R5 against R2, R3, R4 are ties. ${D.h2Region}`, h2l]);
+  cards.push(['H3', 'Physics travels', H.H3, `The R5 − R2 and R5 − R4 gaps in the unseen regions are not larger than on unseen gauges (both intervals include 0).`,
+    Object.entries(H.H3.tests).map(([a, r]) => `${a}: gap main ${sgn(r.gap_main)}, region ${sgn(r.gap_region)}, difference ${sgn(r.diff)} [${sgn(r.ci95[0])}, ${sgn(r.ci95[1])}]`)]);
+  const ks = H.H4.by_period.main.kstar;
+  cards.push(['H4', 'Physics saves labels', H.H4, `Target: R5 at k = 526 + 0.10 = ${f2(H.H4.by_period.main.target)} °C. R2 gets there at k = ${ks.R2.kstar_mean}; R4 and R5 only at 526.`,
+    ['R1', 'R2', 'R3', 'R4', 'R5'].map((a) => `k* ${a}: ${ks[a].kstar_mean ?? 'not reached'} (every repeat: ${ks[a].kstar_every_repeat ?? 'not reached'})`)]);
+  const h5 = H.H5; cards.push(['H5', 'Assimilation beats persistence', h5, h5.tests && h5.tests.L3 ? `A1 beats persistence at both leads. Not a hypothesis: ${D.hypG1}` : 'not run',
+    Object.entries(h5.tests || {}).map(([L, r]) => `${L}: A1 − persistence ${ci(r)} ${r.verdict}`)]);
+  for (const [id, q, o, a, lines] of cards) {
+    const d = h('div', { class: 'hcard' });
+    d.innerHTML = `<div class="top"><span class="id">${id}</span><span class="verdict ${vcls(o.verdict)}">${o.verdict.toLowerCase()}</span></div>
+      <p class="q">“${q}.” ${o.text}</p><p class="a">${a}</p><ul>${lines.map((l) => `<li>${l}</li>`).join('')}</ul>`;
+    host.appendChild(d);
+  }
+  const san = Object.entries(D.sanity || {});
+})();
+
+// ------------------------------------------------------------------ boards
+const BOARDS = [['main/ungauged', 'Main · unseen gauges'], ['temporal/ungauged', 'Temporal · seen gauges'], ['region/ungauged', 'Region · unseen'],
+  ['main/gauged_L1', 'Gauged lead 1'], ['main/gauged_L3', 'Gauged lead 3'], ['main/gauged_L7', 'Gauged lead 7']];
+function renderBoard(bn) {
+  const rows = Object.entries(B[bn]).filter(([, s]) => s.rmse != null).sort((a, b) => a[1].rmse - b[1].rmse);
+  const gauged = bn.includes('gauged_');
+  const per = gauged ? bn.split('/')[1] : bn.split('/')[0];
+  const anc = gauged ? ['Persistence', 'A1'] : ['S1', 'air2stream (pooled)'];
+  const mx = Math.max(...rows.map(([, s]) => s.rmse));
+  let t = `<thead><tr><th class="l">Approach</th><th>Stop</th><th>Real labels</th><th class="l">Median RMSE °C</th><th>pooled</th><th>NSE</th><th>KGE</th><th>bias</th><th>CRPS</th><th>cov50</th><th>cov90</th><th>NSE&lt;0</th>${anc.map((x) => `<th>vs ${x === 'air2stream (pooled)' ? 'air2stream' : x}</th>`).join('')}</tr></thead><tbody>`;
+  for (const [a, s] of rows) {
+    const A = ARMS[a] || { name: a, stop: 'ref', labels: '' };
+    const isRef = A.stop === 'ref';
+    const w = Math.round(110 * s.rmse / mx);
+    const pill = (b) => { const r = vsv(per, a, b); return r && r.verdict ? `<span class="pill ${r.verdict}" title="${sgn(r.diff)} [${sgn(r.ci95[0])}, ${sgn(r.ci95[1])}]">${r.verdict} ${sgn(r.diff)}</span>` : ''; };
+    t += `<tr class="${isRef ? 'ref' : ''}"><td class="name l">${isRef ? '' : `<span class="sw" style="background:${col(a)}"></span>`}${a}<small>${A.name}</small></td><td>${A.stop}</td><td>${A.labels === 'k' ? (isRef ? '526' : '526') : A.labels}</td>
+      <td class="l"><span style="display:inline-block;width:${w}px;height:8px;border-radius:0 4px 4px 0;background:${isRef ? cv('--axis') : col(a)};margin-right:8px;vertical-align:0"></span>${f2(s.rmse)}</td>
+      <td>${f2(s.rmse_pooled)}</td><td>${f2(s.nse)}</td><td>${f2(s.kge)}</td><td>${sgn(s.bias)}</td><td>${f2(s.crps)}</td><td>${s.cov50 != null ? f2(s.cov50) : '–'}</td><td>${s.cov90 != null ? f2(s.cov90) : '–'}</td><td>${s.frac_nse_lt0 != null ? Math.round(100 * s.frac_nse_lt0) + '%' : ''}</td>
+      ${anc.map((b) => `<td>${b === a ? '' : pill(b === 'A1' ? 'A1' : b)}</td>`).join('')}</tr>`;
+  }
+  $('#btable').innerHTML = t + '</tbody>';
+  $('#bnote').textContent = `n = ${rows[0][1].n} basins. Median over basins except "pooled" (RMSE over all labelled basin-days). cov90 = share of days inside the 5–95 % band (nominal 0.90). "vs" columns: difference in median RMSE with a paired bootstrap verdict (win = this row is lower). ${gauged ? 'Persistence is a point forecast (no band).' : bn.startsWith('temporal') ? 'own-basin rows are fitted on each gauge’s own train years.' : ''}`;
+}
+seg($('#bsel'), BOARDS, 'main/ungauged', renderBoard);
+
+// ------------------------------------------------------------------ extremes
+let xPer = 'main';
+function dotChart(host, entries, titleTxt, maxV) {
+  host.innerHTML = `<h3 style="margin-bottom:6px">${titleTxt}</h3>`;
+  const c = h('div', { class: 'chart' }); host.appendChild(c);
+  const W = Math.max(260, c.clientWidth || 340), rowH = 22, m = { l: 132, r: 72, t: 6, b: 24 };
+  const Hh = m.t + m.b + rowH * entries.length;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${Hh}`, role: 'img', 'aria-label': titleTxt }, c);
+  const X = (v) => m.l + Math.min(v, maxV) / maxV * (W - m.l - m.r);
+  for (let v = 0; v <= maxV + 1e-9; v += maxV > 4 ? 2 : 1) {
+    el('line', { x1: X(v), x2: X(v), y1: m.t, y2: Hh - m.b, stroke: cv('--grid') }, svg);
+    el('text', { x: X(v), y: Hh - 8, 'text-anchor': 'middle' }, svg, String(v));
+  }
+  const tip = tipFor(c);
+  entries.forEach(([a, s], i) => {
+    const y = m.t + rowH * i + rowH / 2, isRef = !ARMS[a] || ARMS[a].stop === 'ref';
+    el('text', { x: m.l - 8, y: y + 4, 'text-anchor': 'end', class: 'lab', style: isRef ? `fill:${cv('--ink-3')};font-weight:400` : '' }, svg, a.replace(' (pooled)', ''));
+    el('line', { x1: X(0), x2: X(s.rmse), y1: y, y2: y, stroke: cv('--grid'), 'stroke-width': 2 }, svg);
+    el('circle', { cx: X(s.rmse), cy: y, r: 5.5, fill: isRef ? cv('--axis') : col(a), stroke: cv('--panel'), 'stroke-width': 1.5 }, svg);
+    el('text', { x: X(Math.min(s.rmse, maxV)) + 10, y: y + 4 }, svg, `${f2(s.rmse)} ${sgn(s.bias)}`);
+    const hit = el('rect', { x: 0, y: y - rowH / 2, width: W, height: rowH, fill: 'transparent' }, svg);
+    hit.addEventListener('pointerenter', () => tip.show(`<b>${a}</b><br><span class="num">RMSE ${f2(s.rmse)} °C · bias ${sgn(s.bias)} · CRPS ${f2(s.crps)} · cov90 ${f2(s.cov90)} · n ${s.n}</span>`, X(s.rmse), y));
+    hit.addEventListener('pointerleave', () => tip.hide());
+  });
+}
+function renderExt() {
+  const g = $('#xgrid'); g.innerHTML = '';
+  const kinds = [['hot', 'Hot days (top 5 %)'], ['heatwave', 'Heat waves'], ['pnw2021', 'Heat dome, June–July 2021']];
+  let mx = 0; const sets = [];
+  for (const [k, t] of kinds) {
+    const e = D.ext[`${xPer}/ungauged/${k}`]; if (!e) continue;
+    const ent = Object.entries(e).filter(([a, s]) => s.rmse != null && a !== 'Clim' && a !== 'own DOY mean').sort((a, b) => a[1].rmse - b[1].rmse);
+    ent.forEach(([, s]) => (mx = Math.max(mx, s.rmse)));
+    sets.push([ent, `${t} · n = ${ent[0] ? ent[0][1].n : 0} basins`]);
+  }
+  mx = Math.ceil(mx);
+  const hosts = sets.map(() => { const p = h('div'); g.appendChild(p); return p; });
+  sets.forEach(([ent, t], i) => dotChart(hosts[i], ent, t, mx));
+}
+seg($('#xper'), [['main', 'unseen gauges'], ['temporal', 'seen gauges'], ['region', 'unseen regions']], 'main', (v) => { xPer = v; renderExt(); });
+
+// ------------------------------------------------------------------ region shift (dumbbell)
+function renderRegion() {
+  const host = $('#rchart'); host.innerHTML = '';
+  const arms = ['P0', 'S1', 'S2', 'S3', 'R1', 'R2', 'R3', 'R4', 'R5', 'Logistic', 'air2stream (pooled)'];
+  const W = Math.max(300, host.clientWidth || 700), rowH = 26, m = { l: 150, r: 24, t: 10, b: 30 };
+  const Hh = m.t + m.b + rowH * arms.length;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${Hh}`, role: 'img', 'aria-label': 'Median RMSE on seen gauges, unseen gauges and unseen regions' }, host);
+  const vmax = 3;
+  const X = (v) => m.l + Math.min(v, vmax) / vmax * (W - m.l - m.r);
+  for (let v = 0; v <= vmax; v += 0.5) { el('line', { x1: X(v), x2: X(v), y1: m.t, y2: Hh - m.b, stroke: cv('--grid') }, svg); el('text', { x: X(v), y: Hh - 10, 'text-anchor': 'middle' }, svg, v.toFixed(1)); }
+  const tip = tipFor(host);
+  arms.forEach((a, i) => {
+    const y = m.t + rowH * i + rowH / 2;
+    const t = brm('temporal/ungauged', a), mm = brm('main/ungauged', a), r = brm('region/ungauged', a);
+    const isRef = ARMS[a].stop === 'ref';
+    el('text', { x: m.l - 10, y: y + 4, 'text-anchor': 'end', class: 'lab', style: isRef ? `fill:${cv('--ink-3')};font-weight:400` : '' }, svg, `${a.replace(' (pooled)', '')}${isRef ? '' : ' · ' + ARMS[a].stop}`);
+    const vs = [t, mm, r].filter((v) => v != null);
+    el('line', { x1: X(Math.min(...vs)), x2: X(Math.max(...vs)), y1: y, y2: y, stroke: isRef ? cv('--axis') : col(a), 'stroke-width': 2, opacity: 0.6 }, svg);
+    if (t != null) el('circle', { cx: X(t), cy: y, r: 5, fill: cv('--panel'), stroke: cv('--ink-2'), 'stroke-width': 2 }, svg);
+    if (mm != null) el('rect', { x: X(mm) - 5, y: y - 5, width: 10, height: 10, fill: cv('--ink-3') }, svg);
+    if (r != null) el('circle', { cx: X(r), cy: y, r: 6, fill: cv('--real'), stroke: cv('--panel'), 'stroke-width': 1.5 }, svg);
+    const hit = el('rect', { x: 0, y: y - rowH / 2, width: W, height: rowH, fill: 'transparent' }, svg);
+    hit.addEventListener('pointerenter', () => tip.show(`<b>${a}</b> ${ARMS[a].name}<br><span class="num">seen gauges ${f2(t)} · unseen gauges ${f2(mm)} · unseen regions ${f2(r)} °C</span>`, X(r || mm), y));
+    hit.addEventListener('pointerleave', () => tip.hide());
+  });
+}
+
+// ------------------------------------------------------------------ station explorer
+const XROWS = ['P0', 'S1', 'S2', 'S3', 'R1', 'R2', 'R3', 'R4', 'R5', 'Logistic', 'air2stream (pooled)', 'A1', 'G1'];
+let xg = 0, xwy = 2021, xon = new Set(['S1', 'R2', 'R5', 'P0']), xband = 'R2';
+const cache = {};
+function gser(g, key, kind) { const id = g.id + '|' + kind + '|' + key; if (!cache[id]) { const src = kind === 'obs' ? g.obs : kind === 'g' ? g.gauged[key] : g[kind][key]; cache[id] = src ? dec(src) : null; } return cache[id]; }
+function xInit() {
+  const sel = $('#xg');
+  D.gauges.forEach((g, i) => sel.appendChild(h('option', { value: i }, `${title(g.name)} · ${g.site}${g.pnw ? ' · heat dome' : ''}`)));
+  xg = Math.max(0, D.gauges.findIndex((g) => g.pnw)); sel.value = xg;
+  sel.addEventListener('change', () => { xg = +sel.value; renderX(); });
+  seg($('#xwy'), [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023].map((y) => [y, String(y)]), 2021, (v) => { xwy = v; renderX(); });
+  const ch = $('#xchips');
+  for (const a of XROWS) {
+    const lab = h('label', { class: 'chip' + (xon.has(a) ? ' on' : '') });
+    lab.innerHTML = `<input type="checkbox" id="xc-${a.replace(/\W/g, '')}" ${xon.has(a) ? 'checked' : ''}><span class="sw" style="background:${col(a)}"></span>${a === 'air2stream (pooled)' ? 'air2stream' : a}${a === 'A1' || a === 'G1' ? ' L3' : ''}`;
+    lab.querySelector('input').addEventListener('change', (e) => { e.target.checked ? xon.add(a) : xon.delete(a); lab.classList.toggle('on', e.target.checked); renderX(); });
+    ch.appendChild(lab);
+  }
+  const bs = $('#xband');
+  [['none', 'none'], ['S1', 'S1'], ['R2', 'R2'], ['R4', 'R4'], ['R5', 'R5'], ['P0', 'P0']].forEach(([v, t]) => bs.appendChild(h('option', { value: v }, t)));
+  bs.value = xband; bs.addEventListener('change', () => { xband = bs.value; renderX(); });
+}
+function renderX() {
+  const g = D.gauges[xg], host = $('#xchart'); host.innerHTML = '';
+  const t0 = Date.UTC(2015, 9, 1), day = 864e5;
+  const i0 = Math.round((Date.UTC(xwy - 1, 9, 1) - t0) / day), i1 = Math.round((Date.UTC(xwy, 9, 1) - t0) / day);
+  const obs = gser(g, null, 'obs');
+  const series = [];
+  for (const a of XROWS) if (xon.has(a)) { const s = (a === 'A1' || a === 'G1') ? gser(g, a, 'g') : gser(g, a, 'mean'); if (s) series.push([a, s]); }
+  let lo = 0, hi = 10;
+  for (let i = i0; i < i1; i++) { for (const v of [obs[i], ...series.map((s) => s[1][i])]) if (isFinite(v)) hi = Math.max(hi, v); }
+  const bandLo = xband !== 'none' ? gser(g, xband, 'lo') : null, bandHi = xband !== 'none' ? gser(g, xband, 'hi') : null;
+  if (bandHi) for (let i = i0; i < i1; i++) if (isFinite(bandHi[i])) hi = Math.max(hi, bandHi[i]);
+  hi = Math.ceil(hi / 5) * 5;
+  const W = Math.max(300, host.clientWidth || 700), Hh = W < 520 ? 280 : 340, m = { l: 36, r: 12, t: 14, b: 28 };
+  const X = (i) => m.l + (i - i0) / (i1 - i0 - 1) * (W - m.l - m.r), Y = (v) => m.t + (hi - v) / (hi - lo) * (Hh - m.t - m.b);
+  const svg = el('svg', { viewBox: `0 0 ${W} ${Hh}`, role: 'img', 'aria-label': `Daily water temperature at ${g.name}, water year ${xwy}` }, host);
+  for (let v = 0; v <= hi; v += 5) { el('line', { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: cv('--grid') }, svg); el('text', { x: m.l - 6, y: Y(v) + 4, 'text-anchor': 'end' }, svg, String(v)); }
+  el('text', { x: m.l, y: m.t - 3 }, svg, '°C');
+  const months = ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'];
+  for (let k = 0; k < 12; k++) { const dt = Date.UTC(xwy - 1, 9 + k, 1); const i = Math.round((dt - t0) / day); el('line', { x1: X(i), x2: X(i), y1: Hh - m.b, y2: Hh - m.b + 4, stroke: cv('--axis') }, svg); if (W > 420 || k % 2 === 0) el('text', { x: X(i) + 2, y: Hh - 8 }, svg, months[k]); }
+  if (xwy === 2021) { const a = Math.round((Date.UTC(2021, 5, 25) - t0) / day), b = Math.round((Date.UTC(2021, 6, 11) - t0) / day); el('rect', { x: X(a), y: m.t, width: X(b) - X(a), height: Hh - m.t - m.b, fill: cv('--real'), opacity: 0.14 }, svg); el('text', { x: X(a) - 4, y: m.t + 10, 'text-anchor': 'end' }, svg, 'heat dome'); }
+  if (hi >= 20) { el('line', { x1: m.l, x2: W - m.r, y1: Y(20), y2: Y(20), stroke: cv('--real'), 'stroke-dasharray': '3 4', opacity: 0.7 }, svg); }
+  if (bandLo && bandHi) {
+    let d = '', d2 = '';
+    for (let i = i0; i < i1; i++) if (isFinite(bandHi[i])) d += (d ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(bandHi[i]).toFixed(1);
+    for (let i = i1 - 1; i >= i0; i--) if (isFinite(bandLo[i])) d2 += 'L' + X(i).toFixed(1) + ',' + Y(bandLo[i]).toFixed(1);
+    if (d) el('path', { d: d + d2 + 'Z', fill: col(xband), opacity: 0.16 }, svg);
+  }
+  const path = (s) => { let d = '', pen = false; for (let i = i0; i < i1; i++) { const v = s[i]; if (!isFinite(v)) { pen = false; continue; } d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(v).toFixed(1); pen = true; } return d; };
+  for (const [a, s] of series) el('path', { d: path(s), fill: 'none', stroke: col(a), 'stroke-width': 1.6, 'stroke-dasharray': ARMS[a].dash || '', 'stroke-linejoin': 'round' }, svg);
+  el('path', { d: path(obs), fill: 'none', stroke: cv('--c-obs'), 'stroke-width': 2.2 }, svg);
+  let nobs = 0; for (let i = i0; i < i1; i++) if (isFinite(obs[i])) nobs++;
+  if (!nobs) el('text', { x: W / 2, y: Hh / 2, 'text-anchor': 'middle', class: 'lab' }, svg, 'No observations this water year');
+  // crosshair
+  const cross = el('line', { y1: m.t, y2: Hh - m.b, stroke: cv('--ink-3'), 'stroke-width': 1, opacity: 0 }, svg);
+  const tip = tipFor(host);
+  const hit = el('rect', { x: m.l, y: m.t, width: W - m.l - m.r, height: Hh - m.t - m.b, fill: 'transparent' }, svg);
+  hit.addEventListener('pointermove', (e) => {
+    const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width;
+    const i = Math.max(i0, Math.min(i1 - 1, Math.round(i0 + (px - m.l) / (W - m.l - m.r) * (i1 - i0 - 1))));
+    cross.setAttribute('x1', X(i)); cross.setAttribute('x2', X(i)); cross.setAttribute('opacity', 1);
+    const dt = new Date(t0 + i * day).toISOString().slice(0, 10);
+    const rows = [['observed', obs[i], cv('--c-obs')], ...series.map(([a, s]) => [a, s[i], col(a)])];
+    tip.show(`<b class="num">${dt}</b><br>` + rows.map(([a, v, c]) => `<span class="sw" style="background:${c}"></span><span class="num">${a.replace(' (pooled)', '')} ${isFinite(v) ? v.toFixed(1) + ' °C' : '–'}</span>`).join('<br>'), X(i) * r.width / W, Y(isFinite(obs[i]) ? obs[i] : hi / 2) * r.height / Hh);
+  });
+  hit.addEventListener('pointerleave', () => { cross.setAttribute('opacity', 0); tip.hide(); });
+  // side panel
+  const sc = g.scores, keys = ['P0', 'S1', 'S2', 'S3', 'R1', 'R2', 'R3', 'R4', 'R5', 'Logistic', 'air2stream (pooled)', 'A1 L3', 'G1 L3', 'Persistence L3'];
+  $('#xside').innerHTML = `<div><h3>${title(g.name)}</h3><p class="note num">USGS ${g.site} · ${g.lat.toFixed(2)}°, ${g.lon.toFixed(2)}° · ${Math.round(g.area)} km² · snow fraction ${f2(g.frac_snow)}</p></div>
+    <div class="tframe"><table><thead><tr><th class="l">WY2016–23</th><th>RMSE</th><th>bias</th><th>hot</th>${g.pnw ? '<th>dome</th>' : ''}</tr></thead><tbody>
+    ${keys.filter((k) => sc[k]).map((k) => `<tr><td class="l name" style="font-weight:500">${k.replace(' (pooled)', '')}</td><td>${f2(sc[k].rmse)}</td><td>${sgn(sc[k].bias)}</td><td>${f2(sc[k].hot)}</td>${g.pnw ? `<td>${f2(sc[k].pnw)}</td>` : ''}</tr>`).join('')}</tbody></table></div>
+    <p class="note">Scores over every labelled day of the eight exam years at this gauge (°C). A1, G1 and persistence forecast 3 days ahead from the observed record.</p>`;
+}
+
+// ------------------------------------------------------------------ failures
+(function fails() {
+  const F = D.fails.main, sh = F._shared_worst || {};
+  const nm = (b) => D.names[b] ? title(D.names[b]) : b;
+  $('#fshared').innerHTML = `<table><thead><tr><th class="l">Gauge</th><th>arms</th><th>S1</th><th>R2</th><th>R5</th></tr></thead><tbody>${Object.entries(sh).map(([b, n]) => {
+    const v = (a) => { const w = (F[a] || { worst5: [] }).worst5.find((x) => x.basin === b); return w ? f2(w.rmse) : ''; };
+    return `<tr><td class="l name" style="font-weight:500">${nm(b)}<small>${b.replace('camels_', 'USGS ')}</small></td><td>${n}</td><td>${v('S1')}</td><td>${v('R2')}</td><td>${v('R5')}</td></tr>`;
+  }).join('')}</tbody></table>`;
+  const cls = ['snow', 'humid', 'arid', 'regulated'];
+  const arms = ['P0', 'S1', 'S2', 'S3', 'R1', 'R2', 'R3', 'R4', 'R5', 'Logistic'];
+  const ns = F.S1.by_class;
+  $('#fclass').innerHTML = `<table><thead><tr><th class="l">Arm</th>${cls.map((c) => `<th>${c} (${ns[c].n})</th>`).join('')}</tr></thead><tbody>${arms.filter((a) => F[a]).map((a) => `<tr><td class="l name">${a}</td>${cls.map((c) => `<td>${f2(F[a].by_class[c].rmse)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const all = ['P0', 'S1', 'S2', 'S3', 'R1', 'R2', 'R3', 'R4', 'R5', 'A1 L3', 'G1 L3'];
+  $('#fworst').innerHTML = `<table><thead><tr><th class="l">Arm (main)</th>${[1, 2, 3, 4, 5].map((i) => `<th class="l">worst ${i}: gauge · RMSE · bias</th>`).join('')}</tr></thead><tbody>${all.filter((a) => F[a]).map((a) => `<tr><td class="l name">${a}</td>${F[a].worst5.map((w) => `<td class="l">${w.basin.replace('camels_', '')} · ${f2(w.rmse)} · ${sgn(w.bias)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+})();
+
+// ------------------------------------------------------------------ compute
+(function compute() {
+  const C = D.compute, host = $('#pchart');
+  const pts = ['P0', 'S1', 'S2', 'S3', 'R1', 'R2', 'R3', 'R4', 'R5'].filter((a) => C[a]).map((a) => ({ a, x: C[a].train_cpu_h || 0, y: brm('main/ungauged', a) }));
+  const draw = () => {
+    host.innerHTML = '';
+    const W = Math.max(280, host.clientWidth || 460), Hh = 300, m = { l: 44, r: 24, t: 20, b: 40 };
+    const xm = 4.5, y0 = 1, y1 = 3;
+    const X = (v) => m.l + v / xm * (W - m.l - m.r), Y = (v) => m.t + (y1 - v) / (y1 - y0) * (Hh - m.t - m.b);
+    const svg = el('svg', { viewBox: `0 0 ${W} ${Hh}`, role: 'img', 'aria-label': 'Training CPU-hours against median RMSE' }, host);
+    for (let v = 1; v <= 3; v += 0.5) { el('line', { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: cv('--grid') }, svg); el('text', { x: m.l - 6, y: Y(v) + 4, 'text-anchor': 'end' }, svg, v.toFixed(1)); }
+    for (let v = 0; v <= 4; v++) el('text', { x: X(v), y: Hh - 20, 'text-anchor': 'middle' }, svg, String(v));
+    el('text', { x: (m.l + W - m.r) / 2, y: Hh - 4, 'text-anchor': 'middle' }, svg, 'training CPU-hours, all rungs and members');
+    el('text', { x: m.l, y: m.t - 6 }, svg, 'median RMSE °C, unseen gauges');
+    const lab = pts.map((p) => ({ y: Y(p.y), p }));
+    for (const p of pts) el('circle', { cx: X(p.x), cy: Y(p.y), r: 6, fill: col(p.a), stroke: cv('--panel'), 'stroke-width': 1.5 }, svg);
+    const L = nudge(pts.filter((p) => p.x < 1).map((p) => ({ y: Y(p.y), p })), 14, m.t, Hh - m.b);
+    for (const it of L) el('text', { x: X(it.p.x) + 12, y: it.y + 4, class: 'lab' }, svg, it.p.a);
+    const R = nudge(pts.filter((p) => p.x >= 1).map((p) => ({ y: Y(p.y), p })), 14, m.t, Hh - m.b);
+    for (const it of R) el('text', { x: X(it.p.x) - 12, y: it.y + 4, 'text-anchor': 'end', class: 'lab' }, svg, it.p.a);
+  };
+  draw(); window.addEventListener('resize', draw);
+  const rows = ['P0', 'S1', 'S2', 'S3', 'R1', 'R2', 'R3', 'R4', 'R5', 'A1', 'G1'].filter((a) => C[a]);
+  $('#ptable').innerHTML = `<table><thead><tr><th class="l">Arm</th><th>train CPU-h</th><th>members</th><th>exam predict CPU-min</th><th>numpy only</th></tr></thead><tbody>${rows.map((a) => `<tr><td class="l name">${a}</td><td>${f2(C[a].train_cpu_h)}</td><td>${C[a].n_members}</td><td>${f1(C[a].exam_predict_cpu_min)}</td><td>${C[a].numpy_only ? 'yes' : 'no'}</td></tr>`).join('')}</tbody></table>`;
+})();
+
+// ------------------------------------------------------------------ static text blocks (filled by build_page.py)
+const TXT = D.text || {};
+for (const k in TXT) { const e = document.getElementById(k); if (e) e.innerHTML = TXT[k]; }
+$('#foot-run').innerHTML = `Exam run <span class="num">${D.run_id}</span>, once, all 13 registered arms, every member, every board. PREREG.md sha256 <span class="num">99d5f31f448f18e5…</span> (frozen before the run). Analysis: phase3/analyze.py from the exam outputs only.`;
+
+// ------------------------------------------------------------------ boot
+renderDial(); renderCurves(); renderBoard('main/ungauged'); renderExt(); renderRegion(); xInit(); renderX();
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { renderDial(); renderCurves(); renderExt(); renderRegion(); renderX(); }, 150); });
+const mq = window.matchMedia('(prefers-color-scheme: dark)');
+const redraw = () => { renderDial(); renderCurves(); renderExt(); renderRegion(); renderX(); };
+if (mq.addEventListener) mq.addEventListener('change', redraw);
+new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+})();
+</script>

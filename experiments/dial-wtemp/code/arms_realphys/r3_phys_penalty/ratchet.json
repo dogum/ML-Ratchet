@@ -1,0 +1,168 @@
+{
+ "arm_id": "r3_phys_penalty",
+ "label": "Shared LSTM on real labels + heat-budget penalty in the loss (PINN-style)",
+ "approach": "R3",
+ "family": "lstm",
+ "family_label": "LSTM (shared learner)",
+ "group": "realphys",
+ "protocols": [
+  "ungauged"
+ ],
+ "numpy_only": true,
+ "numpy_only_reason": "",
+ "compute": {
+  "train_cpu_hours": 2.204,
+  "training_runs": 17,
+  "calibration_cpu_hours": 0.0,
+  "notes": "17 training runs (4,000 steps each, one thread) over all rungs, incl. source/physics prep"
+ },
+ "feature_engineering": "shared learner inputs only (16 daily + 18 static); physics (StreamHeat T_e, T_in, beta, tau with default parameters) enters the training loss only",
+ "real_labels": {
+  "dev_use": [
+   "gate"
+  ],
+  "notes": "real-train labels through tempdata.LabelBudget, all 15 curve subsets; dev only for the rung gate (kall)"
+ },
+ "members": [
+  {
+   "id": "k0",
+   "k": 0,
+   "subset": "none",
+   "rep": 0
+  },
+  {
+   "id": "k0010_r0",
+   "k": 10,
+   "subset": "k0010_r0",
+   "rep": 0
+  },
+  {
+   "id": "k0010_r1",
+   "k": 10,
+   "subset": "k0010_r1",
+   "rep": 1
+  },
+  {
+   "id": "k0010_r2",
+   "k": 10,
+   "subset": "k0010_r2",
+   "rep": 2
+  },
+  {
+   "id": "k0010_r3",
+   "k": 10,
+   "subset": "k0010_r3",
+   "rep": 3
+  },
+  {
+   "id": "k0010_r4",
+   "k": 10,
+   "subset": "k0010_r4",
+   "rep": 4
+  },
+  {
+   "id": "k0030_r0",
+   "k": 30,
+   "subset": "k0030_r0",
+   "rep": 0
+  },
+  {
+   "id": "k0030_r1",
+   "k": 30,
+   "subset": "k0030_r1",
+   "rep": 1
+  },
+  {
+   "id": "k0030_r2",
+   "k": 30,
+   "subset": "k0030_r2",
+   "rep": 2
+  },
+  {
+   "id": "k0030_r3",
+   "k": 30,
+   "subset": "k0030_r3",
+   "rep": 3
+  },
+  {
+   "id": "k0100_r0",
+   "k": 100,
+   "subset": "k0100_r0",
+   "rep": 0
+  },
+  {
+   "id": "k0100_r1",
+   "k": 100,
+   "subset": "k0100_r1",
+   "rep": 1
+  },
+  {
+   "id": "k0100_r2",
+   "k": 100,
+   "subset": "k0100_r2",
+   "rep": 2
+  },
+  {
+   "id": "k0300_r0",
+   "k": 300,
+   "subset": "k0300_r0",
+   "rep": 0
+  },
+  {
+   "id": "k0300_r1",
+   "k": 300,
+   "subset": "k0300_r1",
+   "rep": 1
+  },
+  {
+   "id": "kall",
+   "k": 526,
+   "subset": "kall",
+   "rep": 0
+  }
+ ],
+ "headline": "kall",
+ "extra_files": [
+  "../../arms_common/learner.py",
+  "../../arms_common/physics_shared.py",
+  "../../streamheat/streamheat",
+  "../../streamheat/vendor",
+  "../../streamheat/vendor/watersim/__pycache__/watersim_src.sha1",
+  "../common/rp.py"
+ ],
+ "margin": 0.01,
+ "rule": "ARMS_GUIDE section 6, real-label arms: keep a rung if the kall dev median RMSE falls by > 0.10 degC AND the frozen sim val skill does not fall by more than 0.01; rungs screened on kall only",
+ "rungs": [
+  {
+   "id": "r0",
+   "change": "base: real labels + heat-budget penalty (lambda 0.25, no tolerance) on every target day of labelled windows and of 8/32 unlabelled real-train collocation windows",
+   "decision": "released",
+   "why": "base recipe; r1 did not beat it",
+   "dev_rmse": 1.324,
+   "dev_bias": 0.044,
+   "dev_cov90": 0.6,
+   "dev_hot_rmse": 2.187,
+   "dev_heatwave_rmse": 1.96,
+   "dev_crps": 0.749,
+   "sim_val_skill": 0.8652,
+   "sim_val_rmse": 2.703
+  },
+  {
+   "id": "r1",
+   "change": "penalty made epsilon-insensitive: only departures beyond delta = 1.5 degC from the heat budget count (P0 parameters are ~2 degC off on dev, so smaller departures are not evidence against the physics); lambda 0.25 and the windows unchanged",
+   "decision": "rejected",
+   "why": "kall dev median RMSE 1.324 -> 1.324 (0.000, needs < -0.10), sim val skill 0.865 -> 0.863: REJECTED (tie)",
+   "dev_rmse": 1.324,
+   "dev_bias": -0.113,
+   "dev_cov90": 0.598,
+   "dev_hot_rmse": 2.321,
+   "dev_heatwave_rmse": 2.086,
+   "dev_crps": 0.752,
+   "sim_val_skill": 0.8625,
+   "sim_val_rmse": 2.772
+  }
+ ],
+ "released": "r0",
+ "physics_shared_sha256": "1ab44b7a71301f9e648005a489db2481983c5f6488535ccd2e4a781f55b2f38a",
+ "rungs_not_tried": "r2 not tried: at kall the labels dominate the loss, so any penalty change screened on kall ties (r1 tied exactly); the penalty only matters at small k, which the rung rule does not screen"
+}

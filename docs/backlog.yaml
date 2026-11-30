@@ -245,7 +245,7 @@ ideas:
     data_url: https://dogum.github.io/ML-Ratchet/mental-models/#real-data
     exam: "The same exam rows, with the simulation-only model, the simulation-plus-real model and the real-trained regression side by side; the second must beat the regression to count as a win"
     status: candidate
-    note: "Move in dial order: unlabelled real inputs, then a learned discrepancy term, then fine-tuning on labels. Signals and guardrails are on the Mental models page, section 07. Watershed / CAMELS is the strongest testbed: the real-data LSTM benchmark is well known (Kratzert et al. 2019) and FlowCast lost to regionalisation (0.341 vs 0.372). Compare three arms on the same exam rows: simulation-only, simulation pre-training plus real fine-tuning, and real-only."
+    note: "Move in dial order: unlabelled real inputs, then a learned discrepancy term, then fine-tuning on labels. Signals and guardrails are on the Mental models page, section 07. Watershed / CAMELS is the strongest testbed: the real-data LSTM benchmark is well known (Kratzert et al. 2019) and FlowCast lost to regionalisation (0.341 vs 0.372). Compare three arms on the same exam rows: simulation-only, simulation pre-training plus real fine-tuning, and real-only. First measurement, the Water Temperature Dial (28 Nov 2026): with 526 station-years of labels, simulation pre-training plus real fine-tuning never lost to sim-only (3 wins, 4 ties; about 0.3 C better on unseen gauges), but tied it in unseen regions and with only 10 station-years. Still a possible direction, for the owner to decide: 2-3 label-rich models (EnergyNet, FlowCast, SnowSense, LoadCast, DemandCast, BeatNet) as a dated supplementary exam each, with the sim-only ladder kept separate."
   - id: priorwars
     name: Prior Wars (TabPFN vs the physics prior)
     kind: method
@@ -279,6 +279,17 @@ ideas:
     exam: "EnergyNet's exam, run once for 21 arms (TabPFN excluded before the exam, for compute); E16 = mean MdAPE over the 16 dev-score sets; paired cluster bootstrap"
     status: done
     note: "Run 23-24 Nov 2026 in the cloud, imported 24 Nov 2026 (docs/experiments/bakeoff-vehicle.md, experiments/bakeoff-vehicle). Networks and trees span 11.7-13.0 % E16 (transformer best, 11.7 %); EnergyNet v2.1 (3x the data, 5-net ensemble) 11.0 %; E_phys alone 22.9 %. Per-trip errors correlate at 0.92 across families, and all miss the same sets (Mersin buses, cold Leafs, plug-ins, ICCT trucks). Supplementary exams run in the repository (24-25 Nov 2026): TabPFN 13.3 % E16, a loss to every table learner; full ZTBus (5,847 legs; EnergyNet's published exam reproduced exactly): GRU, MLP and transformer tie EnergyNet v2.1 on legs (7.0-7.3 %), every learner loses to it on missions. Next: the bank fixes and data/ensemble rungs (round 2). Round 2 (24-25 Nov 2026): the transformer and GRU as 5-member ensembles on EnergyNet's 3 banks beat their v1.0 arms (wins); the transformer ensemble ties EnergyNet v2.1 (11.10 vs 10.96 % E16) and has the lowest CRPS; no physics fix passed; a cross-family ensemble did not help; errors still correlate at 0.95 across families."
+  - id: dial-wtemp
+    name: Water Temperature Dial (where physics and real labels enter)
+    kind: method
+    domain: Method
+    question: "With the learner held fixed (one LSTM), which approach does best: physics only, simulation only, domain adaptation, a calibrated or residual physics model, simulation pre-training plus real fine-tuning, or a black box on real labels alone? One arm per stop of the Mental models page's real-data dial."
+    physics: "StreamHeat (new, shared/water/streamheat): a stream heat budget (shortwave with riparian shade, longwave, latent and sensible heat, bed conduction, ice, advected groundwater and snowmelt) coupled to WaterSim"
+    data: "USGS NWIS daily water temperature at CAMELS gauges (QC'd); ERA5-Land forcing via WaterData. Real-label arms trained at 10-526 station-years of a frozen real-train split"
+    data_url: https://dogum.github.io/ML-Ratchet/experiments/dial-wtemp/
+    exam: "One exam (20261128T125117) of every member of every arm: 44 unseen gauges, 36 seen gauges in new years, 25 gauges in two unseen regions, extremes and the 2021 heat dome; paired bootstrap over basins against the sim-only arm"
+    status: done
+    note: "Run 27-28 Nov 2026 in the cloud, imported 29 Nov 2026 (docs/experiments/dial-wtemp.md, experiments/dial-wtemp). Real labels help where they exist: on unseen gauges the physics + learned residual arm scores 1.15 C RMSE against 1.57 C for sim-only; in unseen regions every approach ties sim-only. Sim pretrain + real fine-tune is the only real-label arm with no loss (3 wins, 4 ties) and the only one whose bands stay honest (cov90 0.87). Gauged: Chronos-2 zero-shot and an EnKF on StreamHeat tie each other; Chronos beats persistence at every lead, the EnKF at 3 and 7 days and on hot days. What this means for the collection is an open question (realtrain)."
   - id: treetwin
     name: TreeTwin + ConformalRatchet (physics-trained GBDTs, exact TreeSHAP twin diagnostics & Mondrian conformal)
     kind: method

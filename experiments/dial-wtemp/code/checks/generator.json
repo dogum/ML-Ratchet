@@ -1,0 +1,239 @@
+{
+ "written": "2026-11-28 01:03",
+ "streamheat_version": "1.0.0",
+ "what": "Generator realism: thermal-regime signatures of simulated basins vs B's real DEV basins (train years) ->\ngenerator.json\n\nSignatures (labels.py definitions, computed the same way on real records with ERA5-Land air temperature):\ntw_mean, tw_amp, amp_ratio, phase_lag_days, thermal_sensitivity, tw_max7d_mean_annual, frac_days_le_0p1C\nScores: two-sample KS distance per signature, the share of real values inside the simulated 5-95 % range, and the\nshare of real basins outside the simulated cloud (Mahalanobis, 99 % chi2).\nVariants: 'v1' (generator thermal prior as shipped) and, when dev_replay.json exists, 'devprior' (thermal ranges\nre-centred on the dev-calibrated parameters, generator.dev_thermal_prior()).",
+ "n_real": 10,
+ "real": [
+  {
+   "gid": "camels_01435000",
+   "tw_mean": 8.49794003421261,
+   "tw_amp": 8.30832261707604,
+   "amp_ratio": 0.6168687936751874,
+   "phase_lag_days": 7.133233791116993,
+   "thermal_sensitivity": 0.6749847234843047,
+   "tw_max7d_mean_annual": 17.939285687037877,
+   "frac_days_le_0p1C": 0.0015117157974300832
+  },
+  {
+   "gid": "camels_02011400",
+   "tw_mean": 12.657663424047161,
+   "tw_amp": 10.390474071435767,
+   "amp_ratio": 0.9066792782363863,
+   "phase_lag_days": 0.47954477547656893,
+   "thermal_sensitivity": 0.9212366250577425,
+   "tw_max7d_mean_annual": 24.375210040757636,
+   "frac_days_le_0p1C": 0.03590153736781303
+  },
+  {
+   "gid": "camels_02018000",
+   "tw_mean": 14.197321931636353,
+   "tw_amp": 11.312346047563551,
+   "amp_ratio": 0.984670849040854,
+   "phase_lag_days": -1.700315042342993,
+   "thermal_sensitivity": 0.9479921316928879,
+   "tw_max7d_mean_annual": 21.4000000726609,
+   "frac_days_le_0p1C": 0.023047375160051217
+  },
+  {
+   "gid": "camels_03028000",
+   "tw_mean": 9.368226045784574,
+   "tw_amp": 9.16760600162911,
+   "amp_ratio": 0.7033208487756186,
+   "phase_lag_days": 2.634490119051435,
+   "thermal_sensitivity": 0.7662959444473372,
+   "tw_max7d_mean_annual": 19.36571434565953,
+   "frac_days_le_0p1C": 0.11309115832762166
+  },
+  {
+   "gid": "camels_07301500",
+   "tw_mean": 16.687421548951736,
+   "tw_amp": 12.16501738925283,
+   "amp_ratio": 1.047909895407605,
+   "phase_lag_days": -2.4112128830684014,
+   "thermal_sensitivity": 0.9620242916592623,
+   "tw_max7d_mean_annual": 26.806122390591366,
+   "frac_days_le_0p1C": 0.010575016523463317
+  },
+  {
+   "gid": "camels_08377900",
+   "tw_mean": 5.728784947132337,
+   "tw_amp": 7.442220924742547,
+   "amp_ratio": 0.6742509679621983,
+   "phase_lag_days": 2.05963264954417,
+   "thermal_sensitivity": 0.8259717413644794,
+   "tw_max7d_mean_annual": 12.057142863103323,
+   "frac_days_le_0p1C": 0.28793486306439675
+  },
+  {
+   "gid": "camels_10343500",
+   "tw_mean": 5.817003655419728,
+   "tw_amp": 5.744694460483044,
+   "amp_ratio": 0.5323646820310033,
+   "phase_lag_days": -6.998526985038808,
+   "thermal_sensitivity": 0.5331200628109453,
+   "tw_max7d_mean_annual": 13.351785727909633,
+   "frac_days_le_0p1C": 0.012516345974220064
+  },
+  {
+   "gid": "camels_11381500",
+   "tw_mean": 13.328193548286272,
+   "tw_amp": 7.452968621185721,
+   "amp_ratio": 0.7033025210565083,
+   "phase_lag_days": -1.820605927119061,
+   "thermal_sensitivity": 0.6563416120016714,
+   "tw_max7d_mean_annual": 22.91626987760029,
+   "frac_days_le_0p1C": 0.0
+  },
+  {
+   "gid": "camels_13340000",
+   "tw_mean": 9.404670781506779,
+   "tw_amp": 9.59324089694983,
+   "amp_ratio": 0.8080294751291178,
+   "phase_lag_days": 5.65875093623626,
+   "thermal_sensitivity": 0.8405810327555296,
+   "tw_max7d_mean_annual": 23.043478237175794,
+   "frac_days_le_0p1C": 0.04869311397107603
+  },
+  {
+   "gid": "camels_14182500",
+   "tw_mean": 10.615236975952058,
+   "tw_amp": 7.1809698118887875,
+   "amp_ratio": 0.8738192035866059,
+   "phase_lag_days": 6.063218279157468,
+   "thermal_sensitivity": 0.8157188062199654,
+   "tw_max7d_mean_annual": 22.547222243414986,
+   "frac_days_le_0p1C": 0.0009879795817553103
+  }
+ ],
+ "v1": {
+  "tw_mean": {
+   "ks": 0.22333333333333327,
+   "inside_5_95": 1.0,
+   "sim_median": 11.850138171392882,
+   "real_median": 10.00995387872942
+  },
+  "tw_amp": {
+   "ks": 0.23000000000000004,
+   "inside_5_95": 1.0,
+   "sim_median": 9.800124874144256,
+   "real_median": 8.737964309352575
+  },
+  "amp_ratio": {
+   "ks": 0.23666666666666664,
+   "inside_5_95": 1.0,
+   "sim_median": 0.8517889296648254,
+   "real_median": 0.7556751619523683
+  },
+  "phase_lag_days": {
+   "ks": 0.18666666666666668,
+   "inside_5_95": 1.0,
+   "sim_median": 0.4494888153992491,
+   "real_median": 1.2695887125103695
+  },
+  "thermal_sensitivity": {
+   "ks": 0.36,
+   "inside_5_95": 0.9,
+   "sim_median": 0.9047975257941405,
+   "real_median": 0.8208452737922224
+  },
+  "tw_max7d_mean_annual": {
+   "ks": 0.39,
+   "inside_5_95": 0.8,
+   "sim_median": 24.17539988924518,
+   "real_median": 21.973611158037944
+  },
+  "frac_days_le_0p1C": {
+   "ks": 0.2533333333333333,
+   "inside_5_95": 1.0,
+   "sim_median": 0.02829143859917979,
+   "real_median": 0.01778186056713564
+  },
+  "mean_ks": 0.26857142857142857,
+  "frac_real_outside_cloud": 0.0,
+  "n_sim": 300
+ },
+ "devprior": {
+  "tw_mean": {
+   "ks": 0.18999999999999995,
+   "inside_5_95": 1.0,
+   "sim_median": 11.284529672077662,
+   "real_median": 10.00995387872942
+  },
+  "tw_amp": {
+   "ks": 0.22,
+   "inside_5_95": 1.0,
+   "sim_median": 9.59302480247824,
+   "real_median": 8.737964309352575
+  },
+  "amp_ratio": {
+   "ks": 0.23333333333333334,
+   "inside_5_95": 1.0,
+   "sim_median": 0.8326043847589565,
+   "real_median": 0.7556751619523683
+  },
+  "phase_lag_days": {
+   "ks": 0.2333333333333334,
+   "inside_5_95": 1.0,
+   "sim_median": -0.4803236563636233,
+   "real_median": 1.2695887125103695
+  },
+  "thermal_sensitivity": {
+   "ks": 0.3033333333333334,
+   "inside_5_95": 0.9,
+   "sim_median": 0.8903244527461865,
+   "real_median": 0.8208452737922224
+  },
+  "tw_max7d_mean_annual": {
+   "ks": 0.31333333333333335,
+   "inside_5_95": 0.8,
+   "sim_median": 23.04201733641016,
+   "real_median": 21.973611158037944
+  },
+  "frac_days_le_0p1C": {
+   "ks": 0.2866666666666666,
+   "inside_5_95": 1.0,
+   "sim_median": 0.03605659516202647,
+   "real_median": 0.01778186056713564
+  },
+  "mean_ks": 0.25428571428571434,
+  "frac_real_outside_cloud": 0.1,
+  "n_sim": 300,
+  "prior": {
+   "WIND_FN": [
+    "lu",
+    0.6251480742946538,
+    1.470639920194613
+   ],
+   "NET": [
+    "lu",
+    1.1974184530063183,
+    2.4374936875187214
+   ],
+   "VM": [
+    "lu",
+    0.2582963719950692,
+    1.3515502557507377
+   ],
+   "GW_SHARE": [
+    "u",
+    0.39404461283185727,
+    0.9890787209291011
+   ],
+   "GW_DEPTH": [
+    "lu",
+    2.507106711584404,
+    15.642631884188171
+   ],
+   "GW_OFFSET": [
+    "u",
+    -0.9512627435956633,
+    2.8820524491355264
+   ],
+   "MELT_T": [
+    "u",
+    2.577033755782429,
+    2.9739064985680965
+   ]
+  }
+ }
+}

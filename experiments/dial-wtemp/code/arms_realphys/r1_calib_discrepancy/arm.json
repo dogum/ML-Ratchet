@@ -1,0 +1,10 @@
+{
+ "kind": "r1",
+ "extras": [
+  "tw_cal",
+  "te",
+  "tin",
+  "logbeta"
+ ],
+ "params": "calib"
+}

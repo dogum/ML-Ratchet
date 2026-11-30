@@ -1,0 +1,10 @@
+{
+ "kind": "r2",
+ "extras": [
+  "tw_phys",
+  "te",
+  "tin",
+  "logbeta"
+ ],
+ "params": "default"
+}
