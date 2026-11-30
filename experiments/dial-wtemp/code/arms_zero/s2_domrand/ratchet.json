@@ -1,0 +1,77 @@
+{
+ "arm_id": "s2_domrand",
+ "label": "Shared LSTM trained on the wide-prior StreamHeat bank (domain randomisation)",
+ "approach": "S2",
+ "family": "lstm",
+ "family_label": "LSTM (shared learner)",
+ "group": "zero",
+ "protocols": [
+  "ungauged"
+ ],
+ "numpy_only": true,
+ "numpy_only_reason": "",
+ "compute": {
+  "train_cpu_hours": 0.396,
+  "notes": "training CPU of the 3 rungs (r0 0.130, r1 0.131, r2 0.135 CPU-h; one thread, 4,000 steps x 32 windows each). Plus the devpw bank build for r2: 6,000 sims, 2,518 s wall on the shared 2-core machine (CPU not logged; <= 0.70 h). Evaluation ~1.5 CPU-min per rung (dev gate + 600-sim val)."
+ },
+ "feature_engineering": "shared learner inputs only (16 dynamic channels + 18 static); no extras",
+ "real_labels": {
+  "dev_use": [
+   "gate"
+  ],
+  "notes": "zero real-train labels. Dev: rung gate only. (The rejected r2 bank used generator.dev_thermal_prior, a simulator prior calibrated on dev, which the harness allows to every arm.)"
+ },
+ "members": [
+  {
+   "id": "k0",
+   "k": 0,
+   "subset": "none",
+   "rep": 0
+  }
+ ],
+ "headline": "k0",
+ "extra_files": [
+  "../../arms_common/learner.py"
+ ],
+ "margin": 0.01,
+ "rule": "ARMS_GUIDE section 6, sim-only arm: keep a rung if frozen sim val skill rises by > 0.01 AND dev median RMSE does not rise by > 0.10 degC, OR dev median RMSE falls by > 0.10 degC AND sim val skill does not fall by > 0.01",
+ "rungs": [
+  {
+   "id": "r0",
+   "change": "base: BankSource(wide) = 6,000 StreamHeat sims, same seeds/inputs as std, thermal prior ranges x2",
+   "decision": "released",
+   "why": "base recipe; no later rung passed the rule",
+   "dev_rmse": 1.389,
+   "sim_val_skill": 0.9291,
+   "dev_hot_rmse": 1.74,
+   "dev_cov90": 0.995,
+   "train_cpu_h": 0.13
+  },
+  {
+   "id": "r1",
+   "change": "sources std 0.5 + wide 0.5 (16 + 16 windows per step)",
+   "decision": "rejected",
+   "why": "sim val skill +0.003 (< 0.01) and dev +0.151 degC (> 0.10 rise): fails both clauses",
+   "dev_rmse": 1.54,
+   "sim_val_skill": 0.9322,
+   "dev_hot_rmse": 1.67,
+   "dev_cov90": 0.983,
+   "train_cpu_h": 0.131
+  },
+  {
+   "id": "r2",
+   "change": "(on r0) devpw bank = dev-calibrated thermal prior (generator.dev_thermal_prior) stretched x2, in place of the wide bank",
+   "decision": "rejected",
+   "why": "sim val skill -0.002, dev +0.023 degC: fails both clauses",
+   "dev_rmse": 1.413,
+   "sim_val_skill": 0.9273,
+   "dev_hot_rmse": 1.74,
+   "dev_cov90": 0.986,
+   "train_cpu_h": 0.1352
+  }
+ ],
+ "released": "r0",
+ "dial_stop": "0-2",
+ "sim_val_skill": 0.9291,
+ "dev_rmse": 1.389
+}

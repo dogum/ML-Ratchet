@@ -1,0 +1,89 @@
+{
+ "member": {
+  "id": "k0010_r2",
+  "k": 10,
+  "subset": "k0010_r2",
+  "rep": 2
+ },
+ "params": {
+  "SHADE": 0.11433468575895772,
+  "WIND_FN": 0.7375585807930367,
+  "NET": 1.0630185070909246,
+  "VM": 0.913485819290766,
+  "GW_SHARE": 0.6813796272847432,
+  "GW_DEPTH": 12.182493960703473,
+  "GW_OFFSET": -0.8672763928894767,
+  "MELT_T": 2.8609569859841497
+ },
+ "physics_shared_sha256": "1ab44b7a71301f9e648005a489db2481983c5f6488535ccd2e4a781f55b2f38a",
+ "free": [
+  "SHADE",
+  "WIND_FN",
+  "NET",
+  "VM",
+  "GW_SHARE",
+  "GW_DEPTH",
+  "GW_OFFSET",
+  "MELT_T"
+ ],
+ "defaults": {
+  "SHADE": 0.25,
+  "WIND_FN": 0.7,
+  "NET": 1.5,
+  "VM": 0.5,
+  "GW_SHARE": 1.0,
+  "GW_DEPTH": 5.0,
+  "GW_OFFSET": 1.0,
+  "MELT_T": 0.5
+ },
+ "objective_mean_basin_rmse": {
+  "default": 2.117414424343936,
+  "calibrated": 1.6790195994587735
+ },
+ "per_basin_rmse": {
+  "camels_02015700": [
+   1.655,
+   1.188
+  ],
+  "camels_08086212": [
+   2.881,
+   1.72
+  ],
+  "camels_08086290": [
+   3.056,
+   2.612
+  ],
+  "camels_09508300": [
+   1.853,
+   1.561
+  ],
+  "camels_12056500": [
+   1.755,
+   1.566
+  ],
+  "camels_13340600": [
+   1.65,
+   1.409
+  ],
+  "camels_14138900": [
+   2.505,
+   2.158
+  ],
+  "camels_14141500": [
+   1.584,
+   1.217
+  ]
+ },
+ "n_basins": 8,
+ "years_simulated": 113.0,
+ "n_labels": 3160,
+ "nfev": 1008,
+ "de": {
+  "popsize": 6,
+  "maxiter": 20,
+  "seed": 2,
+  "nit": 20
+ },
+ "cpu_s": 128.2,
+ "finished": "2026-11-28T03:31:48"
+}

@@ -135,3 +135,8 @@ experiments/bakeoff-*/harness/bank/**/*
 experiments/bakeoff-vehicle/round2/results/*/preds/
 experiments/bakeoff-vehicle/round2/results/*/scores.parquet
 experiments/bakeoff-vehicle/round2/results/exam_access.log
+# Water Temperature Dial: QC'd NWIS series, daily exam series and local re-runs (release zip only)
+experiments/dial-wtemp/code/data/proc/wt/
+experiments/dial-wtemp/results/exam_*/series/
+experiments/dial-wtemp/work/
+shared/water/streamheat/.numba/

@@ -1,0 +1,231 @@
+{
+ "arm_id": "climatology",
+ "arm_dir": "/home/claude/wtemp/harness/arms_ref/climatology",
+ "hash": "007968cbc661b77cf36bd7f0bccffbc66d8cada401215ca039a40594b116e621",
+ "files": {
+  "card.md": "69173d4f3d53dc42f17e2bbab391d31f3ae56df2b016f7d440b716df5e280f17",
+  "fit.py": "d72bc3ccf5d5a3bde61dab25c5b67308d4c3141cd2bf6581b424d13a02e63304",
+  "labels_used.json": "2e4825c3140de8ec8345abdb989530cbfb7ec6d31f1fc0d7efb060b3bba9f4b7",
+  "params.json": "4f8e071e0ad91b51afac494fd219cd723ed72ba38cf5202d1a72f7090afa0b9c",
+  "predict.py": "79d25785044029aa97e2d8e60650bf51c18f860802350bf79a4c21fb923a0f63",
+  "ratchet.json": "f5e432039b1e15c12c26e21d2e2cf6cc2652df28fa1f2fe758b612266ed0a93c"
+ },
+ "protocols": [
+  "ungauged"
+ ],
+ "members": [
+  {
+   "id": "k0010_r0",
+   "k": 10,
+   "subset": "k0010_r0",
+   "rep": 0
+  },
+  {
+   "id": "k0010_r1",
+   "k": 10,
+   "subset": "k0010_r1",
+   "rep": 1
+  },
+  {
+   "id": "k0010_r2",
+   "k": 10,
+   "subset": "k0010_r2",
+   "rep": 2
+  },
+  {
+   "id": "k0010_r3",
+   "k": 10,
+   "subset": "k0010_r3",
+   "rep": 3
+  },
+  {
+   "id": "k0010_r4",
+   "k": 10,
+   "subset": "k0010_r4",
+   "rep": 4
+  },
+  {
+   "id": "k0030_r0",
+   "k": 30,
+   "subset": "k0030_r0",
+   "rep": 0
+  },
+  {
+   "id": "k0030_r1",
+   "k": 30,
+   "subset": "k0030_r1",
+   "rep": 1
+  },
+  {
+   "id": "k0030_r2",
+   "k": 30,
+   "subset": "k0030_r2",
+   "rep": 2
+  },
+  {
+   "id": "k0030_r3",
+   "k": 30,
+   "subset": "k0030_r3",
+   "rep": 3
+  },
+  {
+   "id": "k0100_r0",
+   "k": 100,
+   "subset": "k0100_r0",
+   "rep": 0
+  },
+  {
+   "id": "k0100_r1",
+   "k": 100,
+   "subset": "k0100_r1",
+   "rep": 1
+  },
+  {
+   "id": "k0100_r2",
+   "k": 100,
+   "subset": "k0100_r2",
+   "rep": 2
+  },
+  {
+   "id": "k0300_r0",
+   "k": 300,
+   "subset": "k0300_r0",
+   "rep": 0
+  },
+  {
+   "id": "k0300_r1",
+   "k": 300,
+   "subset": "k0300_r1",
+   "rep": 1
+  },
+  {
+   "id": "kall",
+   "k": 526,
+   "subset": "kall",
+   "rep": 0
+  }
+ ],
+ "headline": "kall",
+ "labels": {
+  "k0010_r0": {
+   "k": 10,
+   "n_labels": 3252,
+   "subset": "k0010_r0"
+  },
+  "k0010_r1": {
+   "k": 10,
+   "n_labels": 3253,
+   "subset": "k0010_r1"
+  },
+  "k0010_r2": {
+   "k": 10,
+   "n_labels": 3160,
+   "subset": "k0010_r2"
+  },
+  "k0010_r3": {
+   "k": 10,
+   "n_labels": 2711,
+   "subset": "k0010_r3"
+  },
+  "k0010_r4": {
+   "k": 10,
+   "n_labels": 3393,
+   "subset": "k0010_r4"
+  },
+  "k0030_r0": {
+   "k": 30,
+   "n_labels": 9803,
+   "subset": "k0030_r0"
+  },
+  "k0030_r1": {
+   "k": 30,
+   "n_labels": 9348,
+   "subset": "k0030_r1"
+  },
+  "k0030_r2": {
+   "k": 30,
+   "n_labels": 9873,
+   "subset": "k0030_r2"
+  },
+  "k0030_r3": {
+   "k": 30,
+   "n_labels": 9018,
+   "subset": "k0030_r3"
+  },
+  "k0100_r0": {
+   "k": 100,
+   "n_labels": 32169,
+   "subset": "k0100_r0"
+  },
+  "k0100_r1": {
+   "k": 100,
+   "n_labels": 31447,
+   "subset": "k0100_r1"
+  },
+  "k0100_r2": {
+   "k": 100,
+   "n_labels": 32634,
+   "subset": "k0100_r2"
+  },
+  "k0300_r0": {
+   "k": 300,
+   "n_labels": 96071,
+   "subset": "k0300_r0"
+  },
+  "k0300_r1": {
+   "k": 300,
+   "n_labels": 94408,
+   "subset": "k0300_r1"
+  },
+  "kall": {
+   "k": 526,
+   "n_labels": 167655,
+   "subset": "kall"
+  }
+ },
+ "meta": {
+  "label": "Climatology: pooled day-of-year mean (dumb baseline)",
+  "approach": "baseline",
+  "family": "dumb",
+  "family_label": "Classical baseline",
+  "group": "ref",
+  "reference": true,
+  "numpy_only": true,
+  "numpy_only_reason": "",
+  "compute": {
+   "train_cpu_hours": 0.01,
+   "notes": "fit.py, all members, one thread"
+  },
+  "released": "r0",
+  "feature_engineering": "day of year only",
+  "real_labels": {
+   "dev_use": [
+    "none"
+   ],
+   "notes": "real-train labels via LabelBudget, one member per curve subset"
+  }
+ },
+ "smoke": {
+  "load_cpu_s": 0.0,
+  "ungauged": {
+   "dev_rmse_headline": [
+    2.356,
+    3.948,
+    3.098
+   ]
+  },
+  "determinism_maxdiff": 0.0,
+  "predict_cpu_ms_per_target_day": {
+   "ungauged": 0.0001
+  },
+  "files_used": [
+   "harness/arms_ref/climatology/params.json",
+   "harness/arms_ref/climatology/predict.py",
+   "harness/arms_ref/climatology/ratchet.json"
+  ],
+  "exam_cpu_estimate_min": 0.0
+ },
+ "harness_hash": "2d168d914bc23496e91b40a592f5728623976692aac342d35344c3f7257110cc",
+ "registered_at": "2026-11-28T00:31:14",
+ "history": []
+}

@@ -1,0 +1,203 @@
+{
+ "arm_id": "r4_pretrain_finetune",
+ "label": "Shared LSTM pretrained on StreamHeat sims (S1 recipe), fine-tuned on real labels",
+ "approach": "R4",
+ "family": "lstm",
+ "family_label": "LSTM (shared learner)",
+ "group": "real",
+ "protocols": [
+  "ungauged"
+ ],
+ "numpy_only": true,
+ "numpy_only_reason": "",
+ "compute": {
+  "train_cpu_hours": 2.134,
+  "notes": "single thread; rungs screened on kall (r4_r0 0.126 h, r4_r1 0.1325 h, r4_r2 0.0696 h, final (14 members; kall reused) 1.8063 h). Excludes the shared S1 pretraining (0.119 CPU-h, Phase 2a, arms_common/pretrained) that every member starts from."
+ },
+ "feature_engineering": "shared learner inputs (16 daily + 18 static from the batch)",
+ "real_labels": {
+  "dev_use": [
+   "gate"
+  ],
+  "notes": "real-train labels via tempdata.LabelBudget, all 15 curve subsets; k0 uses none"
+ },
+ "members": [
+  {
+   "id": "k0",
+   "k": 0,
+   "subset": "none",
+   "rep": 0
+  },
+  {
+   "id": "k0010_r0",
+   "k": 10,
+   "subset": "k0010_r0",
+   "rep": 0
+  },
+  {
+   "id": "k0010_r1",
+   "k": 10,
+   "subset": "k0010_r1",
+   "rep": 1
+  },
+  {
+   "id": "k0010_r2",
+   "k": 10,
+   "subset": "k0010_r2",
+   "rep": 2
+  },
+  {
+   "id": "k0010_r3",
+   "k": 10,
+   "subset": "k0010_r3",
+   "rep": 3
+  },
+  {
+   "id": "k0010_r4",
+   "k": 10,
+   "subset": "k0010_r4",
+   "rep": 4
+  },
+  {
+   "id": "k0030_r0",
+   "k": 30,
+   "subset": "k0030_r0",
+   "rep": 0
+  },
+  {
+   "id": "k0030_r1",
+   "k": 30,
+   "subset": "k0030_r1",
+   "rep": 1
+  },
+  {
+   "id": "k0030_r2",
+   "k": 30,
+   "subset": "k0030_r2",
+   "rep": 2
+  },
+  {
+   "id": "k0030_r3",
+   "k": 30,
+   "subset": "k0030_r3",
+   "rep": 3
+  },
+  {
+   "id": "k0100_r0",
+   "k": 100,
+   "subset": "k0100_r0",
+   "rep": 0
+  },
+  {
+   "id": "k0100_r1",
+   "k": 100,
+   "subset": "k0100_r1",
+   "rep": 1
+  },
+  {
+   "id": "k0100_r2",
+   "k": 100,
+   "subset": "k0100_r2",
+   "rep": 2
+  },
+  {
+   "id": "k0300_r0",
+   "k": 300,
+   "subset": "k0300_r0",
+   "rep": 0
+  },
+  {
+   "id": "k0300_r1",
+   "k": 300,
+   "subset": "k0300_r1",
+   "rep": 1
+  },
+  {
+   "id": "kall",
+   "k": 526,
+   "subset": "kall",
+   "rep": 0
+  }
+ ],
+ "headline": "kall",
+ "extra_files": [
+  "../../arms_common/learner.py"
+ ],
+ "margin": 0.01,
+ "rule": "ARMS_GUIDE section 6 (real-label arms): keep a rung if the kall dev median RMSE falls by > 0.10 degC AND the frozen sim val skill (median NSE, 600 sims) does not fall by more than 0.01",
+ "rungs": [
+  {
+   "id": "r0",
+   "change": "base",
+   "on": null,
+   "spec": {
+    "init": true,
+    "mix": 0.0,
+    "freeze": [],
+    "basin_uniform": false,
+    "extras": null
+   },
+   "dev_rmse": 1.5183,
+   "dev_bias": -0.395,
+   "dev_cov90": 0.544,
+   "dev_hot_rmse": 1.833,
+   "simval_skill": 0.8745,
+   "decision": "base",
+   "why": "base recipe (ARMS_GUIDE section 5)"
+  },
+  {
+   "id": "r1",
+   "change": "mix the std sim bank into fine-tuning: 8 of 32 windows per step are sims",
+   "on": "r0",
+   "spec": {
+    "init": true,
+    "mix": 0.25,
+    "freeze": [],
+    "basin_uniform": false,
+    "extras": null
+   },
+   "dev_rmse": 1.3504,
+   "dev_bias": -0.071,
+   "dev_cov90": 0.849,
+   "dev_hot_rmse": 1.917,
+   "simval_skill": 0.9291,
+   "decision": "released",
+   "why": "vs r0: dev kall median RMSE -0.168 degC (paired bootstrap 95 % [-0.52, +0.21], tie), sim val skill +0.0546; hot-day RMSE 1.92 vs 1.83"
+  },
+  {
+   "id": "r2",
+   "change": "freeze the LSTM (pretrained on sims): fine-tune the head only",
+   "on": "r1",
+   "spec": {
+    "init": true,
+    "mix": 0.25,
+    "freeze": [
+     "lstm."
+    ],
+    "basin_uniform": false,
+    "extras": null
+   },
+   "dev_rmse": 1.455,
+   "dev_bias": -0.017,
+   "dev_cov90": 0.947,
+   "dev_hot_rmse": 1.574,
+   "simval_skill": 0.9277,
+   "decision": "rejected",
+   "why": "vs r1: dev kall median RMSE +0.105 degC (paired bootstrap 95 % [-0.17, +0.38], tie), sim val skill -0.0014; hot-day RMSE 1.57 vs 1.92"
+  }
+ ],
+ "released": "r1",
+ "init_from": {
+  "path": "arms_common/pretrained/s1_r0_seed0.pt",
+  "sha256": "01121c70f559e4ac95b22e90cf7bcd896e0c7e96fd7fb5a0827127f9ad0eb904",
+  "what": "S1 base recipe (std bank, seed 0; Phase 2a sanity run), identical for all members"
+ },
+ "k0_member": "the pretrained model itself (weights/k0.npz = byte copy of pretrained/s1_r0_seed0.npz)",
+ "released_spec": {
+  "init": true,
+  "mix": 0.25,
+  "freeze": [],
+  "basin_uniform": false,
+  "extras": null
+ }
+}

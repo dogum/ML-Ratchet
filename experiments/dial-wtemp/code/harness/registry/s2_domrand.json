@@ -1,0 +1,76 @@
+{
+ "arm_id": "s2_domrand",
+ "arm_dir": "/home/claude/wtemp/arms_zero/s2_domrand",
+ "hash": "1df3c3e62ee5038a8b994c4a4dacecf01f5eab065c4d20ef145818868dcb0be1",
+ "files": {
+  "../../arms_common/learner.py": "305884b9d22de2c75358f1faf74c8f0448db7fe2d6b49e9e3f38b6c7a52762a6",
+  "card.md": "d305d9659423b4ccf74ccca60de36b2cfff4d468ef93b5a7749b0ddd95dc6c13",
+  "predict.py": "74a2dedaafecc13edae1f503956d0f5d017177fc32a3d02c9e23fc1a71372479",
+  "ratchet.json": "5887ce10666fc6ece952807620c606cfa2b5583e0cb0fcbe6a402190ff28d059",
+  "weights/k0.npz": "144e9665068f6a078cf70f443fea85100d324e5a5cdf60e2489fa66567ff8ebb"
+ },
+ "protocols": [
+  "ungauged"
+ ],
+ "members": [
+  {
+   "id": "k0",
+   "k": 0,
+   "subset": "none",
+   "rep": 0
+  }
+ ],
+ "headline": "k0",
+ "labels": {
+  "k0": {
+   "k": 0,
+   "n_labels": 0
+  }
+ },
+ "meta": {
+  "label": "Shared LSTM trained on the wide-prior StreamHeat bank (domain randomisation)",
+  "approach": "S2",
+  "family": "lstm",
+  "family_label": "LSTM (shared learner)",
+  "group": "zero",
+  "reference": null,
+  "numpy_only": true,
+  "numpy_only_reason": "",
+  "compute": {
+   "train_cpu_hours": 0.396,
+   "notes": "training CPU of the 3 rungs (r0 0.130, r1 0.131, r2 0.135 CPU-h; one thread, 4,000 steps x 32 windows each). Plus the devpw bank build for r2: 6,000 sims, 2,518 s wall on the shared 2-core machine (CPU not logged; <= 0.70 h). Evaluation ~1.5 CPU-min per rung (dev gate + 600-sim val)."
+  },
+  "released": "r0",
+  "feature_engineering": "shared learner inputs only (16 dynamic channels + 18 static); no extras",
+  "real_labels": {
+   "dev_use": [
+    "gate"
+   ],
+   "notes": "zero real-train labels. Dev: rung gate only. (The rejected r2 bank used generator.dev_thermal_prior, a simulator prior calibrated on dev, which the harness allows to every arm.)"
+  }
+ },
+ "smoke": {
+  "load_cpu_s": 0.0,
+  "ungauged": {
+   "dev_rmse_headline": [
+    1.288,
+    2.099,
+    1.787
+   ]
+  },
+  "determinism_maxdiff": 0.0,
+  "predict_cpu_ms_per_target_day": {
+   "ungauged": 0.0166
+  },
+  "files_used": [
+   "arms_common/learner.py",
+   "arms_zero/s2_domrand/predict.py",
+   "arms_zero/s2_domrand/ratchet.json",
+   "arms_zero/s2_domrand/weights/k0.npz"
+  ],
+  "exam_cpu_estimate_min": 0.2
+ },
+ "harness_hash": "2d168d914bc23496e91b40a592f5728623976692aac342d35344c3f7257110cc",
+ "registered_at": "2026-11-28T06:10:42",
+ "history": []
+}

@@ -1,9 +1,10 @@
 ---
 // Section 07: how far real data reaches toward the network's weights, as seven stops.
-// Stops 0-2 describe the repository; 3-6 are possible directions, labelled as such.
-import { CLAIMS, STATUS_LABEL, type Stop } from '../../lib/mental-models';
-interface Props { stops: Stop[]; start?: number }
-const { stops, start = 2 } = Astro.props;
+// Stops 0-2 describe the repository; 3-6 are not in the models, and were measured on one problem (the
+// Water Temperature Dial), labelled as such.
+import { CLAIMS, STATUS_LABEL, type Stop, type StopEvidence } from '../../lib/mental-models';
+interface Props { stops: Stop[]; start?: number; evidence?: StopEvidence[]; evidenceLink?: string }
+const { stops, start = 2, evidence, evidenceLink } = Astro.props;
 ---
 <div class="dial frame" data-dial data-start={start}>
   <div class="track" role="group" aria-label="Stops">
@@ -16,7 +17,7 @@ const { stops, start = 2 } = Astro.props;
   <div class="range-row">
     <label class="kicker" for="dial-range">How far real data reaches toward the network’s weights</label>
     <input type="range" id="dial-range" min="0" max={stops.length - 1} step="1" value={start} />
-    <div class="ends mono"><span>repository today: stops 0–2</span><span>possible directions: 3–6</span></div>
+    <div class="ends mono"><span>repository today: stops 0–2</span><span>3–6: measured on one problem</span></div>
   </div>
   {stops.map((s, i) => (
     <div class="stop-body" data-body={i} hidden={i !== start}>
@@ -35,6 +36,12 @@ const { stops, start = 2 } = Astro.props;
       <p class="claim display">
         {CLAIMS[s.claim].map((c) => (c.struck ? <s>{c.t}</s> : c.real ? <span class="real">{c.t}</span> : c.t))}
       </p>
+      {evidence && evidence[i] && (
+        <div class="measured">
+          <p class="kicker">Measured on one problem · the Water Temperature Dial</p>
+          <p><b>{evidence[i].arms}.</b> {evidence[i].text}{evidenceLink && <> <a href={evidenceLink}>Write-up</a></>}</p>
+        </div>
+      )}
     </div>
   ))}
 </div>
@@ -75,7 +82,7 @@ const { stops, start = 2 } = Astro.props;
   .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; }
   .head h3 { font-size: clamp(26px, 3vw, 36px); line-height: 1; }
   .status { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.05em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; border: 1px solid currentColor; }
-  .status.st-y { color: var(--win); } .status.st-p { color: var(--sim); } .status.st-n { color: var(--ink-3); border-style: dashed; }
+  .status.st-y { color: var(--win); } .status.st-p { color: var(--sim); } .status.st-n { color: var(--ink-3); border-style: dashed; } .status.st-m { color: var(--real); }
   .what { margin: 10px 0 0; max-width: 70ch; }
   .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px 22px; margin: 14px 0 0; }
   .facts div { border-top: 1px solid var(--rule); padding-top: 8px; }
@@ -84,5 +91,7 @@ const { stops, start = 2 } = Astro.props;
   .claim { font-size: clamp(24px, 2.8vw, 34px); line-height: 1.1; margin: 0; }
   .claim s { color: var(--ink-3); }
   .claim .real { color: var(--real); font-style: italic; }
+  .measured { margin-top: 18px; border-top: 1px solid var(--rule); padding-top: 10px; max-width: 75ch; }
+  .measured p:last-child { margin: 4px 0 0; font-size: 15px; }
   @media (max-width: 520px) { .stop small { display: none; } .stop b { font-size: 22px; } }
 </style>

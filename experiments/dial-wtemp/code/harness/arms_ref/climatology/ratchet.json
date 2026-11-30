@@ -1,0 +1,129 @@
+{
+ "arm_id": "climatology",
+ "label": "Climatology: pooled day-of-year mean (dumb baseline)",
+ "approach": "baseline",
+ "family": "dumb",
+ "family_label": "Classical baseline",
+ "group": "ref",
+ "reference": true,
+ "protocols": [
+  "ungauged"
+ ],
+ "numpy_only": true,
+ "numpy_only_reason": "",
+ "compute": {
+  "train_cpu_hours": 0.01,
+  "notes": "fit.py, all members, one thread"
+ },
+ "feature_engineering": "day of year only",
+ "real_labels": {
+  "dev_use": [
+   "none"
+  ],
+  "notes": "real-train labels via LabelBudget, one member per curve subset"
+ },
+ "members": [
+  {
+   "id": "k0010_r0",
+   "k": 10,
+   "subset": "k0010_r0",
+   "rep": 0
+  },
+  {
+   "id": "k0010_r1",
+   "k": 10,
+   "subset": "k0010_r1",
+   "rep": 1
+  },
+  {
+   "id": "k0010_r2",
+   "k": 10,
+   "subset": "k0010_r2",
+   "rep": 2
+  },
+  {
+   "id": "k0010_r3",
+   "k": 10,
+   "subset": "k0010_r3",
+   "rep": 3
+  },
+  {
+   "id": "k0010_r4",
+   "k": 10,
+   "subset": "k0010_r4",
+   "rep": 4
+  },
+  {
+   "id": "k0030_r0",
+   "k": 30,
+   "subset": "k0030_r0",
+   "rep": 0
+  },
+  {
+   "id": "k0030_r1",
+   "k": 30,
+   "subset": "k0030_r1",
+   "rep": 1
+  },
+  {
+   "id": "k0030_r2",
+   "k": 30,
+   "subset": "k0030_r2",
+   "rep": 2
+  },
+  {
+   "id": "k0030_r3",
+   "k": 30,
+   "subset": "k0030_r3",
+   "rep": 3
+  },
+  {
+   "id": "k0100_r0",
+   "k": 100,
+   "subset": "k0100_r0",
+   "rep": 0
+  },
+  {
+   "id": "k0100_r1",
+   "k": 100,
+   "subset": "k0100_r1",
+   "rep": 1
+  },
+  {
+   "id": "k0100_r2",
+   "k": 100,
+   "subset": "k0100_r2",
+   "rep": 2
+  },
+  {
+   "id": "k0300_r0",
+   "k": 300,
+   "subset": "k0300_r0",
+   "rep": 0
+  },
+  {
+   "id": "k0300_r1",
+   "k": 300,
+   "subset": "k0300_r1",
+   "rep": 1
+  },
+  {
+   "id": "kall",
+   "k": 526,
+   "subset": "kall",
+   "rep": 0
+  }
+ ],
+ "headline": "kall",
+ "margin": 0.01,
+ "rule": "No ladder: a fixed classical baseline and a harness test arm.",
+ "rungs": [
+  {
+   "id": "r0",
+   "change": "pooled DOY mean of the member labels, 31-day smoothing; residual-quantile bands",
+   "decision": "released",
+   "why": "harness test arm and classical baseline"
+  }
+ ],
+ "released": "r0"
+}

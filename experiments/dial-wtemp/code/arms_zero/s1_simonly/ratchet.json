@@ -1,0 +1,78 @@
+{
+ "arm_id": "s1_simonly",
+ "label": "Shared LSTM trained on StreamHeat sims only (dev-calibrated thermal prior bank)",
+ "approach": "S1",
+ "family": "lstm",
+ "family_label": "LSTM (shared learner)",
+ "group": "zero",
+ "protocols": [
+  "ungauged"
+ ],
+ "numpy_only": true,
+ "numpy_only_reason": "",
+ "compute": {
+  "train_cpu_hours": 0.39,
+  "notes": "training CPU of the 3 rungs (r0 0.119 = the Phase 2a sanity run, reused byte for byte; r1 0.136; r2 0.135; one thread, 4,000 steps x 32 windows each). Plus the devp bank build for r1: 6,000 sims, 1,931 s wall on the shared 2-core machine (CPU not logged; <= 0.54 h). Evaluation ~1.5 CPU-min per rung."
+ },
+ "feature_engineering": "shared learner inputs only (16 dynamic channels + 18 static); no extras",
+ "real_labels": {
+  "dev_use": [
+   "gate",
+   "sim_calibration"
+  ],
+  "notes": "zero real-train labels. Dev: rung gate, and the released bank uses streamheat generator.dev_thermal_prior() (thermal prior re-centred on the 10 per-basin dev calibrations; StreamHeat Phase 1), a simulator calibration on dev that the harness allows every arm."
+ },
+ "members": [
+  {
+   "id": "k0",
+   "k": 0,
+   "subset": "none",
+   "rep": 0
+  }
+ ],
+ "headline": "k0",
+ "extra_files": [
+  "../../arms_common/learner.py"
+ ],
+ "margin": 0.01,
+ "rule": "ARMS_GUIDE section 6, sim-only arm: keep a rung if frozen sim val skill rises by > 0.01 AND dev median RMSE does not rise by > 0.10 degC, OR dev median RMSE falls by > 0.10 degC AND sim val skill does not fall by > 0.01",
+ "rungs": [
+  {
+   "id": "r0",
+   "change": "base: BankSource(std) = arms_common/pretrained/s1_r0_seed0.npz (Phase 2a sanity run, seed 0), copied byte for byte",
+   "decision": "base",
+   "why": "base recipe",
+   "dev_rmse": 1.494,
+   "sim_val_skill": 0.9353,
+   "dev_hot_rmse": 1.61,
+   "dev_cov90": 0.969,
+   "train_cpu_h": 0.119
+  },
+  {
+   "id": "r1",
+   "change": "devp bank: same 6,000 seeds/inputs as std (X.npy byte-identical, hard link), thermal prior = generator.dev_thermal_prior() (p10-p90 of the per-basin dev calibrations), std width",
+   "decision": "released",
+   "why": "second clause: dev -0.116 degC (> 0.10) with sim val skill -0.003 (not below -0.01). Bootstrap tie [-0.27, +0.05].",
+   "dev_rmse": 1.379,
+   "sim_val_skill": 0.9327,
+   "dev_hot_rmse": 1.82,
+   "dev_cov90": 0.899,
+   "train_cpu_h": 0.1364
+  },
+  {
+   "id": "r2",
+   "change": "(on r1) sources devp 0.5 + std 0.5 (16 + 16 windows per step)",
+   "decision": "rejected",
+   "why": "sim val skill +0.004 (< 0.01) and dev +0.018 degC: fails both clauses (it had better bands: dev cov90 0.96 vs 0.90, hot RMSE 1.61 vs 1.82)",
+   "dev_rmse": 1.396,
+   "sim_val_skill": 0.9367,
+   "dev_hot_rmse": 1.61,
+   "dev_cov90": 0.96,
+   "train_cpu_h": 0.1347
+  }
+ ],
+ "released": "r1",
+ "dial_stop": "0-2",
+ "sim_val_skill": 0.9327,
+ "dev_rmse": 1.379
+}

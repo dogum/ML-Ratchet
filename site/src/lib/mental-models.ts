@@ -404,7 +404,7 @@ export const EXAM2: [string, number, number, number][] = [
 ];
 
 // ---- 07 · the dial -------------------------------------------------------------------------------
-export type StopStatus = 'y' | 'p' | 'n';
+export type StopStatus = 'y' | 'p' | 'n' | 'm';
 export interface Stop { short: string; name: string; st: StopStatus; what: string; repo: string; gain: string; risk: string; guard: string; claim: number }
 export const STOPS: Stop[] = [
   {
@@ -427,27 +427,27 @@ export const STOPS: Stop[] = [
     risk: 'A small dev set can be too kind: BearingNet scored 0.78 on its Paderborn dev files and 0.45 on the exam.', guard: 'Draw dev units from several machines, conditions or strata.', claim: 0,
   },
   {
-    short: 'Unlabelled', name: 'Unlabelled real inputs in training', st: 'p', what: 'The network sees real inputs with no answers: self-supervised pretraining, or a penalty for telling simulated from real.',
+    short: 'Unlabelled', name: 'Unlabelled real inputs in training', st: 'm', what: 'The network sees real inputs with no answers: self-supervised pretraining, or a penalty for telling simulated from real.',
     repo: 'Partly. A train_noise split of 17 VED vehicles with no fuel signal exists and is used as real routes only.',
     gain: 'Features that match the real input distribution, including logger quirks the emulator misses.',
     risk: 'Alignment can erase real differences that carry signal.', guard: 'Split the unlabelled pool by unit, away from the exam. Judge with the same ratchet.', claim: 0,
   },
   {
-    short: 'Discrepancy', name: 'A learned discrepancy term in the simulator', st: 'n', what: 'A small learned term, fitted on real data, for what the physics cannot reach. The network still trains on the simulator’s output.',
+    short: 'Discrepancy', name: 'A learned discrepancy term in the simulator', st: 'm', what: 'A small learned term, fitted on real data, for what the physics cannot reach. The network still trains on the simulator’s output.',
     repo: 'By hand so far: the 700 W on-road load and the OBD label model. No learned version.',
     gain: 'A route to structured gaps, such as per-engine spread, without touching the network’s training rule.',
     risk: 'The term absorbs errors that belong to physics. RoadSim rung C3b did exactly this and was rejected: per-map efficiency levels matched the EPA pool and made every metered D3 car worse.',
     guard: 'Fit on one data source and judge on another, as C3b was judged on metered D3 cars.', claim: 1,
   },
   {
-    short: 'Fine-tune', name: 'Fine-tune on real labels', st: 'n', what: 'Start from the simulation-trained network and continue training on a labelled real split.',
+    short: 'Fine-tune', name: 'Fine-tune on real labels', st: 'm', what: 'Start from the simulation-trained network and continue training on a labelled real split.',
     repo: 'Not done anywhere.',
     gain: 'Most where a regression trained on real data already wins, as on {petrolLoss}.',
     risk: 'The network can memorise one dataset’s quirks, and the zero-real-labels claim ends for that model.',
     guard: 'A third frozen split by vehicle. Publish simulation-only and simulation-plus-real side by side.', claim: 2,
   },
   {
-    short: 'Real-first', name: 'Real-first, physics as features', st: 'n', what: 'Train mainly on real labels. Physics enters as input features or as the baseline being corrected.',
+    short: 'Real-first', name: 'Real-first, physics as features', st: 'm', what: 'Train mainly on real labels. Physics enters as input features or as the baseline being corrected.',
     repo: 'Only as the baselines the models are graded against.',
     gain: 'The best accuracy when measured labels are plentiful and cover the conditions of use.',
     risk: 'Poor behaviour outside the dataset’s envelope, where simulation-trained models keep working.',
@@ -463,4 +463,20 @@ export const CLAIMS: { t: string; real?: boolean; struck?: boolean }[][] = [
   [{ t: 'Trained on reality, shaped by physics.', real: true }, { t: ' Graded on unseen vehicles.' }],
 ];
 
-export const STATUS_LABEL: Record<StopStatus, string> = { y: 'In the repository', p: 'Partly there · possible direction', n: 'Possible direction' };
+export const STATUS_LABEL: Record<StopStatus, string> = { y: 'In the repository', p: 'Partly there · possible direction', n: 'Possible direction', m: 'Measured on one problem · not in the models' };
+
+// ---- 07 · measured: the Water Temperature Dial (method experiment, 28 Nov 2026) --------------------------
+/** One problem (daily stream temperature at 44 unseen USGS gauges, 25 in unseen regions), one fixed learner
+ * (a 64-unit LSTM), one exam run once: each stop of the dial as an arm. Numbers are median RMSE over gauges. */
+export const DIAL_WTEMP = { doc: 'docs/experiments/dial-wtemp.md', dir: 'experiments/dial-wtemp', run: '20261128T125117', date: '28 Nov 2026' };
+export interface StopEvidence { arms: string; text: string }
+/** What the Water Temperature Dial measured at each stop; same order and length as STOPS. */
+export const STOP_EVIDENCE: StopEvidence[] = [
+  { arms: 'S2, domain randomisation', text: 'Every simulation ran on a real ERA5-Land weather window from basins outside the exam; no real label. With the thermal priors widened two-fold (S2) the network scored 1.70 °C median RMSE on 44 unseen gauges, a tie with the same recipe at standard width (1.82 °C).' },
+  { arms: 'S1, the sim-only recipe', text: 'Calibrating the simulator’s thermal prior on 10 dev basins was the largest zero-label gain: 1.57 °C against 1.82 °C for the same network on the uncalibrated bank (a win), and 1.04 °C better than the physics alone.' },
+  { arms: 'S1 and P0', text: 'Every arm’s rungs were decided on the same 10-basin dev gate. S1 kept its score from seen gauges to unseen regions (1.57 / 1.57 / 1.55 °C) and its 90 % bands covered 84 % of exam days.' },
+  { arms: 'S3, domain adaptation', text: 'Unlabelled real forcing and discharge from 466 basins, with a hidden-state alignment loss, moved the same network by -0.04 °C (a tie): far less than calibrating the simulator.' },
+  { arms: 'R1 and R2, physics + a learned residual', text: 'With all 526 real station-years these were the best rows on every ungauged board (R2: 1.15 °C unseen gauges, 0.69 seen gauges, 1.41 unseen regions). They needed about 100 station-years to match S1, and in the unseen regions they tied it.' },
+  { arms: 'R4, sim pretrain + fine-tune', text: 'The flattest learning curve: 1.61 °C after 10 station-years (repeat sd 0.02), level with S1 by 30, 1.26 at 526 (a tie with the black box). In the unseen regions it was no better than S1.' },
+  { arms: 'R5, the black box', text: 'Real labels only: 1.21 °C with all 526 station-years (a tie with R1, R2, R4), but 1.85 ± 0.34 after 10 and about 300 to reach S1. Physics did not beat it on hot days or heat waves at unseen gauges (all ties); in the unseen regions R2 did, by 0.59 °C on hot days.' },
+];

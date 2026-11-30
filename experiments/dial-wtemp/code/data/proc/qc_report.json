@@ -1,0 +1,52 @@
+{
+ "rules": {
+  "range": [
+   -1.0,
+   40.0
+  ],
+  "neg_clip_to": 0.0,
+  "mmm_tol": 0.25,
+  "diurnal_max": 15.0,
+  "spike_dev": 5.0,
+  "spike_nb": 3.0,
+  "flat_run": 7,
+  "flat_min_t": 1.0,
+  "ice_t": 0.5,
+  "drop_codes": [
+   "P",
+   "Eqp",
+   "Bkw",
+   "Dis",
+   "Ice",
+   "Mnt",
+   "Ssn",
+   "Fld",
+   "Rat",
+   "Tst",
+   "Zfl",
+   "***",
+   "--"
+  ]
+ },
+ "n_sites_raw": 205,
+ "n_sites_with_values": 165,
+ "days_raw": 658211,
+ "days_ok": 634613,
+ "qc_fail_days": {
+  "prov": 20942,
+  "code": 0,
+  "range": 147,
+  "mmm": 38,
+  "diurnal": 40,
+  "spike": 19,
+  "flat": 2412
+ },
+ "midrange_vs_mean": {
+  "n_sites": 110,
+  "median_bias_c": 0.05289799160331328,
+  "median_mae_c": 0.1208318766169552,
+  "p90_abs_bias_c": 0.17722104057591628
+ },
+ "frac_ice_days_median": 0.014540647719762063,
+ "frac_mid_days_overall": 0.18290674789202238
+}

@@ -1,0 +1,156 @@
+{
+ "arm_id": "a1_enkf_streamheat",
+ "label": "Ensemble Kalman filter on StreamHeat (water temperature + inflow anomaly + 3 thermal parameters), gauged",
+ "approach": "A1",
+ "family": "assim",
+ "family_label": "Data assimilation (ensemble Kalman filter on the heat model)",
+ "group": "gauged",
+ "protocols": [
+  "gauged"
+ ],
+ "numpy_only": false,
+ "numpy_only_reason": "steps StreamHeat's numba heat kernel (streamheat.core.heat_kernel) inside a numba-compiled filter loop (48 members x 8 member-days per day); WaterSim (numba) runs the shared physics. Plain numpy/Python would be ~100x slower.",
+ "compute": {
+  "train_cpu_hours": 0.4,
+  "notes": "no training. 0.40 CPU-h = pre-tuning of the filter settings on 40 std-bank TRAINING sims (23 configurations, work/a1/tune*.jsonl). Rung evaluation: 3 dev gates (65 s each), 3 gauged sim vals on 120 val sims (255 s each), widen fit (~70 s), two aborted full 600-sim val runs (~0.35 CPU-h, killed after a container restart / for time). Total about 1.05 CPU-h, one thread. Predict: ~2 s CPU per 4-year sim batch (all three leads from one filter pass), ~65 s for the 10 dev basins; plus a one-off in-memory numba compile (~10-30 s) per process."
+ },
+ "feature_engineering": "none learned: the shared physics_shared StreamHeat run on the batch (spec from attrs/lat/lon/forcing climate, observed discharge, default thermal parameters), unpacked into the heat kernel; the observed water temperature up to t - lead is assimilated",
+ "real_labels": {
+  "dev_use": [
+   "gate",
+   "widen"
+  ],
+  "notes": "zero real-train labels. Each basin's own tw_obs up to t - lead (the gauged protocol) is assimilated at predict time. Dev: rung gate (lead 3) and one widen-only band factor per lead (1.00 / 1.28 / 1.44, work/a1/widen.json). Filter settings pre-tuned on std-bank training sims only."
+ },
+ "members": [
+  {
+   "id": "k0",
+   "k": 0,
+   "subset": "none",
+   "rep": 0
+  }
+ ],
+ "headline": "k0",
+ "extra_files": [
+  "../../arms_common/physics_shared.py",
+  "../../streamheat/streamheat",
+  "../../streamheat/vendor",
+  "../../streamheat/vendor/watersim/__pycache__/watersim_src.sha1"
+ ],
+ "margin": 0.01,
+ "rule": "ARMS_GUIDE section 6, non-learner arm on lead 3: keep a rung if the dev median RMSE at lead 3 (k0, 10 dev basins) falls by > 0.10 degC AND the gauged sim val skill at lead 3 (median NSE vs Tw_obs) does not fall by more than 0.01. Sim val = a fixed subset of the FROZEN val set, every 5th sim (120 of 600), the same for every rung (compute: the machine was shared by 4 agents).",
+ "rungs": [
+  {
+   "id": "r0",
+   "change": "base: EnSRF, N 48, state Tw + Tsed + inflow anomaly (tau 60 d) + SHADE/NET/WIND_FN random walks; SIG_T 0.5, RTPS 0.9, RW 0.02, SIG_O 0.3 (pre-tuned on 40 std training sims)",
+   "decision": "released",
+   "why": "first rung; beats persistence at leads 3 and 7 on dev (paired bootstrap win), tie at lead 1. Released with widen-only band factors 1.00/1.28/1.44 (dev cov90 0.906/0.814/0.777 -> 0.906/0.90/0.90); the mean is unchanged",
+   "dev_rmse": 1.122,
+   "dev_rmse_L1_L3_L7": [
+    0.715,
+    1.122,
+    1.336
+   ],
+   "dev_crps_L1_L3_L7": [
+    0.344,
+    0.547,
+    0.655
+   ],
+   "dev_cov90_L1_L3_L7_unwidened": [
+    0.906,
+    0.814,
+    0.777
+   ],
+   "dev_persistence_rmse_L1_L3_L7": [
+    0.728,
+    1.497,
+    2.027
+   ],
+   "sim_skill_L1_L3_L7": [
+    0.9952,
+    0.9881,
+    0.9833
+   ],
+   "sim_rmse_L1_L3_L7": [
+    0.49,
+    0.783,
+    0.931
+   ]
+  },
+  {
+   "id": "r1",
+   "change": "+ slowly varying output bias state b_out (obs = box mean + b_out; AR(1) sd 0.5 degC, tau 30 d; best of 6 settings on the 40 std training sims)",
+   "decision": "rejected",
+   "why": "dev lead-3 median RMSE 1.122 -> 1.081 (-0.041 degC), not > 0.10 (sim skill +0.0007)",
+   "dev_rmse": 1.081,
+   "dev_rmse_L1_L3_L7": [
+    0.706,
+    1.081,
+    1.311
+   ],
+   "dev_crps_L1_L3_L7": [
+    0.338,
+    0.524,
+    0.643
+   ],
+   "dev_cov90_L1_L3_L7_unwidened": [
+    0.896,
+    0.822,
+    0.793
+   ],
+   "dev_persistence_rmse_L1_L3_L7": [
+    0.728,
+    1.497,
+    2.027
+   ],
+   "sim_skill_L1_L3_L7": [
+    0.9956,
+    0.9888,
+    0.9843
+   ],
+   "sim_rmse_L1_L3_L7": [
+    0.476,
+    0.764,
+    0.914
+   ]
+  },
+  {
+   "id": "r2",
+   "change": "r0 + groundwater-temperature offset state b_gw (enters T_in via the groundwater share; AR(1) sd 2 degC, tau 365 d; best of 2 settings on the 40 std training sims)",
+   "decision": "rejected",
+   "why": "dev lead-3 median RMSE 1.122 -> 1.065 (-0.057 degC), not > 0.10 (sim skill +0.0016, sim RMSE -0.09)",
+   "dev_rmse": 1.065,
+   "dev_rmse_L1_L3_L7": [
+    0.684,
+    1.065,
+    1.293
+   ],
+   "dev_crps_L1_L3_L7": [
+    0.339,
+    0.521,
+    0.628
+   ],
+   "dev_cov90_L1_L3_L7_unwidened": [
+    0.9,
+    0.801,
+    0.794
+   ],
+   "dev_persistence_rmse_L1_L3_L7": [
+    0.728,
+    1.497,
+    2.027
+   ],
+   "sim_skill_L1_L3_L7": [
+    0.9962,
+    0.9897,
+    0.9854
+   ],
+   "sim_rmse_L1_L3_L7": [
+    0.428,
+    0.693,
+    0.848
+   ]
+  }
+ ],
+ "released": "r0"
+}

@@ -1,0 +1,126 @@
+{
+ "written": "2026-11-28 01:02",
+ "streamheat_version": "1.0.0",
+ "what": "Comparison with an independent open implementation -> reference.json\n\nNo stream heat-budget model is on PyPI (searched 27 Nov 2026: heatsource, heatsource9, heat-source, air2stream,\nstreamtemp, stream-temperature, pystreamtemp, streamtemperature; 'rbm'/'pyrbm' are unrelated packages; air2waterpy is\nthe air2water lake model; mosartwmpy is routing/water management). The closest independent open implementation is\nOregon DEQ's Heat Source 9 (github.com/DEQrmichie/heatsource-9, GPL-3, Boyd & Kasper 2003), a Cython package.\nCompiling and running its code was not permitted in this sandbox, so its flux formulas (pyheatsource.pyx:\nlongwave(), evaporation() mass-transfer branch, convection(), conduction()) are TRANSCRIBED below, line by line, as\nan independent formula set (different emissivity, wind function, vapour-pressure and Bowen choices), and compared\nwith StreamHeat's:\nR1 flux terms over 2000 random conditions\nR2 equilibrium temperature over WY2002-2008 of real ERA5-Land forcing at 6 WaterData dev basins\nR3 the same well-mixed reach run with StreamHeat's kernel vs an explicit hourly integration with the Heat Source flux set",
+ "R1_flux_terms": {
+  "lw_in": {
+   "mean_streamheat_Wm2": 353.30766358203266,
+   "mean_heatsource_Wm2": 338.3690082453721,
+   "rmse_Wm2": 20.85540589292587,
+   "corr": 0.9844925947097352
+  },
+  "lw_out": {
+   "mean_streamheat_Wm2": -381.0873474785001,
+   "mean_heatsource_Wm2": -377.3948675673085,
+   "rmse_Wm2": 3.7191472309863918,
+   "corr": 0.9999999999759077
+  },
+  "evap": {
+   "mean_streamheat_Wm2": -60.16098701188581,
+   "mean_heatsource_Wm2": -138.27401265544125,
+   "rmse_Wm2": 148.10534727291815,
+   "corr": 0.6473649284432408
+  },
+  "conv": {
+   "mean_streamheat_Wm2": 2.5233052143141945,
+   "mean_heatsource_Wm2": 4.086711313429273,
+   "rmse_Wm2": 77.77265162070496,
+   "corr": 0.9944633708392666
+  }
+ },
+ "R2_equilibrium_temperature": {
+  "per_basin": [
+   {
+    "basin": "camels_01169000",
+    "te_bias_C": 1.1806397110087095,
+    "te_rmse_C": 1.8482105391009476,
+    "te_corr": 0.9875196707555461
+   },
+   {
+    "basin": "camels_01181000",
+    "te_bias_C": 1.3456837862000635,
+    "te_rmse_C": 1.9641227751112416,
+    "te_corr": 0.9868242445449089
+   },
+   {
+    "basin": "camels_01365000",
+    "te_bias_C": 1.1782134009552847,
+    "te_rmse_C": 1.89988008316622,
+    "te_corr": 0.9865166800611357
+   },
+   {
+    "basin": "camels_01510000",
+    "te_bias_C": 1.3217082492528462,
+    "te_rmse_C": 1.8904679879134174,
+    "te_corr": 0.9890916391468122
+   },
+   {
+    "basin": "camels_01548500",
+    "te_bias_C": 1.3926024565223112,
+    "te_rmse_C": 1.9326519190072695,
+    "te_corr": 0.9884909697595894
+   },
+   {
+    "basin": "camels_01605500",
+    "te_bias_C": 0.874161034598821,
+    "te_rmse_C": 1.7328067436430203,
+    "te_corr": 0.9897858671910144
+   }
+  ],
+  "median_rmse_C": 1.8951740355398186,
+  "median_bias_C": 1.251173980130778,
+  "median_corr": 0.9880053202575678
+ },
+ "R3_reach_run": {
+  "setup": "Q 2 m3/s, width 8 m, depth 0.5 m, 20 km, StreamHeat WIND_FN 1.0, inflow = StreamHeat T_in; days where both are above 0.5 C",
+  "per_basin": [
+   {
+    "basin": "camels_01169000",
+    "tw_bias_C": 0.289395082085126,
+    "tw_rmse_C": 0.46974833882280653,
+    "tw_corr": 0.9970795525952411,
+    "n_days": 2549
+   },
+   {
+    "basin": "camels_01181000",
+    "tw_bias_C": 0.3182514730272709,
+    "tw_rmse_C": 0.4872976745016107,
+    "tw_corr": 0.997101719435633,
+    "n_days": 2548
+   },
+   {
+    "basin": "camels_01365000",
+    "tw_bias_C": 0.31195146847208133,
+    "tw_rmse_C": 0.48518076177438096,
+    "tw_corr": 0.9964247887740645,
+    "n_days": 2554
+   },
+   {
+    "basin": "camels_01510000",
+    "tw_bias_C": 0.3208153431144515,
+    "tw_rmse_C": 0.5011269468034147,
+    "tw_corr": 0.9964678091704492,
+    "n_days": 2554
+   },
+   {
+    "basin": "camels_01548500",
+    "tw_bias_C": 0.3384355356773252,
+    "tw_rmse_C": 0.4908760222269113,
+    "tw_corr": 0.997135630871203,
+    "n_days": 2542
+   },
+   {
+    "basin": "camels_01605500",
+    "tw_bias_C": 0.31931725291541885,
+    "tw_rmse_C": 0.47322059551463613,
+    "tw_corr": 0.9957163508232569,
+    "n_days": 2557
+   }
+  ],
+  "median_rmse_C": 0.48623921813799587,
+  "median_bias_C": 0.3187843629713449,
+  "median_corr": 0.9967736808828451
+ },
+ "interpretation": "Differences come from the empirical choices, not from the balance: Heat Source uses Dingman emissivity 1.72 (e/T)^(1/7)(1 + 0.22 c^2), a linear wind function at 2 m (Dingman), vapour pressure RH x e_sat(T_water) and Bowen 0.61 P/1000; StreamHeat uses Brutsaert + Crawford-Duchon, Brady-Graves-Geyer at 7 m, RH x e_sat(T_air) and 0.6266 P/1013.",
+ "pass": true
+}

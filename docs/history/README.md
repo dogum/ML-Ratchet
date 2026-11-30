@@ -34,3 +34,7 @@ Each model's own build notes are in `models/<id>/NOTEBOOK.md`. The vehicle platf
   by each model's `lab/` folder. The repo notes reuse the 14 Nov text below their header, which was otherwise unchanged.
 
 - **24 Nov 2026.** Added `ideas-2026-11-24.md` capturing the post-B-batch assessment, verified data reachability, BridgeSense selection, and TreeTwin mental model.
+
+- **29 Nov 2026.** Added `ideas-2026-11-29.md` and `repo-notes-2026-11-29.md` from the Water Temperature Dial round, with
+  the same neutral wording and page links replaced by site paths or each model's `lab/` folder. The ideas file records
+  the open question the Dial raised (fine-tuned sibling ladders beside the sim-only ones), which is not a decision.

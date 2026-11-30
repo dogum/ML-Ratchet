@@ -1,0 +1,120 @@
+{
+ "written": "2026-11-28 01:02",
+ "streamheat_version": "1.0.0",
+ "S1_steady": {
+  "what": "constant forcing and flow for 300 days: reach outlet vs sequential brentq of rho c (Q_up T_up + q_lat T_in - Q T) + A H(T) = 0 per segment (40 random cases)",
+  "max_abs_diff_C": 3.4283687000424834e-13,
+  "pass": true
+ },
+ "S2_ledger": {
+  "n": 8,
+  "n_ok": 8,
+  "worst_closure_rel": 3.4754357716243114e-17,
+  "pass": true
+ },
+ "S3_reach_vs_box": {
+  "per_basin": [
+   {
+    "basin": "camels_01169000",
+    "ledger_ok": true,
+    "closure_rel": 2.766143174545394e-18,
+    "rmse_reach_vs_box_C": 1.8267080026349527,
+    "bias_C": -0.2670451147243637,
+    "jja_bias_C": -2.218295363031887,
+    "corr": 0.9837490863858371,
+    "std_reach": 5.423415811933033,
+    "std_box": 6.857976636197216
+   },
+   {
+    "basin": "camels_01181000",
+    "ledger_ok": true,
+    "closure_rel": 3.4754357716243114e-17,
+    "rmse_reach_vs_box_C": 1.7932249350284781,
+    "bias_C": -0.2747822710774616,
+    "jja_bias_C": -2.18775126138721,
+    "corr": 0.9848928249942918,
+    "std_reach": 5.486267607612313,
+    "std_box": 6.899655171183214
+   },
+   {
+    "basin": "camels_01365000",
+    "ledger_ok": true,
+    "closure_rel": 2.0652205587525974e-17,
+    "rmse_reach_vs_box_C": 1.8300693504757988,
+    "bias_C": -0.25756731628547036,
+    "jja_bias_C": -2.249570976172099,
+    "corr": 0.9806851038174847,
+    "std_reach": 4.892884798405852,
+    "std_box": 6.337281087634864
+   },
+   {
+    "basin": "camels_01510000",
+    "ledger_ok": true,
+    "closure_rel": 4.000702090023594e-18,
+    "rmse_reach_vs_box_C": 1.820280677270221,
+    "bias_C": -0.26845861723467346,
+    "jja_bias_C": -2.255108675364715,
+    "corr": 0.9823792396359183,
+    "std_reach": 4.86039956487914,
+    "std_box": 6.329563409443639
+   },
+   {
+    "basin": "camels_01548500",
+    "ledger_ok": true,
+    "closure_rel": 8.93204109704254e-18,
+    "rmse_reach_vs_box_C": 1.9507619995611911,
+    "bias_C": -0.2864907658252589,
+    "jja_bias_C": -2.2858426324924657,
+    "corr": 0.9832671242012005,
+    "std_reach": 5.614929754946387,
+    "std_box": 7.157615725993268
+   },
+   {
+    "basin": "camels_01605500",
+    "ledger_ok": true,
+    "closure_rel": 1.774807693233288e-17,
+    "rmse_reach_vs_box_C": 1.7148388963315497,
+    "bias_C": -0.408954480951083,
+    "jja_bias_C": -2.2363544669157043,
+    "corr": 0.9788135049873772,
+    "std_reach": 3.8968792589763352,
+    "std_box": 5.276463023689093
+   },
+   {
+    "basin": "camels_01664000",
+    "ledger_ok": true,
+    "closure_rel": 1.432787073564485e-17,
+    "rmse_reach_vs_box_C": 1.595637058939788,
+    "bias_C": -0.3868893048794505,
+    "jja_bias_C": -2.129364018471174,
+    "corr": 0.9879550801461884,
+    "std_reach": 5.4013417090404765,
+    "std_box": 6.639638509794589
+   },
+   {
+    "basin": "camels_02017500",
+    "ledger_ok": true,
+    "closure_rel": 8.350826463471822e-18,
+    "rmse_reach_vs_box_C": 1.5849812215526415,
+    "bias_C": -0.46810974732143357,
+    "jja_bias_C": -2.119622290432492,
+    "corr": 0.9868658795355905,
+    "std_reach": 4.759430502040049,
+    "std_box": 6.001837415019122
+   }
+  ],
+  "median_rmse_C": 1.8067528061493494,
+  "median_bias_C": -0.2806365184513603,
+  "median_jja_bias_C": -2.2273249149737957,
+  "median_corr": 0.9835081052935188,
+  "note": "structural difference, not an error: the box uses the outlet depth for the whole network; the reach has shallow headwater segments near equilibrium"
+ },
+ "S4_discretisation": {
+  "what": "RMSE (C) against nseg 80 / 96 sub-steps per day (camels_01169000, 3 years)",
+  "nseg10_nsub24": 0.02581413414764616,
+  "nseg20_nsub24": 0.015963660231520353,
+  "nseg40_nsub24": 0.011157021073468222,
+  "nseg20_nsub96": 0.008573593670385115
+ },
+ "all_pass": true
+}

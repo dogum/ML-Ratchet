@@ -1,0 +1,15 @@
+{"arm_id": "climatology", "hash": "007968cbc661b77cf36bd7f0bccffbc66d8cada401215ca039a40594b116e621", "at": "2026-11-28T00:23:57", "replaced": false}
+{"arm_id": "logistic", "hash": "31012f513d2b3e1c0423cfec5d8d35340eb6944dd357d9cd1df6af3527f29f5e", "at": "2026-11-28T00:24:01", "replaced": false}
+{"arm_id": "climatology", "hash": "007968cbc661b77cf36bd7f0bccffbc66d8cada401215ca039a40594b116e621", "at": "2026-11-28T00:31:14", "replaced": false}
+{"arm_id": "logistic", "hash": "31012f513d2b3e1c0423cfec5d8d35340eb6944dd357d9cd1df6af3527f29f5e", "at": "2026-11-28T00:31:17", "replaced": false}
+{"arm_id": "p0_physics", "hash": "40ae80c4c1736da8f52606767741a79c2a8c8aa816963ed1d6851d8cac55a4ac", "at": "2026-11-28T02:18:25", "replaced": false}
+{"arm_id": "s2_domrand", "hash": "1df3c3e62ee5038a8b994c4a4dacecf01f5eab065c4d20ef145818868dcb0be1", "at": "2026-11-28T06:10:42", "replaced": false}
+{"arm_id": "s1_simonly", "hash": "3429d44f374a79633cf65cf863f14f3639eb11c69c7528b87b237584372544da", "at": "2026-11-28T06:17:05", "replaced": false}
+{"arm_id": "a1_enkf_streamheat", "hash": "feda6665b9977a6904d28d7b3c09500fe8cdd6aad0e7e0276b7a25ab6f39daa1", "at": "2026-11-28T06:43:21", "replaced": false}
+{"arm_id": "s3_domadapt", "hash": "b1bcbb9da82355804568a978b3e2b22bba0fe8dd1bbe8155d27d375c745ea979", "at": "2026-11-28T07:04:06", "replaced": false}
+{"arm_id": "r5_blackbox", "hash": "6b80026bd3cb3f0f768af8984925b142c46bbb800ac3226514dc08db173ad0e8", "at": "2026-11-28T10:18:17", "replaced": false}
+{"arm_id": "r4_pretrain_finetune", "hash": "12d2178e836f59de3e195ae6be32c656897f62e2df530e26dc343fb70630ba4a", "at": "2026-11-28T10:18:18", "replaced": false}
+{"arm_id": "r2_phys_residual", "hash": "d94e86607d2f5499e411e18c4103e2b0af4e62449605d963af427c568402f828", "at": "2026-11-28T12:27:30", "replaced": false}
+{"arm_id": "r1_calib_discrepancy", "hash": "c30a920c13207017d4508dd203d74fa11e1567d386f42e30cfd89f0359f6bf4a", "at": "2026-11-28T12:27:50", "replaced": false}
+{"arm_id": "g1_chronos", "hash": "a23d9fe9dd0a9f921f79b9742173d21a8ba4ce78b306ad834c5e5d2434330361", "at": "2026-11-28T12:43:14", "replaced": false}
+{"arm_id": "r3_phys_penalty", "hash": "f3879a97b45e54838845d85511478f159e1e6ef39863b1cd8e9d2205b7f7014f", "at": "2026-11-28T12:47:11", "replaced": false}

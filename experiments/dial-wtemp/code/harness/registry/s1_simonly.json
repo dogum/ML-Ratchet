@@ -1,0 +1,77 @@
+{
+ "arm_id": "s1_simonly",
+ "arm_dir": "/home/claude/wtemp/arms_zero/s1_simonly",
+ "hash": "3429d44f374a79633cf65cf863f14f3639eb11c69c7528b87b237584372544da",
+ "files": {
+  "../../arms_common/learner.py": "305884b9d22de2c75358f1faf74c8f0448db7fe2d6b49e9e3f38b6c7a52762a6",
+  "card.md": "9170adfdf21c51939296b4758cd572a0463d8917dc1041e8a591e590a4fdc3dc",
+  "predict.py": "74a2dedaafecc13edae1f503956d0f5d017177fc32a3d02c9e23fc1a71372479",
+  "ratchet.json": "c7fe3b6d92e4148ac890a397e61a10f007de8f2bf33a84b3d6092ab89e93a793",
+  "weights/k0.npz": "d117363152dda4d4dcbd7c9e21734beccc8598d4f44af1852a5839aeabc549bc"
+ },
+ "protocols": [
+  "ungauged"
+ ],
+ "members": [
+  {
+   "id": "k0",
+   "k": 0,
+   "subset": "none",
+   "rep": 0
+  }
+ ],
+ "headline": "k0",
+ "labels": {
+  "k0": {
+   "k": 0,
+   "n_labels": 0
+  }
+ },
+ "meta": {
+  "label": "Shared LSTM trained on StreamHeat sims only (dev-calibrated thermal prior bank)",
+  "approach": "S1",
+  "family": "lstm",
+  "family_label": "LSTM (shared learner)",
+  "group": "zero",
+  "reference": null,
+  "numpy_only": true,
+  "numpy_only_reason": "",
+  "compute": {
+   "train_cpu_hours": 0.39,
+   "notes": "training CPU of the 3 rungs (r0 0.119 = the Phase 2a sanity run, reused byte for byte; r1 0.136; r2 0.135; one thread, 4,000 steps x 32 windows each). Plus the devp bank build for r1: 6,000 sims, 1,931 s wall on the shared 2-core machine (CPU not logged; <= 0.54 h). Evaluation ~1.5 CPU-min per rung."
+  },
+  "released": "r1",
+  "feature_engineering": "shared learner inputs only (16 dynamic channels + 18 static); no extras",
+  "real_labels": {
+   "dev_use": [
+    "gate",
+    "sim_calibration"
+   ],
+   "notes": "zero real-train labels. Dev: rung gate, and the released bank uses streamheat generator.dev_thermal_prior() (thermal prior re-centred on the 10 per-basin dev calibrations; StreamHeat Phase 1), a simulator calibration on dev that the harness allows every arm."
+  }
+ },
+ "smoke": {
+  "load_cpu_s": 0.0,
+  "ungauged": {
+   "dev_rmse_headline": [
+    1.223,
+    2.151,
+    1.303
+   ]
+  },
+  "determinism_maxdiff": 0.0,
+  "predict_cpu_ms_per_target_day": {
+   "ungauged": 0.015
+  },
+  "files_used": [
+   "arms_common/learner.py",
+   "arms_zero/s1_simonly/predict.py",
+   "arms_zero/s1_simonly/ratchet.json",
+   "arms_zero/s1_simonly/weights/k0.npz"
+  ],
+  "exam_cpu_estimate_min": 0.2
+ },
+ "harness_hash": "2d168d914bc23496e91b40a592f5728623976692aac342d35344c3f7257110cc",
+ "registered_at": "2026-11-28T06:17:05",
+ "history": []
+}

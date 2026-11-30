@@ -1,0 +1,12 @@
+{
+ "source": "/home/claude/mlr-repo/shared/water/waterdata (byte copy, 2026-11-27)",
+ "data_root": "/home/claude/water/data (read-only)",
+ "files": {
+  "waterdata/DATA.md": "d0b3c846cfbd2ef6a03d7817693cdea062b821f28012ee442af377d7ec69da32",
+  "waterdata/STATUS.md": "923b074597411e27cf487beff23eb0b7673d1612ae0c4e29ad42e699ac95874e",
+  "waterdata/__init__.py": "f94a01d4ea3fad4baee72a326ed941fa0bd45795f5074b1ab709e34861753314",
+  "waterdata/metrics.py": "2a3be8280b6ba5b0ae168bf57c413358b72ad4e69c9384e8b0df2daf86194732",
+  "waterdata/models.py": "a47df2d277bc35b88e73c51a17a6739ed6de428017b7cbcff90042bd34b53fc6",
+  "waterdata/signatures.py": "96a8febe6a3c30595b9f27d9f838c9d64b8839e0a3ad59e88316d230238b2f5a"
+ }
+}

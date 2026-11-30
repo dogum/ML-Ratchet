@@ -1,0 +1,96 @@
+{
+ "written": "2026-11-28 01:01",
+ "streamheat_version": "1.0.0",
+ "A1_equilibrium": {
+  "what": "Te = root of the net surface flux; core Newton vs independent brentq (2000 random conditions); kernel run 400 days with constant forcing and inflow/ground at Te; sub-zero Te -> water held at 0 C, ice grows",
+  "max_abs_diff_C": 2.6290081223123707e-13,
+  "n": 2000,
+  "kernel_steady_max_abs_diff_C": 7.460698725481052e-14,
+  "kernel_n": 266,
+  "ice_cases_ok": "21/21",
+  "pass": true
+ },
+ "A2_steady_state": {
+  "what": "steady outlet temperature with constant forcing, advection (Tin) and bed conduction to deep ground; kernel after 600 days vs brentq of Q rho c (Tin - T) + A_s H(T) + A_bed G_series (Tdeep - T) = 0",
+  "max_abs_diff_C": 1.6396972668530907e-08,
+  "n": 298,
+  "beta_identity": "box (Tin + beta Te)/(1 + beta) vs 1-D steady channel with uniform lateral inflow (RK45)",
+  "beta_identity_max_abs_diff_C": 3.409184046176961e-11,
+  "pass": true
+ },
+ "A3_fine_ode": {
+  "what": "daily closed-form step (fluxes linearised about the day mean, sediment backward Euler) vs a fine-step Radau solution (rtol 1e-10) of the same continuous equations with daily-constant forcing, linear volume change and the full nonlinear fluxes; 2 years, generated warm basin, varying flow",
+  "n_days": 729,
+  "rmse_C": 0.006696902878870404,
+  "max_abs_C": 0.03717240393992505,
+  "mean_bias_C": 0.0001972175711113863,
+  "tw_std_C": 5.036306400855998,
+  "tau_days_range": [
+   0.49246656647960046,
+   7.148840650318792
+  ],
+  "pass": true
+ },
+ "A4_conduction_kernel": {
+  "what": "groundwater/soil temperature = half-space conduction of the surface series (Carslaw & Jaeger 1959). Annual wave: amplitude exp(-z/d) and lag z/d (d = sqrt(2 kappa/omega) = 2.46 m); step: erfc(z/2sqrt(kappa t))",
+  "annual_wave": [
+   {
+    "z_m": 0.3,
+    "amp_ratio": 0.8849702402914321,
+    "amp_analytic": 0.8849720098241817,
+    "lag_days": 6.616009992721996,
+    "lag_analytic_days": 7.103607197197689,
+    "mean": 9.999993479793245
+   },
+   {
+    "z_m": 1.0,
+    "amp_ratio": 0.665193098647835,
+    "amp_analytic": 0.6654239832839539,
+    "lag_days": 23.14486995198156,
+    "lag_analytic_days": 23.678690657325628,
+    "mean": 9.999978283384799
+   },
+   {
+    "z_m": 3.0,
+    "amp_ratio": 0.2933758673221921,
+    "amp_analytic": 0.2946424717242966,
+    "lag_days": 70.4762918618069,
+    "lag_analytic_days": 71.03607197197688,
+    "mean": 9.999935306023207
+   },
+   {
+    "z_m": 10.0,
+    "amp_ratio": 0.01945735268111625,
+    "amp_analytic": 0.017020977477270806,
+    "lag_days": 240.40522933901573,
+    "lag_analytic_days": 236.7869065732563,
+    "mean": 9.999800361032566
+   }
+  ],
+  "max_amp_rel_err": 0.143139558647492,
+  "max_lag_err_days": 3.6183227657594443,
+  "step_max_abs_err": 5.551115123125783e-17,
+  "tail_mass_beyond_5y": {
+   "0.5": 0.028995827736043034,
+   "2.0": 0.11560140949275033,
+   "8.0": 0.4391518215775665
+  },
+  "note": "output is the end-of-day value of a daily-mean input (lags 0.5 day shorter than mid-day); for z = 10 m the annual wave is 1.7 % of the surface amplitude and the 5-year truncation (tail -> older mean) adds < 1 % of the surface amplitude",
+  "max_amp_abs_err_frac_of_surface": 0.002436375203845445,
+  "max_lag_err_days_z_le_3m": 0.5597801101699815,
+  "pass": true
+ },
+ "A5_metpy": {
+  "what": "wet-bulb (Stull 2011 empirical) vs MetPy 1.7.1 wet_bulb_temperature (Normand psychrometric, 1000 hPa); Magnus e_s (Alduchov & Eskridge 1996) vs MetPy saturation_vapor_pressure (Bolton 1980)",
+  "wetbulb_mae_C": 0.3562629730226047,
+  "wetbulb_max_abs_C": 1.9014788660158715,
+  "esat_max_rel_err": 0.00272394856233249,
+  "pass": true
+ },
+ "A6_hydraulic_geometry": {
+  "what": "W_m D_m VM = Q_m at the reference flow",
+  "max_rel_err": 3.3306690738754696e-16,
+  "pass": true
+ },
+ "all_pass": true
+}

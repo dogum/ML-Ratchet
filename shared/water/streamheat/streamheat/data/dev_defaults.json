@@ -1,0 +1,15 @@
+{
+ "params": {
+  "SHADE": 0.47150368866597625,
+  "WIND_FN": 0.503211462408245,
+  "NET": 1.459584495353825,
+  "VM": 0.9711777342762566,
+  "GW_SHARE": 0.43814725911510816,
+  "GW_DEPTH": 7.38905609893065,
+  "GW_OFFSET": -0.5356175549729503,
+  "MELT_T": 2.9987974241192585,
+  "W_ADV": 0.0024686897442774414
+ },
+ "source": "tools/dev_regional.py joint fit on B dev basins (calibration years, observed Q)",
+ "objective_mean_cal_rmse": 2.0582005123346696
+}
