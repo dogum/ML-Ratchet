@@ -141,8 +141,9 @@ def simulate(spec, forcing, start=None, end=None, params=None, rng=None, model='
     heat_spinup days of warm-up before `start` (taken from the forcing; else the first year is run twice, cyclic)
     hydro      a precomputed WaterSim simulate() output covering the run (skips the hydrology)
     obs_noise  None / True / dict(sigma, rho, bias_sd, round): adds ts['Tw_obs'] (sensor-like noise drawn with rng)
-    init       a previous out['final_state'] (no heat warm-up); box mode only: final_state holds the box solver's
-               state, so a reach run cannot be restarted from it (ValueError)
+    init       a previous out['final_state'] (no heat warm-up). It reuses that run's reference discharge 'qref'
+               unless QREF is given, so a chain matches one continuous run that uses the same QREF. Box mode only:
+               final_state holds the box solver's state, so a reach run cannot be restarted from it (ValueError)
     mode       'box' (lumped well-mixed channel network, default) or 'reach' (1-D finite-volume main channel with
                nseg segments, reach.py; ts['Tw'] is then the reach outlet and ts['Tw_box'] the box)
     Returns a dict: ts (daily), ledger, labels, params, param_source, hydro (WaterSim out), final_state, wall_s.
@@ -182,7 +183,9 @@ def simulate(spec, forcing, start=None, end=None, params=None, rng=None, model='
         ok = np.isfinite(qo) & (qo >= 0)
         Q[ok] = qo[ok]
         q_src = ok
-    qref = float(th.get('QREF') or max(np.nanmean(Q), 1e-4))
+    # reference discharge sets the channel geometry: an explicit QREF wins, else a restart reuses the one its chain started
+    # with (final_state['qref']), else this window's mean flow (review 29 Nov 2026: geometry must not jump at a restart)
+    qref = float(th.get('QREF') or (init or {}).get('qref') or max(np.nanmean(Q), 1e-4))
     length_m = float(hout['channel']['length_km']) * 1000.0
     P = kernel_params(th, length_m, qref)
     Qk = np.maximum(Q, 1e-4 * qref)
@@ -269,7 +272,7 @@ def simulate(spec, forcing, start=None, end=None, params=None, rng=None, model='
     out = {'ts': out_ts, 'ledger': led, 'params': {'thermal': th, 'hydro': hout['params'], 'kernel': dict(zip(core.KP, P))},
            'param_source': src, 'hydro': hout, 'spinup': spin, 'model': model, 'snow': snow, 'routing': routing,
            'discharge': discharge, 'spec': hout['spec'], 'mode': mode, 'ledger_reach': led_reach,
-           'final_state': {'heat_state': r['state'][0].tolist(), 'date': str(idx[-1].date())}}
+           'final_state': {'heat_state': r['state'][0].tolist(), 'date': str(idx[-1].date()), 'qref': qref}}
     if labels:
         from .labels import compute_labels
         out['labels'] = compute_labels(out)
