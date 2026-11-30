@@ -1,6 +1,6 @@
 # Arms guide: the shared learner, the banks and the rules (Phase 2b)
 
-This guide is for the four Phase 2b agents who build the arms of Greg's Water Temperature Dial. Phase 2a built the
+This guide is for the four Phase 2b agents who build the arms of the owner's Water Temperature Dial. Phase 2a built the
 pieces every arm shares, so that across arms only the **approach** differs. Read `wtemp/WTEMP_BRIEF.md` and
 `wtemp/harness/HARNESS.md` first; this page assumes them.
 

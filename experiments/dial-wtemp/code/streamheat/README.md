@@ -1,7 +1,7 @@
 # StreamHeat
 
 A daily stream-temperature simulator built from the standard stream heat budget, coupled to WaterSim's discharge
-and flow components. It is agent A's Phase 1 piece of Greg's Water Temperature "Dial" project for ML Ratchet
+and flow components. It is agent A's Phase 1 piece of the owner's Water Temperature "Dial" project for ML Ratchet
 (`wtemp/WTEMP_BRIEF.md`).
 
 What it does, in one line each:
