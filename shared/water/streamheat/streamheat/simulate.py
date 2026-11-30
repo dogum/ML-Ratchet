@@ -141,7 +141,8 @@ def simulate(spec, forcing, start=None, end=None, params=None, rng=None, model='
     heat_spinup days of warm-up before `start` (taken from the forcing; else the first year is run twice, cyclic)
     hydro      a precomputed WaterSim simulate() output covering the run (skips the hydrology)
     obs_noise  None / True / dict(sigma, rho, bias_sd, round): adds ts['Tw_obs'] (sensor-like noise drawn with rng)
-    init       a previous out['final_state'] (no heat warm-up)
+    init       a previous out['final_state'] (no heat warm-up); box mode only: final_state holds the box solver's
+               state, so a reach run cannot be restarted from it (ValueError)
     mode       'box' (lumped well-mixed channel network, default) or 'reach' (1-D finite-volume main channel with
                nseg segments, reach.py; ts['Tw'] is then the reach outlet and ts['Tw_box'] the box)
     Returns a dict: ts (daily), ledger, labels, params, param_source, hydro (WaterSim out), final_state, wall_s.
@@ -150,6 +151,8 @@ def simulate(spec, forcing, start=None, end=None, params=None, rng=None, model='
     rng = np.random.default_rng(rng)
     th, src = resolve_thermal(spec, params, model)
     _, hy = split_params(params)
+    if init is not None and mode == 'reach':     # 29 Nov 2026 (review): the reach profile and ice are not in final_state
+        raise ValueError("init (restart) is supported for mode='box' only; run mode='reach' as one continuous call")
     fdf, fmeta = ws.forcing.as_frame(forcing)
     s, e, s0, cyclic = _heat_window(fdf.index, start, end, 0 if init is not None else heat_spinup)
     if hydro is None:
