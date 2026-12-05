@@ -1,0 +1,648 @@
+{
+  "date": "2026-12-05",
+  "version": "1.0",
+  "winner_rung": "r8_svgp_cls",
+  "n_exam": 258,
+  "ms_per_station": 34.75,
+  "dev_calibration": {
+    "n_dev_eq": 21,
+    "raw_dev_eq_cov_enu": [
+      0.2857,
+      0.5238,
+      0.4762
+    ],
+    "widen_mm": [
+      2.65,
+      1.524,
+      2.027
+    ],
+    "loo_dev_eq_cov_enu": [
+      0.7143,
+      0.7143,
+      0.7143
+    ],
+    "loo_dev_eq_cov_pooled": 0.7143
+  },
+  "results": {
+    "gpsquake": {
+      "sim_score": 0.47879454235638863,
+      "macro_f1": 0.8451997457979971,
+      "f1_seasonal": 0.8536585365853658,
+      "f1_earthquake": 0.8962264150943396,
+      "f1_slow_slip": 0.7857142857142857,
+      "acc": 0.8527131782945736,
+      "brier": 0.2290904144564891,
+      "brier_skill": 0.6563643783152664,
+      "disp_skill": 0.0,
+      "seas_far": 0.125,
+      "eq_recall": 0.8796296296296297,
+      "sse_recall": 0.7857142857142857,
+      "eq_vs_sse_acc": 0.8876404494382022,
+      "eq_horiz_vec_mae_mm": 2.0326494483143303,
+      "eq_horiz_vec_med_mm": 1.621,
+      "eq_horiz_mag_mae_mm": 1.4319111354340326,
+      "eq_horiz_mdape_pct": 8.528735657646576,
+      "eq_3d_mae_mm": 3.1373671941990136,
+      "eq_3d_med_mm": 2.2140149666097577,
+      "seas_horiz_mae_mm": 352.947,
+      "seas_3d_mae_mm": 353.1184290252592,
+      "cov68_all": 0.9481216457960644,
+      "mean_sig_all_mm": 3.2242047028243395,
+      "cov68_eq": 0.9247648902821317,
+      "mean_sig_eq_mm": 3.3769543320609703,
+      "cov68_seas": 0.9791666666666666,
+      "mean_sig_seas_mm": 3.0211749872973184,
+      "brier_ci": [
+        0.1821,
+        0.2758
+      ],
+      "macro_f1_ci": [
+        0.7981,
+        0.889
+      ],
+      "eq_recall_ci": [
+        0.8148,
+        0.9444
+      ],
+      "sse_recall_ci": [
+        0.6857,
+        0.8714
+      ],
+      "seas_far_ci": [
+        0.0625,
+        0.2
+      ],
+      "eq_horiz_vec_mae_ci": [
+        1.6424,
+        2.5703
+      ],
+      "eq_horiz_vec_med_ci": [
+        1.391,
+        1.7224
+      ],
+      "eq_up_mae_mm": 2.117,
+      "eq_up_med_mm": 1.573,
+      "eq_up_mae_ci": [
+        1.7846,
+        2.4864
+      ],
+      "eq_up_med_ci": [
+        1.2828,
+        1.7829
+      ],
+      "seas_horiz_med_mm": 0.199,
+      "seas_horiz_p90_mm": 1.324,
+      "seas_horiz_mae_ci": [
+        0.3939,
+        1057.9137
+      ],
+      "strata": {
+        "noto_2024": {
+          "n": 100,
+          "recall": 0.88,
+          "horiz_vec_mae_mm": 1.63,
+          "horiz_vec_med_mm": 1.495,
+          "horiz_mag_mae_mm": 1.121,
+          "up_mae_mm": 1.967,
+          "up_med_mm": 1.545,
+          "cov_enu_pooled": [
+            0.96,
+            0.94,
+            0.95,
+            0.95
+          ]
+        },
+        "kamchatka_2025": {
+          "n": 8,
+          "recall": 0.875,
+          "horiz_vec_mae_mm": 7.066,
+          "horiz_vec_med_mm": 3.282,
+          "horiz_mag_mae_mm": 5.313,
+          "up_mae_mm": 7.119,
+          "up_med_mm": 6.799,
+          "cov_enu_pooled": [
+            0.875,
+            0.125,
+            0.6667,
+            0.5263
+          ]
+        },
+        "eq_small_lt20mm": {
+          "n": 66,
+          "recall": 0.803,
+          "horiz_vec_mae_mm": 1.698,
+          "horiz_vec_med_mm": 1.548
+        },
+        "eq_large_ge20mm": {
+          "n": 42,
+          "recall": 1.0,
+          "horiz_vec_mae_mm": 2.558,
+          "horiz_vec_med_mm": 1.674
+        },
+        "cascadia_ets_2017_2024": {
+          "n": 70,
+          "recall": 0.7857,
+          "called_eq": 7,
+          "called_sse": 55,
+          "called_seas": 8,
+          "median_pred_horiz_mm": 4.29
+        },
+        "seasonal_quiet": {
+          "n": 80,
+          "far": 0.125,
+          "called_eq": 2,
+          "called_sse": 8,
+          "horiz_mae_mm": 352.947,
+          "horiz_med_mm": 0.199,
+          "horiz_p90_mm": 1.324,
+          "cov_enu_pooled": [
+            0.975,
+            0.975,
+            0.9875,
+            0.9792
+          ]
+        }
+      },
+      "coverage": {
+        "eq_enu_pooled": [
+          0.9537,
+          0.8796,
+          0.9417,
+          0.9248
+        ],
+        "eq_horiz_mag": 0.9352,
+        "seas_enu_pooled": [
+          0.975,
+          0.975,
+          0.9875,
+          0.9792
+        ]
+      }
+    },
+    "bevis_brown_wls": {
+      "sim_score": 0.2554075899268339,
+      "macro_f1": 0.5675724220596309,
+      "f1_seasonal": 0.4672897196261682,
+      "f1_earthquake": 0.7565543071161048,
+      "f1_slow_slip": 0.4788732394366197,
+      "acc": 0.6201550387596899,
+      "brier": 0.6936926855134423,
+      "brier_skill": 0.0,
+      "disp_skill": 0.0,
+      "seas_far": 0.6875,
+      "eq_recall": 0.9351851851851852,
+      "sse_recall": 0.4857142857142857,
+      "eq_vs_sse_acc": 0.7640449438202247,
+      "eq_horiz_vec_mae_mm": 3.1797771368635486,
+      "eq_horiz_vec_med_mm": 2.738,
+      "eq_horiz_mag_mae_mm": 1.734472490944295,
+      "eq_horiz_mdape_pct": 16.165673092829998,
+      "eq_3d_mae_mm": 4.549925934259908,
+      "eq_3d_med_mm": 3.7476918416477827,
+      "seas_horiz_mae_mm": 2.053,
+      "seas_3d_mae_mm": 5.366520351129683,
+      "cov68_all": 0.3112701252236136,
+      "mean_sig_all_mm": 1.168647435812884,
+      "cov68_eq": 0.23510971786833856,
+      "mean_sig_eq_mm": 1.1407409694505581,
+      "cov68_seas": 0.4125,
+      "mean_sig_seas_mm": 1.205739780686142,
+      "brier_ci": [
+        0.5945,
+        0.8043
+      ],
+      "macro_f1_ci": [
+        0.5028,
+        0.6257
+      ],
+      "eq_recall_ci": [
+        0.8889,
+        0.9722
+      ],
+      "sse_recall_ci": [
+        0.3714,
+        0.6
+      ],
+      "seas_far_ci": [
+        0.5875,
+        0.7875
+      ],
+      "eq_horiz_vec_mae_ci": [
+        2.7333,
+        3.7721
+      ],
+      "eq_horiz_vec_med_ci": [
+        2.4641,
+        2.9443
+      ],
+      "eq_up_mae_mm": 2.833,
+      "eq_up_med_mm": 2.253,
+      "eq_up_mae_ci": [
+        2.3537,
+        3.2975
+      ],
+      "eq_up_med_ci": [
+        1.6807,
+        2.6517
+      ],
+      "seas_horiz_med_mm": 1.759,
+      "seas_horiz_p90_mm": 4.634,
+      "seas_horiz_mae_ci": [
+        1.6279,
+        2.5142
+      ],
+      "strata": {
+        "noto_2024": {
+          "n": 100,
+          "recall": 0.93,
+          "horiz_vec_mae_mm": 2.789,
+          "horiz_vec_med_mm": 2.66,
+          "horiz_mag_mae_mm": 1.665,
+          "up_mae_mm": 2.698,
+          "up_med_mm": 2.188,
+          "cov_enu_pooled": [
+            0.11,
+            0.19,
+            0.45,
+            0.25
+          ]
+        },
+        "kamchatka_2025": {
+          "n": 8,
+          "recall": 1.0,
+          "horiz_vec_mae_mm": 8.065,
+          "horiz_vec_med_mm": 4.79,
+          "horiz_mag_mae_mm": 2.606,
+          "up_mae_mm": 7.329,
+          "up_med_mm": 6.869,
+          "cov_enu_pooled": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "eq_small_lt20mm": {
+          "n": 66,
+          "recall": 0.8939,
+          "horiz_vec_mae_mm": 2.842,
+          "horiz_vec_med_mm": 2.59
+        },
+        "eq_large_ge20mm": {
+          "n": 42,
+          "recall": 1.0,
+          "horiz_vec_mae_mm": 3.71,
+          "horiz_vec_med_mm": 3.098
+        },
+        "cascadia_ets_2017_2024": {
+          "n": 70,
+          "recall": 0.4857,
+          "called_eq": 36,
+          "called_sse": 34,
+          "called_seas": 0,
+          "median_pred_horiz_mm": 5.06
+        },
+        "seasonal_quiet": {
+          "n": 80,
+          "far": 0.6875,
+          "called_eq": 22,
+          "called_sse": 33,
+          "horiz_mae_mm": 2.053,
+          "horiz_med_mm": 1.759,
+          "horiz_p90_mm": 4.634,
+          "cov_enu_pooled": [
+            0.3625,
+            0.4625,
+            0.4125,
+            0.4125
+          ]
+        }
+      },
+      "coverage": {
+        "eq_enu_pooled": [
+          0.1019,
+          0.1759,
+          0.4369,
+          0.2351
+        ],
+        "eq_horiz_mag": 0.2778,
+        "seas_enu_pooled": [
+          0.3625,
+          0.4625,
+          0.4125,
+          0.4125
+        ]
+      }
+    },
+    "pre_post_median": {
+      "sim_score": 0.4247283576590723,
+      "macro_f1": 0.6408559149236922,
+      "f1_seasonal": 0.7586206896551724,
+      "f1_earthquake": 0.7786259541984732,
+      "f1_slow_slip": 0.3853211009174312,
+      "acc": 0.689922480620155,
+      "brier": 0.5078246124031008,
+      "brier_skill": 0.23826308139534869,
+      "disp_skill": 0.25150933433527134,
+      "seas_far": 0.3125,
+      "eq_recall": 0.9444444444444444,
+      "sse_recall": 0.3,
+      "eq_vs_sse_acc": 0.7078651685393258,
+      "eq_horiz_vec_mae_mm": 8.720727709400494,
+      "eq_horiz_vec_med_mm": 4.424,
+      "eq_horiz_mag_mae_mm": 7.945481102808058,
+      "eq_horiz_mdape_pct": 24.51522892200294,
+      "eq_3d_mae_mm": 11.48555668755217,
+      "eq_3d_med_mm": 6.18137679515843,
+      "seas_horiz_mae_mm": 1.17,
+      "seas_3d_mae_mm": 1.6776278934233602,
+      "cov68_all": 0.4883720930232558,
+      "mean_sig_all_mm": 359.86413621969336,
+      "cov68_eq": 0.27586206896551724,
+      "mean_sig_eq_mm": 1.527430152579101,
+      "cov68_seas": 0.7708333333333334,
+      "mean_sig_seas_mm": 836.153341367233,
+      "brier_ci": [
+        0.425,
+        0.59
+      ],
+      "macro_f1_ci": [
+        0.5843,
+        0.7004
+      ],
+      "eq_recall_ci": [
+        0.8981,
+        0.9815
+      ],
+      "sse_recall_ci": [
+        0.2,
+        0.4143
+      ],
+      "seas_far_ci": [
+        0.2125,
+        0.4128
+      ],
+      "eq_horiz_vec_mae_ci": [
+        5.7266,
+        12.9721
+      ],
+      "eq_horiz_vec_med_ci": [
+        3.7731,
+        5.3012
+      ],
+      "eq_up_mae_mm": 4.902,
+      "eq_up_med_mm": 2.863,
+      "eq_up_mae_ci": [
+        3.721,
+        6.3286
+      ],
+      "eq_up_med_ci": [
+        2.1562,
+        3.4096
+      ],
+      "seas_horiz_med_mm": 0.0,
+      "seas_horiz_p90_mm": 3.454,
+      "seas_horiz_mae_ci": [
+        0.7707,
+        1.616
+      ],
+      "strata": {
+        "noto_2024": {
+          "n": 100,
+          "recall": 0.95,
+          "horiz_vec_mae_mm": 6.081,
+          "horiz_vec_med_mm": 4.273,
+          "horiz_mag_mae_mm": 5.316,
+          "up_mae_mm": 4.87,
+          "up_med_mm": 2.838,
+          "cov_enu_pooled": [
+            0.24,
+            0.1,
+            0.51,
+            0.2833
+          ]
+        },
+        "kamchatka_2025": {
+          "n": 8,
+          "recall": 0.875,
+          "horiz_vec_mae_mm": 41.72,
+          "horiz_vec_med_mm": 8.26,
+          "horiz_mag_mae_mm": 40.812,
+          "up_mae_mm": 5.959,
+          "up_med_mm": 5.495,
+          "cov_enu_pooled": [
+            0.125,
+            0.125,
+            0.3333,
+            0.1579
+          ]
+        },
+        "eq_small_lt20mm": {
+          "n": 66,
+          "recall": 0.9091,
+          "horiz_vec_mae_mm": 3.497,
+          "horiz_vec_med_mm": 3.398
+        },
+        "eq_large_ge20mm": {
+          "n": 42,
+          "recall": 1.0,
+          "horiz_vec_mae_mm": 16.929,
+          "horiz_vec_med_mm": 9.321
+        },
+        "cascadia_ets_2017_2024": {
+          "n": 70,
+          "recall": 0.3,
+          "called_eq": 42,
+          "called_sse": 21,
+          "called_seas": 7,
+          "median_pred_horiz_mm": 6.14
+        },
+        "seasonal_quiet": {
+          "n": 80,
+          "far": 0.3125,
+          "called_eq": 10,
+          "called_sse": 15,
+          "horiz_mae_mm": 1.17,
+          "horiz_med_mm": 0.0,
+          "horiz_p90_mm": 3.454,
+          "cov_enu_pooled": [
+            0.7375,
+            0.7125,
+            0.8625,
+            0.7708
+          ]
+        }
+      },
+      "coverage": {
+        "eq_enu_pooled": [
+          0.2315,
+          0.1019,
+          0.5049,
+          0.2759
+        ],
+        "eq_horiz_mag": 0.0926,
+        "seas_enu_pooled": [
+          0.7375,
+          0.7125,
+          0.8625,
+          0.7708
+        ]
+      }
+    },
+    "dumb_zero": {
+      "sim_score": 0.07100591715976332,
+      "macro_f1": 0.15779092702169625,
+      "f1_seasonal": 0.47337278106508873,
+      "f1_earthquake": 0.0,
+      "f1_slow_slip": 0.0,
+      "acc": 0.31007751937984496,
+      "brier": 0.6666666666666666,
+      "brier_skill": 0.0,
+      "disp_skill": 0.0,
+      "seas_far": 0.0,
+      "eq_recall": 0.0,
+      "sse_recall": 0.0,
+      "eq_vs_sse_acc": 0.6067415730337079,
+      "eq_horiz_vec_mae_mm": 94.56749805258939,
+      "eq_horiz_vec_med_mm": 14.865,
+      "eq_horiz_mag_mae_mm": 94.56749805258939,
+      "eq_horiz_mdape_pct": 100.0,
+      "eq_3d_mae_mm": 104.70833841950572,
+      "eq_3d_med_mm": 14.882599113957589,
+      "seas_horiz_mae_mm": 0.0,
+      "seas_3d_mae_mm": 0.0,
+      "cov68_all": 0.6636851520572451,
+      "mean_sig_all_mm": 5.0,
+      "cov68_eq": 0.4106583072100313,
+      "mean_sig_eq_mm": 5.0,
+      "cov68_seas": 1.0,
+      "mean_sig_seas_mm": 5.0,
+      "brier_ci": [
+        0.6667,
+        0.6667
+      ],
+      "macro_f1_ci": [
+        0.1342,
+        0.178
+      ],
+      "eq_recall_ci": [
+        0.0,
+        0.0
+      ],
+      "sse_recall_ci": [
+        0.0,
+        0.0
+      ],
+      "seas_far_ci": [
+        0.0,
+        0.0
+      ],
+      "eq_horiz_vec_mae_ci": [
+        53.2154,
+        147.9307
+      ],
+      "eq_horiz_vec_med_ci": [
+        10.5233,
+        19.6533
+      ],
+      "eq_up_mae_mm": 25.831,
+      "eq_up_med_mm": 3.484,
+      "eq_up_mae_ci": [
+        9.9573,
+        50.1377
+      ],
+      "eq_up_med_ci": [
+        2.8577,
+        4.8337
+      ],
+      "seas_horiz_med_mm": 0.0,
+      "seas_horiz_p90_mm": 0.0,
+      "seas_horiz_mae_ci": [
+        0.0,
+        0.0
+      ],
+      "strata": {
+        "noto_2024": {
+          "n": 100,
+          "recall": 0.0,
+          "horiz_vec_mae_mm": 78.287,
+          "horiz_vec_med_mm": 14.624,
+          "horiz_mag_mae_mm": 78.287,
+          "up_mae_mm": 24.1,
+          "up_med_mm": 3.43,
+          "cov_enu_pooled": [
+            0.27,
+            0.38,
+            0.6,
+            0.4167
+          ]
+        },
+        "kamchatka_2025": {
+          "n": 8,
+          "recall": 0.0,
+          "horiz_vec_mae_mm": 298.075,
+          "horiz_vec_med_mm": 21.985,
+          "horiz_mag_mae_mm": 298.075,
+          "up_mae_mm": 83.533,
+          "up_med_mm": 63.2,
+          "cov_enu_pooled": [
+            0.25,
+            0.375,
+            0.3333,
+            0.3158
+          ]
+        },
+        "eq_small_lt20mm": {
+          "n": 66,
+          "recall": 0.0,
+          "horiz_vec_mae_mm": 9.094,
+          "horiz_vec_med_mm": 7.809
+        },
+        "eq_large_ge20mm": {
+          "n": 42,
+          "recall": 0.0,
+          "horiz_vec_mae_mm": 228.883,
+          "horiz_vec_med_mm": 67.25
+        },
+        "cascadia_ets_2017_2024": {
+          "n": 70,
+          "recall": 0.0,
+          "called_eq": 0,
+          "called_sse": 0,
+          "called_seas": 70,
+          "median_pred_horiz_mm": 0.0
+        },
+        "seasonal_quiet": {
+          "n": 80,
+          "far": 0.0,
+          "called_eq": 0,
+          "called_sse": 0,
+          "horiz_mae_mm": 0.0,
+          "horiz_med_mm": 0.0,
+          "horiz_p90_mm": 0.0,
+          "cov_enu_pooled": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "coverage": {
+        "eq_enu_pooled": [
+          0.2685,
+          0.3796,
+          0.5922,
+          0.4107
+        ],
+        "eq_horiz_mag": 0.1574,
+        "seas_enu_pooled": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    }
+  }
+}

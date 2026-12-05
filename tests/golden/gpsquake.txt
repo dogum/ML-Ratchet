@@ -1,0 +1,9 @@
+GPSQuake v1.0 — held-out real GNSS exam stations (NGL IGS20)
+Station  | Episode            | Pred class | P(eq) P(sse) | Horiz offset (mm) | Truth
+--------------------------------------------------------------------------------------------------------
+J968     | Noto M7.5          | earthquake |  1.00   0.00 |   82.4 +/-  2.3 mm | Earthquake (84.2 mm horiz)
+J263     | Noto M7.5          | earthquake |  1.00   0.00 |   17.1 +/-  2.3 mm | Earthquake (17.9 mm horiz)
+UKU1     | Kamchatka M8.8     | slow_slip  |  0.07   0.73 |    1.0 +/-  3.8 mm | Earthquake (3.3 mm horiz)
+JORD     | Cascadia ETS 2019  | slow_slip  |  0.07   0.83 |    4.0 +/-  4.1 mm | Slow-slip ETS (PNSN tremor)
+MGRB     | Cascadia ETS 2019  | earthquake |  1.00   0.00 |    7.3 +/-  4.3 mm | Slow-slip ETS (PNSN tremor)
+HSRE     | Quiet seasonal     | seasonal   |  0.01   0.09 |    0.1 +/-  1.2 mm | Seasonal / noise only (0.0 mm)
