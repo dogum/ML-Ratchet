@@ -158,16 +158,6 @@ ideas:
     exam: Three held-out rooms using synthetic claps through measured impulse responses. Paired handclap exam pending.
     status: in-progress
     note: RoomSense 1.0 partial release (built 21 Nov 2026, imported 27 Nov 2026). Need paired recorded claps, octave-band references, and reuse terms.
-  - id: gpsquake
-    name: GPSQuake
-    domain: Geophysics
-    question: How far did the ground move, and was it an earthquake, slow slip or the seasons?
-    physics: Okada dislocations, slow-slip transients, seasonal loading
-    data: Nevada Geodetic Laboratory GNSS time series
-    data_url: https://geodesy.unr.edu/
-    exam: Known earthquakes' offsets; Cascadia slow-slip events
-    status: checked
-    note: "Use https: on 14 Nov http://geodesy.unr.edu/ redirected to a host that does not answer, while https://geodesy.unr.edu/ answered (again on 18 Nov 2026). tenv3 path to confirm. A learner-family project: a Gaussian process with periodic and step kernels, or a sparse library of seasonal, step and transient terms."
   - id: xrdnet
     name: XRDNet
     domain: Materials
