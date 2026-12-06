@@ -158,16 +158,6 @@ ideas:
     exam: Three held-out rooms using synthetic claps through measured impulse responses. Paired handclap exam pending.
     status: in-progress
     note: RoomSense 1.0 partial release (built 21 Nov 2026, imported 27 Nov 2026). Need paired recorded claps, octave-band references, and reuse terms.
-  - id: gpsquake
-    name: GPSQuake
-    domain: Geophysics
-    question: How far did the ground move, and was it an earthquake, slow slip or the seasons?
-    physics: Okada dislocations, slow-slip transients, seasonal loading
-    data: Nevada Geodetic Laboratory GNSS time series
-    data_url: https://geodesy.unr.edu/
-    exam: Known earthquakes' offsets; Cascadia slow-slip events
-    status: checked
-    note: "Use https: on 14 Nov http://geodesy.unr.edu/ redirected to a host that does not answer, while https://geodesy.unr.edu/ answered (again on 18 Nov 2026). tenv3 path to confirm. A learner-family project: a Gaussian process with periodic and step kernels, or a sparse library of seasonal, step and transient terms."
   - id: xrdnet
     name: XRDNet
     domain: Materials
@@ -301,6 +291,17 @@ ideas:
     exam: "Each platform's exam scored once after a hashed pre-registration (PREREG.md SHA-256 352d3edf570a); 95 % paired unit-grouped bootstrap, 68.3 % stratum coverage, exact TreeSHAP twin gaps, and label-free |GBDT - MLP| disagreement."
     status: done
     note: "Run 24 Nov 2026 (docs/experiments/treetwin.md). Shipped pure-numpy mlratchet.gbm (0.0 parity vs LightGBM, exact TreeSHAP), site/src/lib/nn/trees.ts (1e-12 parity), mlratchet.calibrate.MondrianConformal, and mlratchet.twintest. On pooled headlines, GBDTs lost 0-3 to the released neural incumbents (which trained on larger or dev-calibrated banks) while winning specific strata (RECS electric-heated homes 28-36 % vs 38-63 %, EnergyNet EVs 17.7-19.4 % vs 23.2 %, AirfoilNet low-Re high-alpha 0.261 vs 0.290). Shrunk Mondrian conformal cut worst-stratum exam under-coverage on all 3 neural incumbents (RECS 15.3 -> 5.7 pp, AirfoilNet 21.6 -> 4.7 pp, EnergyNet 31.1 -> 27.0 pp; EnergyNet GBDT-Mono 14.4 -> 5.8 pp). Exact TreeSHAP isolated RECS Electricity (-46.6 % shift, zero dev labels) and EnergyNet freezing-weather ambient temperature (+6.42 % of a 9.6 % under-read), replacing the placeholder chart on /model-families. Reviewed 27 Nov 2026: EnergyNet SHAP groups were mis-indexed and BuildingSim ran with constant wind; diagnostics rebuilt (dev only); the BuildingDetective tree arms, rebuilt on real-wind banks, took a dated supplementary exam once (27 Nov): GBDT-Mono 44.96 -> 45.78 %, Plain 45.30 -> 46.03 % (incumbent 33.62 %), electric-heated strata 28.6-35.8 %; no conclusion changed. |GBDT - MLP| flagged 1.9-2.1x higher-error exam rows with zero labels."
+  - id: gpsquake-compare
+    name: GPSQuake Bake-off, Real-Data Dial & Mondrian Calibration
+    kind: method
+    domain: Method
+    question: "On daily 3-component GNSS geodesy (GPSQuake's frozen data), does embedding physical covariance inside a Gaussian process beat GP-free GBDTs and 1-D CNNs trained on the same simulation bank, can 71 real dev labels catch up, and do Mondrian conformal + cross-family disagreement help?"
+    physics: "Unchanged: GPSQuake physics p2 (Okada 1985 3-D dislocations, Marone postseismic log relaxation, Cascadia slow-slip ramps, quasi-periodic seasonal loading, quiet NGL backdrops), shared across all simulation-only arms (train2 N=2,700, val2 N=750)."
+    data: "Frozen GPSQuake splits (models/gpsquake/training/splits.json): dev N=71 (21 Alaska/Italy earthquakes, 25 Cascadia 2010-16 ETS, 25 quiet) and held-out exam N=258 (100 Noto 2024, 8 Kamchatka 2025, 70 Cascadia 2017-23 ETS, 80 quiet)."
+    data_url: https://geodesy.unr.edu/
+    exam: "GPSQuake's held-out exam (N=258) scored once after a hashed pre-registration (PREREG.md SHA-256 177d967ff493); 10,000 paired bootstraps over exam windows vs locked gp_v1 (the 70 ETS windows come from 27 stations, so CIs are somewhat narrow), 68.3 % Mondrian coverage, exact TreeSHAP, and label-free disagreement."
+    status: done
+    note: "Run 5 Dec 2026 (docs/experiments/gpsquake-compare.md, experiments/gpsquake-compare). Physics-Kernel GP (gp_v1: 0.845 F1, 2.03 mm EQ MAE, 0.786 ETS recall, 1,278 floats, 0 real labels) beat a 3-seed dilated 1-D ResNet CNN (0.644 F1, 29.50 mm MAE, 0.443 ETS; despite 0.776 on real dev) and beat GP-free LightGBM on 38 classical/WLS features on displacement (3.02 mm loss) and ETS recall (0.614 loss, F1 0.796 tie, 6.5x faster). On identical Physics-GP stats, a 3-seed Residual MLP tied gp_v1 (0.847 F1, 2.02 mm MAE, 0.917 EQ recall win), while LightGBM topped simulated val2 (0.6847) yet lost on dev (0.674) and exam (0.810 F1, 0.657 ETS loss). With 71 real dev labels, real-only shallow trees tied F1 (0.819) but lost on Brier (0.2893) and EQ MAE (4.51 mm); dev fine-tuning tied gp_v1 (0.838 F1, 2.03 mm MAE). On n=21 dev earthquakes, Mondrian(scale) tied global widening (15.6 pp worst gap; Kamchatka 52.6 %). Label-free probability disagreement between gp_v1 and gbdt_classical flagged gp_v1 misclassifications at AUROC 0.818 (3.21x top-20 % enrichment) and ranked uncataloged archive glitches GEOF and GITG #1 and #2 of 258. Reviewed at import (6 Dec 2026): caveats on bootstrap clusters, readout-arm error bars and pre-registration timing are in the write-up."
   - id: river-twin
     name: River digital twin
     kind: method

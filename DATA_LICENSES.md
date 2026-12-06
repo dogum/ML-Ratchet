@@ -42,6 +42,8 @@ instrument noise, the fetch scripts in `models/*/training/` download that noise 
 | RoomSense | [Kitamura Laboratory impulse response measurements](https://github.com/kitamura-laboratory/impResDataset) | Public academic download. Audio redistribution terms unspecified. | Scoring summaries |
 | RoomSense | [ESC-10 environmental audio](https://github.com/karolpiczak/ESC-50#license) — Karol J. Piczak and the original Freesound contributors | ESC-10 is CC BY. The bundled sources have individual CC BY and CC0 terms. | Noise excerpts in four clips, [credited by source](models/roomsense/examples/ATTRIBUTION.md) |
 | RoomSense | [ClapRIR phone examples](https://github.com/Akinesia112/ClapRIR) — Lai et al. | Public listening examples. Audio reuse terms unspecified. | Input acceptance summary |
+| GPSQuake | [Nevada Geodetic Laboratory (NGL) IGS20](https://geodesy.unr.edu/) daily GNSS time series — Blewitt, Hammond & Kreemer (2018), *EOS* 99, doi:10.1029/2018EO104623 | Open academic data; cite Blewitt et al. (2018) | Six 426-day exam station excerpts (`examples/` and live instrument); full pool downloaded into git-ignored `work/` |
+| GPSQuake | Coseismic GNSS catalogs: [Simeonof 2020](https://zenodo.org/records/6443632) (Xiao et al. 2021), [Amatrice 2016](https://zenodo.org/records/7129160) (INGV/RING v4R), [Noto 2024](https://zenodo.org/records/15479300) (GEONET F5), [Kamchatka 2025](https://zenodo.org/records/20129865) (Vladimirova et al. 2025); [PNSN Cascadia tremor 2010–2025](https://zenodo.org/records/24205435) | CC BY 4.0 | Truth values for the six exam excerpts (`examples/` and live instrument) |
 
 ### The vehicle platform (`shared/vehicle`) and its models (EnergyNet, TripDetective, HybridPilot)
 

@@ -1,0 +1,111 @@
+{
+  "seed": 20261205,
+  "examples": [
+    {
+      "idx": 0,
+      "id": "noto_near_J968",
+      "station": "J968",
+      "event": "Noto M7.5",
+      "event_date": "2024-01-01",
+      "class_id": 1,
+      "truth_label": "Earthquake (84.2 mm horiz)",
+      "truth_mm": [
+        -54.2,
+        64.4,
+        -0.36
+      ],
+      "truth_horiz_mm": 84.17,
+      "has_truth": true,
+      "n_obs": 426,
+      "source": "Zenodo 15479300 (CC BY 4.0)",
+      "note": "Held-out Noto M7.5 earthquake at NGL station J968; independent truth from Zenodo 15479300 (CC BY 4.0)."
+    },
+    {
+      "idx": 1,
+      "id": "noto_mid_J263",
+      "station": "J263",
+      "event": "Noto M7.5",
+      "event_date": "2024-01-01",
+      "class_id": 1,
+      "truth_label": "Earthquake (17.9 mm horiz)",
+      "truth_mm": [
+        -10.27,
+        14.64,
+        4.83
+      ],
+      "truth_horiz_mm": 17.88,
+      "has_truth": true,
+      "n_obs": 426,
+      "source": "Zenodo 15479300 (CC BY 4.0)",
+      "note": "Held-out Noto M7.5 earthquake at NGL station J263; independent truth from Zenodo 15479300 (CC BY 4.0)."
+    },
+    {
+      "idx": 2,
+      "id": "kamchatka_UKU1",
+      "station": "UKU1",
+      "event": "Kamchatka M8.8",
+      "event_date": "2025-07-29",
+      "class_id": 1,
+      "truth_label": "Earthquake (3.3 mm horiz)",
+      "truth_mm": [
+        -2.6,
+        -2.1,
+        null
+      ],
+      "truth_horiz_mm": 3.34,
+      "has_truth": true,
+      "n_obs": 337,
+      "source": "Zenodo 20129865 (CC BY 4.0)",
+      "note": "Held-out Kamchatka M8.8 earthquake at NGL station UKU1; independent truth from Zenodo 20129865 (CC BY 4.0)."
+    },
+    {
+      "idx": 3,
+      "id": "cascadia_ets_1_JORD",
+      "station": "JORD",
+      "event": "Cascadia ETS 2019",
+      "event_date": "2019-11-18",
+      "class_id": 2,
+      "truth_label": "Slow-slip ETS (PNSN tremor)",
+      "truth_mm": null,
+      "truth_horiz_mm": null,
+      "has_truth": false,
+      "n_obs": 375,
+      "source": "PNSN Tremor (Zenodo 24205435)",
+      "note": "Held-out Cascadia ETS episode centered on 2019-11-18 at station JORD (2017-2024 exam split)."
+    },
+    {
+      "idx": 4,
+      "id": "cascadia_ets_2_MGRB",
+      "station": "MGRB",
+      "event": "Cascadia ETS 2019",
+      "event_date": "2019-11-18",
+      "class_id": 2,
+      "truth_label": "Slow-slip ETS (PNSN tremor)",
+      "truth_mm": null,
+      "truth_horiz_mm": null,
+      "has_truth": false,
+      "n_obs": 415,
+      "source": "PNSN Tremor (Zenodo 24205435)",
+      "note": "Held-out Cascadia ETS episode centered on 2019-11-18 at station MGRB (2017-2024 exam split)."
+    },
+    {
+      "idx": 5,
+      "id": "seasonal_quiet_HSRE",
+      "station": "HSRE",
+      "event": "Quiet seasonal",
+      "event_date": "2020-03-07",
+      "class_id": 0,
+      "truth_label": "Seasonal / noise only (0.0 mm)",
+      "truth_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "truth_horiz_mm": 0.0,
+      "has_truth": true,
+      "n_obs": 386,
+      "source": "NGL step-free quiet station",
+      "note": "Held-out step-free NGL global station HSRE centered on 2020-03-07 (no cataloged earthquake or equipment step)."
+    }
+  ]
+}

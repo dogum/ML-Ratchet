@@ -1,0 +1,5662 @@
+{
+  "seed": 20261205,
+  "window_days": [
+    -365,
+    60
+  ],
+  "eq_min_horiz_mm": 3.0,
+  "noise_pool": {
+    "train_stations": [
+      "0ALF",
+      "0ALM",
+      "0ARD",
+      "0BEF",
+      "0BLI",
+      "0DEG",
+      "0DIL",
+      "0ED_",
+      "0FRB",
+      "0GUL",
+      "0HOB",
+      "0HRO",
+      "0LAN",
+      "0LEN",
+      "0NYN",
+      "0ODE",
+      "0SOA",
+      "0SVD",
+      "0TRO",
+      "0TYJ",
+      "0VSL",
+      "1BAG",
+      "2LJU",
+      "AACH",
+      "ACHT",
+      "AJOE",
+      "ALDE",
+      "ALSP",
+      "ANJM",
+      "ANTH",
+      "ARKH",
+      "AZDG",
+      "BDFD",
+      "BFTA",
+      "BONN",
+      "BRWN",
+      "BUS1",
+      "BYST",
+      "CHA8",
+      "CLA4",
+      "CMAP",
+      "CRKS",
+      "CRTE",
+      "CUT2",
+      "CUTA",
+      "CUTB",
+      "DKAS",
+      "DOTY",
+      "DRBA",
+      "DROU",
+      "ELK3",
+      "ELY1",
+      "EMBR",
+      "EMDE",
+      "ERMG",
+      "ERSK",
+      "FER2",
+      "FRAG",
+      "FRMT",
+      "FUER",
+      "G17D",
+      "GDPG",
+      "GENU",
+      "GEO2",
+      "GLW1",
+      "GOLU",
+      "GRIJ",
+      "GRNT",
+      "GTY1",
+      "HAN2",
+      "HKG2",
+      "HNSB",
+      "HRIA",
+      "HUN3",
+      "IAAL",
+      "IAGC",
+      "IANH",
+      "IASL",
+      "INBF",
+      "INCO",
+      "IROY",
+      "KGLK",
+      "KIV2",
+      "KOS1",
+      "KOZM",
+      "KP16",
+      "KSCI",
+      "KTNO",
+      "LAN3",
+      "LU01",
+      "LVPL",
+      "MALM",
+      "MASI",
+      "MER2",
+      "MIM2",
+      "MLBK",
+      "MNRW",
+      "MONM",
+      "MOUZ",
+      "MRSB",
+      "MRT1",
+      "MRT2",
+      "MSCL",
+      "MSFL",
+      "MSPE",
+      "MZUZ",
+      "NAIC",
+      "NBAY",
+      "NBMR",
+      "NEYR",
+      "NMCU",
+      "NOHM",
+      "NOV9",
+      "NRDH",
+      "NRMN",
+      "NYLS",
+      "ONHK",
+      "PAKO",
+      "PCT2",
+      "PETI",
+      "PICR",
+      "PLON",
+      "PRA9",
+      "QCTR",
+      "QTWN",
+      "RALL",
+      "REDW",
+      "RHER",
+      "RIC3",
+      "ROB2",
+      "ROUL",
+      "SAM5",
+      "SBAS",
+      "SCAK",
+      "SCDG",
+      "SCGN",
+      "SCHN",
+      "SECA",
+      "SGEO",
+      "SHE1",
+      "SIMA",
+      "STBA",
+      "STGR",
+      "STL0",
+      "STVR",
+      "SUWO",
+      "TANC",
+      "TCZE",
+      "TITE",
+      "TM07",
+      "TXCP",
+      "TXDK",
+      "TXDM",
+      "TXEO",
+      "UTMC",
+      "VICA",
+      "VU01",
+      "WAIN",
+      "WOLS",
+      "WONT",
+      "WRRN",
+      "WSCA",
+      "WVMF",
+      "WYGC",
+      "YOR1",
+      "ZAGA",
+      "ZDVN",
+      "ZEER",
+      "ZGZA",
+      "ZIM3"
+    ],
+    "val_stations": [
+      "0BKI",
+      "0FRL",
+      "0GRS",
+      "0ORK",
+      "0SMA",
+      "0TIV",
+      "ALAR",
+      "BAS2",
+      "BGI1",
+      "BRN1",
+      "CHO3",
+      "COMB",
+      "COWI",
+      "DEW1",
+      "DOL1",
+      "EMLO",
+      "EOST",
+      "FINS",
+      "FTDN",
+      "GACW",
+      "IAFD",
+      "KLEY",
+      "KPI6",
+      "LGBN",
+      "NYAB",
+      "PIGN",
+      "PL11",
+      "SCOE",
+      "SLAD",
+      "SWIN"
+    ]
+  },
+  "dev": {
+    "earthquake": [
+      {
+        "event": "simeonof_2020",
+        "event_date": "2020-07-22",
+        "mjd0": 59052,
+        "mw": 7.8,
+        "station": "AB07",
+        "lat": 55.3493,
+        "lon": -160.47680000000003,
+        "truth_mm": [
+          137.97,
+          -169.36,
+          -66.39
+        ],
+        "truth_sig_mm": [
+          2.56,
+          3.8,
+          12.03
+        ],
+        "truth_horiz_mm": 218.44571522462968,
+        "source": "Xiao et al. 2021 (Zenodo 6443632)"
+      },
+      {
+        "event": "simeonof_2020",
+        "event_date": "2020-07-22",
+        "mjd0": 59052,
+        "mw": 7.8,
+        "station": "AB13",
+        "lat": 56.3073,
+        "lon": -158.5038,
+        "truth_mm": [
+          -6.54,
+          -52.62,
+          -4.98
+        ],
+        "truth_sig_mm": [
+          2.57,
+          3.87,
+          12.14
+        ],
+        "truth_horiz_mm": 53.02486209317286,
+        "source": "Xiao et al. 2021 (Zenodo 6443632)"
+      },
+      {
+        "event": "simeonof_2020",
+        "event_date": "2020-07-22",
+        "mjd0": 59052,
+        "mw": 7.8,
+        "station": "AC12",
+        "lat": 54.831,
+        "lon": -159.58960000000002,
+        "truth_mm": [
+          72.96,
+          -256.74,
+          332.03
+        ],
+        "truth_sig_mm": [
+          2.55,
+          3.77,
+          12.25
+        ],
+        "truth_horiz_mm": 266.9055810581712,
+        "source": "Xiao et al. 2021 (Zenodo 6443632)"
+      },
+      {
+        "event": "simeonof_2020",
+        "event_date": "2020-07-22",
+        "mjd0": 59052,
+        "mw": 7.8,
+        "station": "AC25",
+        "lat": 55.089,
+        "lon": -162.3141,
+        "truth_mm": [
+          33.55,
+          -15.79,
+          -12.47
+        ],
+        "truth_sig_mm": [
+          2.52,
+          3.68,
+          9.71
+        ],
+        "truth_horiz_mm": 37.080002696871524,
+        "source": "Xiao et al. 2021 (Zenodo 6443632)"
+      },
+      {
+        "event": "simeonof_2020",
+        "event_date": "2020-07-22",
+        "mjd0": 59052,
+        "mw": 7.8,
+        "station": "AC28",
+        "lat": 55.0785,
+        "lon": -160.04920000000004,
+        "truth_mm": [
+          136.36,
+          -170.58,
+          -86.71
+        ],
+        "truth_sig_mm": [
+          2.56,
+          3.77,
+          12.16
+        ],
+        "truth_horiz_mm": 218.38403329914027,
+        "source": "Xiao et al. 2021 (Zenodo 6443632)"
+      },
+      {
+        "event": "simeonof_2020",
+        "event_date": "2020-07-22",
+        "mjd0": 59052,
+        "mw": 7.8,
+        "station": "AC40",
+        "lat": 56.9304,
+        "lon": -158.61860000000001,
+        "truth_mm": [
+          -1.87,
+          -23.79,
+          -4.05
+        ],
+        "truth_sig_mm": [
+          2.56,
+          3.82,
+          10.76
+        ],
+        "truth_horiz_mm": 23.863381989986248,
+        "source": "Xiao et al. 2021 (Zenodo 6443632)"
+      },
+      {
+        "event": "simeonof_2020",
+        "event_date": "2020-07-22",
+        "mjd0": 59052,
+        "mw": 7.8,
+        "station": "AC45",
+        "lat": 56.5645,
+        "lon": -154.18100000000004,
+        "truth_mm": [
+          -3.34,
+          3.25,
+          0.27
+        ],
+        "truth_sig_mm": [
+          2.47,
+          3.56,
+          7.39
+        ],
+        "truth_horiz_mm": 4.660268232623525,
+        "source": "Xiao et al. 2021 (Zenodo 6443632)"
+      },
+      {
+        "event": "simeonof_2020",
+        "event_date": "2020-07-22",
+        "mjd0": 59052,
+        "mw": 7.8,
+        "station": "AV19",
+        "lat": 59.3549,
+        "lon": -153.41430000000003,
+        "truth_mm": [
+          -2.74,
+          1.24,
+          0.17
+        ],
+        "truth_sig_mm": [
+          2.1,
+          2.47,
+          2.97
+        ],
+        "truth_horiz_mm": 3.007523898491914,
+        "source": "Xiao et al. 2021 (Zenodo 6443632)"
+      },
+      {
+        "event": "amatrice_2016",
+        "event_date": "2016-08-24",
+        "mjd0": 57624,
+        "mw": 6.0,
+        "station": "ASCC",
+        "lat": 42.8573,
+        "lon": 13.59299999999999,
+        "truth_mm": [
+          12.9191,
+          6.237,
+          -1.8462
+        ],
+        "truth_sig_mm": [
+          0.8879,
+          1.0215,
+          3.6052
+        ],
+        "truth_horiz_mm": 14.34584657000067,
+        "source": "INGV/RING Combined GPS v4R (Zenodo 7129160)"
+      },
+      {
+        "event": "amatrice_2016",
+        "event_date": "2016-08-24",
+        "mjd0": 57624,
+        "mw": 6.0,
+        "station": "CIPV",
+        "lat": 42.9522,
+        "lon": 12.004999999999995,
+        "truth_mm": [
+          -2.0977,
+          -2.1689,
+          -6.421
+        ],
+        "truth_sig_mm": [
+          1.3891,
+          1.8349,
+          7.26
+        ],
+        "truth_horiz_mm": 3.017361844393211,
+        "source": "INGV/RING Combined GPS v4R (Zenodo 7129160)"
+      },
+      {
+        "event": "amatrice_2016",
+        "event_date": "2016-08-24",
+        "mjd0": 57624,
+        "mw": 6.0,
+        "station": "CER2",
+        "lat": 45.8279,
+        "lon": 13.339100000000002,
+        "truth_mm": [
+          3.2921,
+          -1.0159,
+          -0.1658
+        ],
+        "truth_sig_mm": [
+          1.0528,
+          1.335,
+          4.5167
+        ],
+        "truth_horiz_mm": 3.4452830391710925,
+        "source": "INGV/RING Combined GPS v4R (Zenodo 7129160)"
+      },
+      {
+        "event": "amatrice_2016",
+        "event_date": "2016-08-24",
+        "mjd0": 57624,
+        "mw": 6.0,
+        "station": "FRMO",
+        "lat": 43.1684,
+        "lon": 13.731400000000008,
+        "truth_mm": [
+          2.146,
+          2.1581,
+          -3.3793
+        ],
+        "truth_sig_mm": [
+          0.6263,
+          0.7512,
+          2.6206
+        ],
+        "truth_horiz_mm": 3.043470323495861,
+        "source": "INGV/RING Combined GPS v4R (Zenodo 7129160)"
+      },
+      {
+        "event": "amatrice_2016",
+        "event_date": "2016-08-24",
+        "mjd0": 57624,
+        "mw": 6.0,
+        "station": "GNAL",
+        "lat": 42.5837,
+        "lon": 13.519800000000004,
+        "truth_mm": [
+          5.9601,
+          0.1391,
+          -1.2956
+        ],
+        "truth_sig_mm": [
+          0.7159,
+          0.8175,
+          2.829
+        ],
+        "truth_horiz_mm": 5.961722974107401,
+        "source": "INGV/RING Combined GPS v4R (Zenodo 7129160)"
+      },
+      {
+        "event": "amatrice_2016",
+        "event_date": "2016-08-24",
+        "mjd0": 57624,
+        "mw": 6.0,
+        "station": "LNSS",
+        "lat": 42.6028,
+        "lon": 13.040199999999999,
+        "truth_mm": [
+          -17.1031,
+          -15.3757,
+          3.5472
+        ],
+        "truth_sig_mm": [
+          0.9388,
+          1.0555,
+          3.7793
+        ],
+        "truth_horiz_mm": 22.998438644829783,
+        "source": "INGV/RING Combined GPS v4R (Zenodo 7129160)"
+      },
+      {
+        "event": "amatrice_2016",
+        "event_date": "2016-08-24",
+        "mjd0": 57624,
+        "mw": 6.0,
+        "station": "MRRA",
+        "lat": 42.8853,
+        "lon": 13.915999999999997,
+        "truth_mm": [
+          4.3916,
+          1.2501,
+          -1.2156
+        ],
+        "truth_sig_mm": [
+          1.1595,
+          1.2391,
+          4.4218
+        ],
+        "truth_horiz_mm": 4.566059632768718,
+        "source": "INGV/RING Combined GPS v4R (Zenodo 7129160)"
+      },
+      {
+        "event": "amatrice_2016",
+        "event_date": "2016-08-24",
+        "mjd0": 57624,
+        "mw": 6.0,
+        "station": "MTER",
+        "lat": 42.5088,
+        "lon": 13.214300000000009,
+        "truth_mm": [
+          -1.563,
+          -8.9677,
+          1.3275
+        ],
+        "truth_sig_mm": [
+          0.6407,
+          0.7256,
+          2.5464
+        ],
+        "truth_horiz_mm": 9.102890326154656,
+        "source": "INGV/RING Combined GPS v4R (Zenodo 7129160)"
+      },
+      {
+        "event": "amatrice_2016",
+        "event_date": "2016-08-24",
+        "mjd0": 57624,
+        "mw": 6.0,
+        "station": "MTRA",
+        "lat": 42.5278,
+        "lon": 13.240000000000009,
+        "truth_mm": [
+          -3.579,
+          -8.4185,
+          -1.6215
+        ],
+        "truth_sig_mm": [
+          1.1637,
+          1.2404,
+          4.3798
+        ],
+        "truth_horiz_mm": 9.147698248739953,
+        "source": "INGV/RING Combined GPS v4R (Zenodo 7129160)"
+      },
+      {
+        "event": "amatrice_2016",
+        "event_date": "2016-08-24",
+        "mjd0": 57624,
+        "mw": 6.0,
+        "station": "MTTO",
+        "lat": 42.4555,
+        "lon": 12.992700000000013,
+        "truth_mm": [
+          -2.9531,
+          -5.4478,
+          -1.9349
+        ],
+        "truth_sig_mm": [
+          0.8314,
+          0.9575,
+          3.4604
+        ],
+        "truth_horiz_mm": 6.196718845485892,
+        "source": "INGV/RING Combined GPS v4R (Zenodo 7129160)"
+      },
+      {
+        "event": "amatrice_2016",
+        "event_date": "2016-08-24",
+        "mjd0": 57624,
+        "mw": 6.0,
+        "station": "RIET",
+        "lat": 42.4076,
+        "lon": 12.857100000000003,
+        "truth_mm": [
+          -3.6604,
+          -4.0847,
+          0.0045
+        ],
+        "truth_sig_mm": [
+          0.9734,
+          1.0557,
+          3.8406
+        ],
+        "truth_horiz_mm": 5.484824723726366,
+        "source": "INGV/RING Combined GPS v4R (Zenodo 7129160)"
+      },
+      {
+        "event": "amatrice_2016",
+        "event_date": "2016-08-24",
+        "mjd0": 57624,
+        "mw": 6.0,
+        "station": "TERA",
+        "lat": 42.6571,
+        "lon": 13.69810000000001,
+        "truth_mm": [
+          6.64,
+          0.73,
+          0.26
+        ],
+        "truth_sig_mm": [
+          1.7808,
+          1.7808,
+          7.0967
+        ],
+        "truth_horiz_mm": 6.6800074850257465,
+        "source": "INGV/RING Combined GPS v4R (Zenodo 7129160)"
+      },
+      {
+        "event": "amatrice_2016",
+        "event_date": "2016-08-24",
+        "mjd0": 57624,
+        "mw": 6.0,
+        "station": "TERI",
+        "lat": 42.567,
+        "lon": 12.649499999999989,
+        "truth_mm": [
+          -3.1185,
+          -3.1661,
+          2.4867
+        ],
+        "truth_sig_mm": [
+          1.261,
+          1.4159,
+          4.8268
+        ],
+        "truth_horiz_mm": 4.444010740311054,
+        "source": "INGV/RING Combined GPS v4R (Zenodo 7129160)"
+      }
+    ],
+    "slow_slip": [
+      {
+        "episode_id": "ets_2010-08-24",
+        "event_date": "2010-08-24",
+        "mjd0": 55432,
+        "station": "ALBH",
+        "lat": 48.3898,
+        "lon": -123.48750000000001,
+        "dist_to_tremor_km": 9.6,
+        "tremor_count": 10921,
+        "span_p90_p10_days": 24.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2010-08-24",
+        "event_date": "2010-08-24",
+        "mjd0": 55432,
+        "station": "BCNS",
+        "lat": 48.6485,
+        "lon": -123.45100000000002,
+        "dist_to_tremor_km": 35.3,
+        "tremor_count": 10921,
+        "span_p90_p10_days": 24.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2010-08-24",
+        "event_date": "2010-08-24",
+        "mjd0": 55432,
+        "station": "CHCM",
+        "lat": 48.0106,
+        "lon": -122.77589999999998,
+        "dist_to_tremor_km": 71.6,
+        "tremor_count": 10921,
+        "span_p90_p10_days": 24.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2010-08-24",
+        "event_date": "2010-08-24",
+        "mjd0": 55432,
+        "station": "CLRS",
+        "lat": 48.8203,
+        "lon": -124.1309,
+        "dist_to_tremor_km": 65.5,
+        "tremor_count": 10921,
+        "span_p90_p10_days": 24.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2010-08-24",
+        "event_date": "2010-08-24",
+        "mjd0": 55432,
+        "station": "P402",
+        "lat": 47.7662,
+        "lon": -124.30590000000001,
+        "dist_to_tremor_km": 83.2,
+        "tremor_count": 10921,
+        "span_p90_p10_days": 24.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2010-08-24",
+        "event_date": "2010-08-24",
+        "mjd0": 55432,
+        "station": "P424",
+        "lat": 47.8232,
+        "lon": -122.87469999999996,
+        "dist_to_tremor_km": 79.3,
+        "tremor_count": 10921,
+        "span_p90_p10_days": 24.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2010-08-24",
+        "event_date": "2010-08-24",
+        "mjd0": 55432,
+        "station": "P436",
+        "lat": 48.0453,
+        "lon": -123.1343,
+        "dist_to_tremor_km": 48.1,
+        "tremor_count": 10921,
+        "span_p90_p10_days": 24.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2010-08-24",
+        "event_date": "2010-08-24",
+        "mjd0": 55432,
+        "station": "P438",
+        "lat": 48.4191,
+        "lon": -122.6703,
+        "dist_to_tremor_km": 69.1,
+        "tremor_count": 10921,
+        "span_p90_p10_days": 24.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2010-08-24",
+        "event_date": "2010-08-24",
+        "mjd0": 55432,
+        "station": "SC02",
+        "lat": 48.5462,
+        "lon": -123.00760000000002,
+        "dist_to_tremor_km": 49.0,
+        "tremor_count": 10921,
+        "span_p90_p10_days": 24.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2011-08-17",
+        "event_date": "2011-08-17",
+        "mjd0": 55790,
+        "station": "ALBH",
+        "lat": 48.3898,
+        "lon": -123.48750000000001,
+        "dist_to_tremor_km": 46.2,
+        "tremor_count": 9178,
+        "span_p90_p10_days": 30.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2011-08-17",
+        "event_date": "2011-08-17",
+        "mjd0": 55790,
+        "station": "BCNS",
+        "lat": 48.6485,
+        "lon": -123.45100000000002,
+        "dist_to_tremor_km": 73.3,
+        "tremor_count": 9178,
+        "span_p90_p10_days": 30.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2011-08-17",
+        "event_date": "2011-08-17",
+        "mjd0": 55790,
+        "station": "BLYN",
+        "lat": 48.0161,
+        "lon": -122.92750000000001,
+        "dist_to_tremor_km": 25.5,
+        "tremor_count": 9178,
+        "span_p90_p10_days": 30.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2011-08-17",
+        "event_date": "2011-08-17",
+        "mjd0": 55790,
+        "station": "KRMT",
+        "lat": 47.8029,
+        "lon": -122.32100000000003,
+        "dist_to_tremor_km": 74.1,
+        "tremor_count": 9178,
+        "span_p90_p10_days": 30.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2011-08-17",
+        "event_date": "2011-08-17",
+        "mjd0": 55790,
+        "station": "P402",
+        "lat": 47.7662,
+        "lon": -124.30590000000001,
+        "dist_to_tremor_km": 81.5,
+        "tremor_count": 9178,
+        "span_p90_p10_days": 30.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2011-08-17",
+        "event_date": "2011-08-17",
+        "mjd0": 55790,
+        "station": "P436",
+        "lat": 48.0453,
+        "lon": -123.1343,
+        "dist_to_tremor_km": 11.3,
+        "tremor_count": 9178,
+        "span_p90_p10_days": 30.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2011-08-17",
+        "event_date": "2011-08-17",
+        "mjd0": 55790,
+        "station": "P438",
+        "lat": 48.4191,
+        "lon": -122.6703,
+        "dist_to_tremor_km": 64.4,
+        "tremor_count": 9178,
+        "span_p90_p10_days": 30.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2011-08-17",
+        "event_date": "2011-08-17",
+        "mjd0": 55790,
+        "station": "PFLD",
+        "lat": 47.8985,
+        "lon": -122.28219999999999,
+        "dist_to_tremor_km": 74.4,
+        "tremor_count": 9178,
+        "span_p90_p10_days": 30.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2011-08-17",
+        "event_date": "2011-08-17",
+        "mjd0": 55790,
+        "station": "PRDY",
+        "lat": 47.3914,
+        "lon": -122.60950000000003,
+        "dist_to_tremor_km": 83.8,
+        "tremor_count": 9178,
+        "span_p90_p10_days": 30.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2011-08-17",
+        "event_date": "2011-08-17",
+        "mjd0": 55790,
+        "station": "SCMV",
+        "lat": 48.4179,
+        "lon": -122.3372,
+        "dist_to_tremor_km": 83.3,
+        "tremor_count": 9178,
+        "span_p90_p10_days": 30.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2011-08-17",
+        "event_date": "2011-08-17",
+        "mjd0": 55790,
+        "station": "SEAI",
+        "lat": 47.687,
+        "lon": -122.25630000000001,
+        "dist_to_tremor_km": 83.3,
+        "tremor_count": 9178,
+        "span_p90_p10_days": 30.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2011-08-17",
+        "event_date": "2011-08-17",
+        "mjd0": 55790,
+        "station": "WAPO",
+        "lat": 47.8035,
+        "lon": -122.56920000000002,
+        "dist_to_tremor_km": 56.6,
+        "tremor_count": 9178,
+        "span_p90_p10_days": 30.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2014-11-22",
+        "event_date": "2014-11-22",
+        "mjd0": 56983,
+        "station": "ALBH",
+        "lat": 48.3898,
+        "lon": -123.48750000000001,
+        "dist_to_tremor_km": 72.4,
+        "tremor_count": 7287,
+        "span_p90_p10_days": 27.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2014-11-22",
+        "event_date": "2014-11-22",
+        "mjd0": 56983,
+        "station": "BCNS",
+        "lat": 48.6485,
+        "lon": -123.45100000000002,
+        "dist_to_tremor_km": 62.2,
+        "tremor_count": 7287,
+        "span_p90_p10_days": 27.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2014-11-22",
+        "event_date": "2014-11-22",
+        "mjd0": 56983,
+        "station": "BCSM",
+        "lat": 48.5595,
+        "lon": -123.79949999999997,
+        "dist_to_tremor_km": 42.7,
+        "tremor_count": 7287,
+        "span_p90_p10_days": 27.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2014-11-22",
+        "event_date": "2014-11-22",
+        "mjd0": 56983,
+        "station": "NCOW",
+        "lat": 48.8239,
+        "lon": -123.7199,
+        "dist_to_tremor_km": 40.9,
+        "tremor_count": 7287,
+        "span_p90_p10_days": 27.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      }
+    ],
+    "seasonal": [
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2020-06-08",
+        "mjd0": 59008,
+        "station": "PRLK",
+        "lat": 52.7187,
+        "lon": -102.94909999999999,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2016-08-07",
+        "mjd0": 57607,
+        "station": "PTGN",
+        "lat": 53.4827,
+        "lon": -103.57870000000003,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2013-12-09",
+        "mjd0": 56635,
+        "station": "TN38",
+        "lat": 35.8961,
+        "lon": -86.44369999999998,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2015-06-09",
+        "mjd0": 57182,
+        "station": "D588",
+        "lat": 51.3989,
+        "lon": 8.074900000000014,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2016-08-14",
+        "mjd0": 57614,
+        "station": "TXNB",
+        "lat": 33.4541,
+        "lon": -94.40960000000001,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2016-04-29",
+        "mjd0": 57507,
+        "station": "0SIB",
+        "lat": 56.2642,
+        "lon": 14.197399999999988,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2016-01-21",
+        "mjd0": 57408,
+        "station": "CABO",
+        "lat": 37.6309,
+        "lon": -0.6983999999999924,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2018-05-13",
+        "mjd0": 58251,
+        "station": "SCOG",
+        "lat": 33.4702,
+        "lon": -80.84519999999998,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2021-11-29",
+        "mjd0": 59547,
+        "station": "0OML",
+        "lat": 58.951,
+        "lon": 17.1593,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2013-04-10",
+        "mjd0": 56392,
+        "station": "SAL7",
+        "lat": 37.8349,
+        "lon": -0.7785000000000082,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2016-10-27",
+        "mjd0": 57688,
+        "station": "VAWY",
+        "lat": 36.9501,
+        "lon": -81.08449999999999,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2019-04-20",
+        "mjd0": 58593,
+        "station": "TORN",
+        "lat": 66.0776,
+        "lon": 24.331999999999994,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2016-12-04",
+        "mjd0": 57726,
+        "station": "WATH",
+        "lat": 42.5267,
+        "lon": -88.5935,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2020-06-27",
+        "mjd0": 59027,
+        "station": "HILL",
+        "lat": -33.4849,
+        "lon": 145.5313,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2020-12-23",
+        "mjd0": 59206,
+        "station": "BXTR",
+        "lat": 46.348,
+        "lon": -94.2414,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2022-05-29",
+        "mjd0": 59728,
+        "station": "BAI3",
+        "lat": 48.3277,
+        "lon": -70.90190000000001,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2018-04-22",
+        "mjd0": 58230,
+        "station": "AL23",
+        "lat": 34.1486,
+        "lon": -87.9536,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2024-01-08",
+        "mjd0": 60317,
+        "station": "0HAF",
+        "lat": 59.0856,
+        "lon": 14.653199999999998,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2022-04-03",
+        "mjd0": 59672,
+        "station": "WLAC",
+        "lat": 53.2735,
+        "lon": 16.476699999999994,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2016-05-09",
+        "mjd0": 57517,
+        "station": "PESO",
+        "lat": 46.3581,
+        "lon": -62.2509,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2022-03-05",
+        "mjd0": 59643,
+        "station": "ATH1",
+        "lat": 53.4322,
+        "lon": -7.907600000000002,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2017-01-14",
+        "mjd0": 57767,
+        "station": "0VED",
+        "lat": 57.4258,
+        "lon": 15.086299999999994,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2022-07-27",
+        "mjd0": 59787,
+        "station": "SADM",
+        "lat": 46.4598,
+        "lon": -73.14670000000001,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2013-03-14",
+        "mjd0": 56365,
+        "station": "LOAN",
+        "lat": 44.1192,
+        "lon": 8.250400000000013,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2016-12-11",
+        "mjd0": 57733,
+        "station": "NULM",
+        "lat": 44.2775,
+        "lon": -94.43869999999998,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      }
+    ]
+  },
+  "exam": {
+    "earthquake": [
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "G109",
+        "lat": 37.8148,
+        "lon": 138.2813,
+        "truth_mm": [
+          -69.09267,
+          25.661330000000003,
+          -12.181
+        ],
+        "truth_sig_mm": [
+          0.54436,
+          0.6779999999999999,
+          2.1373
+        ],
+        "truth_horiz_mm": 73.7041444228057,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "G158",
+        "lat": 37.0007,
+        "lon": 136.7727,
+        "truth_mm": [
+          -89.767,
+          -0.354,
+          -128.97867
+        ],
+        "truth_sig_mm": [
+          0.5355,
+          0.66372,
+          2.08788
+        ],
+        "truth_horiz_mm": 89.76769800434897,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "G161",
+        "lat": 34.6804,
+        "lon": 137.4425,
+        "truth_mm": [
+          -2.03767,
+          3.7816699999999996,
+          3.937
+        ],
+        "truth_sig_mm": [
+          0.55811,
+          0.6757199999999999,
+          2.27397
+        ],
+        "truth_horiz_mm": 4.2957103042221085,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "G207",
+        "lat": 36.7622,
+        "lon": 137.2246,
+        "truth_mm": [
+          -57.137,
+          72.045,
+          2.88367
+        ],
+        "truth_sig_mm": [
+          0.54327,
+          0.6840200000000001,
+          2.17399
+        ],
+        "truth_horiz_mm": 91.9517199077864,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "G223",
+        "lat": 35.3769,
+        "lon": 139.36199999999997,
+        "truth_mm": [
+          -8.065330000000001,
+          6.987,
+          3.50733
+        ],
+        "truth_sig_mm": [
+          0.58028,
+          0.70718,
+          2.39474
+        ],
+        "truth_horiz_mm": 10.670881735306601,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "G235",
+        "lat": 34.9178,
+        "lon": 137.166,
+        "truth_mm": [
+          -3.154,
+          3.3339999999999996,
+          -1.9983300000000002
+        ],
+        "truth_sig_mm": [
+          0.63245,
+          0.79109,
+          2.92263
+        ],
+        "truth_horiz_mm": 4.589474043940111,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "H023",
+        "lat": 34.7527,
+        "lon": 138.038,
+        "truth_mm": [
+          -3.5546699999999998,
+          4.64733,
+          1.696
+        ],
+        "truth_sig_mm": [
+          0.56916,
+          0.69963,
+          2.35989
+        ],
+        "truth_horiz_mm": 5.850927698903824,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "I010",
+        "lat": 35.9704,
+        "lon": 140.40300000000002,
+        "truth_mm": [
+          -7.52267,
+          3.3923300000000003,
+          3.3179999999999996
+        ],
+        "truth_sig_mm": [
+          0.57554,
+          0.68536,
+          2.27905
+        ],
+        "truth_horiz_mm": 8.252179515606771,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "I019",
+        "lat": 35.7104,
+        "lon": 139.48829999999998,
+        "truth_mm": [
+          -9.46033,
+          8.05733,
+          3.48433
+        ],
+        "truth_sig_mm": [
+          0.61622,
+          0.72296,
+          2.6386900000000004
+        ],
+        "truth_horiz_mm": 12.426520447727917,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "I024",
+        "lat": 35.6424,
+        "lon": 140.44830000000002,
+        "truth_mm": [
+          -6.25333,
+          3.71533,
+          1.33433
+        ],
+        "truth_sig_mm": [
+          0.5933999999999999,
+          0.7133100000000001,
+          2.46233
+        ],
+        "truth_horiz_mm": 7.27377571126578,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "I031",
+        "lat": 35.4154,
+        "lon": 139.04520000000002,
+        "truth_mm": [
+          -9.36767,
+          8.064,
+          -3.2576699999999996
+        ],
+        "truth_sig_mm": [
+          0.66149,
+          0.8286899999999999,
+          3.13436
+        ],
+        "truth_horiz_mm": 12.360474797874877,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "I033",
+        "lat": 35.4211,
+        "lon": 140.3374,
+        "truth_mm": [
+          -7.11567,
+          4.53433,
+          0.46633
+        ],
+        "truth_sig_mm": [
+          0.55743,
+          0.67095,
+          2.2157999999999998
+        ],
+        "truth_horiz_mm": 8.437588997918777,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "I038",
+        "lat": 35.3216,
+        "lon": 138.88170000000002,
+        "truth_mm": [
+          -4.41967,
+          7.37133,
+          6.65067
+        ],
+        "truth_sig_mm": [
+          0.59805,
+          0.7055500000000001,
+          2.46783
+        ],
+        "truth_horiz_mm": 8.594765202016864,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "I044",
+        "lat": 35.1119,
+        "lon": 140.0793,
+        "truth_mm": [
+          -5.69133,
+          3.2083299999999997,
+          7.0040000000000004
+        ],
+        "truth_sig_mm": [
+          0.58112,
+          0.68842,
+          2.3365299999999998
+        ],
+        "truth_horiz_mm": 6.533346658321445,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "I055",
+        "lat": 34.6868,
+        "lon": 139.4332,
+        "truth_mm": [
+          -6.055669999999999,
+          5.836329999999999,
+          -3.393
+        ],
+        "truth_sig_mm": [
+          0.61866,
+          0.7176100000000001,
+          2.63735
+        ],
+        "truth_horiz_mm": 8.410344048717626,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "I070",
+        "lat": 35.4966,
+        "lon": 138.81399999999996,
+        "truth_mm": [
+          -7.97133,
+          8.85633,
+          -0.18100000000000002
+        ],
+        "truth_sig_mm": [
+          0.577,
+          0.6987500000000001,
+          2.37526
+        ],
+        "truth_horiz_mm": 11.915396889646605,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "I078",
+        "lat": 35.1035,
+        "lon": 138.3687,
+        "truth_mm": [
+          -4.487,
+          5.95433,
+          3.46733
+        ],
+        "truth_sig_mm": [
+          0.6679400000000001,
+          0.7233499999999999,
+          2.73385
+        ],
+        "truth_horiz_mm": 7.4556833857735665,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "I079",
+        "lat": 35.1039,
+        "lon": 138.13490000000002,
+        "truth_mm": [
+          -2.44333,
+          5.91067,
+          1.261
+        ],
+        "truth_sig_mm": [
+          0.6744,
+          0.7915099999999999,
+          2.8661199999999996
+        ],
+        "truth_horiz_mm": 6.395770582017463,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "I086",
+        "lat": 34.61,
+        "lon": 138.83839999999998,
+        "truth_mm": [
+          -4.99567,
+          3.0733300000000003,
+          2.6900000000000004
+        ],
+        "truth_sig_mm": [
+          0.57269,
+          0.67896,
+          2.3603899999999998
+        ],
+        "truth_horiz_mm": 5.865328297529474,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "I089",
+        "lat": 34.8439,
+        "lon": 137.9321,
+        "truth_mm": [
+          -2.68567,
+          3.977,
+          -4.26367
+        ],
+        "truth_sig_mm": [
+          0.65299,
+          0.72591,
+          2.81262
+        ],
+        "truth_horiz_mm": 4.798890741504749,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "I094",
+        "lat": 34.6429,
+        "lon": 138.1293,
+        "truth_mm": [
+          -3.15933,
+          4.44533,
+          1.33733
+        ],
+        "truth_sig_mm": [
+          0.57406,
+          0.68333,
+          2.3583100000000004
+        ],
+        "truth_horiz_mm": 5.453652432801342,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "I095",
+        "lat": 34.6704,
+        "lon": 137.93740000000003,
+        "truth_mm": [
+          -3.20167,
+          3.606,
+          0.20967
+        ],
+        "truth_sig_mm": [
+          0.57663,
+          0.68659,
+          2.34078
+        ],
+        "truth_horiz_mm": 4.822232552345438,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "I099",
+        "lat": 34.9377,
+        "lon": 137.57550000000003,
+        "truth_mm": [
+          -2.6853300000000004,
+          4.69333,
+          -1.675
+        ],
+        "truth_sig_mm": [
+          0.69242,
+          0.7851600000000001,
+          3.03709
+        ],
+        "truth_horiz_mm": 5.407249180294912,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "I102",
+        "lat": 34.8648,
+        "lon": 137.43399999999997,
+        "truth_mm": [
+          -2.6140000000000003,
+          1.864,
+          3.95833
+        ],
+        "truth_sig_mm": [
+          0.5514899999999999,
+          0.66515,
+          2.21188
+        ],
+        "truth_horiz_mm": 3.2105283054351044,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J037",
+        "lat": 38.3175,
+        "lon": 140.95420000000001,
+        "truth_mm": [
+          -3.54033,
+          0.7789999999999999,
+          2.8576699999999997
+        ],
+        "truth_sig_mm": [
+          0.57673,
+          0.71353,
+          2.3208599999999997
+        ],
+        "truth_horiz_mm": 3.6250210356493104,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J041",
+        "lat": 37.0907,
+        "lon": 140.90250000000003,
+        "truth_mm": [
+          -7.19267,
+          1.6803299999999999,
+          1.43667
+        ],
+        "truth_sig_mm": [
+          0.5509,
+          0.6883400000000001,
+          2.2412199999999998
+        ],
+        "truth_horiz_mm": 7.38633946131641,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J042",
+        "lat": 36.5399,
+        "lon": 140.61180000000002,
+        "truth_mm": [
+          -7.3743300000000005,
+          2.86,
+          0.6483300000000001
+        ],
+        "truth_sig_mm": [
+          0.54762,
+          0.66207,
+          2.12547
+        ],
+        "truth_horiz_mm": 7.909509652873559,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J044",
+        "lat": 36.697,
+        "lon": 138.9063,
+        "truth_mm": [
+          -26.663670000000003,
+          16.22233,
+          5.50333
+        ],
+        "truth_sig_mm": [
+          0.5727899999999999,
+          0.7082299999999999,
+          2.37628
+        ],
+        "truth_horiz_mm": 31.210820054875203,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J047",
+        "lat": 35.9236,
+        "lon": 137.9438,
+        "truth_mm": [
+          -10.745000000000001,
+          14.78,
+          7.2616700000000005
+        ],
+        "truth_sig_mm": [
+          0.61634,
+          0.77586,
+          2.86767
+        ],
+        "truth_horiz_mm": 18.273024517030564,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J051",
+        "lat": 37.3977,
+        "lon": 138.57439999999997,
+        "truth_mm": [
+          -57.23733,
+          28.418670000000002,
+          10.233
+        ],
+        "truth_sig_mm": [
+          0.55145,
+          0.68439,
+          2.1822
+        ],
+        "truth_horiz_mm": 63.904090245443605,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J052",
+        "lat": 36.929,
+        "lon": 137.48720000000003,
+        "truth_mm": [
+          -101.821,
+          109.962,
+          23.03333
+        ],
+        "truth_sig_mm": [
+          0.5637000000000001,
+          0.7127300000000001,
+          2.32226
+        ],
+        "truth_horiz_mm": 149.86379644530564,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J053",
+        "lat": 37.3824,
+        "lon": 136.88919999999996,
+        "truth_mm": [
+          -1213.05467,
+          -226.25467,
+          1055.86233
+        ],
+        "truth_sig_mm": [
+          0.54896,
+          0.70425,
+          2.22749
+        ],
+        "truth_horiz_mm": 1233.9743952390656,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J054",
+        "lat": 36.6634,
+        "lon": 136.6499,
+        "truth_mm": [
+          -47.81633,
+          0.40700000000000003,
+          -30.35733
+        ],
+        "truth_sig_mm": [
+          0.54884,
+          0.67925,
+          2.18535
+        ],
+        "truth_horiz_mm": 47.8180621069999,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J055",
+        "lat": 36.2312,
+        "lon": 136.173,
+        "truth_mm": [
+          -4.02233,
+          -3.85367,
+          -3.0196699999999996
+        ],
+        "truth_sig_mm": [
+          0.55786,
+          0.66696,
+          2.2284100000000002
+        ],
+        "truth_horiz_mm": 5.570449811083482,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J061",
+        "lat": 35.3968,
+        "lon": 137.4676,
+        "truth_mm": [
+          -4.776,
+          5.614,
+          0.85067
+        ],
+        "truth_sig_mm": [
+          0.60822,
+          0.72979,
+          2.61552
+        ],
+        "truth_horiz_mm": 7.370696846296149,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J178",
+        "lat": 38.2057,
+        "lon": 140.64279999999997,
+        "truth_mm": [
+          -5.003,
+          2.38133,
+          1.98067
+        ],
+        "truth_sig_mm": [
+          0.60046,
+          0.72245,
+          2.4378
+        ],
+        "truth_horiz_mm": 5.5408249899180175,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J204",
+        "lat": 37.4735,
+        "lon": 139.52859999999998,
+        "truth_mm": [
+          -15.229,
+          3.2923299999999998,
+          4.4479999999999995
+        ],
+        "truth_sig_mm": [
+          0.65472,
+          0.74895,
+          2.69466
+        ],
+        "truth_horiz_mm": 15.580817623889319,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J211",
+        "lat": 37.0893,
+        "lon": 140.5616,
+        "truth_mm": [
+          -7.446669999999999,
+          1.995,
+          1.63567
+        ],
+        "truth_sig_mm": [
+          0.6037,
+          0.73518,
+          2.47744
+        ],
+        "truth_horiz_mm": 7.709274874389938,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J224",
+        "lat": 35.896,
+        "lon": 139.796,
+        "truth_mm": [
+          -8.95167,
+          5.75533,
+          0.98667
+        ],
+        "truth_sig_mm": [
+          0.71624,
+          0.77552,
+          3.3438499999999998
+        ],
+        "truth_horiz_mm": 10.64219052628734,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J226",
+        "lat": 35.2432,
+        "lon": 140.38490000000002,
+        "truth_mm": [
+          -5.62867,
+          3.1780000000000004,
+          -0.312
+        ],
+        "truth_sig_mm": [
+          0.54763,
+          0.6585399999999999,
+          2.16698
+        ],
+        "truth_horiz_mm": 6.463869581674741,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J231",
+        "lat": 38.4654,
+        "lon": 139.25329999999997,
+        "truth_mm": [
+          -3.396,
+          1.88633,
+          -1.4133299999999998
+        ],
+        "truth_sig_mm": [
+          0.65216,
+          0.74031,
+          2.75713
+        ],
+        "truth_horiz_mm": 3.8847209512267415,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J239",
+        "lat": 37.4677,
+        "lon": 138.998,
+        "truth_mm": [
+          -27.916330000000002,
+          9.95833,
+          7.654
+        ],
+        "truth_sig_mm": [
+          0.57678,
+          0.7093,
+          2.35447
+        ],
+        "truth_horiz_mm": 29.639328890138522,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J243",
+        "lat": 37.1608,
+        "lon": 138.10019999999997,
+        "truth_mm": [
+          -96.186,
+          77.229,
+          24.152330000000003
+        ],
+        "truth_sig_mm": [
+          0.57933,
+          0.74264,
+          2.5671
+        ],
+        "truth_horiz_mm": 123.35341518174518,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J245",
+        "lat": 37.0452,
+        "lon": 137.87379999999996,
+        "truth_mm": [
+          -97.49167,
+          91.84333000000001,
+          34.18967
+        ],
+        "truth_sig_mm": [
+          0.55688,
+          0.68536,
+          2.20195
+        ],
+        "truth_horiz_mm": 133.93962440173485,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J246",
+        "lat": 36.9935,
+        "lon": 138.8308,
+        "truth_mm": [
+          -32.94867,
+          17.007,
+          9.25667
+        ],
+        "truth_sig_mm": [
+          0.64735,
+          0.78207,
+          2.82512
+        ],
+        "truth_horiz_mm": 37.079008937253164,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J251",
+        "lat": 36.4019,
+        "lon": 136.92060000000004,
+        "truth_mm": [
+          -10.00267,
+          13.52533,
+          -0.57233
+        ],
+        "truth_sig_mm": [
+          0.83465,
+          0.88202,
+          3.59494
+        ],
+        "truth_horiz_mm": 16.82224594808315,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J253",
+        "lat": 37.446,
+        "lon": 137.26999999999998,
+        "truth_mm": [
+          -781.4390000000001,
+          24.60533,
+          249.02266999999998
+        ],
+        "truth_sig_mm": [
+          0.57459,
+          0.73558,
+          2.5012299999999996
+        ],
+        "truth_horiz_mm": 781.8262805671148,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J256",
+        "lat": 36.1653,
+        "lon": 136.63390000000004,
+        "truth_mm": [
+          -4.993,
+          1.097,
+          3.16433
+        ],
+        "truth_sig_mm": [
+          0.7041,
+          0.86741,
+          3.13509
+        ],
+        "truth_horiz_mm": 5.11208939671442,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J260",
+        "lat": 35.7928,
+        "lon": 136.19740000000002,
+        "truth_mm": [
+          -3.04533,
+          -1.4446700000000001,
+          0.23332999999999998
+        ],
+        "truth_sig_mm": [
+          0.57294,
+          0.7377699999999999,
+          2.41561
+        ],
+        "truth_horiz_mm": 3.370624010150049,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J263",
+        "lat": 35.856,
+        "lon": 138.3164,
+        "truth_mm": [
+          -10.265329999999999,
+          14.642669999999999,
+          4.83367
+        ],
+        "truth_sig_mm": [
+          0.59826,
+          0.75809,
+          2.70712
+        ],
+        "truth_horiz_mm": 17.88252735878796,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J265",
+        "lat": 36.8017,
+        "lon": 138.43619999999999,
+        "truth_mm": [
+          -41.20267,
+          32.37533,
+          8.83367
+        ],
+        "truth_sig_mm": [
+          0.61733,
+          0.74366,
+          2.56289
+        ],
+        "truth_horiz_mm": 52.40059167354697,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J266",
+        "lat": 36.7065,
+        "lon": 137.8723,
+        "truth_mm": [
+          -51.414669999999994,
+          55.663669999999996,
+          19.20833
+        ],
+        "truth_sig_mm": [
+          0.62932,
+          0.72961,
+          2.5863799999999997
+        ],
+        "truth_horiz_mm": 75.775407943988,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J267",
+        "lat": 36.6652,
+        "lon": 138.2475,
+        "truth_mm": [
+          -37.757670000000005,
+          34.533,
+          10.408999999999999
+        ],
+        "truth_sig_mm": [
+          0.56929,
+          0.69912,
+          2.2955200000000002
+        ],
+        "truth_horiz_mm": 51.16805383077317,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J268",
+        "lat": 36.3862,
+        "lon": 138.3225,
+        "truth_mm": [
+          -22.47967,
+          24.93367,
+          3.35467
+        ],
+        "truth_sig_mm": [
+          0.58766,
+          0.7321,
+          2.49735
+        ],
+        "truth_horiz_mm": 33.57117011630366,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J270",
+        "lat": 36.3224,
+        "lon": 137.9028,
+        "truth_mm": [
+          -21.641669999999998,
+          27.395999999999997,
+          12.271669999999999
+        ],
+        "truth_sig_mm": [
+          0.56481,
+          0.67678,
+          2.2393199999999998
+        ],
+        "truth_horiz_mm": 34.91278700403191,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J271",
+        "lat": 36.2085,
+        "lon": 138.2165,
+        "truth_mm": [
+          -18.12,
+          20.99233,
+          5.590000000000001
+        ],
+        "truth_sig_mm": [
+          0.6704300000000001,
+          0.77871,
+          2.77328
+        ],
+        "truth_horiz_mm": 27.731071361000463,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J280",
+        "lat": 36.033,
+        "lon": 136.95280000000002,
+        "truth_mm": [
+          -5.823,
+          7.30533,
+          -0.698
+        ],
+        "truth_sig_mm": [
+          0.6805700000000001,
+          0.73424,
+          2.91547
+        ],
+        "truth_horiz_mm": 9.342118357679912,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J281",
+        "lat": 35.9735,
+        "lon": 137.5349,
+        "truth_mm": [
+          -10.2,
+          14.99533,
+          0.57533
+        ],
+        "truth_sig_mm": [
+          0.6268600000000001,
+          0.75007,
+          2.76952
+        ],
+        "truth_horiz_mm": 18.13559819275063,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J306",
+        "lat": 34.6487,
+        "lon": 137.2778,
+        "truth_mm": [
+          -2.76233,
+          3.415,
+          1.0090000000000001
+        ],
+        "truth_sig_mm": [
+          0.6049899999999999,
+          0.7202999999999999,
+          2.6827099999999997
+        ],
+        "truth_horiz_mm": 4.392344707431328,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J563",
+        "lat": 37.0972,
+        "lon": 139.58619999999996,
+        "truth_mm": [
+          -18.956329999999998,
+          5.555,
+          4.4559999999999995
+        ],
+        "truth_sig_mm": [
+          0.6817099999999999,
+          0.88262,
+          3.35281
+        ],
+        "truth_horiz_mm": 19.753492654943326,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J564",
+        "lat": 38.0562,
+        "lon": 139.4617,
+        "truth_mm": [
+          -8.22533,
+          1.7680000000000002,
+          1.12233
+        ],
+        "truth_sig_mm": [
+          0.68724,
+          0.80903,
+          2.61709
+        ],
+        "truth_horiz_mm": 8.413196634389333,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J566",
+        "lat": 37.5358,
+        "lon": 138.70690000000002,
+        "truth_mm": [
+          -43.06033,
+          16.65467,
+          8.4
+        ],
+        "truth_sig_mm": [
+          0.55291,
+          0.6879200000000001,
+          2.19574
+        ],
+        "truth_horiz_mm": 46.16892951453174,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J567",
+        "lat": 37.3485,
+        "lon": 138.51639999999998,
+        "truth_mm": [
+          -61.71533,
+          32.83533,
+          14.478670000000001
+        ],
+        "truth_sig_mm": [
+          0.6019300000000001,
+          0.74318,
+          2.3877200000000003
+        ],
+        "truth_horiz_mm": 69.90665814654425,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J570",
+        "lat": 36.9509,
+        "lon": 137.89390000000003,
+        "truth_mm": [
+          -83.77167,
+          78.291,
+          27.7
+        ],
+        "truth_sig_mm": [
+          0.6512800000000001,
+          0.7558199999999999,
+          2.66385
+        ],
+        "truth_horiz_mm": 114.66112408130708,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J572",
+        "lat": 36.737,
+        "lon": 137.36950000000002,
+        "truth_mm": [
+          -55.545669999999994,
+          66.74833,
+          17.64167
+        ],
+        "truth_sig_mm": [
+          0.54805,
+          0.66971,
+          2.15834
+        ],
+        "truth_horiz_mm": 86.8369795279511,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J574",
+        "lat": 37.307,
+        "lon": 137.13850000000002,
+        "truth_mm": [
+          -649.93533,
+          216.68966999999998,
+          13.97133
+        ],
+        "truth_sig_mm": [
+          0.58695,
+          0.74363,
+          2.68392
+        ],
+        "truth_horiz_mm": 685.1060839511774,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J575",
+        "lat": 37.1567,
+        "lon": 136.7188,
+        "truth_mm": [
+          -809.6973300000001,
+          -335.87667000000005,
+          90.69933
+        ],
+        "truth_sig_mm": [
+          0.54778,
+          0.67542,
+          2.17431
+        ],
+        "truth_horiz_mm": 876.59734408645,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J576",
+        "lat": 37.1232,
+        "lon": 136.9961,
+        "truth_mm": [
+          -242.18767,
+          606.15567,
+          -302.68267000000003
+        ],
+        "truth_sig_mm": [
+          0.5656,
+          0.69042,
+          2.2570699999999997
+        ],
+        "truth_horiz_mm": 652.7477030010735,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J593",
+        "lat": 36.1428,
+        "lon": 138.9124,
+        "truth_mm": [
+          -14.355,
+          13.42333,
+          6.20667
+        ],
+        "truth_sig_mm": [
+          0.59992,
+          0.7365900000000001,
+          2.7101599999999997
+        ],
+        "truth_horiz_mm": 19.653290139030158,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J595",
+        "lat": 34.7376,
+        "lon": 139.35860000000002,
+        "truth_mm": [
+          -2.68767,
+          4.10333,
+          -0.6890000000000001
+        ],
+        "truth_sig_mm": [
+          0.68371,
+          0.71987,
+          3.02802
+        ],
+        "truth_horiz_mm": 4.905189814655493,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J609",
+        "lat": 36.2284,
+        "lon": 137.87170000000003,
+        "truth_mm": [
+          -18.11,
+          22.84433,
+          5.716329999999999
+        ],
+        "truth_sig_mm": [
+          0.60102,
+          0.7087300000000001,
+          2.44397
+        ],
+        "truth_horiz_mm": 29.151938411517335,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J621",
+        "lat": 35.2044,
+        "lon": 138.9284,
+        "truth_mm": [
+          -5.8503300000000005,
+          6.388669999999999,
+          2.50267
+        ],
+        "truth_sig_mm": [
+          0.66064,
+          0.76539,
+          3.0800300000000003
+        ],
+        "truth_horiz_mm": 8.662647717516856,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J630",
+        "lat": 35.1684,
+        "lon": 136.9658,
+        "truth_mm": [
+          -2.7910000000000004,
+          2.35467,
+          -1.026
+        ],
+        "truth_sig_mm": [
+          0.59962,
+          0.74705,
+          2.6238
+        ],
+        "truth_horiz_mm": 3.6515957893638777,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J763",
+        "lat": 34.6983,
+        "lon": 135.70600000000002,
+        "truth_mm": [
+          -2.98867,
+          -0.41133000000000003,
+          -0.53067
+        ],
+        "truth_sig_mm": [
+          0.7802,
+          0.81261,
+          3.26408
+        ],
+        "truth_horiz_mm": 3.016842842741398,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J797",
+        "lat": 37.9844,
+        "lon": 140.6456,
+        "truth_mm": [
+          -3.5256700000000003,
+          0.385,
+          0.7216699999999999
+        ],
+        "truth_sig_mm": [
+          0.55332,
+          0.6919,
+          2.23701
+        ],
+        "truth_horiz_mm": 3.5466285326912943,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J807",
+        "lat": 37.4987,
+        "lon": 138.77949999999998,
+        "truth_mm": [
+          -39.747,
+          15.30267,
+          6.21667
+        ],
+        "truth_sig_mm": [
+          0.5675100000000001,
+          0.7470100000000001,
+          2.39278
+        ],
+        "truth_horiz_mm": 42.59102861083423,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J810",
+        "lat": 37.5897,
+        "lon": 138.9203,
+        "truth_mm": [
+          -27.978,
+          8.609,
+          10.59833
+        ],
+        "truth_sig_mm": [
+          0.6543100000000001,
+          0.74266,
+          2.7111
+        ],
+        "truth_horiz_mm": 29.27257018097318,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J811",
+        "lat": 35.5751,
+        "lon": 137.5288,
+        "truth_mm": [
+          -6.587,
+          8.01767,
+          1.13133
+        ],
+        "truth_sig_mm": [
+          0.6725399999999999,
+          0.75486,
+          2.859
+        ],
+        "truth_horiz_mm": 10.376492722924255,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J813",
+        "lat": 35.1142,
+        "lon": 138.97389999999996,
+        "truth_mm": [
+          -5.98733,
+          5.404,
+          1.4546700000000001
+        ],
+        "truth_sig_mm": [
+          0.55215,
+          0.67477,
+          2.21713
+        ],
+        "truth_horiz_mm": 8.065440876288164,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J821",
+        "lat": 34.752,
+        "lon": 137.68079999999998,
+        "truth_mm": [
+          -3.69433,
+          4.491,
+          3.20967
+        ],
+        "truth_sig_mm": [
+          0.55757,
+          0.69276,
+          2.29148
+        ],
+        "truth_horiz_mm": 5.81525194199701,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J845",
+        "lat": 37.3618,
+        "lon": 140.32439999999997,
+        "truth_mm": [
+          -10.523670000000001,
+          3.831,
+          1.39967
+        ],
+        "truth_sig_mm": [
+          0.60971,
+          0.75318,
+          2.55218
+        ],
+        "truth_horiz_mm": 11.199294230838836,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J937",
+        "lat": 37.6693,
+        "lon": 139.97270000000003,
+        "truth_mm": [
+          -9.626,
+          1.79433,
+          4.08733
+        ],
+        "truth_sig_mm": [
+          0.63745,
+          0.80774,
+          2.79968
+        ],
+        "truth_horiz_mm": 9.79180760375223,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J941",
+        "lat": 37.3262,
+        "lon": 139.68629999999996,
+        "truth_mm": [
+          -14.10133,
+          5.28733,
+          0.18267
+        ],
+        "truth_sig_mm": [
+          0.67593,
+          0.80037,
+          2.79617
+        ],
+        "truth_horiz_mm": 15.059992240960817,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J955",
+        "lat": 36.3953,
+        "lon": 139.01670000000001,
+        "truth_mm": [
+          -18.532329999999998,
+          15.387329999999999,
+          0.89067
+        ],
+        "truth_sig_mm": [
+          0.5922999999999999,
+          0.79318,
+          2.73804
+        ],
+        "truth_horiz_mm": 24.08769768487225,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J958",
+        "lat": 35.9299,
+        "lon": 138.92610000000002,
+        "truth_mm": [
+          -12.665,
+          12.899000000000001,
+          2.72067
+        ],
+        "truth_sig_mm": [
+          0.7443299999999999,
+          0.80509,
+          3.1137799999999998
+        ],
+        "truth_horiz_mm": 18.077235020876394,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J966",
+        "lat": 36.9195,
+        "lon": 137.02639999999997,
+        "truth_mm": [
+          -89.225,
+          113.95967,
+          -11.60233
+        ],
+        "truth_sig_mm": [
+          0.62453,
+          0.75227,
+          2.66135
+        ],
+        "truth_horiz_mm": 144.73391797194222,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J967",
+        "lat": 36.8643,
+        "lon": 137.55129999999997,
+        "truth_mm": [
+          -80.895,
+          88.75267,
+          28.99667
+        ],
+        "truth_sig_mm": [
+          0.56477,
+          0.6832199999999999,
+          2.27264
+        ],
+        "truth_horiz_mm": 120.08762407978975,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J968",
+        "lat": 36.758,
+        "lon": 137.15449999999998,
+        "truth_mm": [
+          -54.19733,
+          64.4,
+          -0.36200000000000004
+        ],
+        "truth_sig_mm": [
+          0.5509200000000001,
+          0.6751400000000001,
+          2.18433
+        ],
+        "truth_horiz_mm": 84.17072281458026,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J969",
+        "lat": 36.5921,
+        "lon": 136.8064,
+        "truth_mm": [
+          -15.766,
+          11.638,
+          -5.966
+        ],
+        "truth_sig_mm": [
+          0.7105300000000001,
+          0.88379,
+          3.2502999999999997
+        ],
+        "truth_horiz_mm": 19.59616799274797,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J972",
+        "lat": 37.2264,
+        "lon": 136.90880000000004,
+        "truth_mm": [
+          -903.12233,
+          241.27067,
+          29.41567
+        ],
+        "truth_sig_mm": [
+          0.59512,
+          0.72346,
+          2.4809200000000002
+        ],
+        "truth_horiz_mm": 934.7948861364604,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J983",
+        "lat": 36.7066,
+        "lon": 138.0967,
+        "truth_mm": [
+          -47.53467,
+          43.734669999999994,
+          12.234670000000001
+        ],
+        "truth_sig_mm": [
+          0.5746,
+          0.70076,
+          2.40325
+        ],
+        "truth_horiz_mm": 64.59308176591205,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J987",
+        "lat": 35.8784,
+        "lon": 138.09569999999997,
+        "truth_mm": [
+          -10.277000000000001,
+          14.914000000000001,
+          7.794
+        ],
+        "truth_sig_mm": [
+          0.701,
+          0.76198,
+          2.9836600000000004
+        ],
+        "truth_horiz_mm": 18.111988433079347,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J988",
+        "lat": 35.8156,
+        "lon": 137.4509,
+        "truth_mm": [
+          -8.36067,
+          11.941329999999999,
+          -0.38433
+        ],
+        "truth_sig_mm": [
+          0.85866,
+          1.0167,
+          4.27555
+        ],
+        "truth_horiz_mm": 14.577248197715507,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "J990",
+        "lat": 36.1403,
+        "lon": 137.08050000000003,
+        "truth_mm": [
+          -8.116670000000001,
+          12.22067,
+          -2.50333
+        ],
+        "truth_sig_mm": [
+          0.7248699999999999,
+          0.90682,
+          3.4451300000000002
+        ],
+        "truth_horiz_mm": 14.670552380118481,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "R004",
+        "lat": 36.4601,
+        "lon": 137.96389999999997,
+        "truth_mm": [
+          -29.4,
+          31.882,
+          10.008999999999999
+        ],
+        "truth_sig_mm": [
+          1.04857,
+          1.08322,
+          4.84049
+        ],
+        "truth_horiz_mm": 43.36844387339716,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "R019",
+        "lat": 36.2008,
+        "lon": 138.05920000000003,
+        "truth_mm": [
+          -17.76033,
+          22.305999999999997,
+          0.56267
+        ],
+        "truth_sig_mm": [
+          0.7589,
+          0.84679,
+          3.08919
+        ],
+        "truth_horiz_mm": 28.512926151289697,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "S046",
+        "lat": 36.38,
+        "lon": 138.47789999999998,
+        "truth_mm": [
+          -22.57933,
+          22.313329999999997,
+          10.11533
+        ],
+        "truth_sig_mm": [
+          0.81856,
+          0.99233,
+          4.40071
+        ],
+        "truth_horiz_mm": 31.744461547454225,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "S056",
+        "lat": 38.5855,
+        "lon": 141.48699999999997,
+        "truth_mm": [
+          -2.71933,
+          1.6606699999999999,
+          -6.219329999999999
+        ],
+        "truth_sig_mm": [
+          0.61954,
+          0.8093899999999999,
+          3.1527100000000003
+        ],
+        "truth_horiz_mm": 3.186311425112115,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "Z103",
+        "lat": 34.9675,
+        "lon": 137.42309999999998,
+        "truth_mm": [
+          -3.1716699999999998,
+          3.5759999999999996,
+          0.8176700000000001
+        ],
+        "truth_sig_mm": [
+          0.59872,
+          0.6889000000000001,
+          2.4973799999999997
+        ],
+        "truth_horiz_mm": 4.779881440883235,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "noto_2024",
+        "event_date": "2024-01-01",
+        "mjd0": 60310,
+        "mw": 7.5,
+        "station": "Z106",
+        "lat": 34.2979,
+        "lon": 136.38850000000002,
+        "truth_mm": [
+          -2.898,
+          0.8443299999999999,
+          -2.55267
+        ],
+        "truth_sig_mm": [
+          0.7492500000000001,
+          0.80444,
+          3.01945
+        ],
+        "truth_horiz_mm": 3.018492529210566,
+        "source": "GEONET F5 Noto Coseismic (Zenodo 15479300)"
+      },
+      {
+        "event": "kamchatka_2025",
+        "event_date": "2025-07-29",
+        "mjd0": 60885,
+        "mw": 8.8,
+        "station": "AYAN",
+        "catalog_site": "AYN1",
+        "lat": 56.4667,
+        "lon": 138.1757,
+        "truth_mm": [
+          15.7,
+          -7.5,
+          null
+        ],
+        "truth_sig_mm": [
+          1.5,
+          2.5,
+          null
+        ],
+        "truth_horiz_mm": 17.399425277864783,
+        "source": "Vladimirova et al. 2025 (Zenodo 20129865)"
+      },
+      {
+        "event": "kamchatka_2025",
+        "event_date": "2025-07-29",
+        "mjd0": 60885,
+        "mw": 8.8,
+        "station": "KLCH",
+        "catalog_site": "KLCH",
+        "lat": 56.318,
+        "lon": 160.8555,
+        "truth_mm": [
+          1.8,
+          -11.7,
+          -4.6
+        ],
+        "truth_sig_mm": [
+          3.9,
+          2.6,
+          10.7
+        ],
+        "truth_horiz_mm": 11.837651794169314,
+        "source": "Vladimirova et al. 2025 (Zenodo 20129865)"
+      },
+      {
+        "event": "kamchatka_2025",
+        "event_date": "2025-07-29",
+        "mjd0": 60885,
+        "mw": 8.8,
+        "station": "NOG1",
+        "catalog_site": "NGL2",
+        "lat": 51.8123,
+        "lon": 143.15499999999997,
+        "truth_mm": [
+          32.1,
+          -4.7,
+          null
+        ],
+        "truth_sig_mm": [
+          1.8,
+          1.5,
+          null
+        ],
+        "truth_horiz_mm": 32.44225639501667,
+        "source": "Vladimirova et al. 2025 (Zenodo 20129865)"
+      },
+      {
+        "event": "kamchatka_2025",
+        "event_date": "2025-07-29",
+        "mjd0": 60885,
+        "mw": 8.8,
+        "station": "OLAM",
+        "catalog_site": "OLM3",
+        "lat": 59.5738,
+        "lon": 151.2944,
+        "truth_mm": [
+          14.9,
+          -22.0,
+          null
+        ],
+        "truth_sig_mm": [
+          2.0,
+          2.1,
+          null
+        ],
+        "truth_horiz_mm": 26.570848687988875,
+        "source": "Vladimirova et al. 2025 (Zenodo 20129865)"
+      },
+      {
+        "event": "kamchatka_2025",
+        "event_date": "2025-07-29",
+        "mjd0": 60885,
+        "mw": 8.8,
+        "station": "PPKK",
+        "catalog_site": "PETT",
+        "lat": 53.0802,
+        "lon": 158.6402,
+        "truth_mm": [
+          338.1,
+          -505.2,
+          -63.2
+        ],
+        "truth_sig_mm": [
+          2.9,
+          6.1,
+          5.4
+        ],
+        "truth_horiz_mm": 607.8969073782166,
+        "source": "Vladimirova et al. 2025 (Zenodo 20129865)"
+      },
+      {
+        "event": "kamchatka_2025",
+        "event_date": "2025-07-29",
+        "mjd0": 60885,
+        "mw": 8.8,
+        "station": "SKUR",
+        "catalog_site": "SKR1",
+        "lat": 50.668,
+        "lon": 156.11419999999998,
+        "truth_mm": [
+          1450.4,
+          -834.7,
+          -182.8
+        ],
+        "truth_sig_mm": [
+          7.2,
+          6.2,
+          18.2
+        ],
+        "truth_horiz_mm": 1673.434865777572,
+        "source": "Vladimirova et al. 2025 (Zenodo 20129865)"
+      },
+      {
+        "event": "kamchatka_2025",
+        "event_date": "2025-07-29",
+        "mjd0": 60885,
+        "mw": 8.8,
+        "station": "UKU1",
+        "catalog_site": "UKR3",
+        "lat": 44.0261,
+        "lon": 145.86540000000002,
+        "truth_mm": [
+          -2.6,
+          -2.1,
+          null
+        ],
+        "truth_sig_mm": [
+          5.0,
+          5.0,
+          null
+        ],
+        "truth_horiz_mm": 3.342154993413681,
+        "source": "Vladimirova et al. 2025 (Zenodo 20129865)"
+      },
+      {
+        "event": "kamchatka_2025",
+        "event_date": "2025-07-29",
+        "mjd0": 60885,
+        "mw": 8.8,
+        "station": "YUSK",
+        "catalog_site": "YSK1",
+        "lat": 47.0301,
+        "lon": 142.71730000000002,
+        "truth_mm": [
+          11.2,
+          3.3,
+          null
+        ],
+        "truth_sig_mm": [
+          2.3,
+          3.1,
+          null
+        ],
+        "truth_horiz_mm": 11.676043850551435,
+        "source": "Vladimirova et al. 2025 (Zenodo 20129865)"
+      }
+    ],
+    "slow_slip": [
+      {
+        "episode_id": "ets_2017-03-28",
+        "event_date": "2017-03-28",
+        "mjd0": 57840,
+        "station": "BCES",
+        "lat": 48.4293,
+        "lon": -123.42869999999999,
+        "dist_to_tremor_km": 39.2,
+        "tremor_count": 7353,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2017-03-28",
+        "event_date": "2017-03-28",
+        "mjd0": 57840,
+        "station": "NEAH",
+        "lat": 48.2979,
+        "lon": -124.62490000000003,
+        "dist_to_tremor_km": 63.3,
+        "tremor_count": 7353,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2017-03-28",
+        "event_date": "2017-03-28",
+        "mjd0": 57840,
+        "station": "P403",
+        "lat": 48.0623,
+        "lon": -124.14089999999999,
+        "dist_to_tremor_km": 62.3,
+        "tremor_count": 7353,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2017-03-28",
+        "event_date": "2017-03-28",
+        "mjd0": 57840,
+        "station": "PGC5",
+        "lat": 48.6485,
+        "lon": -123.4511,
+        "dist_to_tremor_km": 33.2,
+        "tremor_count": 7353,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2017-03-28",
+        "event_date": "2017-03-28",
+        "mjd0": 57840,
+        "station": "PTAA",
+        "lat": 48.1168,
+        "lon": -123.49440000000004,
+        "dist_to_tremor_km": 61.2,
+        "tremor_count": 7353,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2017-03-28",
+        "event_date": "2017-03-28",
+        "mjd0": 57840,
+        "station": "PTRF",
+        "lat": 48.5443,
+        "lon": -124.41309999999999,
+        "dist_to_tremor_km": 38.5,
+        "tremor_count": 7353,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2017-03-28",
+        "event_date": "2017-03-28",
+        "mjd0": 57840,
+        "station": "SEQM",
+        "lat": 48.0914,
+        "lon": -123.11349999999999,
+        "dist_to_tremor_km": 80.7,
+        "tremor_count": 7353,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2018-07-01",
+        "event_date": "2018-07-01",
+        "mjd0": 58300,
+        "station": "BCES",
+        "lat": 48.4293,
+        "lon": -123.42869999999999,
+        "dist_to_tremor_km": 47.5,
+        "tremor_count": 8997,
+        "span_p90_p10_days": 19.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2018-07-01",
+        "event_date": "2018-07-01",
+        "mjd0": 58300,
+        "station": "BCNN",
+        "lat": 49.1839,
+        "lon": -123.95320000000004,
+        "dist_to_tremor_km": 57.7,
+        "tremor_count": 8997,
+        "span_p90_p10_days": 19.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2018-07-01",
+        "event_date": "2018-07-01",
+        "mjd0": 58300,
+        "station": "BCVI",
+        "lat": 48.4807,
+        "lon": -123.39160000000004,
+        "dist_to_tremor_km": 47.0,
+        "tremor_count": 8997,
+        "span_p90_p10_days": 19.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2018-07-01",
+        "event_date": "2018-07-01",
+        "mjd0": 58300,
+        "station": "NEAH",
+        "lat": 48.2979,
+        "lon": -124.62490000000003,
+        "dist_to_tremor_km": 63.4,
+        "tremor_count": 8997,
+        "span_p90_p10_days": 19.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2018-07-01",
+        "event_date": "2018-07-01",
+        "mjd0": 58300,
+        "station": "P403",
+        "lat": 48.0623,
+        "lon": -124.14089999999999,
+        "dist_to_tremor_km": 68.2,
+        "tremor_count": 8997,
+        "span_p90_p10_days": 19.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2018-07-01",
+        "event_date": "2018-07-01",
+        "mjd0": 58300,
+        "station": "P439",
+        "lat": 48.7082,
+        "lon": -122.90930000000003,
+        "dist_to_tremor_km": 77.8,
+        "tremor_count": 8997,
+        "span_p90_p10_days": 19.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2019-11-18",
+        "event_date": "2019-11-18",
+        "mjd0": 58805,
+        "station": "AL2H",
+        "lat": 48.3898,
+        "lon": -123.48750000000001,
+        "dist_to_tremor_km": 59.8,
+        "tremor_count": 5093,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2019-11-18",
+        "event_date": "2019-11-18",
+        "mjd0": 58805,
+        "station": "BAMF",
+        "lat": 48.8353,
+        "lon": -125.13509999999997,
+        "dist_to_tremor_km": 80.5,
+        "tremor_count": 5093,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2019-11-18",
+        "event_date": "2019-11-18",
+        "mjd0": 58805,
+        "station": "BCES",
+        "lat": 48.4293,
+        "lon": -123.42869999999999,
+        "dist_to_tremor_km": 59.8,
+        "tremor_count": 5093,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2019-11-18",
+        "event_date": "2019-11-18",
+        "mjd0": 58805,
+        "station": "BCVI",
+        "lat": 48.4807,
+        "lon": -123.39160000000004,
+        "dist_to_tremor_km": 58.4,
+        "tremor_count": 5093,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2019-11-18",
+        "event_date": "2019-11-18",
+        "mjd0": 58805,
+        "station": "JORD",
+        "lat": 48.4331,
+        "lon": -124.0539,
+        "dist_to_tremor_km": 39.3,
+        "tremor_count": 5093,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2019-11-18",
+        "event_date": "2019-11-18",
+        "mjd0": 58805,
+        "station": "MGRB",
+        "lat": 48.9997,
+        "lon": -124.69709999999998,
+        "dist_to_tremor_km": 53.7,
+        "tremor_count": 5093,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2019-11-18",
+        "event_date": "2019-11-18",
+        "mjd0": 58805,
+        "station": "NANA",
+        "lat": 49.1638,
+        "lon": -123.93809999999996,
+        "dist_to_tremor_km": 42.6,
+        "tremor_count": 5093,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2019-11-18",
+        "event_date": "2019-11-18",
+        "mjd0": 58805,
+        "station": "NANI",
+        "lat": 49.1072,
+        "lon": -123.89679999999998,
+        "dist_to_tremor_km": 37.2,
+        "tremor_count": 5093,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2019-11-18",
+        "event_date": "2019-11-18",
+        "mjd0": 58805,
+        "station": "NANO",
+        "lat": 49.2948,
+        "lon": -124.0865,
+        "dist_to_tremor_km": 56.7,
+        "tremor_count": 5093,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2019-11-18",
+        "event_date": "2019-11-18",
+        "mjd0": 58805,
+        "station": "PGC5",
+        "lat": 48.6485,
+        "lon": -123.4511,
+        "dist_to_tremor_km": 45.7,
+        "tremor_count": 5093,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2019-11-18",
+        "event_date": "2019-11-18",
+        "mjd0": 58805,
+        "station": "PTAA",
+        "lat": 48.1168,
+        "lon": -123.49440000000004,
+        "dist_to_tremor_km": 84.5,
+        "tremor_count": 5093,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2019-11-18",
+        "event_date": "2019-11-18",
+        "mjd0": 58805,
+        "station": "PTAL",
+        "lat": 49.2563,
+        "lon": -124.86099999999999,
+        "dist_to_tremor_km": 79.6,
+        "tremor_count": 5093,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2019-11-18",
+        "event_date": "2019-11-18",
+        "mjd0": 58805,
+        "station": "PTRF",
+        "lat": 48.5443,
+        "lon": -124.41309999999999,
+        "dist_to_tremor_km": 38.5,
+        "tremor_count": 5093,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2019-11-18",
+        "event_date": "2019-11-18",
+        "mjd0": 58805,
+        "station": "SC04",
+        "lat": 48.9232,
+        "lon": -123.70410000000004,
+        "dist_to_tremor_km": 28.8,
+        "tremor_count": 5093,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2021-02-03",
+        "event_date": "2021-02-03",
+        "mjd0": 59248,
+        "station": "BAMF",
+        "lat": 48.8353,
+        "lon": -125.13509999999997,
+        "dist_to_tremor_km": 62.9,
+        "tremor_count": 5686,
+        "span_p90_p10_days": 11.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2021-02-03",
+        "event_date": "2021-02-03",
+        "mjd0": 59248,
+        "station": "BCES",
+        "lat": 48.4293,
+        "lon": -123.42869999999999,
+        "dist_to_tremor_km": 74.6,
+        "tremor_count": 5686,
+        "span_p90_p10_days": 11.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2021-02-03",
+        "event_date": "2021-02-03",
+        "mjd0": 59248,
+        "station": "BCNN",
+        "lat": 49.1839,
+        "lon": -123.95320000000004,
+        "dist_to_tremor_km": 49.1,
+        "tremor_count": 5686,
+        "span_p90_p10_days": 11.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2021-02-03",
+        "event_date": "2021-02-03",
+        "mjd0": 59248,
+        "station": "BCVI",
+        "lat": 48.4807,
+        "lon": -123.39160000000004,
+        "dist_to_tremor_km": 74.0,
+        "tremor_count": 5686,
+        "span_p90_p10_days": 11.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2021-02-03",
+        "event_date": "2021-02-03",
+        "mjd0": 59248,
+        "station": "MGRB",
+        "lat": 48.9997,
+        "lon": -124.69709999999998,
+        "dist_to_tremor_km": 38.0,
+        "tremor_count": 5686,
+        "span_p90_p10_days": 11.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2021-02-03",
+        "event_date": "2021-02-03",
+        "mjd0": 59248,
+        "station": "NANA",
+        "lat": 49.1638,
+        "lon": -123.93809999999996,
+        "dist_to_tremor_km": 47.7,
+        "tremor_count": 5686,
+        "span_p90_p10_days": 11.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2021-02-03",
+        "event_date": "2021-02-03",
+        "mjd0": 59248,
+        "station": "NANI",
+        "lat": 49.1072,
+        "lon": -123.89679999999998,
+        "dist_to_tremor_km": 44.3,
+        "tremor_count": 5686,
+        "span_p90_p10_days": 11.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2021-02-03",
+        "event_date": "2021-02-03",
+        "mjd0": 59248,
+        "station": "NANO",
+        "lat": 49.2948,
+        "lon": -124.0865,
+        "dist_to_tremor_km": 57.1,
+        "tremor_count": 5686,
+        "span_p90_p10_days": 11.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2021-02-03",
+        "event_date": "2021-02-03",
+        "mjd0": 59248,
+        "station": "PGC5",
+        "lat": 48.6485,
+        "lon": -123.4511,
+        "dist_to_tremor_km": 62.9,
+        "tremor_count": 5686,
+        "span_p90_p10_days": 11.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2021-02-03",
+        "event_date": "2021-02-03",
+        "mjd0": 59248,
+        "station": "PTAL",
+        "lat": 49.2563,
+        "lon": -124.86099999999999,
+        "dist_to_tremor_km": 66.4,
+        "tremor_count": 5686,
+        "span_p90_p10_days": 11.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2021-02-03",
+        "event_date": "2021-02-03",
+        "mjd0": 59248,
+        "station": "PTRF",
+        "lat": 48.5443,
+        "lon": -124.41309999999999,
+        "dist_to_tremor_km": 29.8,
+        "tremor_count": 5686,
+        "span_p90_p10_days": 11.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2021-02-03",
+        "event_date": "2021-02-03",
+        "mjd0": 59248,
+        "station": "QUL2",
+        "lat": 49.3459,
+        "lon": -124.44299999999998,
+        "dist_to_tremor_km": 62.2,
+        "tremor_count": 5686,
+        "span_p90_p10_days": 11.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2021-10-09",
+        "event_date": "2021-10-09",
+        "mjd0": 59496,
+        "station": "ALB4",
+        "lat": 48.3897,
+        "lon": -123.48770000000002,
+        "dist_to_tremor_km": 36.9,
+        "tremor_count": 6606,
+        "span_p90_p10_days": 26.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2021-10-09",
+        "event_date": "2021-10-09",
+        "mjd0": 59496,
+        "station": "BCES",
+        "lat": 48.4293,
+        "lon": -123.42869999999999,
+        "dist_to_tremor_km": 40.1,
+        "tremor_count": 6606,
+        "span_p90_p10_days": 26.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2021-10-09",
+        "event_date": "2021-10-09",
+        "mjd0": 59496,
+        "station": "DEEJ",
+        "lat": 47.4688,
+        "lon": -123.92610000000002,
+        "dist_to_tremor_km": 80.5,
+        "tremor_count": 6606,
+        "span_p90_p10_days": 26.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2021-10-09",
+        "event_date": "2021-10-09",
+        "mjd0": 59496,
+        "station": "P399",
+        "lat": 47.4339,
+        "lon": -123.613,
+        "dist_to_tremor_km": 74.1,
+        "tremor_count": 6606,
+        "span_p90_p10_days": 26.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2021-10-09",
+        "event_date": "2021-10-09",
+        "mjd0": 59496,
+        "station": "P437",
+        "lat": 48.0018,
+        "lon": -122.45920000000001,
+        "dist_to_tremor_km": 65.6,
+        "tremor_count": 6606,
+        "span_p90_p10_days": 26.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2021-10-09",
+        "event_date": "2021-10-09",
+        "mjd0": 59496,
+        "station": "PGC5",
+        "lat": 48.6485,
+        "lon": -123.4511,
+        "dist_to_tremor_km": 64.5,
+        "tremor_count": 6606,
+        "span_p90_p10_days": 26.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2021-10-09",
+        "event_date": "2021-10-09",
+        "mjd0": 59496,
+        "station": "PTAA",
+        "lat": 48.1168,
+        "lon": -123.49440000000004,
+        "dist_to_tremor_km": 12.8,
+        "tremor_count": 6606,
+        "span_p90_p10_days": 26.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2021-10-09",
+        "event_date": "2021-10-09",
+        "mjd0": 59496,
+        "station": "SEQM",
+        "lat": 48.0914,
+        "lon": -123.11349999999999,
+        "dist_to_tremor_km": 16.6,
+        "tremor_count": 6606,
+        "span_p90_p10_days": 26.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2022-03-28",
+        "event_date": "2022-03-28",
+        "mjd0": 59666,
+        "station": "AL2H",
+        "lat": 48.3898,
+        "lon": -123.48750000000001,
+        "dist_to_tremor_km": 72.5,
+        "tremor_count": 6158,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2022-03-28",
+        "event_date": "2022-03-28",
+        "mjd0": 59666,
+        "station": "BCES",
+        "lat": 48.4293,
+        "lon": -123.42869999999999,
+        "dist_to_tremor_km": 73.3,
+        "tremor_count": 6158,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2022-03-28",
+        "event_date": "2022-03-28",
+        "mjd0": 59666,
+        "station": "BCNN",
+        "lat": 49.1839,
+        "lon": -123.95320000000004,
+        "dist_to_tremor_km": 48.4,
+        "tremor_count": 6158,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2022-03-28",
+        "event_date": "2022-03-28",
+        "mjd0": 59666,
+        "station": "MGRB",
+        "lat": 48.9997,
+        "lon": -124.69709999999998,
+        "dist_to_tremor_km": 39.3,
+        "tremor_count": 6158,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2022-03-28",
+        "event_date": "2022-03-28",
+        "mjd0": 59666,
+        "station": "MRIB",
+        "lat": 49.467,
+        "lon": -123.91409999999996,
+        "dist_to_tremor_km": 78.6,
+        "tremor_count": 6158,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2022-03-28",
+        "event_date": "2022-03-28",
+        "mjd0": 59666,
+        "station": "NANA",
+        "lat": 49.1638,
+        "lon": -123.93809999999996,
+        "dist_to_tremor_km": 47.0,
+        "tremor_count": 6158,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2022-03-28",
+        "event_date": "2022-03-28",
+        "mjd0": 59666,
+        "station": "NANI",
+        "lat": 49.1072,
+        "lon": -123.89679999999998,
+        "dist_to_tremor_km": 43.4,
+        "tremor_count": 6158,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2022-03-28",
+        "event_date": "2022-03-28",
+        "mjd0": 59666,
+        "station": "NANO",
+        "lat": 49.2948,
+        "lon": -124.0865,
+        "dist_to_tremor_km": 56.7,
+        "tremor_count": 6158,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2022-03-28",
+        "event_date": "2022-03-28",
+        "mjd0": 59666,
+        "station": "NEAH",
+        "lat": 48.2979,
+        "lon": -124.62490000000003,
+        "dist_to_tremor_km": 61.8,
+        "tremor_count": 6158,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2022-03-28",
+        "event_date": "2022-03-28",
+        "mjd0": 59666,
+        "station": "P403",
+        "lat": 48.0623,
+        "lon": -124.14089999999999,
+        "dist_to_tremor_km": 82.1,
+        "tremor_count": 6158,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2022-03-28",
+        "event_date": "2022-03-28",
+        "mjd0": 59666,
+        "station": "PGC5",
+        "lat": 48.6485,
+        "lon": -123.4511,
+        "dist_to_tremor_km": 61.4,
+        "tremor_count": 6158,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2022-03-28",
+        "event_date": "2022-03-28",
+        "mjd0": 59666,
+        "station": "PTAL",
+        "lat": 49.2563,
+        "lon": -124.86099999999999,
+        "dist_to_tremor_km": 67.4,
+        "tremor_count": 6158,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2022-03-28",
+        "event_date": "2022-03-28",
+        "mjd0": 59666,
+        "station": "PTRF",
+        "lat": 48.5443,
+        "lon": -124.41309999999999,
+        "dist_to_tremor_km": 30.3,
+        "tremor_count": 6158,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2022-03-28",
+        "event_date": "2022-03-28",
+        "mjd0": 59666,
+        "station": "QUL2",
+        "lat": 49.3459,
+        "lon": -124.44299999999998,
+        "dist_to_tremor_km": 62.5,
+        "tremor_count": 6158,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2023-04-16",
+        "event_date": "2023-04-16",
+        "mjd0": 60050,
+        "station": "AL2H",
+        "lat": 48.3898,
+        "lon": -123.48750000000001,
+        "dist_to_tremor_km": 14.6,
+        "tremor_count": 9289,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2023-04-16",
+        "event_date": "2023-04-16",
+        "mjd0": 60050,
+        "station": "ALB4",
+        "lat": 48.3897,
+        "lon": -123.48770000000002,
+        "dist_to_tremor_km": 14.6,
+        "tremor_count": 9289,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2023-04-16",
+        "event_date": "2023-04-16",
+        "mjd0": 60050,
+        "station": "BCES",
+        "lat": 48.4293,
+        "lon": -123.42869999999999,
+        "dist_to_tremor_km": 20.8,
+        "tremor_count": 9289,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2023-04-16",
+        "event_date": "2023-04-16",
+        "mjd0": 60050,
+        "station": "P403",
+        "lat": 48.0623,
+        "lon": -124.14089999999999,
+        "dist_to_tremor_km": 46.0,
+        "tremor_count": 9289,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2023-04-16",
+        "event_date": "2023-04-16",
+        "mjd0": 60050,
+        "station": "P435",
+        "lat": 48.0595,
+        "lon": -123.50329999999997,
+        "dist_to_tremor_km": 29.1,
+        "tremor_count": 9289,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2023-04-16",
+        "event_date": "2023-04-16",
+        "mjd0": 60050,
+        "station": "P439",
+        "lat": 48.7082,
+        "lon": -122.90930000000003,
+        "dist_to_tremor_km": 70.0,
+        "tremor_count": 9289,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2023-04-16",
+        "event_date": "2023-04-16",
+        "mjd0": 60050,
+        "station": "P816",
+        "lat": 47.9371,
+        "lon": -124.55709999999999,
+        "dist_to_tremor_km": 79.5,
+        "tremor_count": 9289,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2023-04-16",
+        "event_date": "2023-04-16",
+        "mjd0": 60050,
+        "station": "PTAA",
+        "lat": 48.1168,
+        "lon": -123.49440000000004,
+        "dist_to_tremor_km": 23.5,
+        "tremor_count": 9289,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      },
+      {
+        "episode_id": "ets_2023-04-16",
+        "event_date": "2023-04-16",
+        "mjd0": 60050,
+        "station": "PTRF",
+        "lat": 48.5443,
+        "lon": -124.41309999999999,
+        "dist_to_tremor_km": 63.0,
+        "tremor_count": 9289,
+        "span_p90_p10_days": 15.0,
+        "source": "PNSN Tremor via CRESCENT (Zenodo 24205435)"
+      }
+    ],
+    "seasonal": [
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2016-09-02",
+        "mjd0": 57633,
+        "station": "ISAF",
+        "lat": 66.0736,
+        "lon": -23.119500000000016,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2021-11-12",
+        "mjd0": 59530,
+        "station": "WLOR",
+        "lat": 42.5882,
+        "lon": -81.58800000000002,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2018-10-29",
+        "mjd0": 58420,
+        "station": "PEMO",
+        "lat": 46.4117,
+        "lon": -62.70800000000003,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2023-03-22",
+        "mjd0": 60025,
+        "station": "0VRE",
+        "lat": 58.8611,
+        "lon": 16.700800000000015,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2018-12-09",
+        "mjd0": 58461,
+        "station": "AME2",
+        "lat": 53.4833,
+        "lon": 5.866899999999987,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2019-04-14",
+        "mjd0": 58587,
+        "station": "INAG",
+        "lat": 41.633,
+        "lon": -85.02780000000001,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2020-03-07",
+        "mjd0": 58915,
+        "station": "HSRE",
+        "lat": 49.6054,
+        "lon": 4.137599999999992,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2015-12-01",
+        "mjd0": 57357,
+        "station": "D622",
+        "lat": 50.9024,
+        "lon": 8.030200000000008,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2013-04-14",
+        "mjd0": 56396,
+        "station": "D577",
+        "lat": 51.2034,
+        "lon": 6.785599999999988,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2021-08-10",
+        "mjd0": 59436,
+        "station": "RBM1",
+        "lat": 40.8152,
+        "lon": -79.51859999999999,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2022-03-08",
+        "mjd0": 59646,
+        "station": "WVSA",
+        "lat": 37.6408,
+        "lon": -81.4554,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2022-10-07",
+        "mjd0": 59859,
+        "station": "LAIN",
+        "lat": 47.6183,
+        "lon": 3.3452000000000055,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2017-07-17",
+        "mjd0": 57951,
+        "station": "KEHA",
+        "lat": 42.559,
+        "lon": -87.91919999999999,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2021-05-02",
+        "mjd0": 59336,
+        "station": "BYDO",
+        "lat": 53.1442,
+        "lon": 17.963400000000007,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2021-12-27",
+        "mjd0": 59575,
+        "station": "LMG2",
+        "lat": 45.5863,
+        "lon": -70.89890000000003,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2018-05-15",
+        "mjd0": 58253,
+        "station": "BRD3",
+        "lat": 49.8721,
+        "lon": -99.9606,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2013-01-26",
+        "mjd0": 56318,
+        "station": "BARC",
+        "lat": 46.1931,
+        "lon": 12.563600000000008,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2013-03-08",
+        "mjd0": 56359,
+        "station": "GEOF",
+        "lat": 51.8656,
+        "lon": 5.12530000000001,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2021-02-25",
+        "mjd0": 59270,
+        "station": "JMU1",
+        "lat": 38.4342,
+        "lon": -78.85820000000001,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2020-03-07",
+        "mjd0": 58915,
+        "station": "D603",
+        "lat": 51.1731,
+        "lon": 7.9728000000000065,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2014-12-29",
+        "mjd0": 57020,
+        "station": "MIRP",
+        "lat": 43.7366,
+        "lon": 0.6929000000000087,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2016-09-14",
+        "mjd0": 57645,
+        "station": "PLI8",
+        "lat": 41.2003,
+        "lon": -78.54860000000002,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2021-12-05",
+        "mjd0": 59553,
+        "station": "WAR1",
+        "lat": 48.1914,
+        "lon": -96.7706,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2019-04-17",
+        "mjd0": 58590,
+        "station": "AL4A",
+        "lat": 32.9621,
+        "lon": -86.0068,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2021-05-15",
+        "mjd0": 59349,
+        "station": "IAAN",
+        "lat": 42.1036,
+        "lon": -91.25670000000002,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2018-12-25",
+        "mjd0": 58477,
+        "station": "ROSP",
+        "lat": 46.3169,
+        "lon": 23.138499999999993,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2014-10-16",
+        "mjd0": 56946,
+        "station": "MBRG",
+        "lat": -25.7738,
+        "lon": 29.454200000000014,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2014-04-13",
+        "mjd0": 56760,
+        "station": "BENI",
+        "lat": -26.1953,
+        "lon": 28.34129999999999,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2024-02-28",
+        "mjd0": 60368,
+        "station": "BKNL",
+        "lat": -31.9963,
+        "lon": 141.4701,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2023-01-09",
+        "mjd0": 59953,
+        "station": "COM0",
+        "lat": 44.0776,
+        "lon": -89.5351,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2020-12-13",
+        "mjd0": 59196,
+        "station": "DED2",
+        "lat": 38.6645,
+        "lon": -75.37740000000002,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2022-09-26",
+        "mjd0": 59848,
+        "station": "NEGN",
+        "lat": 40.9103,
+        "lon": -98.38099999999997,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2015-09-21",
+        "mjd0": 57286,
+        "station": "STHY",
+        "lat": 45.6275,
+        "lon": -72.92410000000001,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2023-05-13",
+        "mjd0": 60077,
+        "station": "NMLG",
+        "lat": 35.04,
+        "lon": -107.3723,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2016-10-03",
+        "mjd0": 57664,
+        "station": "0SAF",
+        "lat": 59.1359,
+        "lon": 12.934699999999992,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2020-11-15",
+        "mjd0": 59168,
+        "station": "LMR1",
+        "lat": 52.674,
+        "lon": -8.575699999999983,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2024-05-17",
+        "mjd0": 60447,
+        "station": "A770",
+        "lat": -24.159,
+        "lon": 151.887,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2013-04-16",
+        "mjd0": 56398,
+        "station": "FZRY",
+        "lat": 45.4702,
+        "lon": -76.20639999999997,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2020-09-30",
+        "mjd0": 59122,
+        "station": "0ATR",
+        "lat": 57.1205,
+        "lon": 12.949299999999994,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2024-02-12",
+        "mjd0": 60352,
+        "station": "0VSE",
+        "lat": 59.3859,
+        "lon": 13.853000000000009,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2024-05-20",
+        "mjd0": 60450,
+        "station": "LUMI",
+        "lat": 42.6029,
+        "lon": 8.827400000000011,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2012-08-17",
+        "mjd0": 56156,
+        "station": "OUT1",
+        "lat": 51.4889,
+        "lon": -107.04560000000004,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2017-12-19",
+        "mjd0": 58106,
+        "station": "HOR1",
+        "lat": 38.5312,
+        "lon": -28.625499999999988,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2020-01-03",
+        "mjd0": 58851,
+        "station": "0OXE",
+        "lat": 58.671,
+        "lon": 17.107,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2019-07-02",
+        "mjd0": 58666,
+        "station": "0ORS",
+        "lat": 56.7012,
+        "lon": 15.752700000000004,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2013-04-29",
+        "mjd0": 56411,
+        "station": "0SOP",
+        "lat": 68.0909,
+        "lon": 21.691900000000004,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2022-10-02",
+        "mjd0": 59854,
+        "station": "VARO",
+        "lat": 49.6757,
+        "lon": -1.3682999999999765,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2019-12-04",
+        "mjd0": 58821,
+        "station": "0KRO",
+        "lat": 57.6802,
+        "lon": 11.984499999999997,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2012-10-17",
+        "mjd0": 56217,
+        "station": "BROO",
+        "lat": 50.5639,
+        "lon": -111.89859999999999,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2015-10-03",
+        "mjd0": 57298,
+        "station": "NEM1",
+        "lat": 44.18,
+        "lon": -90.0573,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2022-03-26",
+        "mjd0": 59664,
+        "station": "TSDL",
+        "lat": 52.8427,
+        "lon": -104.0668,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2017-12-31",
+        "mjd0": 58118,
+        "station": "ALV2",
+        "lat": 42.8194,
+        "lon": -81.86919999999998,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2016-06-14",
+        "mjd0": 57553,
+        "station": "FRAN",
+        "lat": 49.4768,
+        "lon": 0.1740000000000066,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2022-09-27",
+        "mjd0": 59849,
+        "station": "KLIN",
+        "lat": 54.2081,
+        "lon": 16.154899999999998,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2020-10-14",
+        "mjd0": 59136,
+        "station": "MESB",
+        "lat": 43.2349,
+        "lon": -70.8098,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2017-02-02",
+        "mjd0": 57786,
+        "station": "LAPE",
+        "lat": 46.6722,
+        "lon": -0.1490000000000009,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2020-06-18",
+        "mjd0": 59018,
+        "station": "0JOK",
+        "lat": 66.605,
+        "lon": 19.832400000000007,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2020-02-20",
+        "mjd0": 58899,
+        "station": "0MLL",
+        "lat": 58.7032,
+        "lon": 12.455299999999994,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2016-11-06",
+        "mjd0": 57698,
+        "station": "SCLE",
+        "lat": 34.2106,
+        "lon": -80.23840000000001,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2023-12-09",
+        "mjd0": 60287,
+        "station": "VOUL",
+        "lat": 48.6169,
+        "lon": 3.3327999999999918,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2024-05-22",
+        "mjd0": 60452,
+        "station": "D026",
+        "lat": 51.9503,
+        "lon": 14.712999999999994,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2023-04-16",
+        "mjd0": 60050,
+        "station": "BDFV",
+        "lat": 46.1376,
+        "lon": -72.72149999999999,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2023-05-04",
+        "mjd0": 60068,
+        "station": "0ALI",
+        "lat": 57.9295,
+        "lon": 12.527800000000013,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2024-01-25",
+        "mjd0": 60334,
+        "station": "0HLL",
+        "lat": 58.7417,
+        "lon": 15.5719,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2021-05-24",
+        "mjd0": 59358,
+        "station": "PACH",
+        "lat": 39.9341,
+        "lon": -77.65069999999997,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2017-03-05",
+        "mjd0": 57817,
+        "station": "TRBL",
+        "lat": 48.5654,
+        "lon": 1.3403999999999883,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2022-06-16",
+        "mjd0": 59746,
+        "station": "NEB2",
+        "lat": 41.2637,
+        "lon": -96.14420000000001,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2014-06-26",
+        "mjd0": 56834,
+        "station": "HKG1",
+        "lat": 40.9255,
+        "lon": -76.0367,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2020-12-06",
+        "mjd0": 59189,
+        "station": "AURO",
+        "lat": 43.9919,
+        "lon": -79.45510000000002,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2018-09-22",
+        "mjd0": 58383,
+        "station": "GITG",
+        "lat": -21.2082,
+        "lon": 55.571799999999996,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2020-01-08",
+        "mjd0": 58856,
+        "station": "D598",
+        "lat": 52.0222,
+        "lon": 8.534300000000002,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2017-07-03",
+        "mjd0": 57937,
+        "station": "NEBO",
+        "lat": -21.6403,
+        "lon": 148.6986,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2018-11-03",
+        "mjd0": 58425,
+        "station": "NNOV",
+        "lat": 56.2918,
+        "lon": 44.0342,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2021-08-26",
+        "mjd0": 59452,
+        "station": "NEBE",
+        "lat": 40.2661,
+        "lon": -96.74489999999997,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2021-09-01",
+        "mjd0": 59458,
+        "station": "IANT",
+        "lat": 41.6845,
+        "lon": -93.082,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2017-02-20",
+        "mjd0": 57804,
+        "station": "MABU",
+        "lat": 46.0614,
+        "lon": -61.40769999999998,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2015-02-10",
+        "mjd0": 57063,
+        "station": "WABR",
+        "lat": 48.1004,
+        "lon": -119.78030000000001,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2013-12-30",
+        "mjd0": 56656,
+        "station": "HOU2",
+        "lat": 52.0328,
+        "lon": 5.170899999999989,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2017-12-12",
+        "mjd0": 58099,
+        "station": "SUT1",
+        "lat": -32.3802,
+        "lon": 20.81049999999999,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      },
+      {
+        "event": "seasonal_quiet",
+        "event_date": "2019-12-09",
+        "mjd0": 58826,
+        "station": "VULC",
+        "lat": 50.4088,
+        "lon": -113.2724,
+        "truth_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_horiz_mm": 0.0,
+        "source": "NGL step-free quiet station"
+      }
+    ]
+  }
+}

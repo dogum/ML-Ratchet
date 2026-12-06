@@ -32,10 +32,11 @@ export const TRAITS: { id: string; label: string; g: Group }[] = [
   { id: 'diffsim', label: 'Decides through physics', g: 'phys' },
   { id: 'symbolic', label: 'Formulas', g: 'phys' },
   { id: 'attn', label: 'Attention', g: 'sig' },
+  { id: 'gp', label: 'GPs', g: 'tab' },
 ];
 export const ABSENT: { id: string; label: string }[] = [
   { id: 'gbm', label: 'Trees' },
-  { id: 'gp', label: 'GPs' }, { id: 'assim', label: 'Filters' },
+  { id: 'assim', label: 'Filters' },
 ];
 
 export interface ModelNote {
@@ -86,6 +87,7 @@ export const MODEL_NOTES: Record<string, ModelNote> = {
   lawfinder: { t: ['symbolic'], twin: 'Water: the released law reads WaterSim’s ungauged dev twins at MAE 0.091 and the real basins at 0.130; the ungauged twins are themselves 0.111 from reality, calibrated twins 0.059.' },
   airfoilnet: { t: ['mlp', 'ensemble'], params: 122130, paramsFrom: 'model.yaml: 3 x 40,710', twin: 'Before any network, mfoil gave no answer at 40–45% of the measured dev angles (none at all for FX 63-137). At Re ≤ 10⁵ its polar stopped 4.2° before stall and 0.11 below Cl max, with drag 13% high (15% low above 10⁵). The drag trend became physics p1c, which the ratchet rejected.' },
   bridgesense: { t: ['attn', 'sets'], params: 537432, paramsFrom: 'model.yaml', twin: 'In v1.1, rung 1 (linear thermoelastic p1) gave a healthy freezing KW51 dev week P = 1.00 (dev Brier 0.112). Adding 1-D heat lag, freezing and axial restraint (rung 2) still left that week at P = 0.91 (Brier 0.085); the p3 twin noise and mixed banks brought it to P < 0.01. The v1.0 claim that thermal cross-attention prevents freezing false alarms did not survive the v1.1 retrain: the no-cross-attention ablation scored Brier 0.000 on dev.' },
+  gpsquake: { t: ['gp', 'anchor'], params: 1278, paramsFrom: 'model.yaml', twin: 'Dev residuals exposed three missing geodetic effects: 1-5 d multipath/snow blunders (>15 mm; a single 2.7 km glitch broke rung 3), recurrent historical Cascadia ETS cycles 10-14 months before t = 0, and 24-hour UTC daily averaging putting fractional coseismic slip on day 0. Analytically marginalizing day-0 UTC timing in the Woodbury kernel cut dev earthquake MAE from 3.07 to 2.52 mm.' },
 };
 
 export interface Family {
@@ -165,14 +167,14 @@ export const FAMILIES: Family[] = [
     used: ['Runtime in mlratchet.gbm (pure numpy + exact TreeSHAP) and site/src/lib/nn/trees.ts (1e-12 parity)', 'Method experiment M2 (TreeTwin, zero real labels): lost pooled exam headlines to neural incumbents on EnergyNet (15.7% vs 13.0%), AirfoilNet (0.184 vs 0.166) and BuildingDetective (45.8% vs 33.6% after a rebuild on real-wind BuildingSim banks; 45.0% before), while beating them on unseen EVs (17.7–19.4% vs 23.2%), RECS electric-heated homes (29–36% vs 38–63%) and AirfoilNet low-Re high-alpha (0.261 vs 0.290), and flagging 1.9–2.1x higher-error exam cases via |GBDT − MLP| disagreement'], refs: ['friedman01', 'chen16', 'ke17', 'prok18', 'grinsztajn22', 'duan20', 'lundberg20'],
     bake: { arm: 'tab_gbm', text: 'LightGBM on 47 hand-built memory features topped the main ungauged board (0.345, tied) and beat FlowCast v1.0 on recent (0.388); best in snow basins. Monotone constraints on 21 water features cost 0.031 on simulations and were dropped.' },
     vbake: { arm: 'tab_gbm', text: 'LightGBM on the 151 physics features scored 12.6 %, 0.5 points behind the MLP, with the best hybrid average (9.0 %). Monotone constraints on physics-signed inputs cost simulated skill and were dropped, as in the River Bake-off.' } },
-  { id: 'gp', name: 'Gaussian processes', g: 'tab', st: 'n', np: 2, web: 2, data: 3,
+  { id: 'gp', name: 'Gaussian processes', g: 'tab', st: 'y', np: 2, web: 2, data: 3,
     one: 'Smooth functions whose correlations are set by a kernel; nearby inputs give similar outputs.',
     physics: 'The mean function can be the physics estimate. Kernels can encode periodicity, length scales and known noise such as granulation or seasonal loading.',
     suits: 'Small banks, few inputs, smooth targets, discrepancy terms.',
     unc: 'Native. The bars widen away from the data.',
     extrap: 'Falls back to the mean function away from data, with growing error bars.',
     risk: 'Cost grows as n³; past a few thousand points it needs sparse or inducing-point methods. Weak in high dimensions.',
-    used: [], refs: ['rasmussen06', 'foreman17', 'kennedy01'],
+    used: ['GPSQuake (exact multi-component physics-kernel GP + 48-inducing-point ARD RBF Sparse GP classification readout)'], refs: ['rasmussen06', 'foreman17', 'kennedy01'],
     bake: { arm: 'tab_gp', text: 'A sparse GP (500 inducing points, 20 features) came last of the learners (0.297 / 0.344): peaks smoothed away (|FHV| 44 %), worst in arid basins; its raw 50 % band held 64–67 % of days.' },
     vbake: { arm: 'tab_gp', text: 'A sparse GP (500 inducing points, 46 inputs) tied the trees at 12.6 % and was best on battery-electric cars (11.2 %) and long trips. Its raw bands were too wide (the 50 % band held 61 %).' } },
   { id: 'tabfm', name: 'Tabular foundation models', g: 'tab', st: 'n', np: 1, web: 1, data: 3,
@@ -369,6 +371,9 @@ export const CELLS: Cell[] = [
   // WakeNet
   { m: 'wakenet', f: 'conformal', s: 3, why: 'Bars calibrated on Kelmarsh’s gentle 21.5 m farmland cover 72% on Kelmarsh 2020–21, then fall to 51% zero-shot on Penmanshiel’s 48 m coastal ridge (42% in 2021–23). Mondrian conformal quantiles grouped by relative terrain relief |Δz/D| widen steep-ridge intervals directly.', gap: 'Penmanshiel waked 68% bars cover 50.7% (exam 1) and 41.9% (exam 2).', judge: 'Per-relief-stratum coverage on simulated hill banks plus the H1/H2 Kelmarsh dev gate.', change: 'Relief-stratified Mondrian conformal widening of per-turbine η_sig' },
   { m: 'wakenet', f: 'gp', s: 2, why: 'Surrounding coastal ridges and forestry blocks create smooth wind-direction-dependent speedup fields across a farm that tower elevations alone cannot see. A directional spatial GP over simulated WAsP/Jackson–Hunt hill flows captures smooth terrain speedup.', gap: 'Penmanshiel hilltop ridge turbines: 15.92% against 13.19% for unwaked (−9.2% bias).', judge: 'Frozen hill-flow set plus the per-half-year Kelmarsh dev gate.', change: 'Spatial Gaussian-process prior over terrain-induced inflow speedup feeding the wake anchor' },
+  // GPSQuake
+  { m: 'gpsquake', f: 'gnn', s: 3, why: 'GPSQuake’s next list puts multi-station coherence first. One receiver cannot tell an earthquake from an unlogged antenna swap or sustained archive glitch (GEOF’s 2.15 km jump in the quiet exam). A graph over neighbouring GNSS stations tests whether candidate offsets match a coherent Okada crustal field.', gap: 'Quiet seasonal mean horizontal MAE 352.95 mm (median 0.20 mm) from two sustained uncataloged archive glitches (GEOF, GITG); small-earthquake recall 80.3% below 20 mm.', judge: 'A new multi-station frozen simulated bank plus a multi-station dev gate with unlogged single-station glitches injected.', change: 'Graph network over neighbouring GNSS stations (nodes: per-station Physics-GP posteriors; edges: inter-station vector distance and azimuth) enforcing Okada spatial coherence' },
+  { m: 'gpsquake', f: 'conformal', s: 1, why: 'One global dev widening vector [2.65 E, 1.52 N, 2.03 U] fitted on 21 noisier Alaska/Italy earthquakes over-covers dense quiet Japanese GEONET Noto stations (95% vs nominal 68%) while under-covering extreme megathrust North afterslip on Kamchatka M8.8 (12.5% N, 52.6% pooled). The GPSQuake bake-off (6 Dec 2026) tried Mondrian quantiles stratified by pre-event noise or offset scale: they tied global widening (worst gap 15.6 pp), because none of the 21 dev earthquakes exceeds 150 mm. Worth retrying only with more, larger dev earthquakes.', gap: 'Noto ENU 68% bars cover 95.0%; Kamchatka M8.8 ENU covers 52.6% (North 12.5%).', judge: 'Leave-one-event-out coverage per noise/amplitude stratum on dev earthquakes.', change: 'Mondrian split-conformal widening stratified by pre-event GNSS noise scale and displacement amplitude' },
 ];
 
 export interface Lens { tag: string; name: string; one: string; see: string; blind: string; ask: string; evi: string }
@@ -426,7 +431,6 @@ export const LENSES: Lens[] = [
 /** Section 10: a first learner for each new-model idea in docs/backlog.yaml (keyed by its id). */
 export const BACKLOG_FIT: Record<string, { f: string[]; why: string }> = {
   dispatchnet: { f: ['gnn', 'diffsim'], why: 'The transmission network is a graph, and the task is a decision: train through the dispatch cost, grade on EIA-930 generation and prices.' },
-  gpsquake: { f: ['gp', 'symbolic'], why: 'A GNSS series is seasonal terms plus steps plus transients: a GP with periodic and step kernels, or a sparse library of those terms.' },
   roomsense: { f: ['cnn1d', 'anchor'], why: 'An impulse response is a 1-D signal; Sabine’s law is the classical estimate to correct.' },
   spinnet: { f: ['symbolic', 'gbm'], why: 'Drag and Magnus force give the flight equations; a handful of tracked numbers per pitch is a small table.' },
   spinrock: { f: ['sets', 'flow'], why: 'Sparse, irregular survey points are a set of (time, magnitude, geometry) items, and spin and pole solutions often have several modes.' },
