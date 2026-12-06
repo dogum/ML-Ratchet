@@ -1,0 +1,1 @@
+{"format":"mlratchet-pack/1","tensors":{"depths":{"dtype":"f32","shape":[27],"offset":0,"bytes":108},"P":{"dtype":"f32","shape":[27,401],"offset":112,"bytes":43308}},"meta":{"dist_step":0.25,"note":"ak135 P travel times (s), bilinear in distance (deg) and depth (km)"}}

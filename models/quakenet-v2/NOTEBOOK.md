@@ -148,3 +148,15 @@ used). Run once more on the same records as `indep_exam.py exam_fix` (21:32 UTC;
 with all stations, pick statistics) reproduced to the last digit. Corrected associated rows: 3 stations 1,865 km median
 (mean 2,841; coverage 17%), 5 stations 1,251 km (mean 2,211; coverage 21%). With few stations the associator does barely
 better than the per-record trigger (2,287 and 1,764 km). The original record `indep_exam.json` is kept as run.
+
+## 6 Dec 2026 — live instrument
+
+- The site's model page now has a live instrument (`web/export_instrument.py`, `site/src/instruments/quakenet-v2/`),
+  next to the original lab. It shows the four real events in `examples/` (Fiji at 581 km depth, Palu, Kuril Islands,
+  Sakai), 10 stations each. Stations turn on and off (at least 2); the focus station takes a clock error (±20 s) and
+  added noise. Each record is read by the v1.2 network (the QuakeNet instrument's own browser port), the
+  Levenberg-Marquardt anchor combines the readings and the graph network corrects it, with a 68% ellipse.
+- The first run per event takes about 2 s in the browser (10 v1.2 reads); later runs take about 1 ms.
+- Parity with Python: 20 cases (all stations, first 2, first 5, +10 s clock error, three stations cut at sample 900),
+  worst 2.3e-4. The worst case is the anchor latitude in the cut run on the Fiji event, where the fit's cost is flat;
+  the browser's Levenberg-Marquardt and scipy differ by 6e-4 degrees (about 70 m) there.

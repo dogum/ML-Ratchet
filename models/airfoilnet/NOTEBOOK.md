@@ -132,3 +132,13 @@ Every path the training scripts read or write was listed and checked against a f
 ## 27 Nov 2026 — audit resolution
 
 The two-reviewer audit (`docs/audits/`). polar(coords=...) reorders Lednicer blocks (they moved lift by up to 5.44); the module header now describes the released MLP ensemble.
+
+## 6 Dec 2026 — live instrument
+
+- The site's model page now has a live instrument (`web/export_instrument.py`, `site/src/instruments/airfoilnet/`), next
+  to the original lab. It shows the four real airfoils in `examples/` (BW-3, CG Ultimate, Ultra-Sport 1000, WASP).
+  Reynolds number (40k to 600k), thickness (x0.6 to x1.5) and camber (x0 to x2) move on sliders. The shape is the
+  18-term CST fit split into camber and half-thickness; the 3-member MLP ensemble reruns from -6 to 20 degrees in
+  0.25 degree steps. The tunnel points show only while the airfoil is as tested.
+- The UIUC data is GPL v2, so the instrument folder carries `LICENSE-DATA.md` and the licence text.
+- Parity with Python: 16 cases (as tested, 3x Reynolds, 120% thickness, zero camber), worst 4.3e-7.

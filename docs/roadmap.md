@@ -28,6 +28,7 @@ Where the collection goes next, beyond each model's own next rungs (in its `mode
   into the site (shared chart components) is the next step.
 - ~~**A shared JS runtime** for in-browser networks.~~ Done 12 Nov 2026: `site/src/lib/nn` (numpy-equivalent layers in
   TypeScript) runs all 16 instruments, each with parity tests against its Python module (`npm test` in `site/`).
+  Every model has one since 6 Dec 2026.
 
 ## The method
 
