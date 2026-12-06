@@ -408,7 +408,7 @@ export const LENSES: Lens[] = [
     see: 'Why forests, small MLPs, sets, graphs and formulas port easily, and tabular foundation models and diffusion samplers do not.',
     blind: 'It can bias choices toward what is easy to port over what reads best.',
     ask: 'Can inference be written in numpy in an afternoon and checked against training to 1e-6?',
-    evi: 'DemandCast: numpy equals torch to 3e-7. site/src/lib/nn runs all 36 instruments, each with parity tests.' },
+    evi: 'DemandCast: numpy equals torch to 3e-7. site/src/lib/nn runs every model’s instrument, each with parity tests.' },
   { tag: 'Decisions', name: 'Grade the decision, not the forecast',
     one: 'For a controller, a better forecast can make a worse decision. Train and grade on the outcome.',
     see: 'Why BatteryPilot puts the battery physics inside its loss and is graded on its share of perfect hindsight.',
