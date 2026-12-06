@@ -16,12 +16,12 @@ From one daily 3-component (East, North, Up) GNSS position time series over [-36
 |---|---|
 | **Reads** | One daily 3-component GNSS position series (East, North, Up in mm) with formal daily uncertainties (mm) on irregular daily timestamps over [-365, +60] days around an epoch of interest (arbitrary gaps tolerated natively by the GP kernel). |
 | **Returns** | Class probabilities [P(seasonal), P(earthquake), P(slow_slip)] and predicted class<br>3-D tectonic displacement vector (East, North, Up in mm) and horizontal displacement magnitude (mm)<br>Component-wise 68% Gaussian error bars (mm), widened on dev earthquakes only (x2.65 E, x1.52 N, x2.03 U)<br>Posterior seasonal + tectonic curves and 1-sigma background uncertainty envelopes for visualization |
-| **Learned from** | Full 3-D Okada (1985) rectangular elastic dislocation in a homogeneous half-space (strike-slip, dip-slip, and vertical limits) driven by Wells & Coppersmith (1994) fault scaling for Mw 5.5-9.0 crustal and subduction earthquakes, continuous-UTC partial-day rupture averaging on day 0, Marone (1991) logarithmic postseismic afterslip, Cascadia/Nankai-style subduction slow-slip transients (tanh ramps of 7-45 d duration plus recurrent prior ETS cycles), and power-law flicker + random-walk GNSS noise with quasi-periodic seasonal hydrological loading. |
+| **Learned from** | Full 3-D Okada (1985) rectangular elastic dislocation in a homogeneous half-space (strike-slip, dip-slip, and vertical limits) driven by Wells & Coppersmith (1994) fault scaling for Mw 5.7-8.6 crustal and subduction earthquakes, continuous-UTC partial-day rupture averaging on day 0, Marone (1991) logarithmic postseismic afterslip, Cascadia/Nankai-style subduction slow-slip transients (tanh ramps of 7-45 d duration plus recurrent prior ETS cycles), and power-law flicker + random-walk GNSS noise with quasi-periodic seasonal hydrological loading. |
 | **Noise** | 1,210 real 426-day [-365, +60] daily ENU windows from 170 globally distributed step-free NGL IGS20 stations (outside Alaska, Italy, Japan, Kamchatka, and Cascadia; median gap fraction 2.1%, p90 19.0%, day-to-day MAD [0.86, 0.92, 3.21] mm E/N/U). A disjoint pool of 206 windows from 30 stations supplies the frozen simulated validation bank val2. |
 | **Network** | Physics-kernel Gaussian process + 48-inducing-point ARD RBF Sparse GP classification head (1,278 stored floats in gpsquake_weights.npz: 63 exact multi-component GP kernel hyperparameters + 3 dev conformal widening factors + 1,065 active ARD RBF Sparse GP classification weights/stats + 147 zeroed displacement-head slots; 15.1 KB on disk, 5.07 KB float32 browser pack). Exact rank-2/rank-3 Woodbury updates marginalize continuous-UTC day-0 rupture timing, postseismic log relaxation, and slow-slip ramp timescales in 34.8 ms/station in numpy. PyTorch training parity 2.3e-9; pure-TypeScript browser port parity 3.5e-11. |
 | **Physics also enters** | inputs: Raw irregular daily ENU positions and formal sigmas enter an exact physics-kernel GP whose covariance encodes quasi-periodic annual/semi-annual loading, flicker/RW colored noise, continuous-UTC coseismic step + postseismic log relaxation, and slow-slip tanh hypotheses; 18 physics-GP sufficient statistics feed the Sparse GP classifier<br>output: The exact linear-Gaussian Physics-GP posterior mean provides the 3-D tectonic displacement vector and component variances directly; the Sparse GP head refines only the 3-class probabilities (leaving the physical Okada displacement amplitudes untouched) |
 | **Real data's jobs** | backdrop, calibration, gate, error bars, exam (never training labels) |
-| **Dev set** | 71 real NGL station-windows (zero overlap with noise pool or exam by station, event, and year): 21 earthquakes (8 Simeonof 2020 Mw 7.8 + 13 Amatrice 2016 Mw 6.0), 25 Cascadia ETS slow-slip windows (3 episodes: Aug 2010, Aug 2011, Nov 2014; 18 stations), and 25 quiet global seasonal stations (training/splits.json). |
+| **Dev set** | 71 real NGL station-windows (zero station-ID overlap with the noise pool or exam; no shared event or year for earthquakes and slow slip. Two Cascadia sites recur under different IDs, ALBH with exam AL2H/ALB4 and BCNS with exam PGC5, in 6 dev and 10 exam slow-slip windows; quiet windows share calendar years. See docs/audits/gpsquake-v1.0.md): 21 earthquakes (8 Simeonof 2020 Mw 7.8 + 13 Amatrice 2016 Mw 6.0), 25 Cascadia ETS slow-slip windows (3 episodes: Aug 2010, Aug 2011, Nov 2014; 18 stations), and 25 quiet global seasonal stations (training/splits.json). |
 | **Exam** | 258 real NGL station-windows from unseen earthquakes, unseen years, and disjoint stations: 108 earthquakes (100 Noto Peninsula 2024 Mw 7.5 + 8 coordinate-verified Kamchatka 2025 Mw 8.8 stations spanning 3.3 to 1,673 mm), 70 Cascadia ETS slow-slip windows (7 episodes, Mar 2017 to Apr 2023, from 27 stations disjoint from dev), and 80 quiet step-free global seasonal stations. |
 
 ## Run it
@@ -67,7 +67,7 @@ Coverage of the 68% error bars on the exam: Earthquake ENU pooled (n = 319 finit
 - All-earthquake 3-D coseismic displacement: 2.03 mm horizontal MAE (median 1.62 mm) and 2.12 mm vertical MAE across 108 real stations spanning 3.3 mm to 1.67 m (36% lower horiz MAE than WLS 3.18 mm, 4.3x lower than pre/post median 8.72 mm)
 - Zero-shot Cascadia 2017-2023 ETS slow-slip recall 78.6% (55/70) vs 48.6% for Bevis & Brown WLS and 30.0% for pre/post median, at 5.5x lower seasonal false alarms than WLS
 - 100.0% recall (42/42) on earthquakes >= 20 mm and 7.07 mm MAE (3.28 mm median) on unseen 2025 Mw 8.8 Kamchatka megathrust offsets up to 1,673 mm
-- Exact continuous-UTC day-0 rupture marginalization (rank-2/rank-3 Woodbury) cut dev earthquake MAE from 3.07 to 2.52 mm and runs in 34.8 ms/station in pure numpy (23 ms in TypeScript, 3.5e-11 parity)
+- Exact continuous-UTC day-0 rupture marginalization (rank-2/rank-3 Woodbury) (r5) cut dev earthquake MAE to 2.52 mm, from 3.02 mm with a discrete step grid on the same bank (r4) and 3.07 mm at the last kept rung (r2), and runs in 34.8 ms/station in pure numpy (23 ms in TypeScript, 3.5e-11 parity)
 
 ### Where it loses
 
@@ -80,6 +80,8 @@ Coverage of the 68% error bars on the exam: Earthquake ENU pooled (n = 319 finit
 - Single-station reader only: cannot separate a real earthquake from an unlogged equipment/antenna offset or a sustained multi-week coordinate frame glitch (such as GEOF's 2.15 km jump in the quiet exam) without checking neighbouring stations
 - Error-bar widening [2.65 E, 1.52 N, 2.03 U] fitted on 21 noisier dev earthquakes (Simeonof/Amatrice) over-covers quiet Japanese GEONET Noto stations (95% vs nominal 68%) while under-covering rapid megathrust North afterslip on Kamchatka M8.8 (12.5% N, 52.6% pooled on n=8)
 - Fixed event-centered window [-365, +60] d assumes a candidate epoch t=0 is supplied; it does not yet scan an unsegmented multi-year archive end-to-end
+- The epoch must be within about 5 days of the true onset. Moved 10 days, the 84 mm Noto step at J968 is called slow slip at P = 1.00; on 40 simulated quakes, recall falls from 0.975 at the true epoch to 0.900 at 5 days and 0.525 at 10 days. The exam used catalogue dates, so it does not test this (audit, 6 Dec 2026)
+- predict() does not check its inputs: absolute MJD times, a record with no pre-event days, or a missing weights file (which falls back to textbook r1 parameters) all return an answer without a warning
 - Slow-slip validation uses Cascadia ETS episodes only (tremor-dated, no independent slip-magnitude truth); Japan Nankai/Boso and New Zealand Hikurangi slow-slip regions remain untested
 - Rapid first-day postseismic afterslip on M8+ megathrusts (Kamchatka 2025) biases single-day coseismic separation by ~3-7 mm when tau_post < 3 d
 
@@ -105,18 +107,18 @@ Raw per-rung logs are in [`training/`](training/).
 
 ## Physics
 
-Full 3-D Okada (1985) rectangular elastic dislocation in a homogeneous half-space (strike-slip, dip-slip, and vertical limits) driven by Wells & Coppersmith (1994) fault scaling for Mw 5.5-9.0 crustal and subduction earthquakes, continuous-UTC partial-day rupture averaging on day 0, Marone (1991) logarithmic postseismic afterslip, Cascadia/Nankai-style subduction slow-slip transients (tanh ramps of 7-45 d duration plus recurrent prior ETS cycles), and power-law flicker + random-walk GNSS noise with quasi-periodic seasonal hydrological loading.
+Full 3-D Okada (1985) rectangular elastic dislocation in a homogeneous half-space (strike-slip, dip-slip, and vertical limits) driven by Wells & Coppersmith (1994) fault scaling for Mw 5.7-8.6 crustal and subduction earthquakes, continuous-UTC partial-day rupture averaging on day 0, Marone (1991) logarithmic postseismic afterslip, Cascadia/Nankai-style subduction slow-slip transients (tanh ramps of 7-45 d duration plus recurrent prior ETS cycles), and power-law flicker + random-walk GNSS noise with quasi-periodic seasonal hydrological loading.
 
 **Simulator**
 
-- Okada (1985) 3-D finite rectangular dislocation over strike, dip, rake, depth, and Wells & Coppersmith (1994) L x W scaling for Mw 5.5-9.0 earthquakes, with continuous uniform UTC rupture time averaging on day 0
-- Marone (1991) logarithmic postseismic relaxation A_post * ln(1 + t / tau_post) scaled by coseismic displacement with station-specific decay times tau_post in [3, 45] d
-- Megathrust slow-slip transients (Okada thrust geometry modulated by 0.5*(1 + tanh((t - t0)/tau_sse)), tau in [5, 35] d) plus recurrent historical ETS cycles at t in [-340, -140] d (physics p2)
+- Okada (1985) 3-D finite rectangular dislocation over strike, dip, rake, depth, and Wells & Coppersmith (1994) L x W scaling for Mw 5.7-8.6 earthquakes (uniform draw, so Kamchatka's Mw 8.8 lies outside it), with continuous uniform UTC rupture time averaging on day 0
+- Marone (1991) logarithmic postseismic relaxation A_post * ln(1 + t / tau_post) scaled by coseismic displacement with station-specific decay times tau_post log-uniform in [3, 60] d
+- Megathrust slow-slip transients (Okada thrust geometry modulated by 0.5*(1 + tanh((t - t0)/tau_sse)), tau in [4.5, 26] d) plus recurrent historical ETS cycles at t in [-340, -150] d (physics p2)
 - 1,210 real quiet step-free NGL IGS20 global station windows (170 stations, zero geographic overlap with dev/exam) as empirical colored-noise + seasonal + gap backdrops, augmented with 1-5 d multipath/snow blunders
 
 **Checked against independent references**
 
-- Okada (1985) Table 2 Case 2 (dip 70 deg, strike/dip/tensile): max abs error vs published reference 3.86e-4 (work/checks/physics_check.json)
+- Okada (1985) Table 2 Case 2 (dip 70 deg, strike/dip/tensile): max relative error vs published reference 3.86e-4 (work/checks/physics_check.json)
 - Okada (1985) vertical-fault limit (dip 90 deg) vs continuous dip -> 90 deg limit: max err 2.22e-6; far-field point-source limit (r = 50 L): max rel err 2.20e-6
 - 2-D infinite strike-slip Weertman analytical surface profile: max rel err 3.58e-7
 - Independent cross-check against Clawpack/GeoClaw Okada vertical deformation reference: max rel err 7.41e-6

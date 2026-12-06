@@ -88,3 +88,13 @@ Reviewed before merging; no weight, split or exam number changed.
 - **Dev-fitted simulator priors (`p2`).** `dev_twin_test.py` set `p2`'s postseismic ratio range and slow-slip amplitude range from dev summaries. That is simulator calibration on dev, which `docs/method.md` section 5 allows; no dev or exam label is a training sample.
 - **Noise pool near Kamchatka.** The noise-pool exclusion box does not cover the far-field Kamchatka exam stations (AYAN, NOG1, OLAM, UKU1, YUSK), but no noise-pool or quiet station lies within 2,500 km of the epicentre, so no backdrop carries the 2025 offset.
 - **Usage snippet** in `model.yaml` used keys `predict_single()` does not return; it now uses `GPSQuake().predict()` and was run on an example station.
+
+## 2026-12-06 — Two-reviewer forensic audit (`docs/audits/gpsquake-v1.0.md`)
+
+- Two independent passes, both **minor hygiene**; no exam number changed and no model code or weights were touched.
+- The earthquake class needs the epoch within about 5 days: at ±10 days J968's 84 mm Noto step is called slow slip at P = 1.00, and recall on 40 simulated quakes falls from 0.975 to 0.525. The exam used catalogue dates.
+- `predict()` does not refuse absolute times, records with no pre- or post-event data, or a missing weights file. Two Cascadia sites (ALBH = AL2H/ALB4, BCNS ~ PGC5) appear in both dev and exam under different IDs, in 6 dev and 10 exam slow-slip windows, years apart.
+- The 71.4 % leave-one-out dev coverage is 15/21 for any 21 scores, so it was not evidence; exam coverage is.
+- Text fixed in the card and `model.yaml`: Mw drawn from 5.7–8.6 (not 5.5–9.0), τ_post 3–60 d, slow-slip τ 4.5–26 d, ramp grid {4, 7.5, 13, 22} d, noise window t ≤ −25 d, Okada error is relative, and the UTC gain is 3.02 → 2.52 mm like for like. The largest dev quake is 267 mm, not under 150 mm.
+- Open for the owner: code guardrails, a wider step grid (retrain), and a slow-slip re-score without the shared sites (needs per-window output).
+

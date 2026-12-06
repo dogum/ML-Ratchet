@@ -12,16 +12,16 @@
 
 The simulator (`training/simulator.py`) synthesizes daily 3-D surface displacement trajectories on \([-365, +60]\) days:
 
-- **Earthquakes.** Full 3-D Okada (1985) rectangular elastic dislocation in a homogeneous half-space (strike-slip, dip-slip, vertical-fault limit, and point-source limit) with Wells & Coppersmith (1994) fault area scaling for \(M_w \in [5.5, 9.0]\) crustal and subduction ruptures. Because daily GNSS positions average 24 h of satellite orbits, an earthquake occurring at fractional UTC time \(u \in [0, 1]\) on day 0 shifts that day's position by \((1 - u)\Delta\mathbf{x}\).
-- **Postseismic relaxation.** Marone (1991) logarithmic afterslip \(A_{\text{post}}\ln(1 + t / \tau_{\text{post}})\) for \(t > 0\) with \(\tau_{\text{post}} \in [3, 45]\) d.
-- **Slow-slip transients (SSE / ETS).** Subduction megathrust Okada geometry modulated by a smooth \(\tfrac{1}{2}(1 + \tanh((t - t_0)/\tau_{\text{sse}}))\) ramp (\(\tau_{\text{sse}} \in [5, 35]\) d), plus recurrent historical ETS cycles on \(t \in [-340, -140]\) d (added in physics p2 after the dev twin test).
+- **Earthquakes.** Full 3-D Okada (1985) rectangular elastic dislocation in a homogeneous half-space (strike-slip, dip-slip, vertical-fault limit, and point-source limit) with Wells & Coppersmith (1994) fault area scaling for \(M_w \sim U(5.7, 8.6)\) (so Kamchatka's \(M_w\) 8.8 lies outside the simulated range) crustal and subduction ruptures. Because daily GNSS positions average 24 h of satellite orbits, an earthquake occurring at fractional UTC time \(u \in [0, 1]\) on day 0 shifts that day's position by \((1 - u)\Delta\mathbf{x}\).
+- **Postseismic relaxation.** Marone (1991) logarithmic afterslip \(A_{\text{post}}\ln(1 + t / \tau_{\text{post}})\) for \(t > 0\) with \(\tau_{\text{post}}\) log-uniform in \([3, 60]\) d.
+- **Slow-slip transients (SSE / ETS).** Subduction megathrust Okada geometry modulated by a smooth \(\tfrac{1}{2}(1 + \tanh((t - t_0)/\tau_{\text{sse}}))\) ramp (\(\tau_{\text{sse}} \in [4.5, 26]\) d), plus recurrent historical ETS cycles on \(t \in [-340, -150]\) d (added in physics p2 after the dev twin test).
 - **Noise and seasonal loading.** 1,210 real 426-day quiet windows from 170 globally distributed step-free Nevada Geodetic Laboratory (NGL) IGS20 stations outside all dev/exam tectonic regions (median missing-day fraction `2.1%`, p90 `19.0%`, day-to-day MAD `[0.86, 0.92, 3.21]` mm E/N/U), plus injected 1–5 d snow/multipath blunders.
 
 Independent checks (`training/physics_check.py`, `work/checks/physics_check.json`):
 
 | Check | Result |
 |---|---|
-| Okada (1985) Table 2 Case 2 (`dip = 70°`, strike + dip + tensile) | Max abs error `3.86e-4` |
+| Okada (1985) Table 2 Case 2 (`dip = 70°`, strike + dip + tensile) | Max relative error `3.86e-4` |
 | Vertical-fault limit (`dip -> 90°`) | Max error `2.22e-6` |
 | Far-field point-source limit (`r = 50 L`) | Max rel error `2.20e-6` |
 | 2-D infinite strike-slip Weertman analytical profile | Max rel error `3.58e-7` |
@@ -43,12 +43,12 @@ k_c(t, t') = \sigma_{0,c}^2 + \sigma_{v,c}^2 \frac{t t'}{T_0^2}
 + \delta_{tt'}(\alpha_c^2 s_{t,c}^2 + \sigma_{\text{floor},c}^2),
 \]
 
-where \(k_{\text{QP},c}\) is a quasi-periodic annual + semi-annual seasonal kernel with slow inter-annual modulation \(\exp(-\tfrac{1}{2}((t-t')/\ell_{\text{qp},c})^2)\). Pre-event residuals on \(t \le -15\) d set an empirical-Bayes noise scale \(\hat{s}_c\) and a 1–5 d blunder precision guard masks isolated gross spikes before factorization.
+where \(k_{\text{QP},c}\) is a quasi-periodic annual + semi-annual seasonal kernel with slow inter-annual modulation \(\exp(-\tfrac{1}{2}((t-t')/\ell_{\text{qp},c})^2)\). Each component is centred on its median over \(t \le -15\) d; residuals at nodes \(t \le -25\) d set an empirical-Bayes noise scale \(\hat{s}_c\); and a 1–5 d blunder precision guard masks isolated gross spikes before factorization.
 
 Using one \(O(M^3)\) Cholesky factorization per component, GPSQuake evaluates exact rank-2 / rank-3 Woodbury marginal likelihoods over:
 - **Seasonal / noise only** (\(H_0\)),
 - **Earthquake** (\(H_1\)): discrete scale mixture \(\tau_{\text{eq}} \in \{5.4, 22.2, 143.8, 526.6\}\) mm across day-0 UTC rupture timing (`[0, 1]` fractional shift analytically marginalized via closed-form 3×3 Woodbury cofactors) and scale-gated Marone postseismic log relaxation,
-- **Slow slip** (\(H_2\)): scale × duration grid (\(\tau_{\text{sse}} \in \{4.3, 4.6, 10.3\}\) mm, \(\tau_{\text{ramp}} \in \{7, 14, 24, 40\}\) d).
+- **Slow slip** (\(H_2\)): scale × duration grid (\(\tau_{\text{sse}} \in \{4.3, 4.6, 10.3\}\) mm, ramp half-duration \(\tau_{\text{ramp}} \in \{4, 7.5, 13, 22\}\) d, onsets every 4 d from −18 to +18 d).
 
 From the exact physics-GP posterior, 18 physical sufficient statistics (component log-Bayes factors, log-displacement magnitudes, SNR ratios, step-vs-ramp sharpness, and pre-event noise scales) feed a 48-inducing-point ARD RBF Sparse GP classification head (`r8_svgp_cls`) trained strictly on simulations (`train2`, `N = 2,700`). As proved by the `r7_svgp` vs `r8_svgp_cls` ablation, the Sparse GP refines only the 3-class probabilities; the 3-D displacement vector and component variances come directly from the exact linear-Gaussian physics-GP posterior.
 
@@ -62,7 +62,7 @@ From the exact physics-GP posterior, 18 physical sufficient statistics (componen
 - **Noise pool (`work/noise_pool.npz`):** 170 global step-free NGL stations (`1,210` windows for training) and 30 disjoint stations (`206` windows for frozen simulated validation `val2`). Zero stations in Alaska, Italy, Japan, Kamchatka, or Cascadia.
 - **Dev set (`N = 71`, gate and error-bar calibration only):** 21 earthquakes (8 Simeonof 2020 \(M_w\) 7.8 + 13 Amatrice 2016 \(M_w\) 6.0), 25 Cascadia ETS windows (3 episodes, 2010–2014, PNSN tremor-dated), 25 quiet global seasonal stations.
 - **Held-out exam (`N = 258`; opened twice with the same weights, see section 5):** 108 earthquakes (100 Noto Peninsula 2024 \(M_w\) 7.5 + 8 coordinate-verified Kamchatka 2025 \(M_w\) 8.8 stations spanning `3.3` to `1,673 mm`), 70 Cascadia ETS windows (2017–2023 episodes on disjoint stations), and 80 quiet step-free global stations.
-- **Error-bar calibration:** Split-conformal widen-only multipliers `[2.65 E, 1.52 N, 2.03 U]` fitted strictly on the 21 dev earthquakes (LOO dev 68% coverage `71.4%` on each component, up from raw `[28.6%, 52.4%, 47.6%]`).
+- **Error-bar calibration:** Split-conformal widen-only multipliers `[2.65 E, 1.52 N, 2.03 U]` fitted strictly on the 21 dev earthquakes (raw dev coverage `[28.6%, 52.4%, 47.6%]`). The leave-one-out dev coverage of `71.4%` printed by `exam.py` is 15/21 by construction of the rank rule, for any 21 scores, so it is not evidence; the exam coverage below is.
 
 ---
 
@@ -82,7 +82,7 @@ Every rung was selected on frozen simulated `val2` (`N = 750`, composite objecti
 | **`r8_svgp_cls`** | **Ablation: classification-only Sparse GP (`M_u=48`), exact GP disp** | **0.6750** | **0.736** | **0.64** | **0.16** | **2.50 mm** | **released** |
 
 Two scientific findings drove the largest improvements:
-1. **Continuous-UTC day-0 rupture marginalization (`r5_utc_qp`)** solved a real geodetic physics mismatch spotted in dev residuals: NGL daily solutions average 24 h UTC, so an afternoon earthquake puts half its step on day 0. Analytically marginalizing \(u \in [0, 1]\) cut dev earthquake horizontal MAE from `3.07 mm` to `2.52 mm`.
+1. **Continuous-UTC day-0 rupture marginalization (`r5_utc_qp`)** solved a real geodetic physics mismatch spotted in dev residuals: NGL daily solutions average 24 h UTC, so an afternoon earthquake puts half its step on day 0. Analytically marginalizing \(u \in [0, 1]\) cut dev earthquake horizontal MAE to `2.52 mm`, from `3.02 mm` for the same `p2` bank with a discrete step grid (`r4_discrete`; `3.07 mm` at the last kept rung `r2`).
 2. **Exact physics-GP amplitudes beats learned displacement distortion (`r7_svgp` vs `r8_svgp_cls`)**: letting the Sparse GP rescale displacements hurt dev earthquake MAE (`2.52 -> 3.13 mm`, caught cleanly by the dev gate), while keeping the Sparse GP classification-only raised `val2` to `0.6750` (`+0.0305`) and kept dev earthquake MAE at `2.50 mm`.
 
 ---
@@ -120,3 +120,5 @@ Two scientific findings drove the largest improvements:
 1. **Single-station blind spot:** Unlogged equipment steps or sustained coordinate failures (`GEOF`, `GITG`) look identical to tectonic offsets at one receiver. A multi-station spatial GP or graph network enforcing coherent Okada displacement fields across neighbouring stations is the cleanest v2 direction.
 2. **Regime-dependent error bars:** One global dev widening vector over-covers dense low-noise networks (GEONET Noto `95%`) while under-covering extreme \(M_w\) 8.8 early afterslip (Kamchatka North `12.5%`). Mondrian conformal calibration stratified by pre-event noise or displacement scale was tried in the bake-off (`docs/experiments/gpsquake-compare.md`, 6 Dec 2026) and did not help: it tied global widening on worst-stratum under-coverage (`15.6 pp`), because 21 dev earthquakes cannot calibrate an Mw 8.8 megathrust.
 3. **Slow-slip regions outside Cascadia:** Testing against Japan (Nankai/Boso) and New Zealand (Hikurangi) slow-slip GNSS catalogs with independent slip-inversion truth would verify amplitude accuracy on slow slip.
+4. **Epoch tolerance (audit, 6 Dec 2026):** The earthquake hypotheses sit within ±3 d of the supplied epoch, with a small prior on ±5, ±8 and ±12 d, while the slow-slip grid spans ±18 d. Moved 10 days, J968's 84 mm Noto step is called slow slip at P = 1.00; on 40 simulated quakes, recall falls from 0.975 at the true epoch to 0.900 at ±5 d and 0.525 at ±10 d. The exam used catalogue dates. Use catalogue origin times, not tremor or step-detector dates, until a wider step grid is trained.
+5. **Input contract (audit, 6 Dec 2026):** `predict()` returns an answer for absolute MJD times, for a record with no pre-event days, and (from textbook `r1` parameters) when the weights file is missing. With no post-event data it answers seasonal with very wide bars. Empty or all-NaN input raises `IndexError`. Guardrails are a follow-up; no exam number depends on them. Two Cascadia sites also recur between dev and exam under different receiver IDs; see the [audit](../../docs/audits/gpsquake-v1.0.md).

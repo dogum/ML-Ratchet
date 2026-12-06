@@ -93,7 +93,7 @@ All calibrators wrap locked `gp_v1`'s raw displacement sigmas (`widen_only = Tru
 
 Why did Mondrian tie rather than beat global widening here (unlike [TreeTwin](treetwin.md), where it cut worst-stratum under-coverage 2–4×)? Two physical reasons:
 - **Noto is cleaner than dev** (`1.63 mm` MAE vs `2.50 mm` on Alaska/Italy dev), so every dev-fitted multiplier over-covers Noto (`94–95%`).
-- **Kamchatka (`M_w 8.8`, `3–1,673 mm`) is an out-of-support megathrust regime:** none of the 21 dev earthquakes exceed `150 mm`, and only `7` dev earthquakes fall in `>= 20 mm`. Stratifying by pre-event station noise (`mondrian_noise`) actually hurt Kamchatka (`47.4%`), confirming that Kamchatka's residuals come from rapid near-field postseismic/aftershock motion rather than pre-event background noise.
+- **Kamchatka (`M_w 8.8`, `3–1,673 mm`) is an out-of-support megathrust regime:** the largest of the 21 dev earthquakes is `267 mm` (Simeonof AC12; three exceed `150 mm`), and only `7` fall in `>= 20 mm`. Stratifying by pre-event station noise (`mondrian_noise`) actually hurt Kamchatka (`47.4%`), confirming that Kamchatka's residuals come from rapid near-field postseismic/aftershock motion rather than pre-event background noise.
 
 ## 3. Exact TreeSHAP Diagnostics (Real `dev` vs Simulated `val2`)
 
