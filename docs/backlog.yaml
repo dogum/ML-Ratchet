@@ -335,3 +335,13 @@ ideas:
     exam: "The Python package stays the reference: the Rust engine passes every FireSim check the numba engine passes and matches the 40 dev replays' arrival times to 1e-6 h (or a documented tolerance); a pytest parity test and a site parity test; WASM bundle at most about 300 KB gzipped; about 1 s for 24 h on 300 x 300 cells in the browser"
     status: candidate
     note: "Spec written 22 Nov 2026: docs/wasm-pilot.md. Not started. FireSim physics p2 landed on main; held for a future branch."
+  - id: signalpilot
+    name: SignalPilot
+    domain: Traffic
+    question: "When should this light change? A learned stage controller for one real intersection, trained only in a new traffic simulator with PufferLib."
+    physics: "TrafficSim v1 (new platform): IDM car-following, signal groups and intergreens, loop detectors at real positions; checked against Webster's delay and Eclipse SUMO"
+    data: "ETH Zurich actuated-intersection dataset (Jan-Feb 2019, 1 s signals and loops); Hamburg LSBG traffic-light observations (Sep-Oct 2023) and Brockton MA controller events (2025-26) as candidate second sites"
+    data_url: https://doi.org/10.3929/ethz-b-000556642
+    exam: "Graded once in TrafficSim on February 2019's real demand against the real controller's logged timing, actuated, fixed-time and max-pressure control; out-of-site exam if a second site passes the data gate"
+    status: candidate
+    note: "Spec: docs/signalpilot-spec.md (5 Dec 2026). First PufferLib-trained model; training needs an Nvidia GPU."
