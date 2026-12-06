@@ -5,8 +5,8 @@ then the vehicle platform with EnergyNet, TripDetective and HybridPilot, the gri
 BatteryPilot, PlantDetective and DemandCast, WakeNet, the building platform with LoadCast, BuildingDetective,
 FaultFinder and ThermoPilot, StormNet, the water platform with FlowCast, SnowSense, BasinDetective and
 ReservoirPilot, and the wildfire platform with FireCast, FireSize, FireDetective and FirePilot, taught, in rough order
-of how much it mattered. The six models added after that (QuakeNet v2, RoomSense, TsunamiNet, LawFinder, AirfoilNet
-and BridgeSense) are not folded in yet; their build notes are in each model's `NOTEBOOK.md`.
+of how much it mattered. The seven models added after that (QuakeNet v2, RoomSense, TsunamiNet, LawFinder, AirfoilNet,
+BridgeSense and GPSQuake) are not folded in yet; their build notes are in each model's `NOTEBOOK.md`.
 
 ## The simulator is the model
 

@@ -61,7 +61,8 @@ Audits test **falsifiable evidence** in shipped `.npz` weights, input standardiz
 ## Coverage at close
 
 **34 of 34 registered models have two-reviewer canonical reports.** RoomSense and BridgeSense were merged on 27 Nov 2026,
-after the audit snapshot (`61c70bf`), and have no audit report yet. Coverage refers to the registered model snapshots above. Each linked report records the inputs tested, the measured consequences and any open questions about historical exam impact or retraining. The closing review changed audit documentation and probes only.
+after the audit snapshot (`61c70bf`), and have no audit report yet. GPSQuake (merged 6 Dec 2026) was audited the same
+day (row above). Coverage refers to the registered model snapshots above. Each linked report records the inputs tested, the measured consequences and any open questions about historical exam impact or retraining. The closing review changed audit documentation and probes only.
 
 ## Resolution pass (27 Nov 2026)
 

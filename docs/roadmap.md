@@ -172,7 +172,7 @@ The power-grid, building, water and fire projects are in, along with WakeNet (Ke
 [StormNet](../models/stormnet/) (NASA OMNI solar wind and Kyoto Dst), and the models added on 22-27 Nov 2026:
 [QuakeNet v2](../models/quakenet-v2/), [RoomSense](../models/roomsense/) (its recorded-clap exam still waits on data),
 [TsunamiNet](../models/tsunaminet/), [LawFinder](../models/lawfinder/), [AirfoilNet](../models/airfoilnet/) and
-[BridgeSense](../models/bridgesense/). See [backlog.md](backlog.md) for the next
+[BridgeSense](../models/bridgesense/); then [GPSQuake](../models/gpsquake/) (NGL daily GNSS, 6 Dec 2026). See [backlog.md](backlog.md) for the next
 candidates with physics, data and an exam lined up; the next big-system candidates there are Sun-to-grid space
 weather (`spaceweather-chain`, which would put StormNet on a platform linked to GridSim) and Coast & Ocean
 (`coast-ocean`, building on SwellCast).
