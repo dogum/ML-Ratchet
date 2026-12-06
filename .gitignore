@@ -140,3 +140,9 @@ experiments/dial-wtemp/code/data/proc/wt/
 experiments/dial-wtemp/results/exam_*/series/
 experiments/dial-wtemp/work/
 shared/water/streamheat/.numba/
+
+# Traffic platform: rebuildable data (trafficdata/fetch.py; sources in trafficdata/SOURCES.md). Raw Zurich files are
+# In Copyright - Non-Commercial Use Permitted and are never committed.
+shared/traffic/data/raw/
+shared/traffic/data/proc/
+shared/traffic/work/
