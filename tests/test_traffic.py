@@ -17,9 +17,24 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 TRAFFIC = ROOT / "shared" / "traffic"
-for p in (TRAFFIC, TRAFFIC / "checks"):
-    if str(p) not in sys.path:
-        sys.path.insert(0, str(p))
+CHECKS = TRAFFIC / "checks"
+if str(TRAFFIC) not in sys.path:
+    sys.path.insert(0, str(TRAFFIC))
+
+
+def _check(name):
+    """Import shared/traffic/checks/<name>.py with its own _common (other platforms' checks have one too)."""
+    import importlib
+    other = sys.modules.pop("_common", None)
+    sys.modules.pop(name, None)
+    sys.path.insert(0, str(CHECKS))
+    try:
+        return importlib.import_module(name)
+    finally:
+        sys.path.remove(str(CHECKS))
+        sys.modules.pop("_common", None)
+        if other is not None:
+            sys.modules["_common"] = other
 
 
 @pytest.fixture(scope="module")
@@ -51,7 +66,7 @@ def test_gate_files():
 def test_discharge_matches_record(ts):
     """The committed discharge check's saturation headway is reproduced exactly."""
     from trafficsim import sites
-    rec = json.loads((TRAFFIC / "checks" / "discharge.json").read_text())
+    rec = json.loads((CHECKS / "discharge.json").read_text())
     site = sites.single_lane()
     sim = ts.Sim(site)
     sim.add_arrivals(ts.arrivals(np.arange(40) * 2.0, 0, ts.P0_CLASSES[ts.CAR]))
@@ -63,8 +78,9 @@ def test_discharge_matches_record(ts):
 
 
 def test_stress_ledger_and_gaps(ts):
-    from check_stress import T, classes, demand, random_cmds
     from trafficsim import sites
+    cs = _check("check_stress")
+    T, classes, demand, random_cmds = cs.T, cs.classes, cs.demand, cs.random_cmds
     for seed in (0, 1, 2, 3):
         rng = np.random.default_rng(seed)
         site = sites.zurich() if seed % 2 == 0 else sites.single_lane(
@@ -109,8 +125,9 @@ def test_determinism_hash(ts):
     """This machine's build gives the recorded detector trace, byte for byte (4 h Zurich run)."""
     import hashlib
 
-    from check_determinism import make_input, python_trace
-    rec = json.loads((TRAFFIC / "checks" / "determinism.json").read_text())
+    cd = _check("check_determinism")
+    make_input, python_trace = cd.make_input, cd.python_trace
+    rec = json.loads((CHECKS / "determinism.json").read_text())
     want = rec["builds"]["python harness (ctypes, ts_lib.dll)"]
     site, arr, cmds = make_input()
     assert hashlib.sha256(python_trace(site, arr, cmds)).hexdigest() == want
