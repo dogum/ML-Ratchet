@@ -348,6 +348,7 @@ const toc = [
       <ul class="ticks">
         <li><b>The families converge.</b> On streamflow (FlowCast’s problem), five families tie within 0.01 NSE at about 0.34. On trip energy (EnergyNet’s), seven networks and trees span 11.7–13.0 % median error.</li>
         <li><b>They fail together.</b> On trip energy, per-trip errors correlate at 0.92 between different families, and every learner misses the same fleets: Mersin buses, cold-weather Leafs, plug-ins.</li>
+        <li><b>Unless the kernel is the physics.</b> On daily GPS positions (GPSQuake’s problem, 5 Dec 2026), a Gaussian process whose covariance encodes the seasons, receiver noise and the step or ramp beat trees and a 1-D CNN on offsets and slow slip. Given the GP’s own statistics, a residual MLP tied it.</li>
         <li><b>The levers are the simulator, the physics anchor and the data.</b> Correcting the physics estimate is worth about 11 points on trip energy; three times the bank is worth 1.2. On streamflow, every learner loses to regionalisation and to NWM, because they share one bank.</li>
       </ul>
       <ul class="ticks wait">
@@ -356,6 +357,7 @@ const toc = [
       <div class="next">
         <a class="btn" href={url('experiments/river-bakeoff/')}>River Bake-off <span class="arrow">→</span></a>
         <a class="btn" href={url('experiments/vehicle-bakeoff/')}>Vehicle Bake-off <span class="arrow">→</span></a>
+        <a class="btn" href={url('experiments/gpsquake-compare/')}>GPSQuake Bake-off <span class="arrow">→</span></a>
         <a class="btn ghost" href={ghFile('docs/experiments/bakeoff-river.md')}>River write-up</a>
         <a class="btn ghost" href={ghFile('docs/experiments/bakeoff-vehicle.md')}>Vehicle write-up</a>
       </div>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Run GPSQuake's physics-kernel Gaussian process on real held-out GPS stations in your browser: earthquake step, slow slip or seasons, and by how many millimetres.">
+<title>GPSQuake v1.0 · ML Ratchet</title><style>@@FONTS@@
+@@TOKENS@@
+@@INSTRUMENT@@
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans)}
+main,header,footer{max-width:1120px;margin:auto;padding-inline:clamp(16px,4vw,52px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:65px;border-bottom:1px solid var(--rule)}
+a{color:inherit;text-underline-offset:3px}nav{display:flex;align-items:center;gap:clamp(12px,3vw,29px)}nav a,header>a{text-decoration:none}
+header,button.meta,.label,th,.result{font:11px/1.45 var(--mono);letter-spacing:.035em}button.meta{color:var(--ink);border:1px solid var(--rule);background:transparent;padding:6px 9px;border-radius:3px;cursor:pointer}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+.hero{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(190px,1fr);align-items:end;gap:32px;padding:clamp(35px,6vw,74px) 0 28px}
+.label{text-transform:uppercase;color:var(--ink-2);margin:0 0 8px}.hero h1,h2,h3{font-family:var(--display);font-weight:400;margin:0}
+h1{font-size:clamp(48px,8vw,104px);letter-spacing:-.045em;line-height:.96}h2{font-size:clamp(34px,5vw,60px);line-height:1.05;letter-spacing:-.025em}
+.hero>p{color:var(--ink-2);margin:0;line-height:1.55;max-width:38ch}.instrument{--accent:#b45309}
+section.evidence{padding:clamp(40px,6vw,76px) 0;border-bottom:1px solid var(--rule)}
+.dek{max-width:68ch;color:var(--ink-2);font-size:17px;line-height:1.55;margin:12px 0 24px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
+td,th{padding:10px 8px;text-align:right;border-bottom:1px solid var(--rule-2);white-space:nowrap}th{color:var(--ink-2);font-size:10px;text-transform:uppercase}td:first-child,th:first-child{text-align:left;padding-left:0;white-space:normal;min-width:15em}
+table.wrap td:nth-child(2){white-space:normal;text-align:left;min-width:18em}
+td b{font-weight:650}.cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,5vw,64px)}.cols h3{font-size:32px}.cols p,footer{color:var(--ink-2);line-height:1.6}
+.v{font:10px/1 var(--mono);text-transform:uppercase;letter-spacing:.05em;padding:2px 5px;border-radius:3px;border:1px solid currentColor;white-space:nowrap}
+.v-win{color:#2f7d4f}.v-loss{color:#b4412f}.v-tie{color:var(--ink-2)}
+figure{margin:24px 0 0}figure svg{width:min(100%,780px);height:auto;border:1px solid var(--rule);background:var(--paper)}
+figure svg .ax line{stroke:var(--rule-2)}figure svg text{font:10px var(--mono);fill:var(--ink-2)}figure svg text.v{fill:var(--ink);border:0;padding:0}
+figure svg rect.kept{fill:#b45309;opacity:.55}figure svg rect.rel{fill:#b45309}figure svg rect.rej{fill:var(--ink-2);opacity:.25}
+figcaption{font-size:13px;color:var(--ink-2);margin-top:6px;max-width:70ch}details{margin-top:18px}summary{cursor:pointer;color:var(--ink-2);font:12px var(--mono)}
+footer{padding-block:28px 40px;font-size:13px}footer p{max-width:82ch}.result{color:var(--ink-2);letter-spacing:0;max-width:90ch}
+@media(max-width:650px){.hero,.cols{grid-template-columns:1fr;gap:16px}.hero>p{max-width:55ch}header{min-height:52px}nav{gap:10px}nav a{font-size:10px}td,th{padding:8px 5px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><a href="https://dogum.github.io/ML-Ratchet/">ML Ratchet</a><nav aria-label="Lab sections"><a href="#replay">Run it</a><a href="#exam">Exam</a><a href="#honest">Where it fails</a><a href="#ladder">Ladder</a><a href="#bakeoff">Bake-off</a><a href="#physics">Physics</a><button class="meta" type="button" id="theme">Theme</button></nav></header>
+<main>
+<section id="replay"><div class="hero"><div><p class="label">GPSQuake / Geophysics</p><h1>Did the ground jump, creep, or breathe?</h1></div>
+<p>A GPS station on the ground moves a few millimetres every season, jitters every day, and sometimes jumps in an earthquake or creeps for weeks in a slow-slip event. Pick a real station from the held-out exam and the exact Gaussian process reruns in your browser: it splits the seasons from the tectonics and says which it was, and by how many millimetres. Add noise, cut the record short, or inject a glitch, and watch the answer move.</p></div>
+<div id="instrument" class="instrument"></div><noscript>Enable JavaScript to run the model. The full exam appears below.</noscript>
+<p class="result">Six of the 258 exam stations, drawn by a fixed seed before scoring. Solid line: the GP's full posterior (seasons + coloured noise + the tectonic step or ramp); dashed: seasons and trend alone; shaded: ±1 σ. The browser port matches the Python model to 3.5e-11 on 18 cases.</p></section>
+
+<section id="exam" class="evidence"><p class="label">Held-out real stations · NGL IGS20 daily positions · opened twice, same weights</p><h2>The exam: 258 stations it never saw</h2>
+<p class="dek">100 GEONET stations around the 2024 Noto earthquake, 8 around the 2025 Kamchatka M8.8, 70 Cascadia slow-slip windows and 80 quiet stations, against a Bevis &amp; Brown trajectory fit, a pre/post median step detector and an always-quiet guess. Six wins and three losses. A row counts as a win only if GPSQuake beats every comparator on it.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Exam rows and comparator scores"><table><thead><tr><th>Exam row</th><th>GPSQuake</th><th>Trajectory fit</th><th>Median step</th><th>Always quiet</th><th>Verdict</th></tr></thead><tbody>@@EXAM@@</tbody></table></div>
+<p class="result">The exam was run twice with the same frozen weights. The first pass (257 stations) showed that a four-letter station code had matched 5 of 7 Kamchatka stations to receivers in Canada, Poland, Belgium and Korea. Kamchatka was re-matched by coordinates and the exam re-run; Noto, Cascadia and the quiet stations were bit-for-bit unchanged. First pass: macro-F1 0.831, all-earthquake horizontal error 28.10 mm (trajectory fit 29.21 mm). Read the Kamchatka rows with that in mind.</p>
+<details><summary>By stratum, with 68% error-bar coverage</summary><div class="scroll" tabindex="0" role="region" aria-label="Exam strata"><table><thead><tr><th>Stratum</th><th>Stations</th><th>Recall</th><th>Horizontal error</th><th>Up error</th><th>68% coverage</th></tr></thead><tbody>@@STRATA@@</tbody></table></div>
+<p class="result">Error bars were widened once, on the 21 dev earthquakes (×2.65 East, ×1.52 North, ×2.03 Up). They are too wide on Noto's quiet GEONET stations and too narrow on Kamchatka, where days of fast afterslip leak into the North offset.</p></details></section>
+
+<section id="honest" class="evidence"><div class="cols"><div><p class="label">Where it fails</p><h3>One station cannot tell a quake from a glitch</h3><p>The quiet stations' mean false offset is 353 mm, though the median is 0.20 mm. Two archive glitches do it: station GEOF jumps 2.15 km on 8 March 2013 and stays there, and GITG jumps 724 mm. Neither is in NGL's step catalogue, and both last longer than the 1–5 day blunder guard. A single receiver sees exactly what an earthquake looks like. Neighbouring stations would not move, which is why multi-station reading is first on the next list.</p></div>
+<div><p class="label">Also lost</p><h3>Small quakes and quiet false alarms</h3><p>Every earthquake of 20 mm or more was found (42 of 42), but only 53 of 66 smaller ones; the two classical detectors find 5–6 points more, at 2.5–5.5 times the false alarms. On quiet stations GPSQuake raises 10 false alarms in 80, against 25 and 55 for the classical detectors, but the always-quiet guess raises none, so that row is a loss too.</p></div></div></section>
+
+<section id="ladder" class="evidence"><p class="label">The ratchet · simulation only · zero real labels</p><h2>Eight rungs, four kept</h2>
+<p class="dek">Each rung was trained only on simulated earthquakes and slow slip laid into real quiet GPS noise, kept only if it beat the last kept rung by more than 0.01 on a frozen simulated set, and stopped if 71 real dev stations got worse. The dev gate caught rung 7: its learned offset head scored higher on simulations but raised the real dev earthquake error from 2.52 to 3.13 mm.</p>
+<figure>@@LADDERSVG@@<figcaption>Frozen simulated score per rung (composite of macro-F1, Brier skill and offset skill). Orange: kept, solid orange: released (r8); grey: rejected.</figcaption></figure>
+<details><summary>Every rung, kept or not</summary><div class="scroll" tabindex="0" role="region" aria-label="Ratchet ladder"><table class="wrap"><thead><tr><th>Rung</th><th>Change</th><th>Frozen sim</th><th>Dev F1</th><th>Dev quake error</th><th>Dev false alarms</th><th>Decision</th></tr></thead><tbody>@@LADDER@@</tbody></table></div></details></section>
+
+<section id="bakeoff" class="evidence"><p class="label">Learner bake-off · same data, same exam · pre-registered</p><h2>Why a Gaussian process here</h2>
+<p class="dek">In the River and Vehicle bake-offs a generic sparse GP finished last or near last. Here the GP's covariance is the physics: seasons, flicker and random-walk noise, and the step or ramp. On the same simulations and the same 258 stations, swapping the GP for trees or a CNN lost on offsets and slow slip; swapping only the readout on top of the GP tied. 71 real labels did not beat zero.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Bake-off arms"><table><thead><tr><th>Arm</th><th>Real labels</th><th>Macro-F1</th><th>Quake horizontal error</th><th>Slow-slip recall</th><th>Quiet false alarms</th></tr></thead><tbody>@@BAKE@@</tbody></table></div>
+<p class="result">Verdicts are each arm against GPSQuake v1.0, by a 10,000-draw paired bootstrap over exam windows. The 70 slow-slip windows come from 27 stations, so these intervals are somewhat narrow. <a href="https://dogum.github.io/ML-Ratchet/experiments/gpsquake-compare/">Full bake-off</a></p></section>
+
+<section class="evidence" id="physics"><div class="cols"><div><p class="label">The simulator</p><h3>Okada faults in real noise</h3><p>Earthquakes are 3-D Okada (1985) rectangular dislocations, sized by Wells &amp; Coppersmith (1994) from Mw 5.5 to 9.0, with Marone log afterslip. Because NGL's daily positions average 24 hours, a quake at a fractional time u of day 0 moves that day by (1 − u) of its step. Slow slip is a megathrust Okada patch on a tanh ramp, with earlier ETS cycles in the background. All of it is laid into 1,210 real quiet windows from 170 stations far from every dev and exam region. The Okada code matches the published Table 2 case to 3.9e-4.</p></div>
+<div><p class="label">The model</p><h3>An exact GP, then a small classifier</h3><p>For each component the GP carries a constant, a trend, quasi-periodic annual and semi-annual seasons, two flicker scales, a random walk and white noise. One Cholesky factorisation per component, then closed-form rank-2 and rank-3 updates, gives the evidence for "seasons only", "earthquake" (with the day-0 timing integrated out) and "slow slip". Eighteen statistics from that posterior feed a 48-point sparse GP that refines only the class probabilities; the offset comes from the exact GP. 1,278 numbers in all, 35 ms per station in numpy.</p></div></div></section>
+</main><footer><p>Research only: not an earthquake early-warning or geodetic offset service. Daily positions from the Nevada Geodetic Laboratory (Blewitt, Hammond &amp; Kreemer 2018, <i>Eos</i> 99, doi:10.1029/2018EO104623). Independent offsets from Zenodo records under CC BY 4.0: Noto 2024 GEONET F5 (15479300), Kamchatka 2025 (Vladimirova et al., 20129865); slow-slip dates from the PNSN Cascadia tremor catalogue (24205435). Dev offsets: Simeonof 2020 (Xiao et al. 2021, 6443632) and Amatrice 2016 (INGV/RING, 7129160). <a href="https://geodesy.unr.edu/">NGL</a> · <a href="https://github.com/dogum/ML-Ratchet/tree/main/models/gpsquake">Model and build record</a> · <a href="https://github.com/dogum/ML-Ratchet/blob/main/models/gpsquake/MODEL_CARD.md">Model card</a></p></footer>
+@@PACKS@@
+<script>@@JS@@</script></body></html>

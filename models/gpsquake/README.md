@@ -10,7 +10,7 @@
 
 From one daily 3-component (East, North, Up) GNSS position time series over [-365, +60] days around a candidate epoch, an exact multi-component physics-kernel Gaussian process (quasi-periodic annual/semi-annual seasonal loading, two-scale Matern-1/2 flicker + Matern-3/2 random-walk colored GNSS noise, empirical-Bayes pre-event noise scaling, and exact rank-2/rank-3 Woodbury continuous-UTC coseismic step + postseismic log relaxation and slow-slip tanh hypotheses) paired with a 48-inducing-point ARD RBF Sparse GP classification head returns class probabilities for seasonal/noise, earthquake, and slow slip plus the 3-D coseismic/tectonic displacement vector (mm) and 68% error bars. Trained strictly on 3-D Okada finite-fault and megathrust slow-slip simulations laid into real quiet global NGL GNSS noise (zero real labelled examples). Graded once across 258 held-out real NGL stations spanning the 2024 Mw 7.5 Noto Peninsula and 2025 Mw 8.8 Kamchatka earthquakes, 2017-2023 Cascadia ETS slow-slip episodes, and quiet global seasonal stations.
 
-[Project page](https://dogum.github.io/ML-Ratchet/models/gpsquake/) · [Model card](MODEL_CARD.md) · [Lab notebook](NOTEBOOK.md) · [The method](https://github.com/dogum/ML-Ratchet/blob/main/docs/method.md)
+[Interactive lab](https://dogum.github.io/ML-Ratchet/models/gpsquake/lab/) · [Project page](https://dogum.github.io/ML-Ratchet/models/gpsquake/) · [Model card](MODEL_CARD.md) · [Lab notebook](NOTEBOOK.md) · [The method](https://github.com/dogum/ML-Ratchet/blob/main/docs/method.md)
 
 | | |
 |---|---|
