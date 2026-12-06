@@ -3,8 +3,9 @@
  * Plain C99, header only, no allocation: every array has a fixed capacity, so one TSSim is a flat block of memory
  * that Python (ctypes), a PufferLib env and an emscripten build can all hold.
  *
- * Physics (trafficsim-physics-p0.1; p0.1 changes only the loops: a vehicle crossing the stop line keeps covering an
- * approach loop until its rear clears it):
+ * Physics (trafficsim-physics-p0.2). p0.1: a vehicle crossing the stop line keeps covering an approach loop until its
+ * rear clears it. p0.2: the vehicle behind it follows that rear, whatever the signal or its own movement; the
+ * overlap audit measures gaps across the stop line; and the amber test counts the jam distance s0:
  *  - Car-following: Intelligent Driver Model (Treiber, Hennecke & Helbing 2000), interaction term as published.
  *    Above the desired speed the free-road term is IIDM's (Treiber & Kesting 2013, ch. 11), which brakes at most b,
  *    so a vehicle entering a slower street slows smoothly instead of at -6 m/s^2.
@@ -15,7 +16,8 @@
  *    model). A vehicle crosses the stop line only if, once inserted on the exit lane, the vehicle behind it would
  *    not need to brake harder than b_safe (a MOBIL-style safety criterion).
  *  - Signals: red -> red-amber -> green -> amber -> red, in whole seconds. At amber, each vehicle that has not yet
- *    decided stops if it can within b_comf (v^2 / 2 b_comf <= distance to the stop line), otherwise goes.
+ *    decided stops if it can within b_comf (v^2 / 2 b_comf <= distance to the stop line - s0, since the IDM stops
+ *    s0 short of the line), otherwise goes.
  *  - Loop detectors: zones on a lane. A loop is occupied while any vehicle overlaps it, including one whose front has
  *    already crossed the stop line. Each decision step reports
  *    `any` (occupied at the end of any substep in that second) and `now` (occupied at the end of the second).
@@ -30,7 +32,7 @@
 #include <math.h>
 #include <string.h>
 
-#define TS_VERSION "trafficsim-physics-p0.1"
+#define TS_VERSION "trafficsim-physics-p0.2"
 #define TS_MAX_LANES 24
 #define TS_MAX_MOVES 32
 #define TS_MAX_GROUPS 16
@@ -282,8 +284,9 @@ static int ts_may_cross(TSSim *S, int slot) {
     double dist = c->lane_len[v->lane] - v->s;
     if (g >= 0) {
         int st = S->sig[g];
+        /* the IDM stops a vehicle s0 short of the line, so that is the distance it has to stop in (p0.2) */
         if (st == TS_AMBER && v->decided == TS_UNDECIDED)
-            v->decided = (v->v * v->v / (2.0 * c->b_comf) <= dist) ? TS_STOP : TS_GO;
+            v->decided = (v->v * v->v / (2.0 * c->b_comf) <= dist - v->s0) ? TS_STOP : TS_GO;
         if (st == TS_GREEN) v->decided = TS_UNDECIDED;
         else if (v->decided != TS_GO) return 0;      /* red, red-amber, or amber and able to stop */
         /* a vehicle that committed at amber keeps going through the all-red */
@@ -306,6 +309,25 @@ static int ts_may_cross(TSSim *S, int slot) {
     return 1;
 }
 
+static int ts_crossing_rear(const TSSim *S, int lane, double *rear, double *vrear) {
+    /* A vehicle that has crossed the stop line from `lane` but whose rear is still on it: its rear position in the
+     * approach lane's coordinates (the nearest one if several) and its speed. Returns 0 if there is none (p0.2). */
+    const TSConfig *c = &S->c;
+    int e, i, found = 0;
+    for (e = 0; e < c->n_lanes; e++) {
+        if (c->lane_kind[e] != TS_EXIT) continue;
+        for (i = S->lane_n[e] - 1; i >= 0; i--) {          /* from the back: crossing vehicles are last */
+            const TSVeh *w = &S->veh[S->lane_veh[e][i]];
+            double r;
+            if (w->s - w->len >= 0.0) break;                /* rear already on the exit lane */
+            if (c->move_from[w->move] != lane) continue;
+            r = c->lane_len[lane] + c->move_box[w->move] + w->s - w->len;
+            if (r < c->lane_len[lane] && (!found || r < *rear)) { *rear = r; *vrear = w->v; found = 1; }
+        }
+    }
+    return found;
+}
+
 static void ts_leader(TSSim *S, int lane, int idx, double *gap, double *vlead) {
     /* gap and leader speed for the vehicle at position idx of lane's list */
     const TSConfig *c = &S->c;
@@ -318,23 +340,33 @@ static void ts_leader(TSSim *S, int lane, int idx, double *gap, double *vlead) {
         return;
     }
     if (c->lane_kind[lane] == TS_APPROACH) {
-        double dist = c->lane_len[lane] - v->s;
-        if (!ts_may_cross(S, slot)) { *gap = dist; *vlead = 0.0; return; }
-        {   /* a vehicle that can no longer stop comfortably claims the exit lane's entry until it crosses */
+        double dist = c->lane_len[lane] - v->s, rear = 0.0, vrear = 0.0;
+        int blocked = !ts_may_cross(S, slot);
+        if (!blocked) {   /* a vehicle that can no longer stop comfortably claims the exit lane's entry until it crosses */
             int to = c->move_to[v->move];
             double reach = v->v / TS_SUBSTEPS + 0.5 * v->a / (TS_SUBSTEPS * TS_SUBSTEPS) + 0.01;
             if (dist <= v->v * v->v / (2.0 * c->b_safe) + reach) {
-                if (ts_claim_valid(S, to) && S->exit_claim[to] != slot + 1) { *gap = dist; *vlead = 0.0; return; }
-                S->exit_claim[to] = slot + 1;
+                if (ts_claim_valid(S, to) && S->exit_claim[to] != slot + 1) blocked = 1;
+                else S->exit_claim[to] = slot + 1;
             }
         }
-        {   /* green and room: follow the exit-lane vehicle ahead of the entry point */
+        if (blocked) { *gap = dist; *vlead = 0.0; }
+        else {   /* green and room: follow the exit-lane vehicle ahead of the entry point */
             int to = c->move_to[v->move], ah, bh;
             double x = -c->move_box[v->move];
             ts_neighbours(S, to, x, &ah, &bh);
             if (ah >= 0) {
                 TSVeh *l = &S->veh[ah];
                 *gap = (l->s - l->len) - (v->s - c->lane_len[lane] + x); *vlead = l->v;
+            }
+        }
+        /* and never into the rear of a vehicle that has crossed but still overhangs the stop line (p0.2). Of the two
+         * obstacles (that rear, and the stop line or exit-lane leader), follow the one that asks for the harder
+         * braking, so a red line just past a moving rear is braked for in time. */
+        if (ts_crossing_rear(S, lane, &rear, &vrear)) {
+            double v0 = ts_desired_speed(c, v);
+            if (ts_idm(v, v0, rear - v->s, v->v - vrear) < ts_idm(v, v0, *gap, v->v - *vlead)) {
+                *gap = rear - v->s; *vlead = vrear;
             }
         }
     }
@@ -437,6 +469,13 @@ static void ts_substep(TSSim *S, double dt) {
                 TSVeh *l = &S->veh[S->lane_veh[lane][i - 1]], *f = &S->veh[S->lane_veh[lane][i]];
                 double g = l->s - l->len - f->s;
                 if (g < S->min_gap) S->min_gap = g;
+            }
+            if (c->lane_kind[lane] == TS_APPROACH && S->lane_n[lane] > 0) {   /* across the stop line too */
+                double rear, vr;
+                if (ts_crossing_rear(S, lane, &rear, &vr)) {
+                    double g = rear - S->veh[S->lane_veh[lane][0]].s;
+                    if (g < S->min_gap) S->min_gap = g;
+                }
             }
         }
         if (S->n_entered != S->n_exited + present + S->n_lost) S->ledger_ok = 0;

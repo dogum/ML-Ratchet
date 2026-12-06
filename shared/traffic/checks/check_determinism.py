@@ -3,9 +3,11 @@
 Input: the Zurich site, 4 h of mixed traffic (cars, bikes, heavy vehicles, trams; desired speeds spread +-10 %),
 and signal commands recorded from the stage controller under random stage requests (seed 7).
 Builds of trafficsim/ts_trace.c, the C driver:
-  - Windows, MSVC /O2 /fp:precise and MSVC /Od;
-  - Linux (WSL2 Ubuntu), gcc -O2 -ffp-contract=off and gcc -O0.
-Plus the Python harness (ctypes over ts_lib.dll), compared on the detector trace, signals and exit times.
+  - Windows, MSVC /O2 /fp:precise and MSVC /Od, and, through WSL2 Ubuntu if present, gcc -O2 and -O0;
+  - Linux or macOS, the local `cc` at -O2 and -O0 (-ffp-contract=off).
+Plus the Python harness (ctypes over ts_lib), compared on the detector trace, signals and exit times.
+At least two native builds must run, or the script stops without writing: one implementation alone proves nothing.
+The record is determinism.json on Windows (the reference machine) and determinism_<platform>.json elsewhere.
 
 Written before the first run:
   TARGET: every build's output file has the same sha256, and the Python harness matches it byte for byte.
@@ -87,6 +89,18 @@ def msvc_build(out, opt):
         raise RuntimeError(r.stdout + r.stderr)
 
 
+def cc_build(out, opt):
+    cc = shutil.which("cc") or shutil.which("gcc") or shutil.which("clang")
+    if not cc:
+        raise RuntimeError("no C compiler (cc, gcc or clang) on PATH")
+    r = subprocess.run([cc, opt, "-ffp-contract=off", "-std=c99", "-o", str(out), str(SRC), "-lm"],
+                       capture_output=True, text=True)
+    if r.returncode:
+        raise RuntimeError(r.stdout + r.stderr)
+    ver = subprocess.run([cc, "--version"], capture_output=True, text=True).stdout.splitlines()
+    return ver[0].strip() if ver else cc
+
+
 def wsl_path(p):
     p = str(p).replace("\\", "/")
     return "/mnt/" + p[0].lower() + p[2:]
@@ -140,19 +154,35 @@ def main():
                     results[f"linux gcc {opt}"] = f"failed: {r.stderr[-300:]}"
                 else:
                     results[f"linux gcc {opt} -ffp-contract=off ({r.stdout.strip()})"] = sha(out)
+    else:
+        osname = "macos" if sys.platform == "darwin" else sys.platform
+        for opt in ("-O2", "-O0"):
+            exe = WORK / f"ts_trace_cc{opt[1:]}"
+            try:
+                ver = cc_build(exe, opt)
+            except RuntimeError as e:
+                results[f"{osname} cc {opt}"] = f"failed: {str(e)[-300:]}"
+                continue
+            out = WORK / f"out_cc{opt[1:]}.bin"
+            subprocess.run([str(exe), str(inp), str(out)], check=True)
+            results[f"{osname} cc {opt} -ffp-contract=off ({ver})"] = sha(out)
+    native = [k for k, v in results.items() if not str(v).startswith("failed")]
+    if len(native) < 2:
+        raise SystemExit(f"only {len(native)} native build(s) ran ({results}); determinism not checked, nothing written")
     py = python_trace(site, arr, cmds)
     (WORK / "out_python.bin").write_bytes(py)
-    results["python harness (ctypes, ts_lib.dll)"] = hashlib.sha256(py).hexdigest()
+    results["python harness (ctypes)"] = hashlib.sha256(py).hexdigest()
     hashes = set(results.values())
     out = {
         "scenario": f"Zurich, {T // 3600} h, {len(arr)} arrivals (cars, bikes, heavy, trams), stage controller "
                     "under random requests",
         "target": "identical sha256 for every build and the Python harness",
         "output_bytes": len(py), "builds": results,
-        "not_covered": "macOS and the browser (emscripten) build: no such toolchain on this machine",
+        "not_covered": "the browser (emscripten) build; macOS unless this record is determinism_macos.json",
         "pass": len(hashes) == 1 and not any(str(v).startswith("failed") for v in hashes),
     }
-    print(write("determinism", out))
+    name = "determinism" if sys.platform == "win32" else f"determinism_{'macos' if sys.platform == 'darwin' else sys.platform}"
+    print(write(name, out))
     for k, v in results.items():
         print(f"  {k}: {v[:16]}")
     print("  pass:", out["pass"])

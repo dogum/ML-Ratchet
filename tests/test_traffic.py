@@ -128,7 +128,7 @@ def test_determinism_hash(ts):
     cd = _check("check_determinism")
     make_input, python_trace = cd.make_input, cd.python_trace
     rec = json.loads((CHECKS / "determinism.json").read_text())
-    want = rec["builds"]["python harness (ctypes, ts_lib.dll)"]
+    want = rec["builds"]["python harness (ctypes)"]
     site, arr, cmds = make_input()
     assert hashlib.sha256(python_trace(site, arr, cmds)).hexdigest() == want
 
@@ -162,3 +162,50 @@ def test_records_do_not_depend_on_chunk(ts):
         got.append(len(sim.records()))
         assert sim.counters()["rec_dropped"] == 0
     assert got == [2500, 2500]
+
+
+def test_follower_never_enters_a_crossing_rear(ts):
+    """A slow 36 m tram crosses, then the light turns red: the car behind follows the tram's rear, which still
+    overhangs the stop line, and the audit measures that gap (p0.2; in p0.1 the car followed the stop line instead
+    and reached -0.62 m while the audit reported +6.11 m)."""
+    from trafficsim import sites
+    sim = ts.Sim(sites.single_lane())
+    tram = ts.VehClass(ts.TRAM, 36.0, 1.5, 3.0, 1.0, 1.2, 0.302, 0.0)
+    sim.add_arrivals(np.concatenate([ts.arrivals([0.0], 0, tram), ts.arrivals([4.0], 0, ts.P0_CLASSES[ts.CAR])]))
+    crossed, low = False, 1e9
+    for _ in range(200):
+        sim.step(np.array([0 if crossed else 1], np.int32))
+        V = sim.vehicles()
+        tr, car = V[V[:, 2] == ts.TRAM], V[V[:, 2] == ts.CAR]
+        crossed = crossed or (len(tr) > 0 and tr[0, 3] == 1)
+        if len(tr) and len(car) and tr[0, 3] == 1 and car[0, 3] == 0:
+            low = min(low, 300.0 + 15.0 + tr[0, 4] - 36.0 - car[0, 4])
+    assert crossed and low < 1e9 and low >= 0.0
+    assert 0.0 <= sim.counters()["min_gap"] <= low + 1e-9
+
+
+def test_amber_stop_needs_no_emergency_braking(ts):
+    """Zurich, 400 cars/h on every road movement, random stage requests for 3,000 s (the junction saturates: 453
+    cars get through). A car that decides at amber to stop must be able to do so within b_comf short of the jam
+    distance s0, where the IDM actually stops it. With the p0.2 rear-following but the old test (distance to the
+    line alone), cars crawling behind a crossing vehicle decided to stop 2-3 m from the line and braked at the
+    9 m/s^2 limit: 32 times in this run."""
+    from trafficsim import sites
+    site = sites.zurich()
+    plan, _ = sites.zurich_plan()
+    car = ts.P0_CLASSES[ts.CAR]
+    rng = np.random.default_rng(0)
+    sim = ts.Sim(site)
+    for m, mo in enumerate(site.moves):
+        if "tram" not in mo["name"]:
+            t = np.cumsum(rng.exponential(3600 / 400, 400))
+            sim.add_arrivals(ts.arrivals(t[t < 3000], m, car))
+    Z = ts.TSStageState()
+    for _ in range(3000):
+        req = -1 if rng.random() < 0.6 else int(rng.integers(plan.n_stages))
+        sim.L.tsx_stage_control(sim.ptr, C.byref(plan), C.byref(Z), req, 0)
+        sim._feed(sim.time + 1.0)
+        sim.L.tsx_step(sim.ptr)
+        sim._drain()
+    c = sim.counters()
+    assert c["exited"] > 400 and c["emergency"] == 0

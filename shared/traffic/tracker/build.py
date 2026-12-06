@@ -19,6 +19,7 @@ TRAFFIC = HERE.parent
 CHECKS = TRAFFIC / "checks"
 OUT = TRAFFIC / "work" / "tracker"
 AS_OF = "2026-12-06"
+TWIN = "twin_january__trafficsim-physics-p0.2.json"   # the current physics
 
 # status: done | partial | failing | not started | owner (waiting on the owner) | later (spec: "If it works")
 PLAN = [
@@ -39,7 +40,7 @@ PLAN = [
      "Choice: none. Hamburg is 31.5 GB with no loop positions; Brockton has no phase/detector assignments. "
      "The owner can reverse this before training", "trafficdata/GATE.md"),
     (2, "C core: IDM, signals, amber rule, loops, stage shield", "TrafficSim v1", "done",
-     "trafficsim.h, physics p0.1; a full January runs in 22 s on one core", "trafficsim/trafficsim.h"),
+     "trafficsim.h, physics p0.2; a full January runs in about 22 s on one core", "trafficsim/trafficsim.h"),
     (2, "Python harness", "TrafficSim v1", "done", "ctypes (cffi not installed)", "trafficsim/__init__.py"),
     (2, "Ledger and no-overlap stress runs", "Checks", "done",
      "200 runs, 354,487 vehicles, ledger exact, min gap 0.005 m", "checks/stress.json"),
@@ -55,8 +56,8 @@ PLAN = [
     (2, "Determinism: macOS and browser", "Checks", "not started",
      "No Mac here; a GitHub Actions macOS runner can do it. Browser after the emscripten build", ""),
     (3, "Twin test on January", "The twin test", "failing",
-     "Fails on p0 and p0.1: east approach about 3x too congested, south tram loops see cars, west exit lanes reversed",
-     "checks/twin_january__trafficsim-physics-p0.1.json"),
+     "Fails on p0, p0.1 and p0.2: east approach about 3x too congested, south tram loops see cars, west exit lanes "
+     "reversed", "checks/" + TWIN),
     (3, "p1 geometry: south leg split, east flare, lane shares", "TrafficSim v1 (p1)", "not started", "",
      "P1_PLAN.md"),
     (3, "p1 driver behaviour: discharge, start-up loss, speeds, bikes", "TrafficSim v1 (p1)", "not started", "",
@@ -162,7 +163,7 @@ def main():
                                                              sumo["discharge"]["sumo_headways_s"]))],
                           meta("discharge.json", "sumo.json"))
 
-    p0, p1 = j("twin_january__trafficsim-physics-p0.json"), j("twin_january__trafficsim-physics-p0.1.json")
+    p0, p1 = j("twin_january__trafficsim-physics-p0.json"), j(TWIN)
     site = json.loads((TRAFFIC / "trafficdata" / "site_zurich.json").read_text(encoding="utf-8"))
     det_rows, hour_rows = [], []
     for d, r in p1["detectors"].items():
@@ -177,15 +178,15 @@ def main():
         for h, v in sorted(r["by_hour"].items(), key=lambda kv: int(kv[0])):
             hour_rows.append({"detector": d, "hour": int(h), "real_pulses_h": v[0], "sim_pulses_h": v[1],
                               "real_occupancy": v[2], "sim_occupancy": v[3]})
-    files["twin_detectors"] = (det_rows, meta("twin_january__trafficsim-physics-p0.1.json (p0 for sim_occupancy_p0)",
+    files["twin_detectors"] = (det_rows, meta(TWIN + " (p0 for sim_occupancy_p0)",
                                               "trafficdata/site_zurich.json"))
-    files["twin_hourly"] = (hour_rows, meta("twin_january__trafficsim-physics-p0.1.json"))
+    files["twin_hourly"] = (hour_rows, meta(TWIN))
     names = {"arrivals_on_green": "Arrivals on green", "green_occupancy_ratio": "Green occupancy ratio",
              "split_failure_share": "Split failures"}
     files["twin_atspm"] = ([{"group": g, "loop": a["loop"], "measure": names[m], "real": a[m]["real_mean"],
                              "sim": a[m]["sim_mean"], "worst_hour_diff": a[m]["worst_hour_abs_diff"],
                              "tol": a[m]["tol"], "pass": a[m]["pass"]}
-                            for g, a in p1["atspm"].items() for m in names], meta("twin_january__trafficsim-physics-p0.1.json"))
+                            for g, a in p1["atspm"].items() for m in names], meta(TWIN))
 
     files["stages"] = ([{"stage": f"S{i + 1}", "groups": " + ".join(f"sg{g}" for g in s["groups"]),
                          "share_of_active_time": s["share_of_active_time_subset"]}

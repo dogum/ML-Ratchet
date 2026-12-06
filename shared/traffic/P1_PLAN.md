@@ -1,7 +1,7 @@
 # TrafficSim physics p1: plan
 
 Written 6 Dec 2026 after the p0 twin test failed (`README.md`, `checks/twin_january__trafficsim-physics-p0.json`;
-the p0.1 re-run, with loops fixed at the stop line, fails the same way).
+the p0.1 and p0.2 re-runs, with loops fixed at the stop line and crossing rears followed, fail the same way).
 Calibrate on January only. Keep p1 only if the twin test improves; re-run every p0 check on p1.
 
 ## Geometry (from the twin test)

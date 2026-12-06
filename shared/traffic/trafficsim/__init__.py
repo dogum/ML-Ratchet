@@ -14,7 +14,7 @@ import numpy as np
 
 from . import build as _build
 
-VERSION = "trafficsim-physics-p0.1"
+VERSION = "trafficsim-physics-p0.2"
 MAX_LANES, MAX_MOVES, MAX_GROUPS, MAX_DET, MAX_STAGES = 24, 32, 16, 16, 8
 RED, RED_AMBER, GREEN, AMBER = 0, 1, 2, 3
 APPROACH, EXIT = 0, 1

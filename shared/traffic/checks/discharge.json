@@ -1,6 +1,6 @@
 {
  "check": "discharge",
- "physics": "trafficsim-physics-p0",
+ "physics": "trafficsim-physics-p0.2",
  "date": "2026-12-06",
  "machine": "Windows AMD64, Python 3.14.9",
  "scenario": "single 50 km/h lane, 40 cars queued during a 120 s red; textbook p0 car (a 1.0, b 1.5, T 1.0 s, s0 2.0 m, length 4.5 m)",
