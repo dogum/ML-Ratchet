@@ -30,8 +30,13 @@ export async function mount(ctx: InstrumentContext) {
   `));
 
   const st = { e: 1, on: Array(10).fill(true) as boolean[], focus: 0, noise: 0, clock: 0, seed: 7 };
+  type Snap = typeof st;
+  // A run reads records across animation frames, so it works on a copy of the controls and stops if they change.
+  const snap = (): Snap => ({ ...st, on: [...st.on] });
+  const same = (a: Snap) => a.e === st.e && a.focus === st.focus && a.noise === st.noise && a.clock === st.clock
+    && a.seed === st.seed && a.on.length === st.on.length && a.on.every((v, k) => v === st.on[k]);
   const cache = new Map<string, Read>();
-  let view: { loc: Location | null; x: Float32Array | null } = { loc: null, x: null };
+  let view: { s: Snap; loc: Location | null; x: Float32Array | null } = { s: snap(), loc: null, x: null };
 
   picker(ui.picker, evs.map((e, i) => ({ label: short(e.place), sub: `M${e.mw.toFixed(1)} · ${Math.round(e.depth)} km deep · ${e.stations.length} stations`, value: i })),
     (i) => { st.e = i; st.on = Array(evs[i].stations.length).fill(true); st.focus = 0; buildChips(); go(); }, st.e);
@@ -76,41 +81,42 @@ export async function mount(ctx: InstrumentContext) {
   const note = h('p', { class: 'q2-note' });
 
   /** v1.2's reading of station k (with noise at the focus station), cached. */
-  function input(k: number): Float32Array {
-    const x = X.t[`x${st.e}`].data.slice(k * 3 * L, (k + 1) * 3 * L);
-    if (k === st.focus && st.noise > 0) { const r = rng(st.seed * 131 + st.e * 17 + k); for (let i = 0; i < x.length; i++) x[i] += st.noise * r.n(); }
+  function input(s: Snap, k: number): Float32Array {
+    const x = X.t[`x${s.e}`].data.slice(k * 3 * L, (k + 1) * 3 * L);
+    if (k === s.focus && s.noise > 0) { const r = rng(s.seed * 131 + s.e * 17 + k); for (let i = 0; i < x.length; i++) x[i] += s.noise * r.n(); }
     return x;
   }
-  function reading(k: number): { r: Read; fresh: boolean } {
-    const noisy = k === st.focus && st.noise > 0, key = `${st.e}:${k}:${noisy ? `${st.noise}:${st.seed}` : 'clean'}`;
-    let r = cache.get(key);
+  const key = (s: Snap, k: number) => `${s.e}:${k}:${k === s.focus && s.noise > 0 ? `${s.noise}:${s.seed}` : 'clean'}`;
+  function reading(s: Snap, k: number): { r: Read; fresh: boolean } {
+    let r = cache.get(key(s, k));
     if (r) return { r, fresh: false };
-    const s = evs[st.e].stations[k];
-    r = readStation(S, { data: input(k), shape: [3, L] }, s.ls, s.peak);
-    cache.set(key, r);
+    const sta = evs[s.e].stations[k];
+    r = readStation(S, { data: input(s, k), shape: [3, L] }, sta.ls, sta.peak);
+    cache.set(key(s, k), r);
     return { r, fresh: true };
   }
 
   async function run() {
     ui.setBusy(true);
-    const ev = evs[st.e], ks = st.on.map((v, k) => (v ? k : -1)).filter((k) => k >= 0);
+    const s = snap(), ev = evs[s.e], ks = s.on.map((v, k) => (v ? k : -1)).filter((k) => k >= 0);
     const t0 = performance.now();
     let read = 0;
     const rd: Read[] = [];
     for (const k of ks) {
-      if (!cache.has(`${st.e}:${k}:clean`) || (k === st.focus && st.noise > 0)) {
+      if (!cache.has(key(s, k))) {
         ui.setStatus(`<span class="ok">●</span> QuakeNet v1.2 is reading ${ev.stations[k].code} in your browser…`);
         await new Promise((r) => requestAnimationFrame(r));
+        if (!same(s)) return;   // the controls changed; the run they scheduled replaces this one
       }
-      const q = reading(k);
+      const q = reading(s, k);
       rd.push(q.r);
       if (q.fresh) read++;
     }
     const sts = ks.map((k) => ev.stations[k]);
-    const tpick = sts.map((s, i) => s.t_start + s.pick + (ks[i] === st.focus ? st.clock : 0));
-    const loc = locate(W, T, sts.map((s) => s.lat), sts.map((s) => s.lon), tpick, rd);
+    const tpick = sts.map((sta, i) => sta.t_start + sta.pick + (ks[i] === s.focus ? s.clock : 0));
+    const loc = locate(W, T, sts.map((sta) => sta.lat), sts.map((sta) => sta.lon), tpick, rd);
     const ms = performance.now() - t0;
-    view = { loc, x: input(st.focus) };
+    view = { s, loc, x: input(s, s.focus) };
     plot.redraw();
     const miss = gcDist(ev.lat, ev.lon, loc.lat, loc.lon) * KM, A = loc.anchor, amiss = gcDist(ev.lat, ev.lon, A.lat, A.lon) * KM;
     gauges(ui.readout, [
@@ -135,7 +141,7 @@ export async function mount(ctx: InstrumentContext) {
     const { ctx: g, w, h: hh } = c;
     g.fillStyle = SCOPE.bg;
     g.fillRect(0, 0, w, hh);
-    const ev = evs[st.e], loc = view.loc, pad = 10;
+    const vs = view.s, ev = evs[vs.e], loc = view.loc, pad = 10;
     const recH = ctx.compact ? 0 : Math.round(hh * 0.26);
     const side = Math.min((w - 3 * pad) / 2, hh - recH - 2 * pad - (recH ? 14 : 0));
     // ---- the world from the epicentre: azimuthal equidistant, 0-100 degrees
@@ -149,9 +155,9 @@ export async function mount(ctx: InstrumentContext) {
     ev.stations.forEach((s, k) => {
       const [x, y] = P(s.dist, azimuth(ev.lat, ev.lon, s.lat, s.lon));
       g.beginPath(); g.arc(x, y, 4, 0, 7);
-      if (st.on[k]) { g.fillStyle = ctx.accent; g.fill(); } else { g.strokeStyle = SCOPE.faint; g.stroke(); }
-      if (k === st.focus) { g.strokeStyle = SCOPE.ink; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 7.5, 0, 7); g.stroke(); g.lineWidth = 1; }
-      label(c, s.code.split('.')[1], x + 7, y - 6, st.on[k] ? SCOPE.text : SCOPE.faint, 'left', 8.5);
+      if (vs.on[k]) { g.fillStyle = ctx.accent; g.fill(); } else { g.strokeStyle = SCOPE.faint; g.stroke(); }
+      if (k === vs.focus) { g.strokeStyle = SCOPE.ink; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 7.5, 0, 7); g.stroke(); g.lineWidth = 1; }
+      label(c, s.code.split('.')[1], x + 7, y - 6, vs.on[k] ? SCOPE.text : SCOPE.faint, 'left', 8.5);
     });
     g.strokeStyle = SCOPE.ink; g.lineWidth = 1.5;
     g.beginPath(); g.moveTo(cx - 5, cy - 5); g.lineTo(cx + 5, cy + 5); g.moveTo(cx + 5, cy - 5); g.lineTo(cx - 5, cy + 5); g.stroke(); g.lineWidth = 1;
@@ -193,7 +199,7 @@ export async function mount(ctx: InstrumentContext) {
     }
     // ---- the focus station's record as v1.2 reads it (vertical component)
     if (recH && view.x) {
-      const s = ev.stations[st.focus], y0 = hh - recH - 4, x0 = pad + 26, iw = w - x0 - pad;
+      const s = ev.stations[vs.focus], y0 = hh - recH - 4, x0 = pad + 26, iw = w - x0 - pad;
       gridLines(c, x0, y0, iw, recH - 14, 8, 2);
       label(c, s.code.split('.')[1], pad, y0 + (recH - 14) / 2, ctx.accent, 'left', 9);
       // a three-component trace would crowd the strip; Z carries the P wave the picks come from
@@ -212,7 +218,7 @@ export async function mount(ctx: InstrumentContext) {
       g.stroke();
       const xP = x0 + (60 / L) * iw;
       g.strokeStyle = SCOPE.ink; g.globalAlpha = 0.6; g.beginPath(); g.moveTo(xP + 0.5, y0); g.lineTo(xP + 0.5, y0 + recH - 14); g.stroke(); g.globalAlpha = 1;
-      label(c, `P${st.clock ? ` ${st.clock > 0 ? '+' : ''}${st.clock} s` : ''}`, xP + 4, y0 + 7, SCOPE.text, 'left', 9);
+      label(c, `P${vs.clock ? ` ${vs.clock > 0 ? '+' : ''}${vs.clock} s` : ''}`, xP + 4, y0 + 7, SCOPE.text, 'left', 9);
       for (let m = 0; m <= 40; m += 10) label(c, m === 0 ? '' : `${m} min`, x0 + ((60 + m * 60) / L) * iw, hh - 6, SCOPE.faint, 'center', 8.5);
       label(c, `${s.code} · ${s.dist.toFixed(0)}° away · vertical, as v1.2 reads it`, x0 + iw, y0 + 7, SCOPE.faint, 'right', 8.5);
     }
