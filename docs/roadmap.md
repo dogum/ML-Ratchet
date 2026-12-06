@@ -26,7 +26,8 @@ Where the collection goes next, beyond each model's own next rungs (in its `mode
   The website now wraps them in one system, and every model runs live on its page; porting each original lab natively
   into the site (shared chart components) is the next step.
 - ~~**A shared JS runtime** for in-browser networks.~~ Done 12 Nov 2026: `site/src/lib/nn` (numpy-equivalent layers in
-  TypeScript) ran all 16 instruments of the time, and runs every one added since, each with parity tests against its Python module (`npm test` in `site/`).
+  TypeScript) ran all 16 instruments of the time, and runs every one added since, each with parity tests against its
+  Python module (`npm test` in `site/`). Every model has one since 6 Dec 2026.
 
 ## The method
 
