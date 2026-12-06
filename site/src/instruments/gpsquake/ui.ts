@@ -2,7 +2,7 @@
 // Cascadia 2017-2023 ETS, and quiet seasonal stations), running the exact Physics-Kernel Gaussian Process
 // live in the browser with honest physical perturbations.
 import type { InstrumentContext } from '../types.ts';
-import { fetchPack } from '../../lib/nn/pack.ts';
+import { fetchPack, type Pack } from '../../lib/nn/pack.ts';
 import { predict, type GQMeta, type GQExample, type GQReading } from './net.ts';
 import { shell, picker, slider, button, scheduler, gauges, probs, canvas, gridLines, label, rng, SCOPE, type Canvas2D } from '../kit.ts';
 
@@ -13,6 +13,11 @@ export async function mount(ctx: InstrumentContext) {
     fetchPack<GQMeta>(`${ctx.base}weights`),
     fetchPack<GQExample[]>(`${ctx.base}examples`),
   ]);
+  show(ctx, W, X);
+}
+
+/** Build the instrument from packs already in memory (the site fetches them; the offline lab embeds them). */
+export function show(ctx: InstrumentContext, W: Pack<GQMeta>, X: Pack<GQExample[]>) {
   const ex = X.meta;
   const nParams = Object.values(W.t).reduce((acc, t) => acc + t.data.length, 0);
   const ui = shell(ctx.root, {
