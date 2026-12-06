@@ -343,5 +343,5 @@ ideas:
     data: "ETH Zurich actuated-intersection dataset (Jan-Feb 2019, 1 s signals and loops); Hamburg LSBG traffic-light observations (Sep-Oct 2023) and Brockton MA controller events (2025-26) as candidate second sites"
     data_url: https://doi.org/10.3929/ethz-b-000556642
     exam: "Graded once in TrafficSim on February 2019's real demand against the real controller's logged timing, actuated, fixed-time and max-pressure control; out-of-site exam if a second site passes the data gate"
-    status: candidate
-    note: "Spec: docs/signalpilot-spec.md (5 Dec 2026). First PufferLib-trained model; training needs an Nvidia GPU."
+    status: in-progress
+    note: "Spec: docs/signalpilot-spec.md (5 Dec 2026). Data gate passed 6 Dec 2026 on January only (shared/traffic/trafficdata/GATE.md): licence InC-NC, so no raw replay on the site; two of four car approaches have no working loop; no out-of-site exam. TrafficSim physics p0 passes its six checks (discharge vs the IDM ODE -0.8 %, Webster, SUMO 1.29 flow -2.3 %, ledger, shield, determinism); the January twin test fails (east approach 3x too congested, south loops see only trams), and shared/traffic/P1_PLAN.md says what p1 fixes. No policy trained; training needs an Nvidia GPU."
