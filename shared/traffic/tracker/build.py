@@ -43,7 +43,7 @@ PLAN = [
      "trafficsim.h, physics p0.2; a full January runs in about 22 s on one core", "trafficsim/trafficsim.h"),
     (2, "Python harness", "TrafficSim v1", "done", "ctypes (cffi not installed)", "trafficsim/__init__.py"),
     (2, "Ledger and no-overlap stress runs", "Checks", "done",
-     "200 runs, 354,487 vehicles, ledger exact, min gap 0.005 m", "checks/stress.json"),
+     "200 runs, 356,323 vehicles, ledger exact, min gap 0.005 m", "checks/stress.json"),
     (2, "Queue discharge vs the exact IDM ODE", "Checks", "done", "1,633.5 vs 1,646.8 veh/h (-0.8 %)",
      "checks/discharge.json"),
     (2, "Webster delay, v/c 0.30-0.85", "Checks", "done", "Within 6.1 % at every level", "checks/webster.json"),
