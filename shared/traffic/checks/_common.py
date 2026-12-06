@@ -20,5 +20,16 @@ def write(name: str, obj: dict) -> Path:
            "machine": f"{platform.system()} {platform.machine()}, Python {platform.python_version()}", **obj}
     OUT.mkdir(parents=True, exist_ok=True)
     p = OUT / f"{name}.json"
-    p.write_text(json.dumps(obj, indent=1) + "\n", encoding="utf-8", newline="\n")
+    p.write_text(json.dumps(obj, indent=1, default=_np) + "\n", encoding="utf-8", newline="\n")
     return p
+
+
+def _np(o):
+    import numpy as np
+    if isinstance(o, np.integer):
+        return int(o)
+    if isinstance(o, np.floating):
+        return float(o)
+    if isinstance(o, np.bool_):
+        return bool(o)
+    raise TypeError(type(o).__name__)
