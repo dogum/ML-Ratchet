@@ -52,7 +52,7 @@ Using one \(O(M^3)\) Cholesky factorization per component, GPSQuake evaluates ex
 
 From the exact physics-GP posterior, 18 physical sufficient statistics (component log-Bayes factors, log-displacement magnitudes, SNR ratios, step-vs-ramp sharpness, and pre-event noise scales) feed a 48-inducing-point ARD RBF Sparse GP classification head (`r8_svgp_cls`) trained strictly on simulations (`train2`, `N = 2,700`). As proved by the `r7_svgp` vs `r8_svgp_cls` ablation, the Sparse GP refines only the 3-class probabilities; the 3-D displacement vector and component variances come directly from the exact linear-Gaussian physics-GP posterior.
 
-- **Weights:** `1,278` stored floats in `gpsquake_weights.npz` (`15.1 KB`; `5.07 KB` float16 browser pack): `63` physics-kernel GP hyperparameters + `3` dev conformal widening factors + `1,065` active ARD RBF Sparse GP classification weights/stats + `147` zeroed unused displacement-head slots.
+- **Weights:** `1,278` stored floats in `gpsquake_weights.npz` (`15.1 KB`; `5.07 KB` float32 browser pack): `63` physics-kernel GP hyperparameters + `3` dev conformal widening factors + `1,065` active ARD RBF Sparse GP classification weights/stats + `147` zeroed unused displacement-head slots.
 - **Exact parity:** PyTorch vs NumPy max diff `2.3e-9`; pure TypeScript browser port vs NumPy max rel diff `3.48e-11` across 18 perturbed real cases (`23 ms/station` in browser).
 
 ---

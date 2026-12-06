@@ -12,4 +12,4 @@ Run scripts from this folder (`models/gpsquake/training/`). Downloads, simulated
 | 6. Phase 1 & dev twin | `run_phase1.py`, `dev_twin_test.py` — `r1`–`r3` + dev-twin simulator gap audit | `work/rungs/` |
 | 7. Full ratchet | `ratchet.py`, `gp_torch.py`, `metrics.py`, `baselines.py` — `r1`–`r8_svgp_cls` | `../ratchet.yaml` (committed), `work/rungs/` |
 | 8. Calibrate & exam | `exam.py` — dev conformal widening, release weights, 6 exam examples, one-shot exam | `../gpsquake_weights.npz`, `../examples/`, `logs/exam.json` |
-| 9. Browser instrument | `../web/export_instrument.py` — float16 pack + 18 parity cases | `site/public/instruments/gpsquake/` |
+| 9. Browser instrument | `../web/export_instrument.py` — float32 pack + 18 parity cases | `site/public/instruments/gpsquake/` |
