@@ -131,3 +131,34 @@ def test_determinism_hash(ts):
     want = rec["builds"]["python harness (ctypes, ts_lib.dll)"]
     site, arr, cmds = make_input()
     assert hashlib.sha256(python_trace(site, arr, cmds)).hexdigest() == want
+
+
+def test_loop_stays_occupied_until_rear_clears(ts):
+    """A 36 m tram covers a 2 m loop ending 1 m before the stop line for about (36 + 2) / v s, not until its front
+    crosses the line (the p0 bug that p0.1 fixed)."""
+    import dataclasses
+
+    from trafficsim import sites
+    site = sites.single_lane()
+    site = dataclasses.replace(site, dets=[{"name": "stop", "lane": 0, "x0": 300.0 - 3.0, "len": 2.0}])
+    sim = ts.Sim(site)
+    tram = ts.P0_CLASSES[ts.TRAM]
+    sim.add_arrivals(ts.arrivals(np.array([1.0]), 0, tram))
+    da, dn, _ = sim.run(np.ones((120, 1), int))
+    assert (tram.len + 2.0) / (tram.v0f_mean * 50 / 3.6) > 2.0   # 2.7 s over the loop
+    assert da[:, 0].sum() >= 3          # an interval longer than 2 s touches at least 3 one-second bins (p0: 1-2)
+    assert dn[:, 0].sum() >= 2          # and holds at least 2 end-of-second samples (p0: 0-1)
+
+
+def test_records_do_not_depend_on_chunk(ts):
+    """The batch runner stops before the 1,024-record buffer can overflow, so `chunk` never drops exits."""
+    from trafficsim import sites
+    car = ts.P0_CLASSES[ts.CAR]
+    got = []
+    for chunk in (60, 7000):
+        sim = ts.Sim(sites.single_lane())
+        sim.add_arrivals(ts.arrivals(np.arange(2500) * 2.0, 0, car))
+        sim.run(np.ones((7000, 1), int), record_det=False, chunk=chunk)
+        got.append(len(sim.records()))
+        assert sim.counters()["rec_dropped"] == 0
+    assert got == [2500, 2500]

@@ -1,17 +1,17 @@
 {
  "check": "determinism",
- "physics": "trafficsim-physics-p0",
+ "physics": "trafficsim-physics-p0.1",
  "date": "2026-12-06",
  "machine": "Windows AMD64, Python 3.14.9",
  "scenario": "Zurich, 4 h, 10841 arrivals (cars, bikes, heavy, trams), stage controller under random requests",
  "target": "identical sha256 for every build and the Python harness",
  "output_bytes": 492064,
  "builds": {
-  "windows msvc /O2 /fp:precise": "11381cc558ef149fe83c660502c10279f961527895edbfe0e541fe6a9f303bde",
-  "windows msvc /Od /fp:precise": "11381cc558ef149fe83c660502c10279f961527895edbfe0e541fe6a9f303bde",
-  "linux gcc -O2 -ffp-contract=off (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0)": "11381cc558ef149fe83c660502c10279f961527895edbfe0e541fe6a9f303bde",
-  "linux gcc -O0 -ffp-contract=off (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0)": "11381cc558ef149fe83c660502c10279f961527895edbfe0e541fe6a9f303bde",
-  "python harness (ctypes, ts_lib.dll)": "11381cc558ef149fe83c660502c10279f961527895edbfe0e541fe6a9f303bde"
+  "windows msvc /O2 /fp:precise": "c964d7bc7635990f8ddecfeb0ede829854170ca1ff3c84cf06d65976a75c72ea",
+  "windows msvc /Od /fp:precise": "c964d7bc7635990f8ddecfeb0ede829854170ca1ff3c84cf06d65976a75c72ea",
+  "linux gcc -O2 -ffp-contract=off (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0)": "c964d7bc7635990f8ddecfeb0ede829854170ca1ff3c84cf06d65976a75c72ea",
+  "linux gcc -O0 -ffp-contract=off (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0)": "c964d7bc7635990f8ddecfeb0ede829854170ca1ff3c84cf06d65976a75c72ea",
+  "python harness (ctypes, ts_lib.dll)": "c964d7bc7635990f8ddecfeb0ede829854170ca1ff3c84cf06d65976a75c72ea"
  },
  "not_covered": "macOS and the browser (emscripten) build: no such toolchain on this machine",
  "pass": true

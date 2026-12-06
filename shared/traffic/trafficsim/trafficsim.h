@@ -3,7 +3,8 @@
  * Plain C99, header only, no allocation: every array has a fixed capacity, so one TSSim is a flat block of memory
  * that Python (ctypes), a PufferLib env and an emscripten build can all hold.
  *
- * Physics (trafficsim-physics-p0):
+ * Physics (trafficsim-physics-p0.1; p0.1 changes only the loops: a vehicle crossing the stop line keeps covering an
+ * approach loop until its rear clears it):
  *  - Car-following: Intelligent Driver Model (Treiber, Hennecke & Helbing 2000), interaction term as published.
  *    Above the desired speed the free-road term is IIDM's (Treiber & Kesting 2013, ch. 11), which brakes at most b,
  *    so a vehicle entering a slower street slows smoothly instead of at -6 m/s^2.
@@ -15,7 +16,8 @@
  *    not need to brake harder than b_safe (a MOBIL-style safety criterion).
  *  - Signals: red -> red-amber -> green -> amber -> red, in whole seconds. At amber, each vehicle that has not yet
  *    decided stops if it can within b_comf (v^2 / 2 b_comf <= distance to the stop line), otherwise goes.
- *  - Loop detectors: zones on a lane. A loop is occupied while any vehicle overlaps it. Each decision step reports
+ *  - Loop detectors: zones on a lane. A loop is occupied while any vehicle overlaps it, including one whose front has
+ *    already crossed the stop line. Each decision step reports
  *    `any` (occupied at the end of any substep in that second) and `now` (occupied at the end of the second).
  *  - Ledger: arrived = waiting + present + exited, exactly, every substep.
  *
@@ -28,7 +30,7 @@
 #include <math.h>
 #include <string.h>
 
-#define TS_VERSION "trafficsim-physics-p0"
+#define TS_VERSION "trafficsim-physics-p0.1"
 #define TS_MAX_LANES 24
 #define TS_MAX_MOVES 32
 #define TS_MAX_GROUPS 16
@@ -450,6 +452,20 @@ static void ts_substep(TSSim *S, double dt) {
                 TSVeh *v = &S->veh[S->lane_veh[ln][i]];
                 if (v->s > x0 && v->s - v->len < x1) { occ = 1; break; }
                 if (v->s < x0) break;
+            }
+            /* a vehicle whose front has crossed the stop line still covers an approach loop until its rear clears it
+             * (p0.1; in p0 a 36 m tram left a loop by the stop line 2.5 s early) */
+            if (!occ && c->lane_kind[ln] == TS_APPROACH) {
+                int e;
+                for (e = 0; e < c->n_lanes && !occ; e++) {
+                    if (c->lane_kind[e] != TS_EXIT) continue;
+                    for (i = S->lane_n[e] - 1; i >= 0; i--) {   /* from the back: crossing vehicles are last */
+                        TSVeh *v = &S->veh[S->lane_veh[e][i]];
+                        if (v->s - v->len >= 0.0) break;        /* rear already on the exit lane */
+                        if (c->move_from[v->move] == ln &&
+                            c->lane_len[ln] + c->move_box[v->move] + v->s - v->len < x1) { occ = 1; break; }
+                    }
+                }
             }
             S->det_now[d] = (unsigned char)occ;
             if (occ) S->det_any[d] = 1;

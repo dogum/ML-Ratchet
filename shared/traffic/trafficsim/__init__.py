@@ -14,7 +14,7 @@ import numpy as np
 
 from . import build as _build
 
-VERSION = "trafficsim-physics-p0"
+VERSION = "trafficsim-physics-p0.1"
 MAX_LANES, MAX_MOVES, MAX_GROUPS, MAX_DET, MAX_STAGES = 24, 32, 16, 16, 8
 RED, RED_AMBER, GREEN, AMBER = 0, 1, 2, 3
 APPROACH, EXIT = 0, 1
@@ -69,6 +69,7 @@ def lib():
                 raise RuntimeError(f"struct {name}: C {got} B, ctypes {C.sizeof(st)} B")
         L.ts_version.restype = C.c_char_p
         L.tsx_free_flow_time.restype = C.c_double
+        L.tsx_run_cmds.restype = C.c_int
         L.tsx_free_flow_time.argtypes = [C.POINTER(TSConfig), C.c_int, C.c_double, C.c_double, C.c_double,
                                          C.c_double]
         L.tsx_stage_control.argtypes = [C.c_void_p, C.POINTER(TSPlan), C.POINTER(TSStageState), C.c_int, C.c_uint]
@@ -200,9 +201,10 @@ class Sim:
                 m = 1
                 if not self._feed(self.time + 1.0):
                     self.overflow += 1          # more than 1,024 arrivals due and waiting: results not exact
-            self.L.tsx_run_cmds(self.ptr, cmd[k:].ctypes.data_as(C.c_void_p), m, P(da, k), P(dn, k), P(sg, k))
+            done = self.L.tsx_run_cmds(self.ptr, cmd[k:].ctypes.data_as(C.c_void_p), m, P(da, k), P(dn, k),
+                                       P(sg, k))   # stops early if the exit-record buffer could overflow
             self._drain()
-            k += m
+            k += done
         return da, dn, sg
 
     def step(self, cmd) -> None:

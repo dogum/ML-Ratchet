@@ -27,10 +27,13 @@ TS_API void tsx_step(TSSim *S) { ts_step(S); }
 
 /* Run n decision steps with a per-step command matrix cmd[n][n_groups] (replay, fixed time).
  * Writes det_any[n][n_det], det_now[n][n_det] (uint8) and sig[n][n_groups] (int8) when the pointers are not null. */
-TS_API void tsx_run_cmds(TSSim *S, const int *cmd, int n, unsigned char *det_any, unsigned char *det_now,
-                         signed char *sig) {
+/* Runs up to n steps. Returns the number run: it stops early once the record buffer could overflow in one more step
+ * (at most TS_MAX_VEH vehicles can exit in a step), so the harness drains it and calls again. */
+TS_API int tsx_run_cmds(TSSim *S, const int *cmd, int n, unsigned char *det_any, unsigned char *det_now,
+                        signed char *sig) {
     int k, d, g, nd = S->c.n_det, ng = S->c.n_groups;
     for (k = 0; k < n; k++) {
+        if (S->rec_n > TS_MAX_REC - TS_MAX_VEH) return k;
         ts_set_cmd(S, cmd + (long)k * ng);
         ts_step(S);
         for (d = 0; d < nd; d++) {
@@ -39,6 +42,7 @@ TS_API void tsx_run_cmds(TSSim *S, const int *cmd, int n, unsigned char *det_any
         }
         if (sig) for (g = 0; g < ng; g++) sig[(long)k * ng + g] = (signed char)S->sig[g];
     }
+    return n;
 }
 
 TS_API int tsx_drain_records(TSSim *S, TSRecord *out, int max) {
