@@ -243,7 +243,7 @@ def main() -> None:
                                          for r in other_off]},
         "groups": {f"sg{g}": {"mode": v[0], "from": v[1], "to": v[2], "where": v[3]} for g, v in GROUPS.items()},
         "green_seconds_active": {f"sg{g+1}": int(green_s[g]) for g in range(NG)},
-        "conflict_matrix": compat.__invert__().astype(int).tolist(),
+        "conflict_matrix": (~compat & ~np.eye(NG, dtype=bool)).astype(int).tolist(),
         "conflict_note": "1 = the two groups were never (or < 1 % of the smaller group's green time) green together",
         "glitch_overlap_s": glitch_overlap,
         "stages": stages,
