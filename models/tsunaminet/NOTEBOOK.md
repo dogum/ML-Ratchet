@@ -157,3 +157,13 @@ Rule: keep if the frozen-set score is more than 0.01 above the incumbent's **and
 ## 27 Nov 2026 — audit resolution
 
 The two-reviewer audit (`docs/audits/`). posterior() refuses events with no usable buoy (it returned Mw -2053); GreensFunctions() loads the dev calibration by default; the forecast docstring shows the real signature.
+
+## 6 Dec 2026 — live instrument
+
+- The site's model page now has a live instrument (`web/export_instrument.py`, `site/src/instruments/tsunaminet/`), next
+  to the original lab. It shows the four real events in `examples/` (2009 Tonga, 2012 British Columbia, 2014 Northern
+  Chile, 2017 S. Mexico). Minutes since the earthquake, the most buoys used (1 to 3) and a wave-height scale move on
+  sliders. The browser runs the NNLS fit on the Green's functions, the context network and 500 posterior draws (Python
+  uses 2,000), then forecasts the held-out buoys. Tonga has no held-out buoy.
+- Parity with Python: 16 cases (all data, first 45 min, one buoy, doubled wave height) on fixed noise draws, worst
+  2.3e-6.

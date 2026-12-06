@@ -217,3 +217,15 @@ Also rebuilt: `lawfinder_laws.json` (version 1.1; the road entry records v1.0 as
 (road block, reading and limits), the golden demo (road block only), and `results/js_parity_road.json`, a new script
 (`js_parity_road.py`) checking the page JS against `lawfinder.py` on 1,500 points (law 5.6e-16, road-load 4.4e-16).
 `examples/road.csv` is unchanged: the examples carry truth and the textbook value, not the law's.
+
+## 6 Dec 2026 — live instrument
+
+- The site's model page now has a live instrument (`web/export_instrument.py`, `site/src/instruments/lawfinder/`), next
+  to the original lab. It shows the 30 real exam rows from `examples/` (5 per law). Each input moves on a slider; the law
+  and its textbook rival are swept across one chosen input with the law's ± sigma band. The truth is shown only while the
+  row is as recorded.
+- The fire rival in the browser reads the Rothermel table in `training/fire_ros.json` (nearest fuel group by r0,
+  bilinear in wind and moisture), so it sits up to 0.02 log10 off the exam's exact rate of spread. The law itself is
+  exact.
+- Parity with Python: 60 cases (raw rows, and each continuous input moved 10% toward the top of its range), worst
+  3.7e-16.
