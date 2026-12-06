@@ -57,7 +57,7 @@ The losses are published too.
 | [**LawFinder**](models/lawfinder/) | One-line laws extracted from the simulators, graded on real exams | Five platforms' real exams, six laws | 2 wins · 10 losses |
 | [**AirfoilNet**](models/airfoilnet/) | What polar will this airfoil have, and where does it stall? | 75 airfoils, 34 families, UIUC tunnel | 3 wins · 6 losses |
 | [**BridgeSense**](models/bridgesense/) | Stiffness change or just winter weather, from a bridge's tracked frequencies? | 3 full-scale bridges: KW51 (49 wk), Concrete Box-Girder (0-shot), HBTA damage (0-shot) | 3 wins · 6 losses · 1 tie |
-| [**GPSQuake**](models/gpsquake/) | Earthquake step, slow slip or seasonal loading, from one daily GPS station? | 258 real NGL GNSS stations: Noto M7.5, Kamchatka M8.8, Cascadia ETS 2017-24, quiet seasonal | 6 wins · 3 losses |
+| [**GPSQuake**](models/gpsquake/) | Earthquake step, slow slip or seasonal loading, from one daily GPS station? | 258 real NGL GNSS stations: Noto M7.5, Kamchatka M8.8, Cascadia ETS 2017-23, quiet seasonal | 6 wins · 3 losses |
 <!-- collection:end -->
 
 Every model also runs **live in your browser** on the website — the real network, ported to TypeScript and checked

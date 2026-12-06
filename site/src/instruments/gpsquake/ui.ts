@@ -1,5 +1,5 @@
 // GPSQuake live instrument: real held-out NGL daily GNSS exam stations (Noto 2024, Kamchatka 2025,
-// Cascadia 2017-2024 ETS, and quiet seasonal stations), running the exact Physics-Kernel Gaussian Process
+// Cascadia 2017-2023 ETS, and quiet seasonal stations), running the exact Physics-Kernel Gaussian Process
 // live in the browser with honest physical perturbations.
 import type { InstrumentContext } from '../types.ts';
 import { fetchPack } from '../../lib/nn/pack.ts';

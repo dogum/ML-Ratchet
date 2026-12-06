@@ -60,8 +60,8 @@ From the exact physics-GP posterior, 18 physical sufficient statistics (componen
 ## 3. Data hygiene and frozen splits
 
 - **Noise pool (`work/noise_pool.npz`):** 170 global step-free NGL stations (`1,210` windows for training) and 30 disjoint stations (`206` windows for frozen simulated validation `val2`). Zero stations in Alaska, Italy, Japan, Kamchatka, or Cascadia.
-- **Dev set (`N = 71`, gate and error-bar calibration only):** 21 earthquakes (8 Simeonof 2020 \(M_w\) 7.8 + 13 Amatrice 2016 \(M_w\) 6.0), 25 Cascadia ETS windows (2010–2016, PNSN tremor-dated), 25 quiet global seasonal stations.
-- **Held-out exam (`N = 258`, opened once):** 108 earthquakes (100 Noto Peninsula 2024 \(M_w\) 7.5 + 8 coordinate-verified Kamchatka 2025 \(M_w\) 8.8 stations spanning `3.3` to `1,673 mm`), 70 Cascadia ETS windows (2017–2024 episodes on disjoint stations), and 80 quiet step-free global stations.
+- **Dev set (`N = 71`, gate and error-bar calibration only):** 21 earthquakes (8 Simeonof 2020 \(M_w\) 7.8 + 13 Amatrice 2016 \(M_w\) 6.0), 25 Cascadia ETS windows (3 episodes, 2010–2014, PNSN tremor-dated), 25 quiet global seasonal stations.
+- **Held-out exam (`N = 258`; opened twice with the same weights, see section 5):** 108 earthquakes (100 Noto Peninsula 2024 \(M_w\) 7.5 + 8 coordinate-verified Kamchatka 2025 \(M_w\) 8.8 stations spanning `3.3` to `1,673 mm`), 70 Cascadia ETS windows (2017–2023 episodes on disjoint stations), and 80 quiet step-free global stations.
 - **Error-bar calibration:** Split-conformal widen-only multipliers `[2.65 E, 1.52 N, 2.03 U]` fitted strictly on the 21 dev earthquakes (LOO dev 68% coverage `71.4%` on each component, up from raw `[28.6%, 52.4%, 47.6%]`).
 
 ---
@@ -87,9 +87,9 @@ Two scientific findings drove the largest improvements:
 
 ---
 
-## 5. Held-out real exam (`N = 258`, graded once)
+## 5. Held-out real exam (`N = 258`, opened twice with the same frozen weights)
 
-*Audit note:* On the first pass (`N = 257`), five of seven Kamchatka 2025 stations had raw NGL pre-vs-post steps `< 4 mm` despite `327–1,450 mm` catalog truth. Inspecting coordinates revealed a 4-character station-ID join bug in `split.py`: regional KAMNET codes `ELIZ`, `KLU1`, `NIKL`, `SKCH`, and `SKR1` collided with unrelated NGL stations in Canada, Poland, Belgium, and South Korea (`2,893–8,272 km` from Kamchatka). Matching Kamchatka by geographic coordinates (`< 0.015°`, the same rule already used for Noto) left `noise_pool`, `dev`, `exam_noto`, `exam_ets`, and `exam_seas` 100% bit-for-bit identical and recovered `8` genuine Kamchatka/Kuril stations (`AYAN`, `KLCH`, `NOG1`, `OLAM`, `PPKK`, `SKUR`, `UKU1`, `YUSK`; `3.3–1,673 mm`). Zero model weights or calibration values were changed; both runs are documented in `NOTEBOOK.md`.
+*Audit note:* On the first pass (`N = 257`), five of seven Kamchatka 2025 stations had raw NGL pre-vs-post steps `< 4 mm` despite `327–1,450 mm` catalog truth. Inspecting coordinates revealed a 4-character station-ID join bug in `split.py`: regional KAMNET codes `ELIZ`, `KLU1`, `NIKL`, `SKCH`, and `SKR1` collided with unrelated NGL stations in Canada, Poland, Belgium, and South Korea (`2,893–8,272 km` from Kamchatka). Matching Kamchatka by geographic coordinates (`< 0.015°`; Noto uses `0.005°`, but the Kamchatka catalog rounds coordinates to `0.01°`, and every radius from `0.0075°` to `0.015°` gives the same 11 matches, of which 8 pass the window checks) left `noise_pool`, `dev`, `exam_noto`, `exam_ets`, and `exam_seas` 100% bit-for-bit identical and recovered `8` genuine Kamchatka/Kuril stations (`AYAN`, `KLCH`, `NOG1`, `OLAM`, `PPKK`, `SKUR`, `UKU1`, `YUSK`; `3.3–1,673 mm`). Zero model weights or calibration values were changed; both runs are documented in `NOTEBOOK.md`. The first pass scored macro-F1 `0.831` and all-earthquake horizontal MAE `28.10 mm` (WLS `29.21 mm`); Noto and Cascadia rows were identical in both passes. The fix was prompted by exam results, so read the Kamchatka rows with that in mind.
 
 ### Headline results (`training/logs/exam.json`)
 
@@ -110,7 +110,7 @@ Two scientific findings drove the largest improvements:
 - **Noto Peninsula 2024 \(M_w\) 7.5 (`n = 100`):** recall `88.0%`, horiz MAE `1.63 mm` (median `1.50 mm`, mag MAE `1.12 mm`), Up MAE `1.97 mm`; 68% ENU coverage `95.0%` (over-conservative because dev widening came from noisier Alaska/Italy stations).
 - **Kamchatka 2025 \(M_w\) 8.8 (`n = 8`, `3.3` to `1,673 mm`):** recall `87.5%` (7/8; missed only far-field `UKU1` at `3.3 mm`), horiz MAE `7.07 mm` (median `3.28 mm`) vs WLS `8.07 mm` and median `41.72 mm`. 68% ENU coverage `52.6%` (`87.5%` E, `12.5%` N, `66.7%` U): huge rapid early megathrust afterslip biases the North component by several mm.
 - **By offset size:** earthquakes \(\ge 20\text{ mm}\) (`n = 42`) reach `100.0%` recall and `2.56 mm` MAE (`1.67 mm` median); small earthquakes `< 20 mm` (`n = 66`) reach `80.3%` recall and `1.70 mm` MAE (`1.55 mm` median).
-- **Cascadia 2017–2024 ETS (`n = 70`):** `55/70` slow slip (`78.6%`), `7` called earthquake, `8` seasonal; median predicted horizontal offset `4.29 mm` (matching real Cascadia ETS displacements).
+- **Cascadia 2017–2023 ETS (`n = 70`):** `55/70` slow slip (`78.6%`), `7` called earthquake, `8` seasonal; median predicted horizontal offset `4.29 mm` (matching real Cascadia ETS displacements).
 - **Quiet seasonal (`n = 80`):** `70/80` seasonal (`12.5%` FAR: `2` EQ, `8` SSE); median false displacement `0.20 mm` (`p90 = 1.32 mm`, 8.8× below WLS median `1.76 mm`), `97.9%` 68% coverage. Mean MAE (`352.95 mm`) is dominated by one uncataloged sustained **2.15 km** coordinate glitch at NGL station `GEOF` (`2013-03-08`, not in NGL `steps.txt`) plus a `724 mm` sustained jump at `GITG`, both longer than the 1–5 d blunder guard.
 
 ---
@@ -118,5 +118,5 @@ Two scientific findings drove the largest improvements:
 ## 6. Failure modes and next steps
 
 1. **Single-station blind spot:** Unlogged equipment steps or sustained coordinate failures (`GEOF`, `GITG`) look identical to tectonic offsets at one receiver. A multi-station spatial GP or graph network enforcing coherent Okada displacement fields across neighbouring stations is the cleanest v2 direction.
-2. **Regime-dependent error bars:** One global dev widening vector over-covers dense low-noise networks (GEONET Noto `95%`) while under-covering extreme \(M_w\) 8.8 early afterslip (Kamchatka North `12.5%`). Mondrian conformal calibration stratified by pre-event noise and displacement scale would fix both.
+2. **Regime-dependent error bars:** One global dev widening vector over-covers dense low-noise networks (GEONET Noto `95%`) while under-covering extreme \(M_w\) 8.8 early afterslip (Kamchatka North `12.5%`). Mondrian conformal calibration stratified by pre-event noise or displacement scale was tried in the bake-off (`docs/experiments/gpsquake-compare.md`, 6 Dec 2026) and did not help: it tied global widening on worst-stratum under-coverage (`15.6 pp`), because 21 dev earthquakes cannot calibrate an Mw 8.8 megathrust.
 3. **Slow-slip regions outside Cascadia:** Testing against Japan (Nankai/Boso) and New Zealand (Hikurangi) slow-slip GNSS catalogs with independent slip-inversion truth would verify amplitude accuracy on slow slip.

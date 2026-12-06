@@ -19,7 +19,7 @@ summary: >-
   seasonal/noise, earthquake, and slow slip plus the 3-D coseismic/tectonic displacement vector (mm) and 68% error
   bars. Trained strictly on 3-D Okada finite-fault and megathrust slow-slip simulations laid into real quiet global
   NGL GNSS noise (zero real labelled examples). Graded once across 258 held-out real NGL stations spanning the 2024
-  Mw 7.5 Noto Peninsula and 2025 Mw 8.8 Kamchatka earthquakes, 2017-2024 Cascadia ETS slow-slip episodes, and quiet
+  Mw 7.5 Noto Peninsula and 2025 Mw 8.8 Kamchatka earthquakes, 2017-2023 Cascadia ETS slow-slip episodes, and quiet
   global seasonal stations.
 disclaimer: Research only. Not an earthquake early-warning or geodetic hazard service; operational offset catalogs require multi-station network analysis and verified antenna logs.
 
@@ -67,15 +67,18 @@ data:
   - { name: "PNSN Cascadia tectonic tremor catalog 2010-2025 via CRESCENT (Zenodo 24205435)", url: "https://zenodo.org/records/24205435", licence: "CC BY 4.0", role: "dev, exam, truth" }
 
 split:
-  dev: "71 real NGL station-windows (zero overlap with noise pool or exam by station, event, and year): 21 earthquakes (8 Simeonof 2020 Mw 7.8 + 13 Amatrice 2016 Mw 6.0), 25 Cascadia ETS slow-slip windows (2010-2016 episodes, 6 episodes), and 25 quiet global seasonal stations (training/splits.json)."
-  exam: "258 real NGL station-windows from unseen earthquakes, unseen years, and disjoint stations: 108 earthquakes (100 Noto Peninsula 2024 Mw 7.5 + 8 coordinate-verified Kamchatka 2025 Mw 8.8 stations spanning 3.3 to 1,673 mm), 70 Cascadia ETS slow-slip windows (2017-2024 episodes, disjoint stations), and 80 quiet step-free global seasonal stations."
+  dev: "71 real NGL station-windows (zero overlap with noise pool or exam by station, event, and year): 21 earthquakes (8 Simeonof 2020 Mw 7.8 + 13 Amatrice 2016 Mw 6.0), 25 Cascadia ETS slow-slip windows (3 episodes: Aug 2010, Aug 2011, Nov 2014; 18 stations), and 25 quiet global seasonal stations (training/splits.json)."
+  exam: "258 real NGL station-windows from unseen earthquakes, unseen years, and disjoint stations: 108 earthquakes (100 Noto Peninsula 2024 Mw 7.5 + 8 coordinate-verified Kamchatka 2025 Mw 8.8 stations spanning 3.3 to 1,673 mm), 70 Cascadia ETS slow-slip windows (7 episodes, Mar 2017 to Apr 2023, from 27 stations disjoint from dev), and 80 quiet step-free global seasonal stations."
 
 exam:
-  short: "258 real NGL GNSS stations: Noto M7.5, Kamchatka M8.8, Cascadia ETS 2017-24, quiet seasonal"
+  short: "258 real NGL GNSS stations: Noto M7.5, Kamchatka M8.8, Cascadia ETS 2017-23, quiet seasonal"
   summary: >-
-    Graded once (v1.0, 5 Dec 2026; training/logs/exam.json) on 258 held-out real NGL IGS20 daily GNSS windows
-    (after fixing a 4-char Kamchatka station-ID join bug that initially matched 5 stations on other continents;
-    zero model weights or calibration changed; both audits are recorded in NOTEBOOK.md). Compared against a Bevis
+    Opened twice with the same frozen weights (v1.0, 5 Dec 2026; training/logs/exam.json). The first pass (N = 257)
+    exposed a 4-character station-ID join bug that had matched 5 of 7 Kamchatka stations to stations on other
+    continents; Kamchatka was re-joined by coordinates (the rule already used for Noto) and the exam re-run on 258
+    held-out real NGL IGS20 daily GNSS windows. No weight, threshold or calibration value changed between passes; the
+    first pass scored macro-F1 0.831 and all-earthquake horizontal MAE 28.10 mm (vs WLS 29.21 mm), and both passes
+    are recorded in NOTEBOOK.md. Compared against a Bevis
     & Brown (2014) trajectory-model WLS baseline (BIC model selection), a 15-day pre/post median-difference step
     detector, and a zero-displacement dumb baseline. 6 wins, 3 losses.
   results:
@@ -127,7 +130,7 @@ exam:
         - { name: "Zero displacement (dumb)", kind: dumb, value: 78.29 }
       verdict: win
       note: "42% lower MAE than Bevis & Brown WLS (median 1.50 mm vs 2.66 mm; magnitude MAE 1.12 mm vs 1.67 mm)."
-    - metric: "2017-2024 Cascadia ETS slow-slip recall (n = 70 held-out station-episodes)"
+    - metric: "2017-2023 Cascadia ETS slow-slip recall (n = 70 held-out station-episodes)"
       better: higher
       model: 0.786
       baselines:
@@ -165,7 +168,7 @@ exam:
       verdict: loss
       note: "Median false displacement is 0.20 mm (p90 1.32 mm, 8.8x lower median than WLS 1.76 mm), but mean MAE is blown up by one uncataloged sustained 2.15 km archive glitch at station GEOF (2013-03-08, absent from NGL steps.txt) plus a 724 mm glitch at GITG."
   coverage:
-    - { output: "Earthquake ENU pooled (n = 318 finite components)", actual: 92.5 }
+    - { output: "Earthquake ENU pooled (n = 319 finite components)", actual: 92.5 }
     - { output: "Earthquake horizontal magnitude (n = 108)", actual: 93.5 }
     - { output: "Noto M7.5 ENU pooled (n = 300)", actual: 95.0 }
     - { output: "Kamchatka M8.8 ENU pooled (n = 19 finite)", actual: 52.6 }
@@ -174,7 +177,7 @@ exam:
 wins:
   - "3-class Macro-F1 0.845 [0.798, 0.889] across 258 real stations (+0.204 over pre/post median 0.641 and +0.277 over Bevis & Brown WLS 0.568), with 2.2-3.0x lower Brier score (0.229 vs 0.508 / 0.694)"
   - "All-earthquake 3-D coseismic displacement: 2.03 mm horizontal MAE (median 1.62 mm) and 2.12 mm vertical MAE across 108 real stations spanning 3.3 mm to 1.67 m (36% lower horiz MAE than WLS 3.18 mm, 4.3x lower than pre/post median 8.72 mm)"
-  - "Zero-shot Cascadia 2017-2024 ETS slow-slip recall 78.6% (55/70) vs 48.6% for Bevis & Brown WLS and 30.0% for pre/post median, at 5.5x lower seasonal false alarms than WLS"
+  - "Zero-shot Cascadia 2017-2023 ETS slow-slip recall 78.6% (55/70) vs 48.6% for Bevis & Brown WLS and 30.0% for pre/post median, at 5.5x lower seasonal false alarms than WLS"
   - "100.0% recall (42/42) on earthquakes >= 20 mm and 7.07 mm MAE (3.28 mm median) on unseen 2025 Mw 8.8 Kamchatka megathrust offsets up to 1,673 mm"
   - "Exact continuous-UTC day-0 rupture marginalization (rank-2/rank-3 Woodbury) cut dev earthquake MAE from 3.07 to 2.52 mm and runs in 34.8 ms/station in pure numpy (23 ms in TypeScript, 3.5e-11 parity)"
 
@@ -197,7 +200,7 @@ help_wanted:
 
 next:
   - "Multi-station spatial GP / graph network over neighbouring stations so coherent Okada displacement fields reject single-station unlogged equipment steps and archive glitches (GEOF/GITG)"
-  - "Sustained-blunder detector (>5 d coordinate failure screen) and regime-aware Mondrian conformal error-bar calibration separating dense GEONET-class stations from sparse megathrust afterslip stations"
+  - "Sustained-blunder detector (>5 d coordinate failure screen). Regime-aware Mondrian conformal error bars were tried in the GPSQuake bake-off (6 Dec 2026, docs/experiments/gpsquake-compare.md) and did not cut worst-stratum under-coverage: 21 dev earthquakes are too few, so this needs more dev earthquakes first"
   - "Sliding-window streaming scanner over arbitrary multi-year daily GNSS records using the same exact Woodbury updates"
 
 usage:
@@ -205,12 +208,11 @@ usage:
   demo: "python models/gpsquake/demo.py"
   python: |
     import numpy as np
-    from models.gpsquake.gpsquake import load_weights, predict_single
-
-    params, _ = load_weights("models/gpsquake/gpsquake_weights.npz")
+    from gpsquake import GPSQuake                # gpsquake_weights.npz next to this file
+    m = GPSQuake()
     # t_days: shape (M,) in [-365, +60], y_mm: (M, 3) E/N/U in mm, sig_mm: (M, 3) formal 1-sigma in mm
-    out = predict_single(t_days, y_mm, sig_mm, params)
-    print(out["pred_label"], out["probs"], out["disp_mm"], out["disp_std_mm"])
+    out = m.predict(t_days, y_mm, sig_mm)
+    print(out["label"], out["probs"], out["displacement_mm"], out["displacement_sigma_mm"])
 
 files:
   inference: [gpsquake.py]

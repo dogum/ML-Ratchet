@@ -1,5 +1,5 @@
 """Calibrate error-bar widening on real dev ONLY, save release weights, export real exam examples,
-and grade GPSQuake ONCE on the held-out real exam (N=257) beside classical & dumb baselines.
+and grade GPSQuake on the held-out real exam (N=258; first run N=257 before the Kamchatka join fix) beside classical & dumb baselines.
 
 Usage:
     python3 models/gpsquake/training/exam.py

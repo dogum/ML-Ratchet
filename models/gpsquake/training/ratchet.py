@@ -1,4 +1,4 @@
-"""Full ML Ratchet ladder for GPSQuake (r1 -> r7), logged to models/gpsquake/ratchet.yaml.
+"""Full ML Ratchet ladder for GPSQuake (r1 -> r8_svgp_cls), logged to models/gpsquake/ratchet.yaml.
 
 Strict ML-Ratchet protocol (docs/method.md):
   - Every rung is trained ONLY on physics simulations (p1_synth, p1, p2) laid into synthetic
@@ -7,7 +7,7 @@ Strict ML-Ratchet protocol (docs/method.md):
     AND a small real dev gate (N=71: 21 Simeonof/Amatrice eq, 25 Cascadia 2010-2016 ETS, 25 quiet).
   - Rungs r1-r3 were originally scored on val1, then rescored in order on val2 after the dev twin test
     introduced physics p2 (mlratchet.Ratchet.rescore).
-  - Held-out real exam (N=257) is NEVER touched here.
+  - Held-out real exam (N=258 after the Kamchatka join fix) is NEVER touched here.
 """
 from __future__ import annotations
 

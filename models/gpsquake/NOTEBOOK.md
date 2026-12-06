@@ -73,3 +73,18 @@ Historical log of building, ratcheting, calibrating, and grading **GPSQuake v1.0
   - **Mondrian conformal calibration (`n = 21` dev earthquakes):** Pre-registered `mondrian_scale` (dev LOO `69.8%`) tied `gp_v1` global widening on worst-stratum under-coverage (`15.6 pp`, Noto `94.0%`, Kamchatka `52.6%`); `mondrian_noise` worsened Kamchatka (`47.4%`). Twenty-one moderate dev earthquakes cannot calibrate an out-of-support `M_w 8.8` megathrust regime.
   - **Label-free cross-family disagreement & TreeSHAP:** Total-variation probability disagreement between `gp_v1` and `gbdt_classical` flagged `gp_v1` exam misclassifications at `AUROC = 0.818` (`3.21×` top-20% error enrichment, catching Cascadia ETS `MGRB`), and horizontal displacement disagreement ranked uncataloged quiet archive glitches `GEOF` and `GITG` #1 and #2 out of all 258 stations (`9.99×` quiet-stratum enrichment). Exact TreeSHAP (`max efficiency error 5.33e-15`) pinpointed `asinh_lbf_eq_minus_sse` as the main sim-to-real shift behind tree overfitting.
 
+
+---
+
+## 2026-12-06 — Import review (PR #37)
+
+Reviewed before merging; no weight, split or exam number changed.
+
+- **Checks reproduced:** `demo.py` matches `tests/golden/gpsquake.txt`; browser port parity `3.48e-11` (18 cases); the bake-off's `gp_v1` replay matches `training/logs/exam.json` to `7e-9` on 43 metrics. The stored paired bootstrap (`experiments/gpsquake-compare/results/exam_results.json`) puts every v1.0 win row's CI clear of zero against all three baselines, and confirms both recall/false-alarm losses.
+- **Exam opened twice.** The card and `model.yaml` now say so and give the first-pass numbers (macro-F1 `0.831`, all-earthquake horizontal MAE `28.10 mm`).
+- **Kamchatka join rule.** The card said the `0.015°` radius was Noto's rule; Noto uses `0.005°`. The Kamchatka catalog rounds coordinates to `0.01°`. Re-run here against today's NGL `DataHoldings.txt` and `steps.txt`: every radius from `0.0075°` to `0.015°` gives the same 11 matched stations (`0.005°` gives 6; `0.02°` adds MAG4 at `0.017°`), and 8 of the 11 are the committed exam stations. The radius was not tuned on exam results.
+- **Counts corrected:** dev ETS has 3 episodes (Aug 2010, Aug 2011, Nov 2014; 18 stations), not 6; exam ETS has 7 episodes from Mar 2017 to Apr 2023 (27 stations), so "2017–2024" became "2017–2023"; pooled earthquake ENU coverage is over 319 components, not 318.
+- **Bootstrap clusters.** The 70 exam ETS windows come from 27 stations (BCES has 7), and both `exam.py` and the bake-off resample windows as if independent, so CIs on slow-slip recall, macro-F1 and Brier are somewhat narrow. The v1.0 verdicts are far from the line; the closest bake-off verdicts are listed in the bake-off write-up's caveats.
+- **Dev-fitted simulator priors (`p2`).** `dev_twin_test.py` set `p2`'s postseismic ratio range and slow-slip amplitude range from dev summaries. That is simulator calibration on dev, which `docs/method.md` section 5 allows; no dev or exam label is a training sample.
+- **Noise pool near Kamchatka.** The noise-pool exclusion box does not cover the far-field Kamchatka exam stations (AYAN, NOG1, OLAM, UKU1, YUSK), but no noise-pool or quiet station lies within 2,500 km of the epicentre, so no backdrop carries the 2025 offset.
+- **Usage snippet** in `model.yaml` used keys `predict_single()` does not return; it now uses `GPSQuake().predict()` and was run on an example station.
