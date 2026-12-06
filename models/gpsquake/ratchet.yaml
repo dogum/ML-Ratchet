@@ -1,0 +1,180 @@
+model: gpsquake
+ladders:
+- name: v1.0 — Physics-Kernel GP (simulation-only ratchet)
+  objective: 'Composite skill in [0, 1] on frozen simulated GNSS episodes: 0.45*macro_F1
+    + 0.15*Brier_skill + 0.40*scale_norm_3D_disp_skill'
+  rule: Keep if frozen-set composite skill beats the incumbent by more than +0.01
+    AND on real dev (N=71) macro-F1 drops <= 0.02, earthquake horiz MAE rises <= max(12%,
+    +0.50 mm), and seasonal FAR rises <= +0.04.
+  margin: 0.01
+  scored_on: val2
+  rungs:
+  - id: r1
+    change: Textbook rigid-sinusoid + white-noise GP (pure synthetic p1_synth)
+    sim: 0.5435369669497752
+    dev:
+      dev_macro_f1: 0.5383
+      dev_eq_horiz_mae: 5.933
+      dev_seas_far: 0.12
+    decision: kept
+    why: First rung.
+    metrics:
+    - 0.716
+    - 0.378
+    - 0.448
+    - 0.538
+    - 0.24
+    - 0.12
+    - 5.93
+  - id: r2
+    change: Add two-scale Matérn-1/2 flicker + Matérn-3/2 RW colored kernel, pre-event
+      EB noise scaling, and rank-2 Woodbury postseismic log relaxation (p1_synth)
+    sim: 0.6335512080634023
+    dev:
+      dev_macro_f1: 0.6911
+      dev_eq_horiz_mae: 3.07
+      dev_seas_far: 0.12
+    decision: kept
+    why: +0.090 on the frozen set; dev dev_macro_f1 0.6911 vs 0.5383 (+0.1528); dev
+      eq_horiz_mae 3.07mm vs 5.93mm (limit 6.64mm); dev seas_far 0.12 vs 0.12 (limit
+      0.16).
+    metrics:
+    - 0.792
+    - 0.474
+    - 0.6
+    - 0.691
+    - 0.48
+    - 0.12
+    - 3.07
+  - id: r3
+    change: Add quasi-periodic seasonal kernel and train on real quiet NGL backdrops
+      (p1, train1) without blunder guard — raw 2.7 km NGL archive glitch explodes
+      pre_lml
+    sim: 0.5940408620591517
+    dev:
+      dev_macro_f1: 0.5946
+      dev_eq_horiz_mae: 3.37
+      dev_seas_far: 0.16
+    decision: rejected
+    why: -0.040 on val2, needs more than +0.01.
+    metrics:
+    - 0.77
+    - 0.418
+    - 0.584
+    - 0.595
+    - 0.32
+    - 0.16
+    - 3.37
+  - id: r4_discrete
+    change: Physics p2 (dev-twin real NGL backdrops + recurrent ETS + spikes) + 1-5d
+      GNSS blunder precision guard + quasi-periodic seasonal + scale-gated postseismic
+      (discrete half-day step grid)
+    sim: 0.6368681145463067
+    dev:
+      dev_macro_f1: 0.6885
+      dev_eq_horiz_mae: 3.019
+      dev_seas_far: 0.08
+    decision: rejected
+    why: +0.003 on val2, needs more than +0.01.
+    metrics:
+    - 0.797
+    - 0.478
+    - 0.596
+    - 0.688
+    - 0.44
+    - 0.08
+    - 3.02
+  - id: r5_utc_qp
+    change: Add exact continuous-UTC day-of-quake marginalization (rank-2/rank-3 Woodbury
+      for partial rupture on day k) + quasi-periodic seasonal kernel on p2
+    sim: 0.6444722936287871
+    dev:
+      dev_macro_f1: 0.6911
+      dev_eq_horiz_mae: 2.515
+      dev_seas_far: 0.12
+    decision: kept
+    why: +0.011 on the frozen set; dev dev_macro_f1 0.6911 vs 0.6911 (+0); dev eq_horiz_mae
+      2.52mm vs 3.07mm (limit 3.57mm); dev seas_far 0.12 vs 0.12 (limit 0.16).
+    metrics:
+    - 0.81
+    - 0.48
+    - 0.632
+    - 0.691
+    - 0.48
+    - 0.12
+    - 2.52
+  - id: r6_utc_rigid
+    change: 'Ablation on p2: keep exact continuous-UTC marginalization, disable quasi-periodic
+      modulation (rigid annual/semi-annual sinusoids only)'
+    sim: 0.6430597896259428
+    dev:
+      dev_macro_f1: 0.6911
+      dev_eq_horiz_mae: 2.515
+      dev_seas_far: 0.12
+    decision: rejected
+    why: -0.001 on val2, needs more than +0.01.
+    metrics:
+    - 0.807
+    - 0.481
+    - 0.624
+    - 0.691
+    - 0.48
+    - 0.12
+    - 2.51
+  - id: r7_svgp
+    change: Add ARD RBF inducing-point Sparse GP readout (M_u=48 over 18 Physics-GP
+      sufficient statistics, class + displacement scale) on top of r5_utc_qp, trained
+      strictly on train2
+    sim: 0.67384157712448
+    dev:
+      dev_macro_f1: 0.7479
+      dev_eq_horiz_mae: 3.133
+      dev_seas_far: 0.12
+    decision: rejected
+    why: +0.029 on the frozen set; dev dev_macro_f1 0.7479 vs 0.6911 (+0.0568); dev
+      eq_horiz_mae 3.13mm vs 2.52mm (limit 3.02mm); dev seas_far 0.12 vs 0.12 (limit
+      0.16).
+    metrics:
+    - 0.838
+    - 0.503
+    - 0.748
+    - 0.748
+    - 0.64
+    - 0.12
+    - 3.13
+  - id: r8_svgp_cls
+    change: 'Ablation on r5_utc_qp: classification-only ARD RBF Sparse GP readout
+      (M_u=48, zero displacement distortion so exact Physics-GP linear-Gaussian Okada
+      amplitudes remain untouched)'
+    sim: 0.6749585338954236
+    dev:
+      dev_macro_f1: 0.7357
+      dev_eq_horiz_mae: 2.498
+      dev_seas_far: 0.16
+    decision: released
+    why: +0.030 on the frozen set; dev dev_macro_f1 0.7357 vs 0.6911 (+0.0446); dev
+      eq_horiz_mae 2.50mm vs 2.52mm (limit 3.02mm); dev seas_far 0.16 vs 0.12 (limit
+      0.16).
+    metrics:
+    - 0.846
+    - 0.496
+    - 0.756
+    - 0.736
+    - 0.64
+    - 0.16
+    - 2.5
+  dev_gate: 'Real dev (N=71): macro-F1 drops <= 0.02; eq horiz MAE rises <= max(12%,
+    +0.50 mm); seasonal FAR rises <= +0.04'
+  frozen_sets:
+  - val1
+  - val2
+  columns_source: Frozen simulated set (val2, N=750) and real dev (N=71); real exam
+    never used to choose
+  columns:
+  - Sim F1
+  - Sim Disp
+  - Sim SSE R
+  - Dev F1
+  - Dev SSE R
+  - Dev FAR
+  - Dev EQ MAE (mm)

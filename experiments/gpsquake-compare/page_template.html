@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="GPSQuake bake-off: does a physics-kernel Gaussian process beat trees and CNNs on daily GPS positions, can 71 real labels catch up, and do Mondrian error bars help?">
+<title>GPSQuake Bake-off · ML Ratchet</title>
+<style>
+/* A geodesist's field sheet: survey-grid paper, amber benchmark accent, tables that scroll in their own frames. */
+:root {
+  --paper: #f6f3ec; --panel: #fffdf8; --ink: #1d1a14; --ink-2: #4a4437; --ink-3: #7a7262; --rule: #ddd5c4; --grid: #ece5d6;
+  --accent: #b45309; --w: #23784a; --l: #b23a2e; --t: #7a7262;
+  --f-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --f-body: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --f-data: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #15130f; --panel: #1d1a15; --ink: #efe8da; --ink-2: #c7bda9; --ink-3: #958b78; --rule: #3a342a; --grid: #221f19;
+  --accent: #f0a04b; --w: #5cc98a; --l: #ef7b6e; --t: #958b78; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #15130f; --panel: #1d1a15; --ink: #efe8da; --ink-2: #c7bda9; --ink-3: #958b78; --rule: #3a342a; --grid: #221f19;
+  --accent: #f0a04b; --w: #5cc98a; --l: #ef7b6e; --t: #958b78; color-scheme: dark }
+* { box-sizing: border-box }
+html { scroll-behavior: smooth }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.6 var(--f-body);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 28px 28px; background-attachment: fixed }
+a { color: inherit; text-underline-offset: 3px }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+header, main, footer { max-width: 1140px; margin: 0 auto; padding-inline: clamp(16px, 4vw, 48px) }
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 60px; border-bottom: 1px solid var(--rule);
+  font: 11px/1.4 var(--f-data); letter-spacing: .04em; background: var(--paper) }
+header a { text-decoration: none } nav { display: flex; gap: clamp(10px, 2.4vw, 24px); flex-wrap: wrap; align-items: center }
+button.meta { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--rule); border-radius: 3px; padding: 5px 9px; cursor: pointer }
+.kicker { font: 11px/1.4 var(--f-data); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 400; margin: 0; letter-spacing: -.01em }
+h1 { font-size: clamp(42px, 7vw, 84px); line-height: 1; max-width: 15ch }
+h2 { font-size: clamp(30px, 4.2vw, 48px); line-height: 1.08 }
+h3 { font-size: 22px; line-height: 1.2 }
+.hero { padding: clamp(36px, 6vw, 80px) 0 32px; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(220px, 1fr); gap: 36px; align-items: end }
+.hero p { color: var(--ink-2); margin: 0; max-width: 46ch }
+.sec { padding: clamp(36px, 5vw, 64px) 0; border-top: 1px solid var(--rule) }
+.dek { color: var(--ink-2); max-width: 72ch; margin: 12px 0 22px; font-size: 17px }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 22px }
+.card { background: var(--panel); border: 1px solid var(--rule); border-top: 3px solid var(--accent); padding: 16px 18px 14px }
+.card p { margin: 8px 0 0; color: var(--ink-2); font-size: 14.5px }
+.card .h { font: 11px/1.3 var(--f-data); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3) }
+.frame { overflow-x: auto; background: var(--panel); border: 1px solid var(--rule) }
+table { width: 100%; border-collapse: collapse; font: 12.5px/1.45 var(--f-data); font-variant-numeric: tabular-nums }
+th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid var(--rule); white-space: nowrap; vertical-align: top }
+th { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); background: var(--panel); position: sticky; top: 0 }
+td:first-child, th:first-child { text-align: left; white-space: normal; min-width: 14em }
+td small { display: block; color: var(--ink-3); font-size: 10.5px; white-space: normal }
+tr.me td { background: color-mix(in srgb, var(--accent) 9%, transparent) } tr.base td { color: var(--ink-2) }
+td.ok { color: var(--w) } td.bad { color: var(--l) }
+.tag { font-size: 9.5px; text-transform: uppercase; letter-spacing: .05em; border: 1px solid currentColor; border-radius: 3px; padding: 0 4px; margin-left: 4px }
+.tag.w { color: var(--w) } .tag.l { color: var(--l) } .tag.t { color: var(--t) }
+.note { font-size: 13.5px; color: var(--ink-2); max-width: 90ch; margin: 10px 0 0 }
+figure { margin: 18px 0 0; background: var(--panel); border: 1px solid var(--rule); padding: 12px }
+figure svg { width: 100%; height: auto; display: block }
+figure svg .g { stroke: var(--rule) } figure svg .ax { font: 10px var(--f-data); fill: var(--ink-3) } figure svg .lab { font: 11px var(--f-data); fill: var(--ink-2) }
+figcaption { font-size: 13px; color: var(--ink-2); margin-top: 8px; max-width: 80ch }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 4vw, 48px) }
+.two p { color: var(--ink-2) }
+details { margin-top: 16px } summary { cursor: pointer; font: 12px var(--f-data); color: var(--ink-2) }
+ul.caveats { padding-left: 1.1em; max-width: 86ch } ul.caveats li { margin: 0 0 10px; color: var(--ink-2) }
+footer { padding: 28px 0 44px; color: var(--ink-3); font-size: 13px; border-top: 1px solid var(--rule) }
+@media (max-width: 720px) { .hero, .two { grid-template-columns: 1fr; gap: 16px } nav a { font-size: 10px } th, td { padding: 7px 6px } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
+</style>
+</head>
+<body>
+<header><a href="https://dogum.github.io/ML-Ratchet/">ML Ratchet</a>
+<nav aria-label="Sections"><a href="#findings">Findings</a><a href="#board">Board</a><a href="#transfer">Sim to real</a><a href="#dial">Real labels</a><a href="#bars">Error bars</a><a href="#diag">Diagnostics</a><a href="#caveats">Caveats</a><button class="meta" type="button" id="theme">Theme</button></nav></header>
+<main>
+<section class="hero">
+  <div><p class="kicker">Method experiment · GPSQuake · one exam run, @@DATE@@</p>
+  <h1>When the covariance is the physics</h1></div>
+  <p>In the River and Vehicle bake-offs a generic Gaussian process came last or near last. GPSQuake's GP is not generic: its kernel is the seasons, the flicker and random-walk noise of a GPS receiver, and the earthquake step or slow-slip ramp. Holding GPSQuake's data fixed, this experiment swaps the learner, lets 71 real labels in, and re-fits the error bars, then scores every arm once on the same 258 real stations.</p>
+</section>
+
+<section class="sec" id="findings"><p class="kicker">Five pre-registered questions</p><h2>What the exam said</h2>
+<div class="cards">
+  <div class="card"><div class="h">H1 · GP vs no GP</div><h3>The GP wins on offsets and slow slip</h3><p>Trees on 38 classical features: quake error 3.02 vs 2.03 mm (loss), slow-slip recall 0.614 vs 0.786 (loss), macro-F1 a tie. A 1-D CNN on the raw record lost every major row (29.5 mm error).</p></div>
+  <div class="card"><div class="h">H2 · Swap the readout</div><h3>Smooth readouts tie; trees overfit</h3><p>On the same GP statistics an MLP ties GPSQuake (F1 0.847 vs 0.845). Trees scored highest on simulations (0.685), then fell on real dev (0.674) and lost on the exam (F1 0.810).</p></div>
+  <div class="card"><div class="h">H3 · 71 real labels</div><h3>Real labels did not beat zero</h3><p>Trees on the 71 dev labels alone tied F1 but lost on Brier and quake error (4.51 mm). Fine-tuning GPSQuake on them tied it on every row; dev cross-validation preferred no fine-tune at all.</p></div>
+  <div class="card"><div class="h">H4 · Mondrian error bars</div><h3>A tie: 21 dev quakes are too few</h3><p>Stratifying the widening by offset size or station noise did not close the Kamchatka gap (52.6% vs 68% nominal). Only 7 dev quakes reach 20 mm and the largest is 267 mm; Kamchatka reaches 1,673 mm.</p></div>
+  <div class="card"><div class="h">H5 · Label-free disagreement</div><h3>A useful signal, no intervals</h3><p>Where GPSQuake and the classical trees disagree, GPSQuake is wrong 3.2× as often (AUROC 0.818). Offset disagreement puts the two archive glitches, GEOF and GITG, first and second of 258.</p></div>
+</div></section>
+
+<section class="sec" id="board"><p class="kicker">The board · 258 real stations · zero real training labels unless marked</p><h2>Every arm, same exam</h2>
+<p class="dek">Each tag compares that arm with GPSQuake v1.0 by a paired bootstrap (@@NBOOT@@ draws over the exam windows): <span class="tag l">loss</span> means the arm is worse than GPSQuake, <span class="tag w">win</span> better, <span class="tag t">tie</span> the 95% interval includes zero. ms / station is wall time per station in this exam run, features included; the model card times GPSQuake alone at 34.8 ms in a separate run.</p>
+<div class="frame" tabindex="0" role="region" aria-label="Exam board"><table><thead><tr><th>Arm</th><th>Real labels</th><th>Macro-F1</th><th>Brier</th><th>Quake error</th><th>Noto error</th><th>Slow-slip recall</th><th>Quake recall</th><th>Quiet false alarms</th><th>ms / station</th></tr></thead><tbody>
+@@LEADER@@
+</tbody></table></div>
+<details><summary>Paired differences (arm − GPSQuake) with 95% intervals</summary>
+<div class="frame" tabindex="0" role="region" aria-label="Paired differences"><table><thead><tr><th>Arm</th>@@PAIRED_HEAD@@</tr></thead><tbody>
+@@PAIRED@@
+</tbody></table></div></details>
+<figure>@@DOTS@@<figcaption>All-earthquake horizontal error, 108 stations (Noto M7.5 and Kamchatka M8.8), log scale. Filled: mean; open: median. The CNN's mean, 29.5 mm, is about 15 times GPSQuake's 2.03 mm.</figcaption></figure>
+</section>
+
+<section class="sec" id="transfer"><p class="kicker">Simulated validation → real dev → real exam</p><h2>Simulations ranked them wrong</h2>
+<p class="dek">The arm with the best simulated score (GP + trees) and the arm with the best real dev score (the CNN) both fell on the exam. GPSQuake's real dev gate would have stopped the trees: their dev F1 dropped 0.062 below GPSQuake's, three times the gate's 0.02 allowance.</p>
+<figure>@@SLOPE@@<figcaption>Macro-F1 at each stage. Dashed: arms trained on the 71 dev labels, so their dev score is in-sample. Thick lines: GPSQuake, GP + trees, CNN.</figcaption></figure>
+<div class="two" style="margin-top:22px"><div><h3>Why the trees overfit</h3><p>Exact TreeSHAP puts most of the tree readout's weight on the GP's Bayes-factor contrast between "earthquake" and "slow slip". That contrast is sharper on simulations than on real Cascadia slow slip and small Alaska and Italy quakes, so hard thresholds learned on simulations cut real slow-slip recall from 0.752 (simulated) to 0.480 (dev).</p></div>
+<div><h3>Why the CNN failed on offsets</h3><p>The CNN never solves for an offset: it regresses one from 426 days of positions. Across real offsets from 3 mm to 1.7 m it missed Noto by 25 mm and Kamchatka by 82 mm on average. The GP's offset is an exact covariance-weighted linear solve, which does not need to have seen that size before.</p></div></div>
+</section>
+
+<section class="sec" id="six"><p class="kicker">The six stations shipped with the model</p><h2>Same records, four readers</h2>
+<p class="dek">The six exam stations in GPSQuake's live instrument and lab, drawn by a fixed seed before scoring. Green: right class; red: wrong.</p>
+<div class="frame" tabindex="0" role="region" aria-label="Six shipped stations"><table><thead><tr><th>Station</th><th>Truth</th><th>GPSQuake</th><th>GP + trees</th><th>Trees, no GP</th><th>1-D CNN</th></tr></thead><tbody>
+@@SIX@@
+</tbody></table></div></section>
+
+<section class="sec" id="dial"><p class="kicker">The real-data dial · stops 5 and 6</p><h2>71 real labels against zero</h2>
+<div class="two"><div><p>Dev has 71 labelled stations: 21 Alaska and Italy earthquakes, 25 Cascadia slow-slip windows from 2010–2014 and 25 quiet stations. Two arms use them for training, which GPSQuake never does. Trees on those labels alone (stop 6) fit dev almost perfectly and kept up on slow slip, because Cascadia 2017–2023 looks like Cascadia 2010–2014. They lost on earthquakes: Noto and Kamchatka are not Alaska and Italy.</p></div>
+<div><p>Fine-tuning GPSQuake's class scores on the same labels (stop 5) changed nothing measurable: in five-fold dev cross-validation every amount of fine-tuning scored worse than none, and the lightest pre-registered setting tied GPSQuake on every exam row. In the Water Temperature Dial, with 526 station-years of labels, the same stop never lost to simulation alone and won on unseen gauges; here, with 71 stations from other places, it added nothing.</p></div></div></section>
+
+<section class="sec" id="bars"><p class="kicker">68% error bars · fitted on the 21 dev earthquakes</p><h2>Mondrian could not fix Kamchatka</h2>
+<p class="dek">GPSQuake widens its raw GP bars by one factor per component. Mondrian conformal fits a factor per stratum instead. Both are widen-only and fitted on dev; the exam scores 319 earthquake components (300 Noto, 19 Kamchatka).</p>
+<div class="frame" tabindex="0" role="region" aria-label="Calibration"><table><thead><tr><th>Method</th><th>Dev LOO coverage</th><th>Exam coverage</th><th>Noto</th><th>Kamchatka</th><th>&lt; 20 mm</th><th>≥ 20 mm</th><th>Worst gap below 68%</th><th>Mean half-width</th></tr></thead><tbody>
+@@CAL@@
+</tbody></table></div>
+<p class="note">Noto's GEONET stations are quieter than the dev stations, so every dev-fitted factor over-covers them. Kamchatka's misses come from fast afterslip in the first days, not station noise; stratifying by noise made it worse.</p></section>
+
+<section class="sec" id="diag"><p class="kicker">Diagnostics, no exam selection</p><h2>What the arms looked at, and where they disagreed</h2>
+<h3 style="margin-top:8px">Exact TreeSHAP, simulated val2 vs real dev</h3>
+<div class="frame" tabindex="0" role="region" aria-label="TreeSHAP" style="margin-top:10px"><table><thead><tr><th>Trees on</th><th>Class</th><th>Top feature group</th><th>Mean |SHAP|, simulated</th><th>Mean |SHAP|, dev</th><th>Share on dev</th></tr></thead><tbody>
+@@SHAP@@
+</tbody></table></div>
+<h3 style="margin-top:28px">Label-free disagreement on the exam</h3>
+<div class="frame" tabindex="0" role="region" aria-label="Disagreement" style="margin-top:10px"><table><thead><tr><th>Pair</th><th>AUROC for GPSQuake's errors</th><th>Error rate, top 20% vs rest</th><th>Quake offset error vs disagreement (Spearman)</th><th>Largest offset disagreements</th></tr></thead><tbody>
+@@DIS@@
+</tbody></table></div>
+<p class="note">GEOF jumps 2.15 km on 8 March 2013 and stays there; GITG jumps 724 mm. Neither is in NGL's step catalogue. A cheap second model that disagrees with GPSQuake is a candidate glitch alarm, measured here on one exam only.</p></section>
+
+<section class="sec" id="caveats"><p class="kicker">Read the numbers with these</p><h2>Caveats</h2>
+<ul class="caveats">
+<li><b>Bootstrap clusters.</b> The exam's 70 Cascadia slow-slip windows come from only 27 stations (BCES alone has 7), but the bootstrap resamples windows, not stations. Intervals on slow-slip recall, macro-F1 and Brier are therefore too narrow. The verdicts nearest the line (GP + trees on macro-F1 and slow-slip recall; trees without a GP on slow-slip recall) might be ties under a station bootstrap. Per-window predictions were not saved, so this was not re-run.</li>
+<li><b>Error bars of the readout-swap arms.</b> The GP + trees, GP + MLP and fine-tuned arms were given GPSQuake's class-averaged sigmas as if they were per class, so the spread between classes is counted twice. Only those arms' raw bars and dev widening factors are affected, not their predictions or class scores, nor GPSQuake's own calibration study above.</li>
+<li><b>Pre-registration timing.</b> The pre-registration (SHA-256 @@PREREG@@…) is logged as frozen 2.5 minutes before the exam run. It, the scripts and the results arrived in one commit, so the order rests on that log and on the exam script's hash check, not on git history.</li>
+<li><b>The exam set.</b> These are GPSQuake v1.0's 258 stations after its Kamchatka fix: its first exam pass had matched 5 of 7 Kamchatka stations, by a shared four-letter code, to receivers on other continents. The fix re-matched by coordinates; no weights changed.</li>
+</ul></section>
+
+<section class="sec"><p class="kicker">Scope</p><h2>What this does and does not show</h2>
+<div class="two"><div><p><b>It shows</b> that when the data's covariance really is a physical Gaussian process, an exact GP with 1,278 numbers and no real labels beats both a raw-record CNN and classical-feature trees on offsets and slow slip, and that once the GP's statistics exist, any smooth readout does about as well.</p></div>
+<div><p><b>It does not</b> test larger simulation banks, hybrid CNN-plus-trajectory models, or a label-rich regime with hundreds of real earthquakes. One problem, one exam: the River and Vehicle bake-offs still stand for their problems.</p></div></div></section>
+</main>
+<footer><p>Scripts, pre-registration and raw results: <a href="https://github.com/dogum/ML-Ratchet/tree/main/experiments/gpsquake-compare">experiments/gpsquake-compare</a> · write-up: <a href="https://github.com/dogum/ML-Ratchet/blob/main/docs/experiments/gpsquake-compare.md">docs/experiments/gpsquake-compare.md</a> · model: <a href="https://dogum.github.io/ML-Ratchet/models/gpsquake/">GPSQuake</a> and its <a href="https://dogum.github.io/ML-Ratchet/models/gpsquake/lab/">lab</a>. Daily positions: Nevada Geodetic Laboratory (Blewitt, Hammond &amp; Kreemer 2018). Offsets: Zenodo records 15479300, 20129865, 6443632, 7129160 and the PNSN tremor catalogue 24205435 (CC BY 4.0). This page is generated by <code>build_page.py</code> from <code>results/exam_results.json</code>.</p></footer>
+<script>
+const t = document.getElementById('theme');
+const dark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+const lab = () => { t.textContent = dark() ? 'Light mode' : 'Dark mode'; };
+lab(); t.addEventListener('click', () => { document.documentElement.dataset.theme = dark() ? 'light' : 'dark'; lab(); });
+</script>
+</body>
+</html>

@@ -56,6 +56,7 @@ Audits test **falsifiable evidence** in shipped `.npz` weights, input standardiz
 | **FireSize** | v1.0 (`r7`) | `61c70bf` | Cross-checked (2 reviewers) | **Critical fuel-scaling defect** | On eight raw exam patches, all four valid slash–blowdown codes at the ignition yielded zero escape probability and the same 1.7263-acre median (32/32). One adjacent cell yielded 0.014–0.289. | [Reconciled report](firesize-v1.0.md) |
 | **FireDetective** | v1.0 (`R6`) | `61c70bf` | Cross-checked (2 reviewers) | **Empty-input overflow and blind-mode scaling** | Zero observed steps gave infinite wind from the raw pipeline on all four sites. The model trained with the 1,000-scale flag. A compensated change of units preserved all outputs. The 944 scored fire IDs are disjoint from all 40 dev IDs. | [Reconciled report](firedetective-v1.0.md) |
 | **QuakeNet** | v1.2 (`q7_zrt`) | `61c70bf` | Cross-checked (2 reviewers) | **Input-completeness guardrail** | A 60-second post-guess prefix cut IU.POHA from Mw 7.54 to 5.68 ± 0.14 with the same pick. Six real quiet windows yielded Mw 5.44–5.67. Seed replay recovered 40 dev events disjoint from 1,734 exam events. | [Reconciled report](quakenet-v1.2.md) |
+| **GPSQuake** | v1.0 (`r8_svgp_cls`) | `74bf84d` | Cross-checked (2 reviewers, 6 Dec 2026) | **Epoch tolerance and input guardrails** | Moving the epoch 10 days turned J968's 84 mm Noto step into slow slip at P = 1.00; on 40 simulated quakes recall fell from 0.975 to 0.525 (the exam used catalogue dates). `predict()` accepts absolute times, no-baseline records and a missing weights file without warning. Two Cascadia sites recur between dev and exam under different IDs (10/70 exam slow-slip windows). The 71.4 % LOO coverage is 15/21 for any data. Parity 4e-12 (Torch), 3.5e-11 (TypeScript); 8/8 rungs replay. | [Reconciled report](gpsquake-v1.0.md) |
 
 ## Coverage at close
 
@@ -105,3 +106,4 @@ each card still describes the released model. Its dated re-score, like every ret
 | CellSense | Refuses all-NaN discharges | None | — |
 | WakeNet | Demo summary scores all 31 waked readings | None (exam already did) | — |
 | AirfoilNet | Lednicer blocks reordered in `polar(coords=...)`; header fixed | None (exam used canonical coordinates) | — |
+| GPSQuake | Card (6 Dec 2026) and `model.yaml`: epoch limit, input contract, split wording, simulator ranges, LOO wording | None | Code guardrails; wider step grid (retrain); slow-slip re-score without the shared sites |
