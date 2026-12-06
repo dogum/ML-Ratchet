@@ -18,16 +18,15 @@ Where the collection goes next, beyond each model's own next rungs (in its `mode
 - **pip-installable models.** `pip install ml-ratchet[quakenet]`, with weights fetched from GitHub Releases on first
   use instead of shipping in the wheel.
 - **A physics MCP server.** Each model becomes one tool that returns its readings *with* error bars and the card's
-  limits: `chirpnet.scan`, `sundoctor.diagnose`, `cellsense.health`, `transitnet.read`, `quakenet.read`,
-  `bearingnet.diagnose`, `swellcast.read`, `beatnet.classify` (with its not-a-medical-device notice),
-  `starquake.read`, for the vehicle models `energynet.predict`, `tripdetective.read_car`, `hybridpilot.compare`, and
-  for the grid platform `gridsim.dispatch`, `gridsim.frequency_event`, `gridpulse.read`, `batterypilot.run`,
-  `plantdetective.read`, `demandcast.forecast`. `mlratchet.load()` already imports any model in isolation, which is most of the work.
+  limits, for example `chirpnet.scan`, `quakenet.read`, `beatnet.classify` (with its not-a-medical-device notice),
+  `energynet.predict`, `demandcast.forecast`, `flowcast.forecast` or `firecast.forecast`, and each platform exposes
+  its simulator (`gridsim.dispatch`, `gridsim.frequency_event`). `mlratchet.load()` already imports any model in
+  isolation, which is most of the work.
 - **One design language for the labs.** The interactive pages were each built with their own visual identity.
   The website now wraps them in one system, and every model runs live on its page; porting each original lab natively
   into the site (shared chart components) is the next step.
 - ~~**A shared JS runtime** for in-browser networks.~~ Done 12 Nov 2026: `site/src/lib/nn` (numpy-equivalent layers in
-  TypeScript) runs all 16 instruments, each with parity tests against its Python module (`npm test` in `site/`).
+  TypeScript) ran all 16 instruments of the time, and runs every one added since, each with parity tests against its Python module (`npm test` in `site/`).
 
 ## The method
 
@@ -67,7 +66,9 @@ GridSim, GridData and four models (GridPulse, BatteryPilot, PlantDetective, Dema
 as GridSim physics 1.1, rebuilt BatteryPilot as v1.1, re-scored PlantDetective, corrected the GB 3 Dec 2019 dev label
 (1,788 to 854.7 MW), upstreamed four fixes behind flags and fetched the Open-Meteo forecast-weather archive. The second
 round (15 Nov 2026) added GridSim physics 1.2, opt-in real-time scarcity the day-ahead market cannot see, and
-BatteryPilot v1.3 on it, which came out worse than v1.1 on the exam. Status and the full list:
+BatteryPilot v1.3 on it, which came out worse than v1.1 on the exam. After the model audits (27 Nov 2026), DemandCast
+v1.2 repaired inputs the simulator never varied (solar 16.1 % to 10.6 %, demand slightly worse) and BatteryPilot
+v1.3.1 plans wear from temperatures known at issue. Status and the full list:
 [shared/grid/HANDOFF.md](../shared/grid/HANDOFF.md). What is open, in order:
 
 1. **Six GB exam events** carry the same interconnector-ramp pattern as the corrected dev label. They are listed in
@@ -93,7 +94,8 @@ BuildingSim, BuildingData and four models (LoadCast, BuildingDetective, FaultFin
 17 Nov 2026; see [building-platform.md](building-platform.md). A second round the same day (its section there)
 re-scored every model against fair dev-tuned baselines with intervals, upstreamed the models' wrappers into
 BuildingSim 1.0.1 behind flags, tried four opt-in physics versions (1.1-1.4), released FaultFinder v1.1 and
-ThermoPilot v1.1, and froze and scored three fresh real exams (Nehasil, HEAPO, I-BLEND). What is open, in order:
+ThermoPilot v1.1, and froze and scored three fresh real exams (Nehasil, HEAPO, I-BLEND). After the model audits
+(27 Nov 2026), LoadCast v1.0.1 and a causal re-score of ThermoPilot changed no verdict. What is open, in order:
 
 1. **Owner decisions:** whether FaultFinder stays at v1.1 (the fresh exam found it no better than v1.0, with more
    false alarms); whether LoadCast's dev gate should compare like with like (3-seed means against a 3-seed control,
@@ -118,7 +120,9 @@ ThermoPilot v1.1, and froze and scored three fresh real exams (Nehasil, HEAPO, I
 ## The water platform
 
 WaterSim, WaterData and four models (FlowCast, SnowSense, BasinDetective, ReservoirPilot) came in on 18 Nov 2026;
-see [water-platform.md](water-platform.md). Nothing has been re-trained here. What is open, in order:
+see [water-platform.md](water-platform.md). One model has been re-trained here: BasinDetective v1.1 (27 Nov 2026, a
+symmetric prior on the decadal precipitation drift; worse median errors than v1.0 on five of six changes).
+ReservoirPilot v1.0.1 made its causal task the default; no verdict changed. What is open, in order:
 
 1. **Done on import:** every released model re-scored on rebuilt data with paired intervals, and two dev-tuned
    baselines added. The dev-tuned energy balance ties SnowSense; the dev-tuned reservoir rule loses to ReservoirPilot.
@@ -141,14 +145,15 @@ see [water-platform.md](water-platform.md). Nothing has been re-trained here. Wh
 ## The fire platform
 
 Built. FireSim, FireData and four models (FireCast, FireSize, FireDetective, FirePilot) came in on 21 Nov 2026; see
-[fire-platform.md](fire-platform.md). Nothing has been re-trained or re-scored here. What is open, in order (section 7
+[fire-platform.md](fire-platform.md). On 22 Nov 2026 the data were rebuilt and every exam reproduced, and FireSim
+physics p2 fixed the diagonal line leak (U1) and four smaller bugs; the released rungs and FirePilot's exam were
+re-scored under p2. FirePilot v1.1 (27 Nov 2026) is the only retrain so far, in p1. What is open, in order (section 7
 of `shared/fire/HANDOFF.md`):
 
-1. **Fix U1 and add fire persistence** (backlog `firesim-p2`). Timed suppression lines leak diagonally (a closed
-   4-connected ring let 3,551 of 3,972 outside cells burn), and simulated fires grow on 91 % of half-days against 50 %
-   for real ones. Fold FireDetective's night recovery and wind-sensitive WAF and FireCast's fire-age factor into one
-   documented persistence module, then rebuild every frozen set as physics p2 and re-score every rung. This one change
-   touches all four models.
+1. **Add fire persistence** (backlog `firesim-p2`). Simulated fires grow on 91 % of half-days against 50 % for real
+   ones, and p2 did not change that. Fold FireDetective's night recovery and wind-sensitive WAF and FireCast's
+   fire-age factor into one documented persistence module, then retrain on the new physics and re-take every ratchet
+   decision. This one change touches all four models.
 2. **Merge the FEDS emulator into `firesim.observe`** (FireCast and FireDetective each built one), and add agriculture
    fuel (LANDFIRE 93 burns) with ignition relocation to the nearest burnable cell, FireSize's biggest gain.
 3. **FireCast's calibration rule:** a monotone (isotonic or beta) calibration fitted on dev, which needs a rule change
@@ -163,8 +168,11 @@ of `shared/fire/HANDOFF.md`):
 
 ## New models
 
-The power-grid, building, water and fire projects are in, along with WakeNet (Kelmarsh and Penmanshiel SCADA) and
-[StormNet](../models/stormnet/) (NASA OMNI solar wind and Kyoto Dst). See [backlog.md](backlog.md) for the next
+The power-grid, building, water and fire projects are in, along with WakeNet (Kelmarsh and Penmanshiel SCADA),
+[StormNet](../models/stormnet/) (NASA OMNI solar wind and Kyoto Dst), and the models added on 22-27 Nov 2026:
+[QuakeNet v2](../models/quakenet-v2/), [RoomSense](../models/roomsense/) (its recorded-clap exam still waits on data),
+[TsunamiNet](../models/tsunaminet/), [LawFinder](../models/lawfinder/), [AirfoilNet](../models/airfoilnet/) and
+[BridgeSense](../models/bridgesense/). See [backlog.md](backlog.md) for the next
 candidates with physics, data and an exam lined up; the next big-system candidates there are Sun-to-grid space
 weather (`spaceweather-chain`, which would put StormNet on a platform linked to GridSim) and Coast & Ocean
 (`coast-ocean`, building on SwellCast).

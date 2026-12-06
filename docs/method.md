@@ -52,7 +52,7 @@ A new version of the model — a **rung** — is kept only if both of these hold
    dev S/V F1 drops by no more than 0.02.
 
 Every rung is logged, kept or not, with the reason (`models/*/ratchet.yaml`). Rejected rungs are as informative as
-kept ones: across the collection, about half of all rung decisions are rejections. The counts change as models
+kept ones: across the collection, more than half of all rung decisions are rejections. The counts change as models
 are added; the [scoreboard](https://dogum.github.io/ML-Ratchet/scoreboard/) shows them live.
 
 **When the physics changes, the frozen set changes.** Build a new frozen set from the new physics, score every

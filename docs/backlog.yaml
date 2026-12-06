@@ -26,7 +26,7 @@ ideas:
     data_url: https://www.nerc.com/pa/RAPA/gads/Pages/default.aspx
     exam: "Each gap's 'done when' in shared/grid/HANDOFF.md (e.g. coal and gas within 10 % on held-out years, hours above $1,000 within 25 %, minimum inertia within 15 %); then every model's frozen set rebuilt and every rung re-scored"
     status: in-progress
-    note: "First, the possible exam leak: the default outage rates cite Texas RE 2024/2025 aggregates; replace them with pre-2023 values and re-run the checks. Then PJM or CAISO dispatched and calibrated like ERCOT."
+    note: "The outage-rate exam leak (defaults from Texas RE 2024/2025 aggregates) was fixed as physics 1.1 on 15 Nov 2026, and physics 1.2 (opt-in) added real-time scarcity. Next: coal/gas commitment, then PJM or CAISO dispatched and calibrated like ERCOT (docs/grid-platform.md)."
   - id: gridsim-gb-inertia
     name: GridSim GB inertia level
     kind: platform
@@ -101,9 +101,9 @@ ideas:
     physics: "The U1 corner rule (a side cell already blocked by a timed line also blocks the diagonal step); one persistence module (burnout, stalls, night fine-fuel recovery, FireCast's fire-age ROS factor, FireDetective's wind-sensitive WAF); agriculture fuel (LANDFIRE 93 burns, e.g. as GR1 by season) and ignition relocation to the nearest burnable cell within 180 m; a sub-cell analytic ellipse under 0.81 ha; FireSize's containment race; one FEDS perimeter emulator in firesim.observe; memory-bounded replay ensembles; larger replay windows (U2)"
     data: "Dev splits only (40 dev fires, 2,859 prescribed fires for calibration, 8,913 dev ignitions)"
     data_url: https://zenodo.org/records/20187963
-    exam: "The shipped checks still pass (436/436 published values, ellipse, fuel break); a closed 4-connected line ring leaks 0 cells (today 3,551 of 3,972); dev twins grow on about half of half-days (today 91 % against 50 % real); then every fire model's frozen set rebuilt and every rung re-scored"
-    status: candidate
-    note: "FireSim v1 and its four models came in on 21 Nov 2026 (docs/fire-platform.md). The list is section 4 of shared/fire/HANDOFF.md; U1 and persistence first, since they touch all four models."
+    exam: "The shipped checks still pass (436/436 published values, ellipse, fuel break); a closed 4-connected line ring leaks 0 cells (done in p2); dev twins grow on about half of half-days (today 91 % against 50 % real); then every fire model's frozen set rebuilt and every rung re-scored"
+    status: in-progress
+    note: "FireSim v1 and its four models came in on 21 Nov 2026 (docs/fire-platform.md). Physics p2 (22 Nov 2026) fixed U1 and U9-U12 (the U1 test ring now leaks 0 of 852 cells, 282 in p1); the released rungs were scored on p2 frozen sets and FirePilot's gate and exam re-run (shared/fire/STATUS.md). Persistence, agriculture fuel, the merged FEDS emulator and retraining in p2 are still to do."
   - id: fire-data
     name: Fire data the models are missing
     kind: data
