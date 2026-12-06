@@ -1,11 +1,12 @@
-# Lessons from thirty models
+# Lessons from the first thirty models
 
 What building ChirpNet, SunDoctor, CellSense, TransitNet, QuakeNet, BearingNet, SwellCast, BeatNet and StarQuake,
 then the vehicle platform with EnergyNet, TripDetective and HybridPilot, the grid platform with GridPulse,
 BatteryPilot, PlantDetective and DemandCast, WakeNet, the building platform with LoadCast, BuildingDetective,
 FaultFinder and ThermoPilot, StormNet, the water platform with FlowCast, SnowSense, BasinDetective and
 ReservoirPilot, and the wildfire platform with FireCast, FireSize, FireDetective and FirePilot, taught, in rough order
-of how much it mattered.
+of how much it mattered. The seven models added after that (QuakeNet v2, RoomSense, TsunamiNet, LawFinder, AirfoilNet,
+BridgeSense and GPSQuake) are not folded in yet; their build notes are in each model's `NOTEBOOK.md`.
 
 ## The simulator is the model
 
@@ -41,8 +42,8 @@ of how much it mattered.
 - **Check every catalogue input.** TransitNet: catalogue periods drift; per-sector alignment was needed.
   SunDoctor: the Colorado plant's clock was in Mountain time with daylight saving, and its main irradiance sensor
   read half the true sunlight for three and a half years (May 2019 to October 2022).
-- **Error bars need their coverage reported.** QuakeNet's depth bars cover 51% of a nominal 68%. StarQuake's cover
-  54–58% on 27-day light curves. Those numbers are the next rungs.
+- **Error bars need their coverage reported.** QuakeNet's depth bars cover 51% of a nominal 68%. StarQuake v1.1's
+  cover 58–63% on 27-day light curves. Those numbers are the next rungs.
 - **Compare with the physics tuned on your own dev data.** WakeNet and StormNet both beat textbook physics and both
   tie it once its few free settings are fitted on the same dev data their simulators were (17 Nov 2026). WakeNet lost
   17 of 18 re-scored rows to dev-tuned FLORIS; StormNet ties dev-tuned O'Brien–McPherron on 85 storm blocks at solar

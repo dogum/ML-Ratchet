@@ -5,8 +5,9 @@ Thanks for wanting to help. The collection grows one honest model at a time.
 ## Ways to help
 
 - **Run a demo and report what you see** — especially on another OS or numpy version.
-- **Close a blocked exam.** ChirpNet's O3 exam and CellSense's other chemistries are waiting on data
-  ([roadmap](docs/roadmap.md)).
+- **Close a blocked exam.** CellSense's other chemistries and RoomSense's recorded-clap exam are waiting on data
+  ([roadmap](docs/roadmap.md); each model's "help wanted" on the
+  [backlog page](https://dogum.github.io/ML-Ratchet/backlog/#upgrades)).
 - **Climb a rung.** Every model lists its next rungs in `model.yaml` under `next`. A rung is a contribution even if
   the ratchet rejects it — log it.
 - **Build a new model.** Pick one from [the backlog](docs/backlog.md) or propose one with the *New model idea*

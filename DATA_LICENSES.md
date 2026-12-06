@@ -1,6 +1,8 @@
 # Data licences and credits
 
-The code, weights and docs in this repository are MIT-licensed (see [LICENSE](LICENSE)). **The real data is not ours.**
+The code and docs in this repository are MIT-licensed (see [LICENSE](LICENSE)), and so are the weights, with three
+exceptions: LoadCast's and BuildingDetective's weights are CC BY-SA 4.0 and BridgeSense's are CC BY-NC-SA 4.0 (each
+reason is below, and each model ships a licence file next to its weights). **The real data is not ours.**
 Small excerpts of it are bundled so every demo runs offline in seconds (`models/*/examples/`), and the interactive
 lab pages (`models/*/lab/index.html`) embed processed excerpts. They stay under their providers' terms below.
 Please cite the providers whenever you use a model or its data.

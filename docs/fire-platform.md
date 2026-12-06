@@ -143,8 +143,20 @@ in [DATA_LICENSES.md](../DATA_LICENSES.md).
 
 ## What the models found
 
-Every model was trained only on FireSim and examined once on real data. Nothing has been re-trained or re-scored in
-this repository. Each model's page has the full table, every row with its verdict.
+Every model was trained only on FireSim and examined once on real data. The exams were shipped on 19 Nov 2026 (physics
+p1). Since then, in this repository (details in `shared/fire/STATUS.md` and each model's
+`NOTEBOOK.md`):
+
+- **22 Nov 2026:** the data were rebuilt from the public sources and all four exams re-scored from the released
+  weights; every number reproduced (FirePilot's fidelity Dice moved by 0.01 because of a mask-ignition fix).
+- **22 Nov 2026:** FireSim physics p2 fixed U1 (below) and four smaller solver and weather bugs (U9-U12). The released
+  rungs were scored on p2 frozen sets, and FirePilot's gate and exam were re-run under p2: 0.401 / 0.629 of the
+  no-action growth stopped (p1: 0.474 / 0.644). No fire model has been retrained in p2.
+- **27 Nov 2026, after the audit:** FirePilot v1.1 (crew starts from 06 to 18 h) was promoted by the ratchet and graded
+  once in p1: 0.469 / 0.625, level with v1.0. FireSize v1.0.1 clips standardised inputs at 8 sd; its exam re-score
+  moved the escape AUC from 0.727 to 0.726.
+
+The bullets below are the shipped exams; each model's page has the current table, every row with its verdict.
 
 - **FireCast** (next-day spread, 3,030 exam fires, 25,105 growth fire-days): AP 0.323 [0.318, 0.328] and F1 0.239
   against 0.252 and 0.184 for the best baseline. It wins in every period (recent 2022-24: 0.318 / 0.222), in all 9
@@ -191,7 +203,8 @@ this repository. Each model's page has the full table, every row with its verdic
 Each model wrapped FireSim with the physics it found. Those wrappers live in each model's `training/` and are listed
 in section 4 of `shared/fire/HANDOFF.md` and on the [backlog](backlog.md) (`firesim-p2`):
 
-1. **U1, a bug: timed suppression lines leak diagonally.** In `firesim/kernel.py` the corner rule blocks a diagonal
+1. **U1, a bug: timed suppression lines leak diagonally** (fixed in physics p2, 22 Nov 2026; p1 keeps it for
+   reproduction). In `firesim/kernel.py` the corner rule blocks a diagonal
    step only when both side cells are non-burnable; it ignores cells blocked by a line (`t_block <= tt`). In FirePilot's
    `training/leak_test.py`, a closed 4-connected ring in uniform grass let 3,551 of 3,972 outside cells burn after 48 h;
    the same ring as non-burnable fuel, or as an 8-connected line, let 0 burn. FirePilot builds 8-connected lines to
@@ -270,12 +283,13 @@ No exam result was used to choose anything. What the build agents reported, as t
 
 ## What is still waiting
 
-- **FireSim p2:** fix U1 and add a persistence module, then rebuild every frozen set and re-score every rung. This one
-  physics change touches all four models. Then merge the FEDS emulator into `firesim.observe` and add agriculture
-  fuel and ignition relocation (backlog `firesim-p2`).
+- **Fire persistence:** physics p2 (22 Nov 2026) fixed U1 but added no persistence module, so simulated fires still
+  grow on far too many half-days. Add it, retrain each model on the new physics and re-take every ratchet decision.
+  This one physics change touches all four models. Then merge the FEDS emulator into `firesim.observe` and add
+  agriculture fuel and ignition relocation (backlog `firesim-p2`).
 - **FireCast's calibration rule:** a monotone calibration on dev needs a rule change from widen-only, logged as a
   method decision.
 - **Data** (backlog `fire-data`): FEMS dead-fuel moisture (no public download found), ICS-209 suppression records, the
   per-fire MTBS severity mosaics (an e-mail queue), and larger replay windows.
-- **Not re-run here:** the checks, the dev replays and every model's training (no banks or checkpoints are shipped).
-  The exam numbers above are as shipped.
+- **Not re-run here:** the dev replays and every model's training except FirePilot's v1.1 rung (no banks or checkpoints
+  are shipped). The data rebuild and the exam re-scores of 22 Nov 2026 reproduced the shipped numbers.

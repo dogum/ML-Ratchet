@@ -34,7 +34,7 @@ Key fields:
 |---|---|
 | `id`, `name`, `version`, `status` | `status` is `released`, `partial` (released, part of the exam waits on data), `in-progress` or `idea` |
 | `released`, `order` | Release date (`YYYY-MM-DD`, or null before release); build order, which sets the order in the README table and on the site |
-| `platform` | Optional: the shared platform the model is built on (`vehicle` for shared/vehicle, `grid` for shared/grid) |
+| `platform` | Optional: the shared platform the model is built on (`vehicle`, `grid`, `building`, `water` or `fire`, for shared/vehicle, shared/grid and so on) |
 | `domain`, `tags`, `accent` | `accent` is the one colour the site uses for this model |
 | `tagline`, `question`, `summary` | Plain words. The question is the one thing it answers. |
 | `question_short` | Optional: the question in a few words, for the root README table. A trailing `*(…)*` qualifier ("research only", "graded in simulation") also shows as a badge on the site's model cards. |

@@ -97,7 +97,9 @@ their terms are in [DATA_LICENSES.md](../DATA_LICENSES.md).
 ## What the models found
 
 Every model was trained only on BuildingSim and examined once on real data (ThermoPilot on simulated twins of real
-units). The full win/loss tables are on each model's page.
+units). The full win/loss tables are on each model's page. After the model audits (27 Nov 2026), LoadCast v1.0.1
+re-ran 19 exam meters in 15 buildings that have no electricity meter, and ThermoPilot was re-scored with its card
+fitted on the month before each episode, as it must be used; no verdict changed in either.
 
 - **LoadCast** (BDG2 2017, 1,502 meters): given a year of the building's own history it ties the classical models on
   electricity (18.8 % CV against 19.1-19.6 %) and chilled water, and loses on steam, hot water and gas. With no

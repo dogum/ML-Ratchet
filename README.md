@@ -149,8 +149,8 @@ tests/                core tests, the contract, the five platforms, and every de
 
 ```bash
 pip install -e ".[dev]"
-mlratchet new roomsense --name RoomSense
-mlratchet validate roomsense
+mlratchet new frbnet --name FRBNet
+mlratchet validate frbnet
 ```
 
 Then follow [docs/adding-a-model.md](docs/adding-a-model.md). Building with an AI research agent? Hand it
@@ -163,8 +163,9 @@ collection-level plans in [docs/roadmap.md](docs/roadmap.md).
 
 ## Licence and data
 
-Code, weights and docs: [MIT](LICENSE). The real data is not ours — small excerpts are bundled so demos run
-offline, and they stay under their providers' terms ([DATA_LICENSES.md](DATA_LICENSES.md)). Please cite the
-providers. **BeatNet is for research and teaching only and is not a medical device.**
+Code and docs: [MIT](LICENSE). Weights: MIT, except three whose training touched share-alike data: LoadCast and
+BuildingDetective (CC BY-SA 4.0) and BridgeSense (CC BY-NC-SA 4.0); each has a licence file next to its weights. The
+real data is not ours — small excerpts are bundled so demos run offline, and they stay under their providers' terms
+([DATA_LICENSES.md](DATA_LICENSES.md)). Please cite the providers. **BeatNet is for research and teaching only and is not a medical device.**
 
 If you use ML Ratchet, please cite it ([CITATION.cff](CITATION.cff)) and the data behind the model you used.

@@ -74,11 +74,15 @@ The simulator's measured gaps are its next rungs, each with a size and a "done w
 The models show where those gaps bite. Physics-trained models win on the physics-heavy part and lose where the real
 data has reporting quirks, and they also lose on physics they model too simply:
 
-- DemandCast beats the grid operators' own day-ahead demand forecasts in 6 of 8 regions with the weather that actually
-  happened, an upper bound; with archived forecast weather (2024) it wins in only 4 of 8. Solar was a loss because
-  EIA-930 solar timestamps moved by an hour between years; v1.1 (15 Nov 2026) reads each grid's reporting offset from
-  the week before issue and now beats persistence (16.1 % against 19.1 % with actual weather, 18.2 % against 18.9 %
-  with forecast weather), though California, BPA and SPP solar still lose to persistence.
+- DemandCast beats the grid operators' own day-ahead demand forecasts in 5 of 8 regions with the weather that actually
+  happened, an upper bound (v1.1: 6 of 8); with archived forecast weather (2024) it wins in only 4 of 8. Solar was a
+  loss because EIA-930 solar timestamps moved by an hour between years; v1.1 (15 Nov 2026) reads each grid's reporting
+  offset from the week before issue and beat persistence (16.1 % against 19.1 % with actual weather), though
+  California, BPA and SPP solar still lost to it. v1.2 (27 Nov 2026) repairs inputs the simulator never varied
+  (twilight solar, missing demand hours, 2 h solar offsets): solar is now 10.6 % against 19.1 % with actual weather,
+  ahead of persistence in every grid (CAISO by 0.2 points), and 12.0 % against 18.9 % with forecast weather (CAISO
+  still loses, 12.1 % against 10.5 %). Demand got worse than v1.1.1 (v1.1 re-scored with clipped
+  inputs) in every grid: 2.49 % pooled against 2.32 % (v1.1: 2.38 %).
 - PlantDetective reads coal heat rates well (5.0 %) but loses on combined cycles: its 3 dev combined-cycle plants were
   cogeneration or reported only the gas turbine, while most exam units report the whole block, so the dev calibration
   pushed its combined-cycle heat rates too high. v1.1 (15 Nov 2026) builds its run statistics on plain counts and now
@@ -92,7 +96,8 @@ data has reporting quirks, and they also lose on physics they model too simply:
   0.671 of perfect hindsight (v1.1 0.679, optimiser 0.685), CAISO 0.594 (v1.1 0.614, optimiser 0.681). It wins only
   with 4-hour ERCOT batteries (0.785 against 0.742). Its dev gain came from 2021 (Winter Storm Uri) alone; on dev 2019
   and CAISO dev it was already worse. The lesson: a dev gate pooled over years can be carried by one extreme year, so
-  gate each year.
+  gate each year. v1.3.1 (27 Nov 2026) plans battery wear from temperatures known at issue; the re-score moved the
+  pooled shares by at most 0.1 points (ERCOT 0.671, CAISO 0.593).
 
 ## Using it
 

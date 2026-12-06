@@ -9,7 +9,10 @@ Nothing on the site is written twice. At build time it reads:
 |---|---|
 | `models/*/model.yaml`, `ratchet.yaml` | the home page, `/models/`, `/models/<id>/`, `/scoreboard/` (`src/lib/data.ts`) |
 | `models/*/lab/index.html` | `/models/<id>/lab/` — copied by `scripts/copy-labs.mjs` |
-| `docs/*.md` | `/method/`, `/contract/`, `/contribute/`, `/agent-brief/`, `/lessons/`, `/data/`, `/roadmap/` (content collection; links rewritten by `src/lib/rehype-doc-links.mjs`) |
+| `docs/*.md` | `/method/`, `/contract/`, `/contribute/`, `/agent-brief/`, `/lessons/`, `/data/`, `/roadmap/` and the five platform pages `/vehicle/`, `/grid/`, `/building/`, `/water/`, `/fire/` (content collection; routes and link rewriting in `src/lib/rehype-doc-links.mjs`) |
+| `src/lib/mental-models.ts`, `src/lib/model-families*.ts`, `src/garage/` | `/mental-models/`, `/model-families/`, `/garage/` (hand-written copy; their numbers are filled from the model cards at build time) |
+| `site/src/data/observatory.json` (written by `mlratchet readme --write`, regenerated on deploy) | `/observatory/` |
+| `site/public/experiments/<id>/` | the method-experiment pages: `/experiments/prior-wars/`, `/river-bakeoff/`, `/vehicle-bakeoff/`, `/dial-wtemp/` |
 | `docs/backlog.yaml` | `/backlog/` |
 | `site/public/instruments/<id>/` (from `models/<id>/web/export_instrument.py`) | the live instruments — see `src/instruments/README.md` |
 

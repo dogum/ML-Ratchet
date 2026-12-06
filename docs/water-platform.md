@@ -125,6 +125,14 @@ seed 20261118): every shipped exam number reproduced. Two fairer baselines were 
 only and frozen before scoring: a dev-tuned energy balance for snow and a dev-tuned reservoir rule. Those re-scores
 are labelled seen. Each model's page has the full table, every row with its interval and verdict.
 
+Two models changed after the model audits (27 Nov 2026); the bullets below are the exams as first shipped.
+**BasinDetective v1.1** is a retrain with a symmetric prior on the decadal precipitation drift, promoted by the
+ratchet and examined once: level with calibrated GR4J on mean flow (Spearman 0.77 against 0.79), Q5, Q95, baseflow
+index and half-flow date, a loss on runoff ratio (0.44 against 0.50), and median errors worse than v1.0's on five of
+six changes. **ReservoirPilot v1.0.1** makes the causal task the default (capacity from the dam's metadata and the
+calibration half only); every arm was re-scored on it and no verdict changed (median J 0.0154 against 0.0289 for the
+tuned hedging rule and 0.109 for SOP).
+
 - **FlowCast** (ungauged daily flow, 619 basins): median NSE 0.341 against 0.372 for regionalisation from the dev
   basins (paired difference −0.031 [−0.056, −0.014]) and 0.550 for NWM: a loss. It is level with regionalisation in
   arid, regulated and large basins and loses most in snowy (0.40 against 0.56) and humid ones. On the recent exam
@@ -230,8 +238,8 @@ ladder and card:
   (backlog `water-forcing`).
 - **WaterSim v1.1:** the upstream physics in section 4 of the handoff (backlog `watersim-v11`).
 - **Not re-run here:** the dev calibrations, the SNOTEL and speed checks, the GR4J calibrations (BasinDetective's
-  re-score re-made the daily GR4J runs from the shipped parameters) and every model's training (no banks or
-  checkpoints are shipped). The exams were re-scored, not re-trained.
+  re-score re-made the daily GR4J runs from the shipped parameters) and every model's training except
+  BasinDetective v1.1's rung (no banks or checkpoints are shipped). The other exams were re-scored, not re-trained.
 - **USGS is retiring the legacy NWIS web services** (`waterservices.usgs.gov`) that `fetch_nwis.py` calls, in favour
   of the Water Data APIs (`api.waterdata.usgs.gov`). A rebuild may need that script ported.
 - **Not shipped, rebuildable:** the time series (about 2.9 GB), the R reference environment (`watersim/.refenv`,

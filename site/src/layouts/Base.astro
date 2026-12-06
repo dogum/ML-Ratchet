@@ -38,7 +38,7 @@ const codeLd = {
   codeRepository: REPO_URL,
   programmingLanguage: ['Python', 'TypeScript'],
   license: 'https://opensource.org/licenses/MIT',
-  keywords: [...baseKeywords, 'gravitational waves', 'LIGO', 'seismology', 'earthquake magnitude', 'exoplanets', 'TESS', 'asteroseismology', 'Kepler', 'battery state of health', 'solar PV fault detection', 'bearing fault diagnosis', 'ECG arrhythmia', 'ocean swell', 'vehicle energy', 'hybrid vehicle control', 'power grids', 'grid frequency', 'electricity demand forecasting'].join(', '),
+  keywords: [...baseKeywords, 'gravitational waves', 'LIGO', 'seismology', 'earthquake magnitude', 'exoplanets', 'TESS', 'asteroseismology', 'Kepler', 'battery state of health', 'solar PV fault detection', 'bearing fault diagnosis', 'ECG arrhythmia', 'ocean swell', 'vehicle energy', 'hybrid vehicle control', 'power grids', 'grid frequency', 'electricity demand forecasting', 'wind farm wakes', 'building energy', 'HVAC fault detection', 'space weather', 'streamflow', 'snow water equivalent', 'reservoir operation', 'wildfire spread', 'tsunami forecasting', 'airfoil polars', 'bridge structural health monitoring', 'room acoustics', 'symbolic regression', 'GNSS geodesy', 'slow slip'].join(', '),
 };
 const fullTitle = title ? `${title} · ML Ratchet` : 'ML Ratchet — trained on physics, graded on reality';
 const path = Astro.url.pathname;
@@ -160,7 +160,7 @@ const canonical = new URL(path, Astro.site);
         </div>
       </div>
       <div class="wrap fine">
-        <span class="mono faint">Code and weights MIT · real data under its providers' terms · BeatNet is not a medical device</span>
+        <span class="mono faint">Code MIT · weights MIT except three share-alike (see data licences) · real data under its providers' terms · BeatNet is not a medical device</span>
       </div>
     </footer>
 
