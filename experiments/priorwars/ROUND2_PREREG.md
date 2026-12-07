@@ -1,0 +1,100 @@
+# Prior Wars, round 2: pre-registration
+
+Method experiment C1 for ML Ratchet, run again with the limits of the first run's machine removed.
+
+**Status: draft, written 7 Dec 2026. Nothing has been run.** The owner reads and edits this file first. A round-2 run
+copies it to `WORK/PREREG.md` (`run_round2.sh`), appends one section per model from that model's dev and frozen-sim
+tuning, and freezes the file with `freeze.py` before that model's exam is predicted. From then on text is only
+appended, as in round 1.
+
+## 0. The question
+
+Round 1 (18-19 Nov 2026, `PREREG.md`, `RESULTS.md`) asked whether a domain simulator beats a generic synthetic prior
+(TabPFN) on six of the collection's real exams. Its section 8 says the TabPFN arms are "a lower bound on what TabPFN
+can do, not its best": TabPFN-v2 with `n_estimators = 2`, contexts of at most 1,024 to 2,560 rows, one CPU core and a
+2 GiB cap.
+
+Round 2 asks: **do round 1's verdicts hold when TabPFN-v2 is run at its intended size on a GPU?**
+
+## 1. What was already seen before this file was written
+
+- **Every round-1 exam number is public**: P, G-dev, G-sim, G-sim+dev, C-dev and the learning curves, for all six
+  models (`results.json`). They were read while writing this file. This is the main difference from round 1, where
+  only P's exam numbers had been seen.
+- No round-2 fit of any kind has been run. No setting below was tried on any data.
+- So the round-2 settings in section 3 are not free choices tuned on anything. Each is either round 1's value or the
+  largest value the method's own size allows. They were written down before the first round-2 fit.
+
+## 2. What does not change from round 1
+
+- **The arms** (P, G-dev, G-sim, G-sim+dev, C-dev, LC) and the adapters, unchanged.
+- **The weights**: TabPFN-v2 (`Prior-Labs/TabPFN-v2-reg`, `Prior-Labs/TabPFN-v2-clf`), open, Prior Labs License 1.1,
+  `tabpfn` 10.2.0. The later TabPFN weights are still not used (non-commercial, account and licence step). Using them
+  would be a separate, owner-approved round.
+- **The exam rows**, including round 1's fixed subsamples (PlantDetective: 781 rows, at most 2 year windows per unit;
+  EnergyNet: 8 trips per car, 2,549 trips). They were subsampled for CPU cost. They stay, so that every round-2 number
+  sits beside a round-1 number on the same rows.
+- **P**: the same released weights as round 1 for each model. For PlantDetective and EnergyNet that is v1.0, not the
+  current release (round 1's import notes).
+- **The tuning rules**: G-dev preprocessing by 5-fold CV inside dev, 2 repeats; G-sim preprocessing on 400 rows of the
+  frozen simulated set; "raw unless norm wins by more than 0.01".
+- **Scoring**: each model's own metrics and headline, a paired bootstrap over exam units (B = 1,000, seed 0), a win or
+  loss when the 95 % interval of the headline difference excludes zero.
+- **The contrasts** C1 to C4, k\* and the cross-collection sentence (round 1, section 6).
+- **The gates**: `exam_predict` and `score` refuse to run for a model whose section is not frozen; `score` refuses a
+  second run.
+
+## 3. What changes, and why
+
+All of these are in `round2.py`. Each replaces a value that round 1's amendments fixed "by memory or CPU cost".
+
+| Setting | Round 1 | Round 2 | Reason |
+|---|---|---|---|
+| Device | CPU, one thread, 2 GiB cap | one CUDA GPU, no cap | the hardware |
+| `n_estimators`, every arm | 2 | 8 | round 1's value was "CPU budget" |
+| Context cap | R_max(F): 1,024 to 2,560 rows | 10,000 rows | TabPFN-v2's stated size; no model here reaches it except G-sim+dev |
+| G-dev context | all dev rows up to R_max (EnergyNet: 1,152 of 1,496) | all dev rows | the cap is gone |
+| G-sim context | 1,024 rows | climbs 1,024 → 2,048 → 4,096 → 8,192 | Amendment A3 dropped the larger step for CPU cost |
+| G-sim+dev | G-sim's rows (at most 1,024) + dev, at most R_max | G-sim's rows (at most 8,192) + every dev row, at most 10,000 | follows from the two rows above |
+| LC k values | up to 320 | adds 640 and 1,280 | finer k\* on RECS (1,848 dev) and EnergyNet (1,496 dev) |
+| One process per fit | yes (fork) | no | CUDA cannot be used across a fork; memory flags dropped |
+
+**The G-sim ladder rule.** Preprocessing is chosen at 1,024 rows, as in round 1. Then each larger context is kept only
+if it beats the last kept one by more than 0.01 headline skill on the 400 frozen simulated rows. The climb stops at
+the first step that does not, or when the simulated pool runs out. No real label is involved.
+
+If a fit does not fit in GPU memory, the test batch halves (no effect on predictions). If it still does not fit,
+round 1's Amendment A4 applies and is logged. It is not expected on a 40 or 80 GB card.
+
+## 4. What round 2 can and cannot show
+
+- It can show whether each of the 18 round-1 verdicts (C1, C2, C3 on six exams) is the same with TabPFN-v2 at full
+  strength. A verdict that flips is reported as a flip, beside the round-1 number.
+- **C2 is still unequal.** G-sim gets at most 8,192 simulated rows; P trained on 12,000 to 29,000 or more.
+- **C1 is still unequal by design**: k real labels against 0.
+- The exams are the same six that round 1 scored. A round-2 number is a second measurement on the same exam rows, not
+  a fresh exam. It answers "was round 1 limited by compute?", not "which method is better on new data?".
+- The eight models round 1 skipped (DemandCast, TripDetective, LoadCast, FaultFinder, CellSense, TransitNet vetting,
+  BeatNet, BearingNet) have no adapters. They are not in round 2 as written. Each needs an adapter, written and frozen
+  before its exam is predicted; that is separate work.
+
+## 5. Expectations, written down before scoring
+
+Guesses, recorded so they can be wrong in public:
+
+1. G-dev moves little where dev is small (GridPulse 8 rows, BasinDetective 52, BDG2 52, PlantDetective 60): the
+   context was never capped there, so only `n_estimators` changes.
+2. G-sim gains the most, because its context grows up to 8 times. C2 moves toward the generic learner on at least two
+   of the four exams P won.
+3. The C1 count (3 losses, 2 ties, 1 win for P) changes by at most one exam.
+
+## 6. Inputs a run needs
+
+Each model's simulated bank, real dev and exam features and (for P) checkpoints live in that model's training
+workspace, not in the repository. `check_inputs.py` lists what is present. **Round 2 is only a clean repeat if the
+simulated rows are round 1's own.** A bank regenerated today may differ from the 18-19 Nov bank, and then a change in
+G-sim cannot be told apart from a change in the bank. So:
+
+- If the 18-19 Nov workspaces still exist, use them, and say so in the write-up.
+- If a bank has to be regenerated, the write-up says which, and that model's G-sim and G-sim+dev rows are marked
+  "new bank".
