@@ -1,6 +1,6 @@
 # Transit sweep: find dips blind, then let TransitNet vet them
 
-**Status (7 Dec 2026): scripts and a three-star smoke test. No sector has been swept. There is no candidate list.**
+**Status (10 Dec 2026): scripts, a three-star smoke test and three runs on TransitNet's 40 dev stars. No sector has been swept. There is no candidate list.**
 
 TransitNet is a vetter. It reads a dip that someone else has found: it needs a period, an epoch and a duration, and
 its exam took those from catalogues. Its card lists a "find it" step as future work. This folder is that step, built
@@ -58,6 +58,34 @@ the TOI-270 c and TOI-617.01 rows on single sectors):
 - **Injection: 2 of 3 simulated planets came back as candidates.** The third was injected into TOI-617, where the
   star's own, deeper false-positive signal won the search.
 - These three stars are exam examples. They were used here only to see that the code runs. Nothing was tuned on them.
+
+## 10 Dec 2026: a detection-efficiency cut, tried on dev stars and not adopted
+
+The smoke test suggested a cut on the box search's detection efficiency (SDE). It was tried on TransitNet's 40 dev
+stars (20 planets, 20 follow-up false positives; TransitNet's own split, so no exam star). The rule for setting it was
+committed before the runs (`8d41326`, `SDE_GRID` and `MAX_LOST` in `sweep.py`): the smallest SDE on a 0.5 grid at which
+no inverted dev star passes, adopted only if it loses at most 2 of the dev planets the old rule recovers.
+`python sweep.py calib --run dev --control dev_inv --inject-run dev_inj` writes `calibration.json`.
+
+| Dev run (40 stars each) | Old rule | With SDE ≥ 20.0 |
+|---|---|---|
+| Planets recovered at the catalogue period | 14 of 20 | 0 of 20 |
+| False positives called candidates | 13 of 20 | 1 of 20 |
+| Inverted stars called candidates | 4 of 40 | 0 of 40 |
+| Injected planets recovered | 22 of 40 | 4 of 40 |
+
+**The cut fails its own test, so the rule is unchanged.** Three of the four inverted stars that pass have SDE 3.6, 6.0
+and 6.7, below every recovered dev planet (8.9 to 19.9). The fourth, TOI-4394.01 turned upside down, has SDE 19.9: a
+strong 3.13-day signal from the star's own variability, which inversion does not remove. No SDE value separates it.
+
+What the dev runs show about the rule as it stands:
+
+- **False alarms on inverted data: 4 of 40 (10 %).** TransitNet also called 13 of 20 dev false positives candidates,
+  so a candidate from this rule is weak evidence on its own.
+- **Recall: 14 of 20 dev planets; 22 of 40 injected planets** (period 1 to 12 d, radius ratio 0.02 to 0.12).
+- A lower cut (SDE ≥ 7) would drop three of the four inverted stars and none of the 14 planets. It is not adopted:
+  that value was read off these runs, not set by the rule written before them. It is a hypothesis to test on a fresh
+  set of stars.
 
 ## Limits
 
