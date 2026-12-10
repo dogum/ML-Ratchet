@@ -263,3 +263,16 @@ Colours, first look (`pipeline/colors.py`)
   stack, taken 5 and 11 hours before the others, moves both together. A spinning, elongated body does that; so would
   an F146 measurement error. Each conversion keyword carries about 6%, so a colour's zero is uncertain by ~0.08 mag.
 - P2: F106 − F146 −0.35, F146 − F158 +0.25: F146 is the odd one out again. A 0.7 km body spinning in hours can do it.
+
+## 2026-12-10, 23:05 UTC: curved tracks for two flagged objects (WFI02)
+
+- Only WFI02's and WFI07's frames are still on disk, so `pipeline/curve_scan.py` could be tried on two of the 10
+  objects flagged "faint at one stop": 109 and 100, both on WFI02 (`results/run2/wfi02/curve_scan_main.json`).
+- 109 (F146 28.25 search, 1.44″/hr west and 0.64″/hr across): westward faster than any circular orbit in the
+  ecliptic can drift here (1.38″/hr at most). Scan peak 20.6 AU at 3.5σ against sideways tracks at 2.5 (99th
+  percentile) and 2.9 (max); F158 stop 3.2σ. Three-stop fit: 17.2 (13.0–25.2) AU from the Sun, 7.35 km/s across the
+  line of sight against 7.18 for a circular orbit. Its across-track drift at that distance is 2.2 km/s out of the
+  ecliptic plane, so the orbit is tilted by at least about 17°. A Centaur candidate on an inclined orbit, if the
+  weak last stop holds. Kept flagged in the catalogue.
+- 100 (0.62″/hr west): scan peak 5.9σ, but the sideways null reaches 5.1 here; the three-stop fit runs into the
+  bound-orbit limit. No distance.

@@ -48,6 +48,10 @@ folders `results/run1/` (WFI07) and `results/run2/wfiNN/`. Page: `pages/field/in
   median -0.11 (spread 0.11, about 0.08 beyond the errors), the Sun about −0.12. F106 − F146
   -0.12 and F146 − F158 +0.01 anticorrelate (-0.66): the F146 stack, hours from the
   others, moves both. A spinning, elongated body does that. Zero points limit any colour's zero to about ±0.08 mag.
+- Object 109, flagged faint at one stop, drifts west at 1.44″/hr, faster than any circular orbit in the ecliptic can here.
+  Curved-track stacking (`results/run2/wfi02/curve_scan_main.json`) finds its F158 stop at 3.2σ (scan peak 3.5σ against a
+  sideways-track null of 2.9 at most): 17 (13–25) AU from the Sun, near the circular speed there, moving out of the
+  ecliptic at about 2.2 km/s. A Centaur candidate on an orbit tilted at least 17°; weak, kept flagged.
 - Known-object check: not done (JPL unreachable from the workspace; `pipeline/known_objects.py` is ready).
 
 ### Bodies drifting east (confirmed mirrored peaks)
