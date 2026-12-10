@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blink run 1</title>
+<meta name="claude:search" content="Results of a shift-and-stack search of real Roman Space Telescope frames for faint moving objects beyond Neptune. A detector map with nine drawn tracks, blinking three-epoch images of each object, a table of positions, drift rates, distances and sizes, and the controls and completeness curve that back the result. Looks like backlit astronomical glass plates with red ink marks, in the style of a blink comparator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,600&display=swap">
+<style>
+/* VOICE   work: a results note from an observing run, exact and plain
+   IDEA    the plate archive: a detector plate with inked tracks, then each find on its own blinking plate
+   PICTURE the real WFI07 detector as a negative with nine carmine tracks, then nine three-epoch blinks
+   COLOUR  white ground (night #0e1116), plate glass and ink, carmine for the finds, prussian for the controls
+   TYPE    Literata 600 titles and big figures, IBM Plex Sans text
+   LAYOUT  laptop: title over map left + figures right; blinks in a 3-column grid; phone: title, map, figures, one column */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#10131a,#e8eaee);--mute:light-dark(#575d68,#9ba2ad);--rule:light-dark(#e1e3e7,#272c34);--panel:light-dark(#f4f5f7,#151a21);--glass:light-dark(#eef0f0,#d2d5d7);--pru:light-dark(#0b4f8a,#8bbcec);--car:light-dark(#c1121f,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Literata,Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band">
+<style>
+header h1{font-size:clamp(32px,4.6vw,48px);max-width:22ch}
+.sub{max-width:72ch;margin:.6em 0 0;color:var(--mute)}
+</style>
+<div class="wrap">
+  <h1>Nine moving objects beyond Neptune, in one Roman detector</h1>
+  <p class="sub">Roman WFI, program 1083's ecliptic field, detector WFI07, Sept 30 – Oct 1, 2026. Found by shift-and-stack in 23 F146 frames, then seen again where predicted in 96 later F106 and F158 frames, 3 to 13 hours after.</p>
+</div>
+</header>
+
+<section class="band top" aria-label="Detector map and key figures">
+<style>
+.top{padding-top:0}
+.tg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start}
+@media(max-width:820px){.tg{grid-template-columns:minmax(0,1fr)}}
+.plate{position:relative;width:100%;max-width:620px;aspect-ratio:1;background:var(--glass);border:1px solid #2a2f38;box-shadow:0 0 0 7px var(--panel),0 0 0 8px var(--rule)}
+.plate img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.plate svg{position:absolute;inset:0;width:100%;height:100%}
+.plate svg text{font-family:"IBM Plex Sans",system-ui,sans-serif;font-weight:600;paint-order:stroke;stroke:#eef0f0;stroke-width:8px}
+.ptag{position:absolute;left:10px;top:10px;background:rgba(238,240,240,.9);color:#10131a;font-size:13px;padding:3px 8px;border-radius:5px}
+.cap{font-size:14px;color:var(--mute);margin:16px 0 0;max-width:62ch}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 28px}
+.figs b{display:block;font:600 clamp(30px,3.6vw,42px)/1.05 Literata,Georgia,serif;font-variant-numeric:tabular-nums}
+.figs span{display:block;font-size:14px;color:var(--mute);margin-top:4px}
+.figs .hit b{color:var(--car)}
+.lead{font-size:16px;margin:26px 0 0;max-width:60ch}
+</style>
+<div class="wrap tg">
+  <figure style="margin:0">
+    <div class="plate" id="map">
+      <img id="mapimg" alt="The WFI07 detector, median of 23 F146 frames, shown as a negative">
+      <svg id="mapsvg" viewBox="0 0 1022 1022" aria-hidden="true"></svg>
+      <div class="ptag">WFI07 · 7.4′ across · median of 23 frames</div>
+    </div>
+    <figcaption class="cap" id="mapcap">Each red line runs from where an object sat at 17:25 UT to where it was at 04:05 the next morning. They all drift west along the ecliptic, as bodies far beyond Neptune must at this angle from the Sun. The grey dashed line shows the direction of a faster object going the other way.</figcaption>
+  </figure>
+  <div>
+    <div class="figs" id="figs"></div>
+    <p class="lead" id="lead"></p>
+  </div>
+</div>
+</section>
+
+<section class="band" aria-labelledby="h-blink" style="background:var(--panel);border-block:1px solid var(--rule)">
+<style>
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:20px}
+@media(max-width:980px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--bg);border:1px solid var(--rule);border-radius:12px;padding:14px}
+.shot{position:relative;background:var(--glass);border:1px solid #2a2f38;overflow:hidden}
+.shot img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:contain;image-rendering:pixelated}
+.shot .when{position:absolute;left:8px;bottom:8px;background:rgba(238,240,240,.9);color:#10131a;font-size:13px;padding:1px 7px;border-radius:4px;font-variant-numeric:tabular-nums}
+.card h3{font:600 17px/1.3 "IBM Plex Sans",system-ui,sans-serif;margin:12px 0 2px;display:flex;justify-content:space-between;gap:8px}
+.card h3 span{font-weight:500;color:var(--car);white-space:nowrap}
+.card p{margin:0;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.dots{display:flex;gap:6px;margin-top:8px}
+.dots i{width:28px;height:4px;border-radius:2px;background:var(--rule)}
+.dots i.on{background:var(--car)}
+.hint{font-size:15px;max-width:70ch;margin:.5em 0 0}
+</style>
+<div class="wrap">
+  <h2 id="h-blink" style="font-size:clamp(26px,3.4vw,34px)">Watch them move</h2>
+  <p class="hint mute">Each plate holds one patch of sky. It blinks between three stacks: 23 F146 frames around 17:25 UT, 48 F106 frames around 22:10, and 48 F158 frames around 04:05. Every stack is shifted along the object's path to the same moment, so the object sharpens into a dot while the noise averages down. Only the two brightest show clearly in a single frame.</p>
+  <div class="cards" id="cards"></div>
+</div>
+</section>
+
+<section class="band" aria-labelledby="h-sure">
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);margin-top:18px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.two h3{font:600 17px/1.3 "IBM Plex Sans",system-ui,sans-serif;margin:0 0 6px}
+.two p{margin:0 0 10px;font-size:15px;max-width:62ch}
+.fig{position:relative;height:250px;margin-top:8px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:13px "IBM Plex Sans",system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;margin:12px 0 14px}
+.ctl b{display:block;font:600 30px/1.05 Literata,Georgia,serif;color:var(--pru);font-variant-numeric:tabular-nums}
+.ctl span{font-size:14px;color:var(--mute)}
+</style>
+<div class="wrap">
+  <h2 id="h-sure" style="font-size:clamp(26px,3.4vw,34px)">How sure we are</h2>
+  <div class="two">
+    <div>
+      <h3>The rules were written first</h3>
+      <p>Thresholds, vetting tests and the confirmation test were fixed in PREREG.md before any real frame was searched. Nothing below was tuned after looking.</p>
+      <div class="ctl" id="ctl"></div>
+      <p id="ctl-p"></p>
+    </div>
+    <div>
+      <h3>What the search can see</h3>
+      <p id="comp-p"></p>
+      <div class="fig"><svg id="compfig" role="img" aria-label="Share of synthetic movers recovered against F146 magnitude"></svg></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="band" aria-labelledby="h-tab" style="border-top:1px solid var(--rule)">
+<style>
+.scroll{overflow-x:auto;margin-top:16px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:right;padding:8px 10px 8px 0;border-bottom:1px solid var(--rule);white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-weight:600;font-size:13px;color:var(--mute)}
+th:first-child,td:first-child{text-align:left}
+td.c{color:var(--car);font-weight:600}
+.notes{max-width:72ch;font-size:15px;margin:16px 0 0}
+.notes li{margin:0 0 8px}
+@media(max-width:600px){#tab thead{display:none}#tab tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}#tab td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}#tab td::before{content:attr(data-l);color:var(--mute);font-weight:400}}
+</style>
+<div class="wrap">
+  <h2 id="h-tab" style="font-size:clamp(26px,3.4vw,34px)">What one night can say about them</h2>
+  <div class="scroll"><table id="tab"></table></div>
+  <ul class="notes" id="notes"></ul>
+</div>
+</section>
+
+<section class="band" aria-labelledby="h-next" style="background:var(--panel);border-top:1px solid var(--rule)">
+<style>
+.nx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 40px;margin-top:14px}
+@media(max-width:820px){.nx{grid-template-columns:minmax(0,1fr)}}
+.nx h3{font:600 17px/1.3 "IBM Plex Sans",system-ui,sans-serif;margin:0 0 4px}
+.nx p{margin:0;font-size:15px;max-width:60ch}
+.foot{font-size:13px;color:var(--mute);margin:26px 0 0;max-width:90ch}
+</style>
+<div class="wrap">
+  <h2 id="h-next" style="font-size:clamp(26px,3.4vw,34px)">Not done yet</h2>
+  <div class="nx">
+    <div><h3>Check them against known objects</h3><p>JPL's small-body identification service isn't reachable from this workspace. Most of the nine are fainter than ground surveys usually go, so some may be new, but that stays unsaid until the check runs with Roman's own position at L2.</p></div>
+    <div><h3>Search the other 17 detectors</h3><p>The same night covers the full 0.28 square-degree field. At this rate that is roughly 150 more objects. Each detector is about 5 GB of F146 frames and two minutes of searching, plus 20 GB of later frames to confirm.</p></div>
+    <div><h3>Orbits need more nights</h3><p>One night pins down the drift, not the orbit. Distances here assume circular orbits, so a body near perihelion or aphelion can be off by a fair margin. Later Roman visits to nearby ecliptic fields could recover some of them.</p></div>
+    <div><h3>Teach a vetting model</h3><p>The 300 synthetic movers already injected are labelled training data that never touched a real label: an ML Ratchet-style vetting model, graded on these nine and on the control peaks.</p></div>
+  </div>
+  <p class="foot" id="foot"></p>
+</div>
+</section>
+
+<script id="assets" type="application/json">__ASSETS__</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+let A = null; try { A = JSON.parse($('assets').textContent); } catch (e) { A = null; }
+const fmt = (x, d = 1) => Number.isFinite(x) ? x.toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d}) : '–';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const svgEl = (t, a, txt) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
+if (A) {
+  const O = A.objects, base = new Date(A.epoch_utc + 'Z');
+  const hhmm = h => { const d = new Date(base.getTime() + h * 3600e3); return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); };
+  // map
+  $('mapimg').src = A.detector_map;
+  const s = $('mapsvg');
+  O.forEach(o => { const [a, , c] = o.pos; const x1 = a[0] / 4, y1 = a[1] / 4, x2 = c[0] / 4, y2 = c[1] / 4;
+    s.appendChild(svgEl('line', {x1, y1, x2, y2, stroke: '#c1121f', 'stroke-width': 4, 'stroke-linecap': 'round'}));
+    s.appendChild(svgEl('circle', {cx: x1, cy: y1, r: 7, fill: 'none', stroke: '#c1121f', 'stroke-width': 2.5}));
+    const right = x1 < 900; s.appendChild(svgEl('text', {x: x1 + (right ? 13 : -13), y: y1 - 9, 'text-anchor': right ? 'start' : 'end', fill: '#c1121f', 'font-size': 40}, String(o.id))); });
+  const f = A.fast, t12 = 12; s.appendChild(svgEl('line', {x1: f.x / 4, y1: f.y / 4, x2: (f.x + f.vx * t12) / 4, y2: (f.y + f.vy * t12) / 4, stroke: '#575d68', 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-dasharray': '10 8'}));
+  // figures
+  const rr = O.map(o => o.r).filter(Boolean), mags = O.map(o => o.mag);
+  $('figs').innerHTML = [['9 of 9', 'candidates confirmed hours later, in two other filters', 'hit'], [`${fmt(Math.min(...rr), 0)}–${fmt(Math.max(...rr), 0)} AU`, 'from the Sun, judging by drift'], [`${fmt(Math.max(...mags), 1)}`, 'faintest, F146 AB magnitude'], [`${fmt(A.completeness.m50, 2)}`, 'F146 magnitude where half of injected movers are recovered']]
+    .map(([a, b, c]) => `<div class="${c || ''}"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+  $('lead').textContent = `The search tried ${A.search.paths} straight paths at every one of the detector's 16.7 million pixels, ${fmt(A.search.hyp / 1e9, 1)} billion tries in ${A.search.seconds} seconds on a small two-core cloud machine. ${A.search.candidates} peaks cleared 6.5σ; ${A.search.vetted} passed the vetting rules, and all ${A.search.vetted} reappeared where predicted in the later frames. Size guesses run from about ${fmt(Math.min(...O.map(o => o.size_km[0])), 0)} to ${fmt(Math.max(...O.map(o => o.size_km[2])), 0)} km.`;
+  // cards with blinking epochs
+  const labs = ['F146', 'F106', 'F158'];
+  $('cards').innerHTML = O.map(o => `<article class="card"><div class="shot"><img data-id="${o.id}" src="${o.epochs[0]}" alt="Object ${o.id}, three epochs blinking"><span class="when" data-w="${o.id}">${hhmm(o.taus[0])} UT · F146</span></div>
+    <div class="dots" data-d="${o.id}"><i class="on"></i><i></i><i></i></div>
+    <h3>Object ${o.id} <span>${fmt(o.nu146, 1)}σ → ${fmt(o.nu106, 0)}σ, ${fmt(o.nu158, 0)}σ</span></h3>
+    <p>≈ ${fmt(o.r, 0)} AU · F146 ${fmt(o.mag, 2)} · roughly ${fmt(o.size_km[0], 0)}–${fmt(o.size_km[2], 0)} km · drifts ${fmt(Math.abs(o.lon), 2)}″/hr west</p></article>`).join('');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (still) O.forEach(o => { document.querySelector(`img[data-id="${o.id}"]`).src = o.composite; document.querySelector(`[data-w="${o.id}"]`).textContent = 'all three epochs'; });
+  else { let k = 0; setInterval(() => { k = (k + 1) % 3; O.forEach(o => { document.querySelector(`img[data-id="${o.id}"]`).src = o.epochs[k]; document.querySelector(`[data-w="${o.id}"]`).textContent = `${hhmm(o.taus[k])} UT · ${labs[k]}`; document.querySelectorAll(`[data-d="${o.id}"] i`).forEach((d, i) => d.classList.toggle('on', i === k)); }); }, 900); }
+  // controls
+  const p99 = Math.max(...O.map(o => o.null_p99)), minLater = Math.min(...O.map(o => o.nu_later));
+  $('ctl').innerHTML = [[`${A.mirror.peaks} → 0`, 'peaks over 6.5σ in the mirrored search, then left once the real movers they sit on are set aside'], [`${fmt(p99, 1)}σ vs ${fmt(minLater, 0)}σ`, 'best a random spot reaches in the confirmation window (99th percentile), against the weakest confirmation']]
+    .map(([a, b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+  $('ctl-p').textContent = `The mirrored search looked along the prograde half of the ecliptic, where nothing bound beyond 15 AU can move at this angle from the Sun. All ${A.mirror.peaks} of its peaks sit on the two brightest objects or on the fast grey one, picked up by paths that catch a few of their frames. Pure noise put nothing over the bar. Confirmation searched ±3 px and ±0.6 px/hr around each prediction; the same window at hundreds of random places never came close.`;
+  const bb = A.completeness.bins.filter(b => b[0] < 27.4), nB = bb.reduce((a, b) => a + b[1], 0), gB = Math.round(bb.reduce((a, b) => a + b[1] * b[2], 0));
+  $('comp-p').textContent = `${A.completeness.n} synthetic movers, built from the measured PSF and sprinkled into the real frames, went through the same code. ${gB} of the ${nB} brighter than F146 27.4 came back; half came back at ${fmt(A.completeness.m50, 2)}. Red ticks mark the nine finds.`;
+  const drawComp = () => { const g = $('compfig'), Wd = g.parentNode.clientWidth || 400, Hd = g.parentNode.clientHeight || 250, ml = 46, mr = 10, mt = 12, mb = 40;
+    g.setAttribute('viewBox', `0 0 ${Wd} ${Hd}`); g.replaceChildren();
+    const lo = 26.0, hi = 28.6, X = m => ml + (m - lo) / (hi - lo) * (Wd - ml - mr), Y = v => mt + (1 - v) * (Hd - mt - mb);
+    [0, 0.5, 1].forEach(v => { g.appendChild(svgEl('line', {x1: ml, x2: Wd - mr, y1: Y(v), y2: Y(v), stroke: 'var(--rule)'})); g.appendChild(svgEl('text', {x: ml - 6, y: Y(v) + 4, 'text-anchor': 'end'}, (v * 100) + '%')); });
+    const b = A.completeness.bins; g.appendChild(svgEl('path', {d: b.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[2]).toFixed(1)).join(''), fill: 'none', stroke: 'var(--pru)', 'stroke-width': 3}));
+    b.forEach(p => g.appendChild(svgEl('circle', {cx: X(p[0]), cy: Y(p[2]), r: 3.5, fill: 'var(--pru)'})));
+    const m50 = A.completeness.m50; g.appendChild(svgEl('line', {x1: X(m50), x2: X(m50), y1: Y(0), y2: Y(1), stroke: 'var(--pru)', 'stroke-dasharray': '4 4'}));
+    g.appendChild(svgEl('text', {x: X(m50) + 6, y: Y(0.92), 'text-anchor': 'start'}, `half at ${fmt(m50, 2)}`));
+    O.forEach(o => g.appendChild(svgEl('line', {x1: X(o.mag), x2: X(o.mag), y1: Y(0) + 4, y2: Y(0) + 14, stroke: 'var(--car)', 'stroke-width': 2.5})));
+    [26, 26.5, 27, 27.5, 28, 28.5].forEach((m, i) => { if (Wd < 420 && i % 2) return; g.appendChild(svgEl('text', {x: X(m), y: Hd - 8, 'text-anchor': 'middle'}, m.toFixed(1))); });
+  };
+  drawComp(); const ro = new ResizeObserver(drawComp); ro.observe($('compfig').parentNode);
+  // table
+  const cols = [['id', 'Object'], ['ra', 'RA (°)'], ['dec', 'Dec (°)'], ['mag', 'F146'], ['nu', 'σ F146 / F106 / F158'], ['lon', 'West ″/hr'], ['lat', 'Across ″/hr'], ['r', 'AU'], ['d', 'km, albedo 0.16–0.04']];
+  const cell = (o, k) => ({id: String(o.id), ra: fmt(o.ra, 5), dec: fmt(o.dec, 5), mag: fmt(o.mag, 2), nu: `${fmt(o.nu146, 1)} / ${fmt(o.nu106, 1)} / ${fmt(o.nu158, 1)}`, lon: fmt(-o.lon, 3), lat: fmt(o.lat, 3), r: fmt(o.r, 1), d: `${fmt(o.size_km[0], 0)}–${fmt(o.size_km[2], 0)}`})[k];
+  $('tab').innerHTML = `<thead><tr>${cols.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${O.map(o => `<tr>${cols.map(([k, l], i) => `<td data-l="${esc(l)}"${i === 0 ? ' class="c"' : ''}>${esc(cell(o, k))}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  const far = O.find(o => o.r > 55), tilts = O.filter(o => Math.abs(o.lat) > 0.1).sort((a, b) => Math.abs(b.lat) - Math.abs(a.lat));
+  const cls = O.filter(o => o.r >= 41 && o.r <= 47).length, near = O.filter(o => o.r < 41).map(o => o.r);
+  $('mapcap').textContent = `Each red line runs from where an object sat at ${hhmm(0)} UT to where it was at ${hhmm(O[0].taus[2])} the next morning. They all drift west along the ecliptic, as bodies far beyond Neptune must at this angle from the Sun. The grey dashed line shows the direction of a faster object going the other way.`;
+  $('notes').innerHTML = [
+    `Positions are for ${esc(A.epoch_utc.replace('T', ' '))} UT, the middle of the F146 run, from the frames' own Gaia-fitted WCS.`,
+    `Distance assumes a circular orbit in the ecliptic and reads it off the westward drift. ${cls} sit at 41–47 AU, where the classical Kuiper Belt is; ${near.length} sit closer, at ${fmt(Math.min(...near), 0)}–${fmt(Math.max(...near), 0)} AU. Object ${far ? far.id : '–'} drifts slowest, about ${far ? fmt(far.r, 0) : '–'} AU out.`,
+    `${tilts.map(o => `Object ${o.id} moves ${fmt(Math.abs(o.lat), 2)}″/hr`).join(' and ')} across the ecliptic, a sign of a tilted orbit. The rest move along it almost exactly.`,
+    `Sizes take V ≈ F146 + 0.5 for a reddish surface and albedo 0.16 to 0.04, so each range is a factor of two wide on that alone.`,
+    `The fast grey object moves ${fmt(A.fast.rate, 2)}″/hr eastward and steeply across the ecliptic: too fast, and the wrong way, for the Kuiper Belt. Most likely a small main-belt asteroid near the point where it turns around in the sky. It is not one of the nine.`
+  ].map(t => `<li>${t}</li>`).join('');
+  $('foot').textContent = `Method: per-pixel median template of ${A.frames.f146} F146 frames, ±4σ clipping, inverse-variance PSF-matched filter (σ 0.70 px), integer-pixel shifts along ${A.search.paths} paths within 25° of retrograde along the ecliptic, 1.0–16.5 px/hr, significance rescaled by its measured spread (${fmt(A.search.nu_scale, 3)}). Exposure 1 left out for a 0.28 px registration offset. Data: s3://stpubdata/roman/public/1083, public, no account needed.`;
+}
+}
+</script>
+</body>
+</html>

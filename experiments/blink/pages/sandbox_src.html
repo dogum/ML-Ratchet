@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blink sandbox</title>
+<meta name="claude:search" content="An interactive shift-and-stack sandbox for finding faint moving objects such as Kuiper Belt objects in a series of telescope frames. You blink synthetic Roman or TESS frames, subtract the static sky, drag a trial velocity to stack the frames, and sweep every path until a hidden object lights up, then read its distance and size. It looks like a blink comparator's backlit glass plates beside a velocity plane that inks in as a heat map, with a sky map of the real Roman public data below.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,600&display=swap">
+<style>
+/* VOICE   everyday learning instrument: calm, exact, a little wonder
+   IDEA    Tombaugh's blink comparator: backlit glass plates, an ink circle on the find
+   PICTURE the live plate (frames, template, difference, stack) beside a velocity plane that inks in during the sweep
+   COLOUR  white ground, night #0e1116; plate glass and ink; prussian for what you steer, carmine for what you find
+   TYPE    Literata 600 for titles and big figures, IBM Plex Sans for the rest
+   LAYOUT  laptop: plate left, velocity plane + readout right, numbers and the real bucket below; phone: title, plate, plane, controls */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#10131a,#e8eaee);--mute:light-dark(#575d68,#9ba2ad);--rule:light-dark(#e1e3e7,#272c34);--panel:light-dark(#f4f5f7,#151a21);--glass:light-dark(#eef0f0,#d2d5d7);--pru:light-dark(#0b4f8a,#8bbcec);--car:light-dark(#c1121f,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Literata,Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--pru);outline-offset:2px}
+.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band hd">
+<style>
+.hd{padding-bottom:6px}
+.hd .wrap{display:flex;flex-wrap:wrap;gap:14px 32px;align-items:flex-end;justify-content:space-between}
+.hd h1{font-size:clamp(36px,5vw,48px)}
+.lede{max-width:64ch;margin:.45em 0 0;color:var(--mute)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;border:1px solid var(--rule);border-radius:12px;padding:3px;background:var(--panel)}
+.seg button{border:0;background:none;min-height:44px;padding:0 16px;border-radius:9px;cursor:pointer;color:var(--mute);white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<div class="wrap">
+  <div>
+    <h1>Blink</h1>
+    <p class="lede">Sixteen frames hide one faint object drifting past the stars. Subtract everything that holds still, then add the frames back up along every path it could take until it stands out of the noise. It's the method behind TESS TNO-2, scaled to Roman's pixels.</p>
+  </div>
+  <div class="seg" role="group" aria-label="Instrument">
+    <button id="i-ecl" aria-pressed="true">Roman, ecliptic</button>
+    <button id="i-blg" aria-pressed="false">Roman, bulge</button>
+    <button id="i-tess" aria-pressed="false">TESS</button>
+  </div>
+</div>
+</header>
+
+<main class="band bench-band">
+<style>
+.bench{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(18px,3vw,44px);align-items:start}
+@media(max-width:820px){.bench{grid-template-columns:minmax(0,1fr)}}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+@media(max-width:600px){.tabs{gap:4px}.tabs button{padding:0 9px!important}}
+.tabs button{min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:9px;background:var(--bg);cursor:pointer}
+.tabs button[aria-selected=true]{border-color:var(--pru);color:var(--pru);box-shadow:inset 0 -3px 0 var(--pru)}
+.plate{position:relative;width:min(100%,max(300px,calc(100svh - 330px)));aspect-ratio:1;background:var(--glass);border:1px solid #2a2f38;border-radius:3px;box-shadow:0 0 0 7px var(--panel),0 0 0 8px var(--rule)}
+.plate canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.plate svg{position:absolute;inset:0;width:100%;height:100%}
+.pscale{position:absolute;left:10px;bottom:10px;width:calc(100% - 20px);pointer-events:none}
+.pscale span{display:block;border-bottom:2px solid #10131a;color:#10131a;font-size:13px;line-height:1.2;padding-bottom:2px;background:rgba(238,240,240,.75)}
+.pecl{position:absolute;right:10px;bottom:10px;font-size:13px;color:#10131a;background:rgba(238,240,240,.85);padding:1px 6px;border-radius:4px;pointer-events:none}
+.ptag{position:absolute;left:10px;top:10px;background:rgba(238,240,240,.9);color:#10131a;font-size:13px;line-height:1.3;padding:3px 8px;border-radius:5px;font-variant-numeric:tabular-nums;pointer-events:none}
+.scrub{display:flex;gap:12px;align-items:center;margin-top:16px;max-width:min(100%,max(300px,calc(100svh - 330px)))}
+.scrub button{min-height:44px;min-width:92px;border:1px solid var(--ink);border-radius:9px;background:var(--bg);cursor:pointer}
+.scrub input{flex:1}
+.scrub output{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px;color:var(--mute);min-width:5.5em;text-align:right}
+input[type=range]{accent-color:var(--pru);height:44px;width:100%;cursor:pointer}
+.cap{max-width:min(100%,62ch);margin:10px 0 0;font-size:15px}
+.cap b{font-weight:600}
+.padhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.padhead h2{font-size:24px}
+.pad{position:relative;width:min(100%,440px);aspect-ratio:1;background:var(--panel);border:1px solid var(--rule);border-radius:10px;touch-action:none;cursor:crosshair}
+.pad canvas{position:absolute;inset:9%;width:82%;height:82%;image-rendering:pixelated;border-radius:2px}
+.pad svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pad svg text{font:13px "IBM Plex Sans",system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.inset{position:absolute;right:8px;bottom:8px;width:30%;aspect-ratio:1;border:1px solid #2a2f38;background:var(--glass);display:none;pointer-events:none}
+.inset canvas{position:static;width:100%;height:100%;inset:auto}
+@media(max-width:820px){.inset{display:block}}
+.go{display:flex;align-items:center;gap:12px;margin:14px 0 6px;flex-wrap:wrap;max-width:440px}
+.primary{min-height:48px;padding:0 20px;border:0;border-radius:10px;background:var(--pru);color:var(--bg);font-weight:600;cursor:pointer}
+.primary:disabled{opacity:.55;cursor:progress}
+.meter{flex:1;min-width:120px;height:8px;border-radius:4px;background:var(--rule);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--pru);transition:width .12s linear}
+.status{margin:10px 0 4px;font-size:15px;max-width:440px}
+.status.hit{color:var(--car);font-weight:600}
+dl.ro{margin:6px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:0;max-width:440px}
+dl.ro div{padding:8px 0;border-top:1px solid var(--rule)}
+dl.ro dt{font-size:13px;color:var(--mute)}
+dl.ro dd{margin:2px 0 0;font-size:15px;font-variant-numeric:tabular-nums}
+dl.ro dd b{font-family:Literata,Georgia,serif;font-size:20px;font-weight:600}
+.chip{display:inline-block;margin-left:6px;padding:0 8px;border-radius:99px;font-size:13px;border:1px solid currentColor}
+.chip.hit{color:var(--car)}
+.cands{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cands button{min-height:36px;padding:0 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);cursor:pointer;font-size:14px;font-variant-numeric:tabular-nums}
+.cands button.hit{border-color:var(--car);color:var(--car)}
+@keyframes draw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.inked{stroke-dasharray:100;animation:draw .7s ease-out both}
+</style>
+<div class="wrap bench">
+  <section aria-label="Plate">
+    <div class="tabs" role="tablist" aria-label="Plate view">
+      <button role="tab" id="m-frames" aria-selected="true">Frames</button>
+      <button role="tab" id="m-template" aria-selected="false">Template</button>
+      <button role="tab" id="m-diff" aria-selected="false">Difference</button>
+      <button role="tab" id="m-stack" aria-selected="false">Stack</button>
+    </div>
+    <div class="plate" id="plate">
+      <canvas id="pc" width="160" height="160" role="img" aria-label="Synthetic telescope frame"></canvas>
+      <svg id="ink" viewBox="0 0 160 160" aria-hidden="true"></svg>
+      <div class="ptag" id="ptag">Frame 1 of 16</div>
+      <div class="pscale"><span id="pbar">5″</span></div>
+      <div class="pecl">ecliptic →</div>
+    </div>
+    <div class="scrub">
+      <button id="play" aria-pressed="true">Pause</button>
+      <input type="range" id="fr" min="0" max="15" value="0" aria-label="Frame">
+      <output id="tl">+0 min</output>
+    </div>
+    <p class="cap" id="cap"></p>
+  </section>
+  <section aria-label="Velocity plane">
+    <div class="padhead"><h2>Velocity plane</h2><span class="mute" style="font-size:14px">drag to try a path</span></div>
+    <div class="pad" id="pad" tabindex="0" aria-label="Trial velocity. Drag, or use arrow keys.">
+      <canvas id="heat" width="1" height="1"></canvas>
+      <svg id="padsvg" aria-hidden="true"></svg>
+      <div class="inset"><canvas id="mini" width="160" height="160"></canvas></div>
+    </div>
+    <div class="go">
+      <button class="primary" id="sweep">Sweep every path</button>
+      <div class="meter" aria-hidden="true"><i id="bar"></i></div>
+    </div>
+    <p class="status" id="status" aria-live="polite"></p>
+    <dl class="ro" id="ro"></dl>
+  </section>
+</div>
+</main>
+
+<section class="band ctl-band" aria-label="Controls">
+<style>
+.ctl-band{background:var(--panel);border-block:1px solid var(--rule)}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:8px 36px;align-items:start}
+.ctl label,.ctl .lab{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mute);margin-top:6px}
+.ctl output{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.acts button{min-height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:9px;background:var(--bg);cursor:pointer}
+.acts button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.fine{font-size:13px;color:var(--mute);margin:14px 0 0}
+#copied{font-size:14px;color:var(--pru);align-self:center}
+#cfgbox{display:none;width:100%;margin-top:10px;font:13px ui-monospace,Menlo,monospace;min-height:7em;padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink)}
+</style>
+<div class="wrap">
+  <div class="ctl">
+    <div>
+      <div class="lab">Frames in the stack</div>
+      <div class="seg" role="group" aria-label="Number of frames" id="nseg">
+        <button aria-pressed="false" data-n="8">8</button><button aria-pressed="false" data-n="12">12</button><button aria-pressed="true" data-n="16">16</button><button aria-pressed="false" data-n="24">24</button>
+      </div>
+      <label for="eps">Angle from the Sun <output id="epso"></output></label>
+      <input type="range" id="eps" min="54" max="126" step="1" value="113">
+    </div>
+    <div>
+      <label for="dia">Planted object diameter <output id="diao"></output></label>
+      <input type="range" id="dia" min="0" max="1000" step="1" value="500">
+      <label for="dist">Planted object distance <output id="disto"></output></label>
+      <input type="range" id="dist" min="20" max="150" step="1" value="42">
+    </div>
+    <div>
+      <label for="thr">Detection bar <output id="thro"></output></label>
+      <input type="range" id="thr" min="4" max="9" step="0.5" value="6">
+      <label for="alb">Assumed albedo, for the size estimate <output id="albo"></output></label>
+      <input type="range" id="alb" min="0.03" max="0.25" step="0.01" value="0.08">
+    </div>
+  </div>
+  <div class="acts">
+    <button id="newsky">New sky, hidden object</button>
+    <button id="reveal" aria-pressed="false">Reveal planted object</button>
+    <button id="copy">Copy search settings</button>
+    <span id="copied" aria-live="polite"></span>
+  </div>
+  <textarea id="cfgbox" aria-label="Search settings as JSON" readonly></textarea>
+  <p class="fine">Frames are simulated: a Gaussian PSF, Poisson and read noise, a power-law star field. The Roman presets copy two real nights in the public bucket: program 1083's ecliptic field (294-second F146 frames 5.2 minutes apart, 113° east of the Sun) and program 1054's bulge fields on Sept 29–30 (66-second frames, 82° from the Sun, spaced 10 minutes apart here). Depths scale from Roman's F146 one-hour 5σ limit of about 28.3 AB; TESS frames are 12-hour sums.</p>
+</div>
+</section>
+
+<section class="band" aria-labelledby="h-num">
+<style>
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:26px 40px;margin-top:18px}
+.nums h3{font:600 17px/1.3 "IBM Plex Sans",system-ui,sans-serif;margin:0 0 4px}
+.nums p{margin:0;font-size:15px;max-width:60ch}
+.nums .big{font-size:30px;display:block;margin:2px 0 6px;font-variant-numeric:tabular-nums}
+.fig{position:relative;height:190px;margin-top:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:13px "IBM Plex Sans",system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+</style>
+<div class="wrap">
+  <h2 id="h-num" style="font-size:clamp(26px,3.4vw,34px)">How the numbers work</h2>
+  <div class="nums">
+    <div><h3>Stacking</h3><span class="big" id="n-stack"></span><p id="n-stack-p"></p></div>
+    <div><h3>Speed gives distance</h3><span class="big" id="n-rate"></span><p id="n-rate-p"></p><div class="fig"><svg id="ratefig" role="img" aria-label="Drift rate against distance"></svg></div></div>
+    <div><h3>Brightness gives size</h3><span class="big" id="n-size"></span><p id="n-size-p"></p></div>
+    <div><h3>Look-elsewhere</h3><span class="big" id="n-le"></span><p id="n-le-p"></p></div>
+  </div>
+</div>
+</section>
+
+<section class="band bucket" aria-labelledby="h-bk">
+<style>
+.bucket{border-top:1px solid var(--rule)}
+.bk-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 30px;align-items:end}
+@media(max-width:700px){.bk-top{grid-template-columns:minmax(0,1fr)}}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 20px}
+@media(max-width:700px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.figs b{display:block;font:600 26px/1.1 Literata,Georgia,serif;font-variant-numeric:tabular-nums}
+.figs span{font-size:13px;color:var(--mute)}
+.sky{position:relative;height:clamp(260px,38vw,420px);margin-top:18px}
+.sky>svg{position:absolute;inset:0;width:100%;height:100%}
+.sky text{font:13px "IBM Plex Sans",system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.sky text.lab{fill:var(--ink)}
+.scroll{overflow-x:auto;margin-top:18px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;font-size:13px;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.pick td{color:var(--car)}
+.bk-low{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 40px;margin-top:22px;align-items:start}
+@media(max-width:760px){.bk-low{grid-template-columns:minmax(0,1fr)}}
+.bk-note{max-width:62ch;font-size:16px;margin:0}
+.plates2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.plates2 figure{margin:0}
+.plates2 img{display:block;width:100%;height:auto;aspect-ratio:1;border:1px solid #2a2f38;box-shadow:0 0 0 5px var(--panel),0 0 0 6px var(--rule)}
+.plates2 figcaption{font-size:13px;color:var(--mute);margin-top:12px}
+@media(max-width:600px){#bk-table thead{display:none}#bk-table tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}#bk-table td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}#bk-table td::before{content:attr(data-l);color:var(--mute);text-align:left}}
+</style>
+<div class="wrap">
+  <div class="bk-top">
+    <div>
+      <h2 id="h-bk" style="font-size:clamp(26px,3.4vw,34px)">Where to aim it for real</h2>
+      <p class="lede" id="bk-lede">Every calibrated Roman exposure in the public bucket, placed on the sky in ecliptic coordinates.</p>
+    </div>
+  </div>
+  <div class="figs" id="bk-figs"></div>
+  <div class="sky"><svg id="skymap" role="img" aria-label="Sky map of Roman public exposures in ecliptic coordinates"></svg></div>
+  <div class="scroll"><table id="bk-table"></table></div>
+  <div class="bk-low">
+    <p class="bk-note" id="bk-note"></p>
+    <div class="plates2" id="bk-plates"></div>
+  </div>
+  <p class="bk-note" style="margin-top:22px"><a href="https://claude.ai/artifact/Sh422Rc9xgvGr6FpVdZR5c" style="color:var(--car);font-weight:600">First real run: nine moving objects beyond Neptune on detector WFI07 of the ecliptic field →</a></p>
+</div>
+</section>
+
+<script id="bucket-data" type="application/json">__BUCKET__</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const W = 160, H = 160, NP = W * H;
+const AU = 1.495978707e8, VE = 29.7847, ASEC = 206264.806;
+const BOW = 25 * Math.PI / 180; // search wedge half-angle about the ecliptic
+const PRE = {
+  ecl: {key: 'ecl', short: 'Roman F146', name: 'Roman', band: 'F146', pix: 0.11, fwhm: 1.4, cad: 5.2, cadTxt: '5.2 min', expTxt: '294 s', mlim: 26.9, sky: 100, read: 8, full: 8e4, dens: 0.0015, lf: 0.32, eps: 113, lo: 54, hi: 126, r0: 40, bar: 5, barTxt: '5″', seed: 3},
+  blg: {key: 'blg', short: 'Roman F146', name: 'Roman', band: 'F146', pix: 0.11, fwhm: 1.4, cad: 10, cadTxt: '10 min', expTxt: '66 s', mlim: 26.1, sky: 100, read: 8, full: 8e4, dens: 0.035, lf: 0.32, eps: 82, lo: 54, hi: 126, r0: 40, bar: 5, barTxt: '5″', seed: 11},
+  tess: {key: 'tess', short: 'TESS', name: 'TESS', band: 'T', pix: 21, fwhm: 1.8, cad: 720, cadTxt: '12 h', expTxt: '12 h', mlim: 20.6, sky: 100, read: 8, full: 8e4, dens: 0.4, lf: 0.32, eps: 165, lo: 140, hi: 180, r0: 52, bar: 600, barTxt: '10′', seed: 11}
+};
+const S = {pre: 'ecl', N: 16, eps: 113, thr: 6, alb: 0.08, seed: 11, obj: null, mode: 'frames', frame: 0, playing: true, v: [0, 0], reveal: false, res: null, best: null, sweeping: false, userVel: false};
+
+// ---------- small maths ----------
+function rng(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function erf(x) { const s = x < 0 ? -1 : 1; x = Math.abs(x); const t = 1 / (1 + 0.3275911 * x); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x)); }
+function pw(c, sig, out, i0) { const k = 1 / (sig * Math.SQRT2); for (let j = 0; j < 7; j++) { const i = i0 + j; out[j] = 0.5 * (erf((i + 0.5 - c) * k) - erf((i - 0.5 - c) * k)); } }
+const gx = new Float64Array(7), gy = new Float64Array(7);
+function addPSF(img, cx, cy, F, sig) {
+  const i0 = Math.round(cx) - 3, j0 = Math.round(cy) - 3;
+  pw(cx, sig, gx, i0); pw(cy, sig, gy, j0);
+  for (let j = 0; j < 7; j++) { const y = j0 + j; if (y < 0 || y >= H) continue; const o = y * W, fy = F * gy[j];
+    for (let i = 0; i < 7; i++) { const x = i0 + i; if (x >= 0 && x < W) img[o + x] += fy * gx[i]; } }
+}
+function kern(sig) { const g = new Float64Array(7); pw(0, sig, g, -3); const s = g.reduce((a, b) => a + b, 0); return g.map(v => v / s); }
+function sep(src, k, tmp, dst) {
+  const r = (k.length - 1) / 2;
+  for (let y = 0; y < H; y++) { const o = y * W; for (let x = 0; x < W; x++) { let s = 0; for (let j = -r; j <= r; j++) { const xx = x + j; if (xx >= 0 && xx < W) s += src[o + xx] * k[j + r]; } tmp[o + x] = s; } }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0; for (let j = -r; j <= r; j++) { const yy = y + j; if (yy >= 0 && yy < H) s += tmp[yy * W + x] * k[j + r]; } dst[y * W + x] = s; }
+}
+// Apparent drift along the ecliptic for a body on a circular orbit of radius r AU, seen at elongation eps deg east of the Sun.
+function geom(r, eps) {
+  const th = Math.PI + eps * Math.PI / 180, ux = Math.cos(th), uy = Math.sin(th);
+  const d = -ux + Math.sqrt(ux * ux - 1 + r * r);
+  const px = 1 + d * ux, py = d * uy, vo = VE / Math.sqrt(r);
+  const vlon = (vo * -py / r) * -uy + (vo * px / r - VE) * ux;
+  return {delta: d, rate: vlon / (d * AU) * ASEC * 3600}; // arcsec per hour, + prograde
+}
+function invRate(rate, eps) { // distance beyond 15 AU whose drift matches a signed along-ecliptic rate (closer roots are asteroids, not this search)
+  let best = null, prev = null;
+  for (let i = 0; i <= 600; i++) { const r = 15 * Math.pow(200, i / 600), f = geom(r, eps).rate - rate;
+    if (prev && Math.sign(f) !== Math.sign(prev.f)) { let a = prev.r, b = r; for (let k = 0; k < 40; k++) { const m = (a + b) / 2; (Math.sign(geom(m, eps).rate - rate) === Math.sign(prev.f)) ? a = m : b = m; } best = (a + b) / 2; break; }
+    prev = {r, f}; }
+  return best;
+}
+const sizeFromH = (Hm, p) => 1329 / Math.sqrt(p) * Math.pow(10, -Hm / 5);
+const HfromSize = (D, p) => 5 * Math.log10(1329 / (D * Math.sqrt(p)));
+const fmt = (x, d = 1) => Number.isFinite(x) ? x.toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d}) : '–';
+const fmt0 = x => Math.round(x).toLocaleString('en-US');
+const diaFromSlider = v => 5 * Math.pow(400, v / 1000); // 5 km .. 2000 km, log scale
+const sliderFromDia = D => Math.round(1000 * Math.log(D / 5) / Math.log(400));
+
+// ---------- the sky ----------
+let SKY = null;
+function plantDefault(target, r, rand) { // the sky sizes it so its ideal stacked SNR lands on target
+  return {target, D: null, r, p: rand ? 0.04 + 0.12 * rand() : 0.08, tilt: rand ? (rand() * 2 - 1) * 0.21 : 0.09};
+}
+function build() {
+  const p = PRE[S.pre], N = S.N, R = rng(S.seed * 7919 + p.key.length * 17);
+  const sig = p.fwhm / 2.3548, gt = kern(sig), g = kern(Math.sqrt(sig * sig + 1 / 12)), g2 = g.map(v => v * v); // search filter allows for whole-pixel shifts
+  const sumP2 = Math.pow(gt.reduce((a, v) => a + v * v, 0), 2), Vs = p.sky + p.read * p.read, F5 = 5 * Math.sqrt(Vs / sumP2);
+  const model = new Float32Array(NP).fill(p.sky);
+  const mb = p.mlim - 9, mf = p.mlim + 2, A = Math.pow(10, p.lf * mb), B = Math.pow(10, p.lf * mf), C = Math.pow(10, p.lf * p.mlim);
+  const nStar = Math.round(p.dens * NP * (B - A) / (C - A));
+  for (let i = 0; i < nStar; i++) { const m = Math.log10(A + R() * (B - A)) / p.lf; addPSF(model, R() * W - 0.5, R() * H - 0.5, F5 * Math.pow(10, -0.4 * (m - p.mlim)), sig); }
+  const smp = Array.from(model.filter((_, i) => i % 5 === 0)).sort((a, b) => a - b), Ve = (p.read * p.read + smp[smp.length >> 1]) * (1 + Math.PI / (2 * N));
+  const F5e = 5 * Math.sqrt(Ve / sumP2); // crowding and the template raise the noise floor
+  const o = S.obj, ge = geom(o.r, S.eps);
+  if (o.target) { const Ft = F5e * o.target / Math.sqrt(N) / 5, mt = p.mlim - 2.5 * Math.log10(Ft / F5); o.D = sizeFromH(mt - 5 * Math.log10(o.r * ge.delta), o.p); o.target = null; }
+  const Hm = HfromSize(o.D, o.p), mag = Hm + 5 * Math.log10(o.r * ge.delta);
+  const F = F5 * Math.pow(10, -0.4 * (mag - p.mlim));
+  const vx = ge.rate * p.cad / 60 / p.pix, vy = Math.abs(vx) * Math.tan(o.tilt);
+  const span = N - 1, lox = 8 - Math.min(0, vx * span), hix = W - 9 - Math.max(0, vx * span), loy = 8 - Math.min(0, vy * span), hiy = H - 9 - Math.max(0, vy * span);
+  const x0 = hix > lox ? lox + R() * (hix - lox) : W / 2 - vx * span / 2, y0 = hiy > loy ? loy + R() * (hiy - loy) : H / 2 - vy * span / 2;
+  const frames = [], sat = new Uint8Array(NP), rd2 = p.read * p.read;
+  for (let t = 0; t < N; t++) {
+    const img = model.slice(); addPSF(img, x0 + vx * t, y0 + vy * t, F, sig);
+    for (let k = 0; k < NP; k += 2) {
+      const u1 = Math.max(R(), 1e-12), u2 = R(), rad = Math.sqrt(-2 * Math.log(u1)), th = 6.283185307 * u2;
+      img[k] += rad * Math.cos(th) * Math.sqrt(rd2 + Math.max(img[k], 0));
+      img[k + 1] += rad * Math.sin(th) * Math.sqrt(rd2 + Math.max(img[k + 1], 0));
+    }
+    for (let k = 0; k < NP; k++) if (img[k] > p.full) { img[k] = p.full; sat[k] = 1; }
+    frames.push(img);
+  }
+  const tm = new Float32Array(NP), buf = new Float32Array(N);
+  for (let k = 0; k < NP; k++) { for (let t = 0; t < N; t++) buf[t] = frames[t][k]; buf.sort(); tm[k] = N % 2 ? buf[(N - 1) / 2] : 0.5 * (buf[N / 2 - 1] + buf[N / 2]); }
+  const w = new Float32Array(NP), infl = 1 + Math.PI / (2 * N);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let bad = 0;
+    for (let dy = -1; dy <= 1 && !bad; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx >= 0 && xx < W && yy >= 0 && yy < H && sat[yy * W + xx]) { bad = 1; break; } }
+    w[y * W + x] = bad ? 0 : 1 / ((rd2 + Math.max(tm[y * W + x], 0)) * infl);
+  }
+  const diffs = [], psi = [], ta = new Float32Array(NP), tb = new Float32Array(NP);
+  for (let t = 0; t < N; t++) { const d = new Float32Array(NP), f = frames[t]; for (let k = 0; k < NP; k++) { d[k] = f[k] - tm[k]; ta[k] = d[k] * w[k]; } const ps = new Float32Array(NP); sep(ta, g, tb, ps); diffs.push(d); psi.push(ps); }
+  const phi = new Float32Array(NP); sep(w, g2, tb, phi);
+  const sample = Array.from(phi.filter((_, i) => i % 7 === 0)).sort((a, b) => a - b), phiMin = 0.5 * N * sample[sample.length >> 1];
+  const snr1 = 5 * F / F5e;
+  // whole-pixel shifts and pixel phase leave the stacked flux low; average the loss over offsets (triangular on ±1 px)
+  let num = 0, den = 0; const tmpP = new Float64Array(7), gg = g.reduce((a, v) => a + v * v, 0);
+  for (let i = -8; i <= 8; i++) { const d = i / 8, wgt = 1 - Math.abs(d); pw(d, sig, tmpP, -3); let dot = 0; for (let k = 0; k < 7; k++) dot += tmpP[k] * g[k]; num += wgt * dot / gg; den += wgt; }
+  const kappa = Math.pow(num / den, 2);
+  SKY = {p, N, F5, F5e, kappa, mlimEff: p.mlim - 2.5 * Math.log10(F5e / F5), sig, frames, tm, w, diffs, psi, phi, phiMin, Vs,
+    truth: {x0, y0, vx, vy, F, mag, Hm, D: o.D, r: o.r, alb: o.p, delta: ge.delta, rate: ge.rate, snr1, ideal: snr1 * Math.sqrt(N), move: Math.hypot(vx, vy) * span}};
+  makeGrid();
+}
+
+// ---------- the search ----------
+let G = null;
+const Psi = new Float32Array(NP), Phi = new Float32Array(NP), NU = new Float32Array(NP);
+function makeGrid() {
+  const p = SKY.p, N = SKY.N, smin = 2 / (N - 1);
+  let smax = Math.max(Math.abs(geom(25, S.eps).rate) * p.cad / 60 / p.pix * 1.15, 6 * smin);
+  let dv = 1.5 / (N - 1); const area = 0.8727 * (smax * smax - smin * smin);
+  let coarse = false; if (area / (dv * dv) > 2200) { dv = Math.sqrt(area / 2200); coarse = true; }
+  const K = Math.ceil(smax / dv), cells = [], tanB = Math.tan(BOW);
+  for (let j = -K; j <= K; j++) for (let i = -K; i <= K; i++) { const vx = i * dv, vy = j * dv, s = Math.hypot(vx, vy); if (s >= smin && s <= smax && Math.abs(vy) <= tanB * Math.abs(vx)) cells.push([i, j]); }
+  G = {dv, K, smin, smax, cells, coarse, snr: new Float32Array(cells.length).fill(NaN), pos: new Int32Array(cells.length), flux: new Float32Array(cells.length), done: 0, ms: 0};
+  S.res = null; S.best = null;
+}
+function stackInto(vx, vy) {
+  const {psi, phi, N} = SKY; Psi.fill(0); Phi.fill(0);
+  for (let t = 0; t < N; t++) {
+    const dx = Math.round(vx * t), dy = Math.round(vy * t), ps = psi[t];
+    const x0 = Math.max(0, -dx), x1 = Math.min(W, W - dx), y0 = Math.max(0, -dy), y1 = Math.min(H, H - dy);
+    for (let y = y0; y < y1; y++) { const o = y * W, s = (y + dy) * W + dx; for (let x = x0; x < x1; x++) { Psi[o + x] += ps[s + x]; Phi[o + x] += phi[s + x]; } }
+  }
+}
+function peak(fill) { // best SNR in the current stack, ignoring edges the stack barely covers
+  let best = -1e9, bk = 0; const pm = SKY.phiMin;
+  for (let k = 0; k < NP; k++) { const f = Phi[k]; const nu = f > pm ? Psi[k] / Math.sqrt(f) : 0; if (fill) NU[k] = nu; if (nu > best) { best = nu; bk = k; } }
+  return {snr: best, k: bk, x: bk % W, y: (bk / W) | 0, flux: Phi[bk] > 0 ? Psi[bk] / Phi[bk] : 0};
+}
+function trial(ci) { const [i, j] = G.cells[ci]; stackInto(i * G.dv, j * G.dv); const pk = peak(false); G.snr[ci] = pk.snr; G.pos[ci] = pk.k; G.flux[ci] = pk.flux; }
+function candidates() {
+  const idx = Array.from(G.cells.keys()).filter(i => Number.isFinite(G.snr[i])).sort((a, b) => G.snr[b] - G.snr[a]), out = [];
+  // two peaks whose paths meet are the same object seen along nearby velocities
+  const N = SKY.N, meet = (a, c) => { for (let t = 0; t < N; t++) if (Math.abs(a.x + a.vx * t - c.x - c.vx * t) <= 2.5 && Math.abs(a.y + a.vy * t - c.y - c.vy * t) <= 2.5) return true; return false; };
+  for (const i of idx) { const k = G.pos[i], x = k % W, y = (k / W) | 0, vx = G.cells[i][0] * G.dv, vy = G.cells[i][1] * G.dv;
+    if (out.some(c => meet(c, {x, y, vx, vy}))) continue; out.push({ci: i, x, y, snr: G.snr[i], flux: G.flux[i], vx: G.cells[i][0] * G.dv, vy: G.cells[i][1] * G.dv}); if (out.length >= 4) break; }
+  return out;
+}
+function noiseMax(trials) { const n = Math.max(trials * NP / 6, 10), L = Math.sqrt(2 * Math.log(n)); return L - (Math.log(Math.log(n)) + Math.log(4 * Math.PI)) / (2 * L); }
+function isTruth(c) { const t = SKY.truth; return Math.abs(c.x - t.x0) <= 2.5 && Math.abs(c.y - t.y0) <= 2.5; }
+function finish() {
+  S.sweeping = false; $('sweep').disabled = false; $('sweep').textContent = 'Sweep again';
+  const cs = candidates(); S.res = cs; S.best = cs[0] || null;
+  if (S.best) { S.v = [S.best.vx, S.best.vy]; S.userVel = true; setMode('stack'); }
+  drawAll(true);
+}
+function sweep() {
+  if (S.sweeping) return; S.sweeping = true; G.snr.fill(NaN); G.done = 0; S.res = null; S.best = null;
+  $('sweep').disabled = true; $('sweep').textContent = 'Sweeping…';
+  const t0 = performance.now();
+  const step = () => {
+    const f0 = performance.now();
+    while (G.done < G.cells.length && performance.now() - f0 < 14) trial(G.done++);
+    G.ms = performance.now() - t0; drawHeat(); drawPad(); $('bar').style.width = (100 * G.done / G.cells.length) + '%';
+    status();
+    if (G.done < G.cells.length) requestAnimationFrame(step); else finish();
+  };
+  requestAnimationFrame(step);
+}
+
+// ---------- drawing ----------
+const probe = document.createElement('span'); probe.style.display = 'none'; document.body.appendChild(probe);
+function col(v) { probe.style.color = `var(${v})`; const m = getComputedStyle(probe).color.match(/[\d.]+/g); return m ? m.slice(0, 3).map(Number) : [0, 0, 0]; }
+let C = {};
+function colors() { C = {glass: col('--glass'), ink: [16, 19, 26], pru: col('--pru'), car: col('--car'), panel: col('--panel'), rule: col('--rule')}; }
+const pc = $('pc').getContext('2d'), mini = $('mini').getContext('2d'), imgData = pc.createImageData(W, H);
+function paint(fn) {
+  const d = imgData.data, g = C.glass, k = C.ink;
+  for (let i = 0; i < NP; i++) {
+    const [s, red] = fn(i), o = i * 4;
+    if (red) { d[o] = 193; d[o + 1] = 18; d[o + 2] = 31; }
+    else if (s >= 0) { d[o] = g[0] + (k[0] - g[0]) * s; d[o + 1] = g[1] + (k[1] - g[1]) * s; d[o + 2] = g[2] + (k[2] - g[2]) * s; }
+    else { const u = -s; d[o] = g[0] + (255 - g[0]) * u; d[o + 1] = g[1] + (255 - g[1]) * u; d[o + 2] = g[2] + (255 - g[2]) * u; }
+    d[o + 3] = 255;
+  }
+  pc.putImageData(imgData, 0, 0); mini.putImageData(imgData, 0, 0);
+}
+const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+function drawPlate() {
+  const {p, frames, tm, diffs, Vs} = SKY, sd = Math.sqrt(Vs), A = Math.asinh(400 / 2);
+  if (S.mode === 'frames' || S.mode === 'template') {
+    const im = S.mode === 'frames' ? frames[S.frame] : tm;
+    paint(i => { const v = (im[i] - p.sky) / sd; return [v >= 0 ? clamp(Math.asinh(v / 2) / A * 1.15, 0, 1) : clamp(v / 12, -0.35, 0), false]; });
+  } else if (S.mode === 'diff') {
+    const d = diffs[S.frame], w = SKY.w;
+    paint(i => { const v = w[i] > 0 ? d[i] * Math.sqrt(w[i]) : 0; return [clamp(v / 4.5, -0.8, 1), false]; });
+  } else {
+    stackInto(S.v[0], S.v[1]); const pk = peak(true); S.cur = pk;
+    paint(i => { const v = NU[i]; return [clamp(v / 7, -0.7, 1), v >= S.thr]; });
+  }
+}
+function svgEl(tag, attrs, txt) { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (txt != null) e.textContent = txt; return e; }
+function ring(svg, x, y, r, color, cls, dash, sw) { const c = svgEl('circle', {cx: x, cy: y, r, fill: 'none', stroke: color, 'stroke-width': sw || 2, pathLength: 100}); if (cls) c.setAttribute('class', cls); if (dash) c.setAttribute('stroke-dasharray', dash); svg.appendChild(c); return c; }
+function drawInk(fresh) {
+  const s = $('ink'); s.replaceChildren();
+  const p = SKY.p, barPx = p.bar / p.pix, t = SKY.truth, N = SKY.N;
+  $('pbar').style.width = (barPx / W * 100) + '%'; $('pbar').textContent = p.barTxt;
+  const at = (x, y) => [x + 0.5, y + 0.5];
+  if (S.reveal) {
+    const [ax, ay] = at(t.x0, t.y0), [bx, by] = at(t.x0 + t.vx * (N - 1), t.y0 + t.vy * (N - 1));
+    s.appendChild(svgEl('line', {x1: ax, y1: ay, x2: bx, y2: by, stroke: '#0b4f8a', 'stroke-width': 1.5, 'stroke-dasharray': '3 3', 'vector-effect': 'non-scaling-stroke'}));
+    const fx = S.mode === 'stack' || S.mode === 'template' ? 0 : S.frame; const [cx, cy] = at(t.x0 + t.vx * fx, t.y0 + t.vy * fx);
+    ring(s, cx, cy, 4.2, '#0b4f8a', null, '4 3', 0.7);
+  }
+  const b = S.best;
+  if (b && b.snr >= S.thr) {
+    if (S.mode === 'stack') { const [x, y] = at(b.x, b.y); ring(s, x, y, 5, '#c1121f', fresh ? 'inked' : null, null, 0.8); }
+    else if (S.mode !== 'template') {
+      const [ax, ay] = at(b.x, b.y), [bx, by] = at(b.x + b.vx * (N - 1), b.y + b.vy * (N - 1)), [cx, cy] = at(b.x + b.vx * S.frame, b.y + b.vy * S.frame);
+      s.appendChild(svgEl('line', {x1: ax, y1: ay, x2: bx, y2: by, stroke: '#c1121f', 'stroke-width': 1.2, opacity: 0.7, 'vector-effect': 'non-scaling-stroke'}));
+      ring(s, cx, cy, 4, '#c1121f', null, null, 0.8);
+    }
+  }
+}
+const hc = $('heat').getContext('2d');
+function drawHeat() {
+  const n = 2 * G.K + 1; if ($('heat').width !== n) { $('heat').width = n; $('heat').height = n; }
+  const img = hc.createImageData(n, n), d = img.data, pr = C.pru, ca = C.car, pa = C.panel, ru = C.rule;
+  for (let i = 0; i < n * n; i++) { d[i * 4] = pa[0]; d[i * 4 + 1] = pa[1]; d[i * 4 + 2] = pa[2]; d[i * 4 + 3] = 255; }
+  G.cells.forEach(([i, j], ci) => {
+    const o = ((G.K - j) * n + (i + G.K)) * 4, v = G.snr[ci];
+    let c, a;
+    if (!Number.isFinite(v)) { c = ru; a = 1; }
+    else if (v >= S.thr) { c = ca; a = 1; }
+    else { c = pr; a = clamp((v - 2) / (S.thr - 2), 0.06, 0.85); }
+    d[o] = pa[0] + (c[0] - pa[0]) * a; d[o + 1] = pa[1] + (c[1] - pa[1]) * a; d[o + 2] = pa[2] + (c[2] - pa[2]) * a;
+  });
+  hc.putImageData(img, 0, 0);
+}
+function padMap() { const Wd = $('pad').clientWidth || 300, half = Wd * 0.41, vmax = (G.K + 0.5) * G.dv; return {Wd, cx: Wd / 2, half, vmax, X: v => Wd / 2 + v / vmax * half, Y: v => Wd / 2 - v / vmax * half}; }
+function drawPad() {
+  const s = $('padsvg'), m = padMap(); s.setAttribute('viewBox', `0 0 ${m.Wd} ${m.Wd}`); s.replaceChildren();
+  const ink = 'var(--mute)';
+  s.appendChild(svgEl('line', {x1: m.X(-m.vmax), y1: m.cx, x2: m.X(m.vmax), y2: m.cx, stroke: ink, 'stroke-width': 0.6, opacity: 0.6}));
+  s.appendChild(svgEl('line', {x1: m.cx, y1: m.Y(m.vmax), x2: m.cx, y2: m.Y(-m.vmax), stroke: ink, 'stroke-width': 0.6, opacity: 0.6}));
+  const p = SKY.p, toPx = rate => rate * p.cad / 60 / p.pix;
+  let lastR = -1e9, nth = 0;
+  [30, 40, 50, 70, 100, 150, 250].forEach(r => { const rt = toPx(geom(r, S.eps).rate), rr = Math.abs(rt) / m.vmax * m.half; if (Math.abs(rt) < G.smin || Math.abs(rt) > G.smax || Math.abs(rr - lastR) < 26) return;
+    lastR = rr; const a = (0.5 + 0.22 * nth++) * (Math.sign(rt) || 1), lx = m.cx + Math.cos(a) * rr * (Math.sign(rt) || 1), ly = m.cx + Math.abs(Math.sin(a)) * rr;
+    s.appendChild(svgEl('circle', {cx: m.cx, cy: m.cx, r: rr, fill: 'none', stroke: ink, 'stroke-width': 0.6, 'stroke-dasharray': '2 3', opacity: 0.8}));
+    s.appendChild(svgEl('text', {x: lx, y: ly + 4, 'text-anchor': 'middle'}, r + ' AU')); });
+  s.appendChild(svgEl('text', {x: m.Wd - 6, y: m.cx - 8, 'text-anchor': 'end'}, 'east'));
+  s.appendChild(svgEl('text', {x: 6, y: m.cx - 8}, 'west'));
+  s.appendChild(svgEl('text', {x: m.cx, y: 16, 'text-anchor': 'middle'}, `±${Math.round(BOW * 180 / Math.PI)}° of the ecliptic`));
+  if (S.reveal) { const t = SKY.truth; ring(s, m.X(t.vx), m.Y(t.vy), 9, 'var(--pru)', null, '8 6'); }
+  if (S.best && S.best.snr >= S.thr) ring(s, m.X(S.best.vx), m.Y(S.best.vy), 12, 'var(--car)');
+  const x = m.X(S.v[0]), y = m.Y(S.v[1]);
+  s.appendChild(svgEl('circle', {cx: x, cy: y, r: 6, fill: 'none', stroke: 'var(--pru)', 'stroke-width': 2}));
+  s.appendChild(svgEl('line', {x1: x - 13, y1: y, x2: x - 7, y2: y, stroke: 'var(--pru)', 'stroke-width': 2}));
+  s.appendChild(svgEl('line', {x1: x + 7, y1: y, x2: x + 13, y2: y, stroke: 'var(--pru)', 'stroke-width': 2}));
+  s.appendChild(svgEl('line', {x1: x, y1: y - 13, x2: x, y2: y - 7, stroke: 'var(--pru)', 'stroke-width': 2}));
+  s.appendChild(svgEl('line', {x1: x, y1: y + 7, x2: x, y2: y + 13, stroke: 'var(--pru)', 'stroke-width': 2}));
+}
+function rateOf(vx) { const p = SKY.p; return vx * p.pix / (p.cad / 60); }
+function physics(c) { // distance, magnitude and size implied by a candidate
+  const p = SKY.p, rate = rateOf(c.vx), r = invRate(rate, S.eps);
+  const m = c.flux > 0 ? p.mlim - 2.5 * Math.log10(c.flux / SKY.kappa / SKY.F5) : NaN;
+  if (!r) return {rate, r: null, m};
+  const Hm = m - 5 * Math.log10(r * geom(r, S.eps).delta);
+  return {rate, r, m, D: sizeFromH(Hm, S.alb), lo: sizeFromH(Hm, 0.16), hi: sizeFromH(Hm, 0.04)};
+}
+const sizeTxt = D => D >= 100 ? fmt0(D / 10) * 10 + ' km' : fmt0(D) + ' km';
+function status() {
+  const st = $('status'); st.classList.remove('hit');
+  if (S.sweeping) { st.textContent = `Trying path ${fmt0(G.done)} of ${fmt0(G.cells.length)}…`; return; }
+  const b = S.best;
+  if (b && b.snr >= S.thr) { st.classList.add('hit'); st.textContent = `Found something: ${fmt(b.snr)}σ, circled on the plate.` + (S.reveal ? (isTruth(b) ? ' It is the planted object.' : ' Not the planted object: a noise peak.') : ''); }
+  else if (S.res) st.textContent = `Nothing cleared ${fmt(S.thr)}σ. The best was ${fmt(S.res[0] ? S.res[0].snr : 0)}σ. Add frames, lower the bar, or reveal it.`;
+  else st.textContent = 'Drag on the plane to try one path, or sweep them all.';
+}
+function readout() {
+  const t = SKY.truth, p = SKY.p, cur = (S.mode === 'stack' && S.cur) ? S.cur : (stackInto(S.v[0], S.v[1]), peak(false)), rt = rateOf(S.v[0]), rr = invRate(rt, S.eps);
+  const rows = [];
+  rows.push(['This path', `<b>${fmt(Math.abs(rt), 2)}″/hr</b> ${rt >= 0 ? 'east' : 'west'} · ${fmt(Math.hypot(S.v[0], S.v[1]), 2)} px per frame${rr ? ` · a body ≈ ${fmt0(rr)} AU out` : ''}`]);
+  rows.push(['Brightest spot in this stack', `<b>${fmt(cur.snr)}σ</b> at (${cur.x}, ${cur.y})${cur.snr >= S.thr ? '<span class="chip hit">over the bar</span>' : ''}`]);
+  const hyp = G.cells.length * NP;
+  rows.push(['Search', `${fmt0(G.cells.length)} paths × ${fmt0(NP)} start pixels = <b>${fmt(hyp / 1e6)}M</b> tries${G.done === G.cells.length && G.ms ? ` · ${fmt(G.ms / 1000, 2)} s` : ''}${G.coarse ? ' · grid coarsened to stay quick' : ''}`]);
+  if (S.res && S.res.length) {
+    const b = S.best, ph = physics(b);
+    rows.push(['Best find', b.snr >= S.thr ? `<b>${fmt(b.snr)}σ</b> · ${fmt(Math.abs(ph.rate), 2)}″/hr${ph.r ? ` → ≈ <b>${fmt0(ph.r)} AU</b> · mag ${fmt(ph.m)} → <b>≈ ${sizeTxt(ph.D)}</b> across at albedo ${fmt(S.alb, 2)} (${sizeTxt(ph.lo)}–${sizeTxt(ph.hi)} for 0.16–0.04)` : ' · no orbit beyond 15 AU matches this drift'}` : `${fmt(b.snr)}σ, under the ${fmt(S.thr)}σ bar`]);
+    rows.push(['Other peaks', `<div class="cands">${S.res.map((c, i) => `<button data-c="${i}" class="${c.snr >= S.thr ? 'hit' : ''}">${fmt(c.snr)}σ at (${c.x}, ${c.y})</button>`).join('')}</div>`]);
+  }
+  if (S.reveal) rows.push(['Planted object', `${sizeTxt(t.D)} at ${fmt0(t.r)} AU (albedo ${fmt(t.alb, 2)}) · mag ${fmt(t.mag)} · ${fmt(Math.abs(t.rate), 2)}″/hr · ${fmt(t.snr1, 2)}σ per frame → ${fmt(t.ideal)}σ ideal stack${t.move < 2 ? ' · moves under 2 px in all: the template swallows it' : ''}`]);
+  $('ro').innerHTML = rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  $('ro').querySelectorAll('[data-c]').forEach(btn => btn.onclick = () => { const c = S.res[+btn.dataset.c]; S.best = c; S.v = [c.vx, c.vy]; setMode('stack'); drawAll(true); });
+}
+function numbers() {
+  const t = SKY.truth, p = SKY.p, N = SKY.N;
+  $('n-stack').textContent = `${fmt(t.snr1, 2)}σ × √${N} = ${fmt(t.ideal)}σ`;
+  $('n-stack-p').textContent = `One frame shows the planted object at ${fmt(t.snr1, 2)}σ, invisible. On the right path ${N} frames add their signal in step while the noise adds at random, so the sum grows by √${N}. Whole-pixel shifts and an undersampled PSF shave some off; the readout shows what the stack actually got. Crowding lifts the single-frame limit here from ${fmt(p.mlim)} to ${fmt(SKY.mlimEff)}.`;
+  const r40 = geom(40, S.eps).rate;
+  $('n-rate').textContent = `40 AU → ${fmt(Math.abs(r40), 2)}″/hr`;
+  $('n-rate-p').textContent = `Seen ${S.eps}° from the Sun, a body on a circular orbit 40 AU out drifts ${fmt(Math.abs(r40), 2)}″ an hour, ${fmt(Math.abs(r40) / p.pix * p.cad / 60, 2)} ${p.name} pixels per frame. Earth's own motion is most of it near opposition and nearly none at 90°, where distant bodies stall. Measure the drift and you read off the distance.`;
+  const Hm = HfromSize(t.D, t.alb);
+  $('n-size').textContent = `H ${fmt(Hm)} → ${sizeTxt(t.D)}`;
+  $('n-size-p').textContent = `Brightness falls with distance squared both ways: H = m − 5 log₁₀(rΔ). Size then needs a reflectivity: D = 1329 km ÷ √albedo × 10^(−H/5). Albedo 0.04 to 0.16 moves the answer by a factor of two, which is why TESS TNO-2 is quoted as 700–900 km.`;
+  const z = noiseMax(G.cells.length);
+  $('n-le').textContent = `noise alone ≈ ${fmt(z)}σ`;
+  $('n-le-p').textContent = `${fmt(G.cells.length * NP / 1e6)} million tries make some pure-noise peaks inevitable; the highest should land near ${fmt(z)}σ. Set the bar above that, then confirm in frames the search never saw.`;
+  drawRateFig();
+}
+function drawRateFig() {
+  const s = $('ratefig'), Wd = s.parentNode.clientWidth || 300, Hd = s.parentNode.clientHeight || 190, ml = 8, mr = 8, mt = 10, mb = 26;
+  s.setAttribute('viewBox', `0 0 ${Wd} ${Hd}`); s.replaceChildren();
+  const rs = [], lo = 20, hi = 200; for (let i = 0; i <= 120; i++) { const r = lo * Math.pow(hi / lo, i / 120); rs.push([r, Math.abs(geom(r, S.eps).rate)]); }
+  const ymax = Math.max(...rs.map(d => d[1])) * 1.08, X = r => ml + Math.log(r / lo) / Math.log(hi / lo) * (Wd - ml - mr), Y = v => mt + (1 - v / ymax) * (Hd - mt - mb);
+  s.appendChild(svgEl('line', {x1: ml, y1: Y(0), x2: Wd - mr, y2: Y(0), stroke: 'var(--rule)'}));
+  s.appendChild(svgEl('path', {d: rs.map((d, i) => (i ? 'L' : 'M') + X(d[0]).toFixed(1) + ',' + Y(d[1]).toFixed(1)).join(''), fill: 'none', stroke: 'var(--pru)', 'stroke-width': 2.5}));
+  [20, 40, 80, 160].forEach(r => s.appendChild(svgEl('text', {x: X(r), y: Hd - 8, 'text-anchor': r === 20 ? 'start' : 'middle'}, r + ' AU')));
+  s.appendChild(svgEl('text', {x: Wd - mr, y: mt + 12, 'text-anchor': 'end'}, '″/hr at ' + S.eps + '° from the Sun'));
+  const t = SKY.truth; if (S.reveal && t.r >= lo && t.r <= hi) { s.appendChild(svgEl('circle', {cx: X(t.r), cy: Y(Math.abs(t.rate)), r: 4.5, fill: 'var(--bg)', stroke: 'var(--pru)', 'stroke-width': 2})); }
+  if (S.best && S.best.snr >= S.thr) { const ph = physics(S.best); if (ph.r && ph.r >= lo && ph.r <= hi) s.appendChild(svgEl('circle', {cx: X(ph.r), cy: Y(Math.abs(ph.rate)), r: 5, fill: 'var(--car)'})); }
+}
+const CAP = {
+  frames: () => `<b>Frames.</b> ${SKY.N} ${SKY.p.short} frames of ${SKY.p.expTxt}, ${SKY.p.cadTxt} apart. One object drifts through, too faint to show in any single frame. Blink them: nothing you can see moves.`,
+  template: () => `<b>Template.</b> The per-pixel median of all ${SKY.N} frames keeps everything that holds still: stars, sky glow, the faint fog of stars too dim to resolve. A mover sits on any pixel for a frame or two, so the median drops it.`,
+  diff: () => `<b>Difference.</b> Each frame minus the template, scaled by its noise. The stars are gone and only noise is left, with the mover still buried in it.`,
+  stack: () => `<b>Stack.</b> Every difference frame shifted back along the trial path and summed through a PSF-shaped filter, shown in σ. On a wrong path the mover smears out. On the right one its light piles onto one spot, ${fmt(Math.sqrt(SKY.N), 1)}× faster than the noise. Red pixels clear the bar.`
+};
+function caption() { $('cap').innerHTML = CAP[S.mode](); }
+function tag() {
+  const p = SKY.p, m = S.mode, mins = S.frame * p.cad;
+  const when = p.cad >= 60 ? `+${fmt(mins / 60, 0)} h` : `+${fmt0(mins)} min`;
+  $('ptag').textContent = m === 'frames' ? `Frame ${S.frame + 1} of ${SKY.N} · ${when}` : m === 'template' ? `Median of ${SKY.N} frames` : m === 'diff' ? `Frame ${S.frame + 1} minus template` : `Stack of ${SKY.N} along (${fmt(S.v[0], 2)}, ${fmt(S.v[1], 2)}) px/frame`;
+  $('tl').textContent = when;
+}
+function drawAll(fresh) { drawPlate(); drawInk(fresh); drawHeat(); drawPad(); tag(); caption(); status(); readout(); }
+
+// ---------- controls ----------
+function setMode(m) { S.mode = m; ['frames', 'template', 'diff', 'stack'].forEach(k => $('m-' + k).setAttribute('aria-selected', k === m)); $('fr').disabled = m === 'stack' || m === 'template'; }
+function setPreset(k) {
+  S.pre = k; const p = PRE[k]; S.eps = p.eps; $('eps').min = p.lo; $('eps').max = p.hi; $('eps').value = p.eps;
+  ['ecl', 'blg', 'tess'].forEach(q => $('i-' + q).setAttribute('aria-pressed', q === k)); S.seed = p.seed;
+  S.obj = plantDefault(11, p.r0, null); S.reveal = false; $('reveal').setAttribute('aria-pressed', false);
+  rebuild(true);
+}
+function syncInputs() {
+  const p = PRE[S.pre];
+  $('epso').textContent = S.eps + '°'; $('thro').textContent = fmt(S.thr) + 'σ'; $('albo').textContent = fmt(S.alb, 2);
+  $('dia').value = sliderFromDia(S.obj.D); $('diao').textContent = sizeTxt(S.obj.D); $('dist').value = Math.round(S.obj.r); $('disto').textContent = fmt0(S.obj.r) + ' AU';
+  $('fr').max = SKY.N - 1; $('fr').value = S.frame;
+  document.querySelectorAll('#nseg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === S.N));
+}
+function defaultVel() { const p = SKY.p, v = geom(PRE[S.pre].r0 * 0.7, S.eps).rate * p.cad / 60 / p.pix; S.v = [clamp(v, -G.smax, G.smax), 0]; }
+function rebuild(resetVel) { build(); S.frame = Math.min(S.frame, SKY.N - 1); if (resetVel || !S.userVel) defaultVel(); else { const vm = (G.K + 0.5) * G.dv; S.v = [clamp(S.v[0], -vm, vm), clamp(S.v[1], -vm, vm)]; } $('bar').style.width = '0%'; $('sweep').textContent = 'Sweep every path'; S.cur = null; syncInputs(); drawAll(); numbers(); }
+['ecl', 'blg', 'tess'].forEach(q => $('i-' + q).onclick = () => setPreset(q));
+['frames', 'template', 'diff', 'stack'].forEach(k => $('m-' + k).onclick = () => { setMode(k); drawAll(); });
+$('fr').oninput = e => { S.frame = +e.target.value; S.playing = false; $('play').textContent = 'Blink'; $('play').setAttribute('aria-pressed', false); if (S.mode === 'stack' || S.mode === 'template') setMode('frames'); drawPlate(); drawInk(); tag(); };
+$('play').onclick = () => { S.playing = !S.playing; $('play').textContent = S.playing ? 'Pause' : 'Blink'; $('play').setAttribute('aria-pressed', S.playing); if (S.playing && (S.mode === 'stack' || S.mode === 'template')) { setMode('frames'); drawAll(); } };
+document.querySelectorAll('#nseg button').forEach(b => b.onclick = () => { S.N = +b.dataset.n; rebuild(false); });
+$('eps').oninput = e => { S.eps = +e.target.value; $('epso').textContent = S.eps + '°'; };
+$('eps').onchange = () => rebuild(true);
+$('thr').oninput = e => { S.thr = +e.target.value; syncInputs(); drawAll(); numbers(); };
+$('alb').oninput = e => { S.alb = +e.target.value; syncInputs(); readout(); numbers(); };
+$('dia').oninput = e => { S.obj = {...S.obj, D: diaFromSlider(+e.target.value), p: S.alb}; $('diao').textContent = sizeTxt(S.obj.D); };
+$('dia').onchange = () => rebuild(false);
+$('dist').oninput = e => { S.obj = {...S.obj, r: +e.target.value}; $('disto').textContent = fmt0(S.obj.r) + ' AU'; };
+$('dist').onchange = () => rebuild(false);
+$('newsky').onclick = () => {
+  S.seed = (Math.random() * 1e9) | 0; const R = rng(S.seed ^ 0x5bd1e995), p = PRE[S.pre];
+  let r = p.r0; for (let i = 0; i < 40; i++) { r = 28 + R() * 50; const mv = Math.abs(geom(r, S.eps).rate) * p.cad / 60 / p.pix * (S.N - 1); if (mv > 3 && mv < 120) break; }
+  S.obj = plantDefault(6.5 + R() * 6, r, R); S.reveal = false; $('reveal').setAttribute('aria-pressed', false); S.userVel = false; rebuild(true);
+};
+$('reveal').onclick = () => { S.reveal = !S.reveal; $('reveal').setAttribute('aria-pressed', S.reveal); drawAll(); numbers(); };
+$('copy').onclick = async () => {
+  const p = SKY.p, cfg = {instrument: p.name, filter: p.band, pixel_scale_arcsec: p.pix, frames: SKY.N, cadence_min: p.cad, solar_elongation_deg: S.eps,
+    template: 'per-pixel median', weighting: 'inverse variance, PSF matched filter (psi/phi)', psf_fwhm_px: p.fwhm,
+    velocity_grid: {step_px_per_frame: +G.dv.toFixed(4), min_speed: +G.smin.toFixed(4), max_speed: +G.smax.toFixed(4), wedge_deg_about_ecliptic: 25, paths: G.cells.length},
+    min_distance_au: 25, detection_threshold_sigma: S.thr, size_albedo: S.alb};
+  const txt = JSON.stringify(cfg, null, 2);
+  try { await navigator.clipboard.writeText(txt); $('copied').textContent = 'Copied as JSON.'; $('cfgbox').style.display = 'none'; }
+  catch (e) { $('cfgbox').value = txt; $('cfgbox').style.display = 'block'; $('cfgbox').select(); $('copied').textContent = 'Select and copy below.'; }
+};
+$('sweep').onclick = sweep;
+// velocity plane: drag or arrows
+function padPick(e) { const r = $('padsvg').getBoundingClientRect(), m = padMap(), sc = m.Wd / r.width; const x = (e.clientX - r.left) * sc, y = (e.clientY - r.top) * sc; S.v = [clamp((x - m.cx) / m.half * m.vmax, -m.vmax, m.vmax), clamp(-(y - m.cx) / m.half * m.vmax, -m.vmax, m.vmax)]; S.userVel = true; if (S.mode !== 'stack') setMode('stack'); queue(); }
+let queued = false; function queue() { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; drawPlate(); drawInk(); drawPad(); tag(); caption(); readout(); }); }
+$('pad').addEventListener('pointerdown', e => { $('pad').setPointerCapture(e.pointerId); padPick(e); });
+$('pad').addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') { if ($('pad').hasPointerCapture(e.pointerId)) padPick(e); } });
+$('pad').addEventListener('keydown', e => { const d = G.dv, k = {ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, d], ArrowDown: [0, -d]}[e.key]; if (!k) return; e.preventDefault(); S.v = [S.v[0] + k[0], S.v[1] + k[1]]; S.userVel = true; if (S.mode !== 'stack') setMode('stack'); queue(); });
+// blink loop
+let last = 0; function tick(ts) { if (S.playing && !S.sweeping && (S.mode === 'frames' || S.mode === 'diff') && ts - last > 330) { last = ts; S.frame = (S.frame + 1) % SKY.N; $('fr').value = S.frame; drawPlate(); drawInk(); tag(); } requestAnimationFrame(tick); }
+// theme changes
+const reTheme = () => { colors(); drawAll(); numbers(); };
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', reTheme);
+new MutationObserver(reTheme).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+const roPad = new ResizeObserver(() => { if (SKY) { drawPad(); drawRateFig(); drawSky(); } }); [$('pad'), $('ratefig').parentNode, $('skymap').parentNode].forEach(el => roPad.observe(el));
+
+// ---------- the real bucket ----------
+let BK = null; try { BK = JSON.parse($('bucket-data').textContent); } catch (e) { BK = null; }
+function eclip(ra, dec) { const e = 23.4392911 * Math.PI / 180, a = ra * Math.PI / 180, d = dec * Math.PI / 180; const sb = Math.sin(d) * Math.cos(e) - Math.cos(d) * Math.sin(e) * Math.sin(a); const lam = Math.atan2(Math.sin(a) * Math.cos(e) + Math.tan(d) * Math.sin(e), Math.cos(a)); return [(lam * 180 / Math.PI + 360) % 360, Math.asin(sb) * 180 / Math.PI]; }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])); }
+function bucket() {
+  if (!BK) { $('bk-lede').textContent = 'The bucket summary did not load.'; return; }
+  const s = BK.summary;
+  $('bk-lede').textContent = `Every Roman exposure in the public bucket as of ${s.asof}, placed on the sky in ecliptic coordinates. Kuiper Belt objects travel close to the ecliptic, the red band, so that is where a moving-object search pays. Two nights stand out.`;
+  $('bk-figs').innerHTML = [[fmt0(s.programs), 'programs'], [fmt0(s.exposures), 'exposures, imaging and spectra'], [fmt(s.tb, 1) + ' TB', 'of calibrated frames'], [fmt0(s.near), 'imaging exposures within 15° of the ecliptic']].map(([a, b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+  const cols = [['prog', 'Program'], ['field', 'Field'], ['when', 'Dates'], ['frames', 'Frames'], ['exp', 'Exposure'], ['filters', 'Filters'], ['base', 'Baseline'], ['cad', 'Cadence']];
+  $('bk-table').innerHTML = `<thead><tr>${cols.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${BK.seq.map(r => `<tr class="${r.pick ? 'pick' : ''}">${cols.map(c => `<td data-l="${c[1]}">${esc(r[c[0]])}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  $('bk-note').textContent = BK.note;
+  $('bk-plates').innerHTML = BK.thumbs.map(t => `<figure><img src="${esc(t.src)}" alt="${esc(t.cap)}" width="256" height="256"><figcaption>${esc(t.cap)}</figcaption></figure>`).join('');
+  drawSky();
+}
+function drawSky() {
+  if (!BK) return; const s = $('skymap'), Wd = s.parentNode.clientWidth || 600, Hd = s.parentNode.clientHeight || 300, ml = 34, mr = 8, mt = 8, mb = 24;
+  s.setAttribute('viewBox', `0 0 ${Wd} ${Hd}`); s.replaceChildren();
+  const X = l => ml + l / 360 * (Wd - ml - mr), Y = b => mt + (90 - b) / 180 * (Hd - mt - mb);
+  s.appendChild(svgEl('rect', {x: X(0), y: Y(15), width: X(360) - X(0), height: Y(-15) - Y(15), fill: 'var(--car)', opacity: 0.08}));
+  s.appendChild(svgEl('line', {x1: X(0), y1: Y(0), x2: X(360), y2: Y(0), stroke: 'var(--car)', 'stroke-width': 1, opacity: 0.6}));
+  [-60, -30, 0, 30, 60].forEach(b => s.appendChild(svgEl('text', {x: ml - 6, y: Y(b) + 4, 'text-anchor': 'end'}, b + '°')));
+  [0, 90, 180, 270, 360].forEach(l => s.appendChild(svgEl('text', {x: X(l), y: Hd - 6, 'text-anchor': l === 0 ? 'start' : l === 360 ? 'end' : 'middle'}, l + '°')));
+  const maxN = Math.max(...BK.points.map(p => p[2]));
+  BK.points.forEach(([l, b, n, pid]) => { const near = Math.abs(b) <= 15, r = 2 + 9 * Math.sqrt(n / maxN);
+    s.appendChild(svgEl('circle', {cx: X(l), cy: Y(b), r, fill: near ? 'var(--car)' : 'var(--ink)', 'fill-opacity': near ? 0.55 : 0.18, stroke: near ? 'var(--car)' : 'var(--ink)', 'stroke-opacity': 0.7, 'stroke-width': 0.8})); });
+  const narrow = Wd < 560;
+  (BK.labels || []).forEach(([l, b, txt, short, dx, dy, anchor, keep]) => { if (narrow && !keep) return;
+    s.appendChild(svgEl('text', {x: X(l) + dx, y: Y(b) + dy, 'text-anchor': anchor, class: 'lab'}, narrow ? short : txt)); });
+  s.appendChild(svgEl('text', {x: X(360) - 4, y: Y(15) - 6, 'text-anchor': 'end'}, '±15° of the ecliptic'));
+}
+
+// ---------- start ----------
+colors();
+S.seed = PRE.ecl.seed; S.obj = plantDefault(11, PRE.ecl.r0, null);
+rebuild(true);
+bucket();
+requestAnimationFrame(tick);
+window.__blink = {S, get SKY() { return SKY; }, get G() { return G; }, rebuild, sweepSync() { G.snr.fill(NaN); for (let i = 0; i < G.cells.length; i++) trial(i); G.done = G.cells.length; finish(); return {best: S.best, truth: SKY.truth, cells: G.cells.length}; }, setPreset, geom, invRate, physics, isTruth, plantDefault};
+}
+</script>
+</body>
+</html>
