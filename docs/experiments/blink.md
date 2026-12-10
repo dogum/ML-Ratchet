@@ -1,6 +1,6 @@
 # Blink: moving objects beyond Neptune in Roman's public data
 
-*Discovery experiment, started 9-10 Dec 2026. Scripts, pages and raw results: [`experiments/blink/`](../../experiments/blink/).
+*Discovery experiment, 9-10 Dec 2026. Scripts, pages and raw results: [`experiments/blink/`](../../experiments/blink/).
 Rules fixed before the first real search: [`PREREG.md`](../../experiments/blink/PREREG.md).*
 
 The Roman Space Telescope puts its calibrated frames in a public bucket within days, with no account and no
@@ -32,7 +32,39 @@ F146 ≈ 27.4 and half the time at 27.85.
 from the cloud workspace. Exposure 1 was dropped for a 0.28 px registration offset. Roman's jump detection flags the
 cores of bright movers, so they look like rings in single frames. Distances assume circular orbits.
 
+## Verdict, run 2: the whole field
+
+**118 moving objects on 18 detectors, every one seen again hours later in other filters.** Same search, same rules
+([`PREREG_run2.md`](../../experiments/blink/PREREG_run2.md), written before any new detector was searched): 150 peaks
+over 6.5σ, 134 passed vetting, 118 reappeared where predicted, 7 had left the detector, 9 did not reappear. That is
+about 430 per square degree down to F146 ≈ 27.9. For scale, JWST's deepest search for these bodies (Eduardo et al.
+2026) found 27 in 0.05 deg², 1.1° off the ecliptic and about a magnitude fainter.
+
+**Distances from one night.** One night's drift rate has two readings here: 0.81″/hr is either about 45 AU or about
+8 AU on a circular orbit. Roman's own acceleration around the Sun, about 6 mm/s², separates them: it makes a distant
+object's drift speed up overnight by an amount that shrinks with distance (1.6 px at the middle stop for 8 AU,
+0.3 px for 40 AU). Measured to a few hundredths of a pixel against nearby stars, it gives 107 distances. The middle
+half sit 34–53 AU from the Sun; the 8 AU reading is ruled out at 3σ or more for 78 of them. Copies of every object
+planted at 8, 20 and 45 AU come back unbiased (median recovered/true 0.996–1.005), and 81% land inside their 1σ
+interval. 25 objects are not on circular orbits: the brightest reads 43 AU by the circular rule and 27 AU by
+parallax, inside Neptune's orbit and moving faster than a circular orbit there.
+
+**The field sits on Neptune's L5.** As Roman saw it that night, Neptune's trailing Lagrange point fell on detector
+WFI12, 0.2° from the field centre. Twelve objects sit near Neptune's distance. One night cannot tell an L5 Trojan
+from a Plutino; their orbits will.
+
+**The control found two real bodies.** The mirrored search, along paths drifting east, is a false-alarm count only
+for bodies beyond about 6 AU. Of its 5 peaks that passed vetting off any westward mover, 3 did not reappear and 2
+did, both on WFI02. One is 6.4 AU from the Sun by parallax, on an eccentric orbit, about 1 km across; the other's
+last stop is too faint for a distance.
+
+**What failed or is missing.** Known objects are still unchecked (JPL is unreachable from the workspace; the query
+is written). The first parallax pass rejected nearly every reference star on a χ² cut that bright stars always fail,
+and planted copies were corrected for a registration error they never had; both were caught by the planted copies
+coming back biased, and fixed. Running a second detector's download beside a search ran the workspace out of memory.
+
 ## Next
 
-The other 17 detectors of the same night, the known-object check from a machine that can reach JPL, the early bulge
-fields of program 1054, and a vetting model trained only on injections.
+The known-object check from a machine that can reach JPL; a wider eastward grid and curved-track stacking for bodies
+a few AU out; calibrated near-infrared colours; a vetting model trained only on injections; and other Roman visits
+to this spot, for orbits.

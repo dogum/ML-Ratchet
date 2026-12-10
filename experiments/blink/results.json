@@ -176,5 +176,106 @@
   "direction": "east, steeply across the ecliptic",
   "note": "likely a main-belt asteroid near its turnaround; not classified"
  },
- "known_object_check": "not done: JPL sb_ident unreachable from the cloud workspace"
+ "known_object_check": "not done: JPL sb_ident unreachable from the cloud workspace",
+ "run2": {
+  "field": "program 1083 ecliptic field, all 18 WFI detectors",
+  "date": "2026-09-30/10-01",
+  "prereg": "PREREG_run2.md",
+  "detectors": 18,
+  "peaks_over_6_5": 150,
+  "vetted": 134,
+  "confirmed": 118,
+  "left_detector": 7,
+  "not_confirmed": 9,
+  "nu_scale_range": [
+   0.947,
+   0.98
+  ],
+  "mirror": {
+   "peaks": 70,
+   "on_real_movers": 55,
+   "off_movers": 15,
+   "off_movers_vetted": 5,
+   "confirmed": 2,
+   "note": "confirmed mirrored peaks are real bodies drifting east; see prograde"
+  },
+  "parallax": {
+   "measured": 107,
+   "near_reading_ruled_out_3sigma": 78,
+   "near_disfavoured_2_3sigma": 18,
+   "undecided": 11,
+   "flagged": {
+    "edge": 1,
+    "faint": 9,
+    "inconsistent": 1
+   },
+   "median_au": 41.7,
+   "middle_half_au": [
+    33.8,
+    53.2
+   ],
+   "plants": {
+    "n": 318,
+    "inside_1sigma": 259,
+    "median_recovered_over_true": {
+     "8": 1.005,
+     "20": 0.999,
+     "45": 0.996
+    }
+   },
+   "cross_track_pull_rms": 0.84,
+   "circular_reading_excluded": 25
+  },
+  "near_neptune_distance": 12,
+  "geometry": {
+   "neptune_L5_sep_deg": 0.202,
+   "neptune_L5_radec": [
+    303.0454,
+    -19.6781
+   ],
+   "neptune_L5_detector": "WFI12",
+   "anti_jupiter_offset_deg_at_4_5_au": 178.3
+  },
+  "surface_density_per_deg2": 429,
+  "prograde": [
+   {
+    "id": "P1",
+    "det": "wfi02",
+    "ra": 303.204567,
+    "dec": -19.881398,
+    "utc": "2026-09-30T17:24:54",
+    "mag": 25.94,
+    "nu146": 47.0,
+    "nu_later": 46.3,
+    "east": 1.496,
+    "across": 0.051,
+    "speed": 1.496,
+    "r_par": 6.4,
+    "r_lo": 5.8,
+    "r_hi": 7.2,
+    "v_perp": 13.53,
+    "par_quality": "ok"
+   },
+   {
+    "id": "P2",
+    "det": "wfi02",
+    "ra": 303.18782,
+    "dec": -19.780278,
+    "utc": "2026-09-30T17:24:54",
+    "mag": 26.13,
+    "nu146": 38.6,
+    "nu_later": 7.5,
+    "east": 1.891,
+    "across": -0.372,
+    "speed": 1.927,
+    "r_par": null,
+    "r_lo": null,
+    "r_hi": null,
+    "v_perp": null,
+    "par_quality": "faint"
+   }
+  ],
+  "catalogue": "results/field_catalog.csv",
+  "known_objects": "not checked: pipeline/known_objects.py needs ssd-api.jpl.nasa.gov"
+ }
 }

@@ -117,3 +117,68 @@ Parallax distances (pipeline/astrometry.py)
 Things that went wrong
 - Running WFI02's catch-up fetch alongside WFI05's search went over the workspace's memory limit; the kernel killed
   the fetch. The catch-ups now run at the end of the loop, one thing at a time.
+
+## 2026-12-10, later: parallax, revised; where the field points
+
+Parallax fixes, after the planted copies on WFI09 and WFI10 came back biased
+- The reference-star fits rejected almost every star: bright stars never match a Gaussian, so reduced χ² ran
+  60–490 against a cut of 50. Most cutouts fell back to no correction at all. The cut is gone; stars must now be
+  centred, nearly unmasked and 0.6–1.1 px wide. Cutouts now keep 5–12 stars, and the F106-to-F146 offsets they
+  measure are real: about +0.03 px in x and −0.02 px in y on WFI10, consistent from object to object.
+- Planted copies were put in through the same frame maps that carry that offset, so they never had it, and then had
+  the correction subtracted anyway. Plants now carry the measured offset, like a real source would.
+- A distance is now allowed only where the speed across the line of sight stays under the escape speed at that
+  distance. That caps the far end for faint objects (it was running to the 400 AU grid edge).
+- Objects get a quality flag: edge (more than 15% of the fit window off the cutout), faint (any stop under 3σ) or
+  inconsistent (χ² over 9 with one degree of freedom). Flagged objects get no parallax distance.
+- After the fixes, on WFI04–14: planted copies come back with median recovered/true 1.005, 0.999 and 1.016 at 8,
+  20 and 45 AU, and 139 of 174 true distances fall inside the 1σ interval (80%). The intervals are a little wide.
+  The earlier "45 of 45" on WFI07 came from intervals inflated by the missing star correction.
+
+Where the field points
+- Along this line of sight, 30 AU from the Sun is heliocentric longitude 302.85°. Neptune is at 2.65°, so its
+  trailing Lagrange point L5 is at 302.65°: the field looks 0.2° from L5, the centre of Neptune's L5 Trojan cloud.
+  4.5 AU out the line of sight is at 312.9°, 178° from Jupiter (131.1°): the Hilda lobe opposite Jupiter.
+  Numbers in results/geometry.json (pipeline/geometry.py, astropy built-in ephemeris).
+- The public bucket (manifest of Dec 8) has no other Roman visit to this spot, so no orbits from Roman data yet.
+  Program 1083's title in the headers is "CAR-916.5: Orion Nebula/Trapezium Cluster", which does not match this
+  pointing; I don't know why the program spent a night here.
+- Context for the count: JWST's deepest TNO search (Eduardo et al. 2026, arXiv:2609.09044) found 27 TNOs in
+  0.05 deg², 1.1° off the ecliptic, to F150W2 28.8 at 40% detection.
+
+## 2026-12-10, 05:00 UTC: run 2 finished
+
+Search, all 18 detectors under PREREG_run2
+- 150 peaks ≥ 6.5σ, 134 pass vetting, 118 confirmed in the later frames, 7 left the detector before them, 9 did not
+  reappear. Significance scale 0.947–0.980; no detector flagged. WFI10 had the most peaks (24) and the most
+  vetting failures (10); its confirmed count (10) is in line with the others.
+- 118 objects in 18 × 0.0153 deg²: about 430 per deg² to F146 ≈ 27.9.
+
+Mirrored control
+- 70 peaks: 55 on real westward movers, 15 off them, 5 of those pass vetting. All 5 went through confirmation.
+  3 did not come back (WFI06, WFI12, and WFI02's edge-of-grid peak). Two on WFI02 did: (2048, 3855) at 47σ → 46σ,
+  and (977, 561) at 39σ → 7.5σ, seen in F106 but under 2σ in F158. Both drift east, 1.50 and 1.89″/hr.
+- Parallax for (2048, 3855): 6.4 AU from the Sun (5.8–7.2), crossing the line of sight at 13.5 km/s against 11.8 for
+  a circular orbit there. Planted copies at 4.5 and 8 AU come back at 4.44 and 8.2. So my Hilda guess is out for
+  this one: Hildas do not reach 5.8 AU. An eccentric orbit, inside its semi-major axis: a Centaur- or comet-like
+  body about 1 km across. (977, 561) is flagged faint at the F158 stop, so no distance; a body a few AU out bends
+  away from a straight-line prediction by several pixels over the night, which would explain the weak F158.
+
+Parallax across the field
+- 107 measured, 11 flagged (1 edge, 9 faint at one stop, 1 inconsistent). The 5–15 AU reading is ruled out at 3σ
+  or more for 78, at 2–3σ for 18, undecided for 11. Median 41.7 AU; middle half 33.8–53.2 AU.
+- Planted copies: 318 measured (3 more failed to plant), 259 inside the 1σ interval (81%); median recovered/true
+  1.005, 0.999, 0.996 at 8, 20, 45 AU. Cross-track residuals, which should be zero, have pull RMS 0.84: the
+  errors are, if anything, a bit large.
+- 25 objects' intervals leave out their circular-orbit distance by more than 3 AU (14 nearer, 11 farther). The
+  brightest object (WFI14, F146 25.44) reads 43 AU by the circular rule and 27 AU (25–30) by parallax: inside
+  Neptune's orbit, crossing at 7.1 km/s where a circular orbit gives 5.7. Its cross-track residual is 2.2σ.
+- 12 objects have a best distance of 26–35 AU with the interval ending below 42 AU.
+
+Neptune's L5, done properly
+- Placing L5 in Neptune's own orbital plane (inclined 1.77°) puts it at ecliptic latitude +0.28°: 0.20° from the
+  field centre as Roman saw it, on detector WFI12. Marked on the field page's map.
+
+Pages and files
+- Field page published (claude.ai/artifact/UWMnZsDBUFRfvk2jNYSC3d), source in pages/field/.
+- results/field_catalog.csv has all 118 with both distances; results/prograde_catalog.json the two eastward movers.

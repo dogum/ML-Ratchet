@@ -2,52 +2,66 @@
 
 Shift-and-stack search for faint, slow-moving bodies (Kuiper Belt objects and beyond) in the Roman Space
 Telescope's public calibrated frames. The search is classical: nothing here is trained yet. Write-up:
-[`docs/experiments/blink.md`](../../docs/experiments/blink.md). Rules fixed before the first search:
-[`PREREG.md`](PREREG.md). Dated notebook: [`NOTEBOOK.md`](NOTEBOOK.md). Results: [`RESULTS.md`](RESULTS.md),
-[`results.json`](results.json).
+[`docs/experiments/blink.md`](../../docs/experiments/blink.md). Rules fixed before searching:
+[`PREREG.md`](PREREG.md) (run 1) and [`PREREG_run2.md`](PREREG_run2.md) (run 2). Dated notebook:
+[`NOTEBOOK.md`](NOTEBOOK.md). Results: [`RESULTS.md`](RESULTS.md), [`results.json`](results.json).
 
 ## Status, 2026-12-10
 
-Run 1 is done. On one of 18 detectors (WFI07) of program 1083's ecliptic field, the search found 9 moving objects in
-23 F146 frames, and all 9 reappeared where predicted in 96 later F106 and F158 frames, 3 to 13 hours on. Their
-drift puts them 36–64 AU out if their orbits are circular. They have not been checked against known objects yet.
+Run 2 is done: all 18 detectors of program 1083's night on the ecliptic (30 Sep – 1 Oct 2026).
+
+- 118 moving objects confirmed: each found in 23 F146 frames and seen again where predicted in 96 later F106 and
+  F158 frames, 3 to 13 hours on. About 430 per square degree to F146 ≈ 27.9.
+- Distances from one night, by parallax: Roman's acceleration makes a distant object's drift speed up overnight by
+  an amount that shrinks with distance. 107 measured; the middle half sit 34–53 AU from the Sun. For 78 the "8 AU"
+  reading of the same drift is ruled out at 3σ or more. Checked by planting copies of every object at 8, 20 and
+  45 AU: 259 of 318 come back inside their 1σ interval, median recovered/true 0.996–1.005.
+- The field sits on Neptune's trailing Lagrange point: L5, as Roman saw it, falls on detector WFI12. 12 objects
+  sit near Neptune's distance; one night cannot tell an L5 Trojan from a Plutino.
+- The mirrored control (paths drifting east) turned up 2 real bodies drifting east, both on WFI02. P1 is 6.4 AU
+  from the Sun by parallax, on an eccentric orbit.
+- Not checked against known objects yet: JPL's service is unreachable from the cloud workspace.
 
 ## Pages
 
-Both are self-contained HTML; open them straight from disk.
-
 | Page | What it is | Live copy |
 |---|---|---|
+| `pages/field/index.html` | Whole field: detector map with every track, where the field points in the solar system, the parallax ruler and distances, brightness against completeness, a blinking gallery of all 118, the mirrored control, per-detector table, copyable catalogue. Needs its `field.json` and `img/` beside it (serve the folder: `python -m http.server`). | https://claude.ai/artifact/UWMnZsDBUFRfvk2jNYSC3d |
 | `pages/sandbox.html` | Teaching sandbox: synthetic Roman and TESS frames, drag a path, sweep every path, read distance and size; map of the public bucket | https://claude.ai/artifact/ESpFEPFCMvTb9Qbw7E1df9 |
 | `pages/run1_report.html` | Run 1 report: detector map, three-epoch blinks of each object, controls, completeness, table | https://claude.ai/artifact/Sh422Rc9xgvGr6FpVdZR5c |
 
-`pages/*_src.html` are the sources; `python pages/build_pages.py [--report <assets.json>]` injects the data.
+`pages/*_src.html` are the sources of the two single-file pages; `python pages/build_pages.py [--report <assets.json>]`
+injects their data. The field page's data and images come from `pipeline/field_summary.py`.
 
 ## Layout
 
 | Path | What it holds |
 |---|---|
 | `bucket/` | List the public bucket and read every exposure's header with HTTP range requests. Outputs go to `work/bucket/`; committed copies are in `bucket/manifests/` (16,051 exposures in `exposures.csv.gz`). |
-| `pipeline/` | `fetch.sh` downloads, `prep.py` frame extraction, registration and expected drift, `psf_width.py`, `search.py` the search, `vet.py` vetting and stamps, `completeness.py`, `confirm_prep.py` + `confirm.py` confirmation in later frames, `sky_positions.py`, `fast_local.py`, `report_assets.py`. File lists in `pipeline/lists/`. |
-| `results/run1/` | Candidate, vetted, confirmed and object lists, grid, completeness, frame metadata, stamp sheets. |
-| `work/` | Downloads and intermediate arrays (about 30 GB for run 1). Ignored by git, rebuilt by the steps below. |
+| `pipeline/` | Run 1 scripts (`fetch.sh`, `prep.py`, `drift.py`, `psf_width.py`, `search.py`, `vet.py`, `completeness.py`, `confirm_prep.py`, `confirm.py`, `sky_positions.py`, `fast_local.py`, `report_assets.py`) and run 2's: `rangeio.py` + `prep_remote.py` (range-read frame access), `run_detector.sh` / `run_field.sh` (one resumable chain per detector), `object_assets.py`, `cutouts.py`, `observer_state.py`, `astrometry.py` + `run_astrometry.sh` (parallax), `geometry.py`, `field_summary.py`, `known_objects.py` (JPL check, for a machine that can reach it). File lists in `pipeline/lists/`. |
+| `results/run1/` | WFI07: candidate, vetted, confirmed and object lists, grid, completeness, frame metadata, stamp sheets, parallax. |
+| `results/run2/wfiNN/` | The same for the other 17 detectors, plus mirrored-peak confirmations and parallax (`astrometry*.json`). |
+| `results/` | `field_catalog.csv/.json` (all 118), `prograde_catalog.json`, `observer.json` (Roman's state per frame), `geometry.json`. |
+| `work/` | Downloads, frame arrays and cutouts (about 17 GB left after run 2). Ignored by git, rebuilt by the steps below. |
 
 ## Rebuilding
 
-Run everything from this folder. Needs numpy, scipy, pillow, astropy, `roman_datamodels` and `gwcs`. The bucket is
-public over HTTPS (`https://stpubdata.s3.amazonaws.com/roman/public/...`), no AWS account. `python -I` keeps the
-interpreter from importing anything sitting next to downloaded data.
+Run everything from this folder. Needs numpy, scipy, pillow, astropy, asdf, `roman_datamodels`, `gwcs` and lz4.
+The bucket is public over HTTPS (`https://stpubdata.s3.amazonaws.com/roman/public/...`), no AWS account.
+`python -I` keeps the interpreter from importing anything sitting next to downloaded data.
 
-Bucket survey (optional: `bucket/manifests/` already holds its output):
+Run 2 (about 6 minutes per detector on 2 cores and 7 GB of memory; frame arrays are deleted after each):
 
 ```bash
-python bucket/list_programs.py 1006,1008,...,1096 L2      # program ids from the bucket's top level
-python bucket/harvest_headers.py                           # 16k range reads, ~10 min
-python bucket/summarize.py && python bucket/bucket_json.py && python bucket/bucket_json2.py
-python pages/build_pages.py
+bash pipeline/run_field.sh                         # all 18, resumable; log in work/run2_field.log
+python -I pipeline/observer_state.py work/prep/f146_wfi01/wcs work/prep/confirm_wfi01/wcs results/observer.json
+bash pipeline/run_astrometry.sh                    # parallax for every object, with planted copies at 8, 20, 45 AU
+python -I pipeline/field_summary.py pages/field    # catalogue, page data and images
+python -I pipeline/geometry.py pages/field/field.json results/geometry.json && python -I pipeline/field_summary.py pages/field
 ```
 
-Run 1 (about 26 GB of downloads; the search takes about two minutes per detector on one core):
+WFI07 is run 1's detector; its frames were kept, so its cutouts came from `work/prep/f146_wfi07` and
+`work/prep/confirm_wfi07` with `pipeline/cutouts.py` directly. Run 1's own commands:
 
 ```bash
 bash pipeline/fetch.sh pipeline/lists/f146_wfi07.list 1083 work/raw/f146_wfi07
@@ -70,6 +84,24 @@ python -I pipeline/report_assets.py work/prep/f146_wfi07 work/prep/confirm_wfi07
 python pages/build_pages.py --report work/run/main/report_assets.json
 ```
 
+## Next, on a machine with more room
+
+- **Known objects.** `python pipeline/known_objects.py` asks JPL's SB Identification API which catalogued bodies were
+  in the field as seen from Roman (heliocentric state from `results/observer.json`) and matches them to the
+  catalogue. `--dry-run` prints the request; the reply is saved to `results/sb_ident_response.json`.
+- **Faster eastward movers.** The mirrored grid stops at 16.5 px/hr; P2 sits past its edge. A grid out to about
+  40 px/hr on WFI02 (and the rest) costs about 6 times the search time.
+- **Curved tracks for near objects.** For bodies a few AU out the overnight speed-up is several pixels, enough to
+  push the F158 stop outside a straight-line window (P2). Stacking along the parallax model at a grid of distances
+  would recover those stops and give their distances.
+- **A vetting model.** Injected movers are labelled examples that never touch a real label; the 118 confirmed
+  objects and the control peaks are the exam. The JWST team behind the deepest TNO survey so far used a network
+  for the same job.
+- **Colours.** Every object has F146, F106 and F158 stacks already; calibrated near-infrared colours need each
+  filter's photometric zero point from the cal headers and an aperture correction from the reference stars.
+- **Other nights.** No other Roman visit to this spot is in the bucket as of Dec 8, so orbits wait. Program 1054's
+  bulge fields are next.
+
 ## Where ML Ratchet comes in
 
 Vetting is the natural model. Synthetic movers built from the measured PSF and injected into real frames are
@@ -79,4 +111,4 @@ rules apply: no real labelled training example, never commit downloads, plain wr
 ## Help wanted
 
 - `ssd-api.jpl.nasa.gov` (JPL small-body identification) is not reachable from the cloud workspace, so the
-  known-object check has to run somewhere that can reach it, with Roman's L2 position as the observer.
+  known-object check has to run somewhere that can reach it: `pipeline/known_objects.py` is ready for that.

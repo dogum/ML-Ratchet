@@ -29,7 +29,7 @@ from scipy.optimize import least_squares
 
 warnings.filterwarnings("ignore")
 ap = argparse.ArgumentParser(); ap.add_argument("npz", nargs="+"); ap.add_argument("--observer", default="results/observer.json")
-ap.add_argument("--out", required=True); ap.add_argument("--inject", type=float, nargs="*", default=[]); ap.add_argument("--inject-dy", type=float, default=14.0)
+ap.add_argument("--out", required=True); ap.add_argument("--inject", type=float, nargs="*", default=[]); ap.add_argument("--inject-dy", type=float, default=12.0)
 a = ap.parse_args()
 AU, GM, PX = 1.495978707e8, 1.32712440018e11, 0.1089          # km, km^3/s^2, arcsec per pixel
 RAD = 206264.806
@@ -117,7 +117,7 @@ class Cut:
         c = self.cand; return np.array([c["x"], c["y"]]) + np.array([c["vx"], c["vy"]]) * t
 
     # ---- epoch stacks ------------------------------------------------------------------------------------------
-    def stack(self, b, p_e, t_e, v, frames=None, half=10):
+    def stack(self, b, p_e, t_e, v, frames=None, half=9):
         """object stack for band b around reference position p_e at hours t_e, moving at v (px/hr)"""
         idx = np.nonzero(self.band == b)[0] if frames is None else frames
         hy, hx = np.mgrid[-half:half + 1, -half:half + 1]; X0 = p_e[0] + hx; Y0 = p_e[1] + hy
@@ -147,7 +147,9 @@ class Cut:
             pg, _, _ = gfit(Sg, Vg, p[0], p[1]); xs.append(pg[:2])
         xs = np.array(xs); ejk = np.sqrt((jk - 1) / jk * ((xs - xs.mean(0)) ** 2).sum(0))
         snr = p[2] / e[2] if e[2] > 0 else float("nan")
-        return dict(x=float(X0[0, 0] + p[0]), y=float(Y0[0, 0] + p[1]), ex=float(max(e[0], ejk[0])), ey=float(max(e[1], ejk[1])),
+        xi, yi = int(round(p[0])), int(round(p[1])); win = V[max(0, yi - 7):yi + 8, max(0, xi - 7):xi + 8]
+        trunc = float(np.mean(~np.isfinite(win))) if win.size else 1.0
+        return dict(truncated=round(trunc, 3), x=float(X0[0, 0] + p[0]), y=float(Y0[0, 0] + p[1]), ex=float(max(e[0], ejk[0])), ey=float(max(e[1], ejk[1])),
                     ex_fit=float(e[0]), ex_jk=float(ejk[0]), ey_fit=float(e[1]), ey_jk=float(ejk[1]), flux=float(p[2]), sigma=float(p[3]),
                     snr=float(snr), chi2=chi2), S
 
@@ -164,10 +166,10 @@ class Cut:
                     D.append(sample(img, ax, ay) - sky); okw = sample((self.swgt[i, j] > 0).astype(np.float32), ax, ay) > 0.999
                     Wt.append(np.where(okw, sample(self.swgt[i, j], ax, ay), 0))
                 D, Wt = np.array(D), np.array(Wt); sw = Wt.sum(0)
-                if (sw <= 0).any():
+                if (sw <= 0).sum() > 3 or (sw[3:8, 3:8] <= 0).any():
                     row = None; break
-                St = (Wt * D).sum(0) / sw; p, e, chi2 = gfit(St, 1 / sw, 5, 5, half=5)
-                if not (1 < p[0] < 9 and 1 < p[1] < 9) or chi2 > 50:
+                St = (Wt * D).sum(0) / np.maximum(sw, 1e-12); p, e, chi2 = gfit(St, np.where(sw > 0, 1 / np.maximum(sw, 1e-12), np.inf), 5, 5, half=5)
+                if not (1 < p[0] < 9 and 1 < p[1] < 9 and 0.6 <= p[3] <= 1.1):     # off-centre fits and extended sources out
                     row = None; break
                 row[b] = (float(Xr[0, 0] + p[0]), float(Yr[0, 0] + p[1]), float(e[0]), float(e[1]))
             if row: out.append(row)
@@ -206,28 +208,47 @@ def fit_distance(cut, obs, err, mjds, weights, grid=np.geomspace(2.0, 400.0, 260
     # straight-line start: two epochs give position and rate; convert rate to km/s at each trial distance
     t = np.array([np.average((np.asarray(m) - cut.mjd_ref) * 24, weights=w) for m, w in zip(mjds, weights)])
     A = np.c_[np.ones_like(t), t]; c1 = np.linalg.lstsq(A, obs[:, 0], rcond=None)[0]; c2 = np.linalg.lstsq(A, obs[:, 1], rcond=None)[0]
-    chi, th = [], []
+    chi, th, adm = [], [], []
     for D in grid:
         O0 = observer(cut.mjd_ref); uc, e1, e2 = cut.basis(); Odot = (observer(cut.mjd_ref + 0.01) - observer(cut.mjd_ref - 0.01)) / (0.02 * 86400)
         k = D * AU / RAD / 3600.0                                   # km/s per arcsec/hr at distance D
         p0 = [c1[0], c2[0], c1[1] * k + Odot @ e1, c2[1] * k + Odot @ e2]
         r = least_squares(lambda p: ((model(cut, p, D, mjds, weights) - obs) / err).ravel(), p0, x_scale=[0.1, 0.1, 0.1, 0.1])
-        chi.append(float((r.fun ** 2).sum())); th.append(r.x)
-    chi = np.array(chi); j = int(np.argmin(chi)); ok = grid[chi <= chi[j] + 1.0]
-    return dict(best=float(grid[j]), lo=float(ok.min()), hi=float(ok.max()), chi2_min=float(chi[j]), grid=grid, chi=chi, theta=th[j].tolist())
+        u0 = uc + r.x[0] / RAD * e1 + r.x[1] / RAD * e2; u0 /= np.linalg.norm(u0); rr = np.linalg.norm(O0 + D * AU * u0)
+        bound = math.hypot(r.x[2], r.x[3]) <= math.sqrt(2 * GM / rr)        # speed across the line of sight under escape speed
+        chi.append(float((r.fun ** 2).sum())); th.append(r.x); adm.append(bound)
+    chi = np.array(chi); adm = np.array(adm); cc = np.where(adm, chi, np.inf) if adm.any() else chi
+    j = int(np.argmin(cc)); ok = grid[cc <= cc[j] + 1.0]
+    return dict(best=float(grid[j]), lo=float(ok.min()), hi=float(ok.max()), chi2_min=float(cc[j]), grid=grid, chi=cc, theta=th[j].tolist(),
+                bound_max=float(grid[adm].max()) if adm.any() else None)
 
 
-def run(cut, label):
-    c = cut.cand; res = dict(file=cut.path.split("/")[-1], label=label, x=c["x"], y=c["y"], mag=c.get("mag"), epochs={})
-    stars = cut.stars(); off = {}
-    for b in cut.bands:
-        if b == "F146": off[b] = (0.0, 0.0, 0.0, 0.0, len(stars)); continue
-        d = np.array([[s[b][0] - s["F146"][0], s[b][1] - s["F146"][1]] for s in stars]) if stars else np.zeros((0, 2))
+def star_diffs(cut):
+    """per band, each reference star's position minus its F146 position (px)"""
+    st = cut.stars(); return {b: np.array([[s[b][0] - s["F146"][0], s[b][1] - s["F146"][1]] for s in st]).reshape(-1, 2) for b in cut.bands if b != "F146"}
+
+
+def offsets(diffs, pooled):
+    """median offset per band and its error; under 3 stars, the detector's pooled offset with its spread"""
+    off = {"F146": (0.0, 0.0, 0.0, 0.0, 0, "reference")}
+    for b, d in diffs.items():
         if len(d) >= 3:
-            md = np.median(d, 0); sc = 1.4826 * np.median(np.abs(d - md), 0) / math.sqrt(len(d)); off[b] = (float(md[0]), float(md[1]), float(sc[0]), float(sc[1]), len(d))
+            md = np.median(d, 0); sc = np.maximum(1.4826 * np.median(np.abs(d - md), 0) / math.sqrt(len(d)), 0.003)
+            off[b] = (float(md[0]), float(md[1]), float(sc[0]), float(sc[1]), len(d), "own stars")
         else:
-            off[b] = (0.0, 0.0, 0.05, 0.05, len(d))
-    res["star_offsets_px"] = {b: dict(dx=round(o[0], 4), dy=round(o[1], 4), edx=round(o[2], 4), edy=round(o[3], 4), n=o[4]) for b, o in off.items()}
+            off[b] = pooled[b]
+    return off
+
+
+def zmin(f, lo, hi):
+    """smallest chi^2 over a distance range; 999 when no bound orbit fits there"""
+    v = f["chi"][(f["grid"] >= lo) & (f["grid"] <= hi)]; v = v[np.isfinite(v)]
+    return round(float(v.min()), 2) if len(v) else 999.0
+
+
+def run(cut, label, off):
+    c = cut.cand; res = dict(file=cut.path.split("/")[-1], label=label, x=c["x"], y=c["y"], mag=c.get("mag"), epochs={})
+    res["star_offsets_px"] = {b: dict(dx=round(o[0], 4), dy=round(o[1], 4), edx=round(o[2], 4), edy=round(o[3], 4), n=o[4], source=o[5]) for b, o in off.items()}
     # first pass: positions with the search's velocity; second pass with the velocity from the first pass's positions
     v = np.array([c["vx"], c["vy"]], float); obs_px = None
     for it in range(2):
@@ -254,9 +275,11 @@ def run(cut, label):
     f = fit_distance(cut, obs, err, mj, wl)
     # chi2 at the two circular-orbit readings of the drift rate, when they exist
     res.update(distance_au=round(f["best"], 2), distance_lo=round(f["lo"], 2), distance_hi=round(f["hi"], 2), chi2_min=round(f["chi2_min"], 2),
-               chi2_curve=[[round(float(g), 3), round(float(x), 2)] for g, x in zip(f["grid"][::4], f["chi"][::4])], theta=f["theta"],
-               near_chi2=round(float(np.min(f["chi"][(f["grid"] >= 5) & (f["grid"] <= 15)])), 2),
-               far_chi2=round(float(np.min(f["chi"][(f["grid"] >= 25) & (f["grid"] <= 150)])), 2), wcs_rms_arcsec=round(cut.wcs_rms, 5))
+               chi2_curve=[[round(float(g), 3), round(float(x), 2) if np.isfinite(x) else None] for g, x in zip(f["grid"][::4], f["chi"][::4])], theta=f["theta"],
+               near_chi2=zmin(f, 5, 15), far_chi2=zmin(f, 25, 150), wcs_rms_arcsec=round(cut.wcs_rms, 5),
+               bound_max_au=round(f["bound_max"], 1) if f["bound_max"] else None)
+    trunc = max(m["truncated"] for _, m in rows); snr_min = min(m["snr"] for _, m in rows)
+    res["quality"] = ("edge" if trunc > 0.15 else "faint" if not snr_min >= 3 else "inconsistent" if f["chi2_min"] > 9 else "ok")
     # the parallax signal: where the middle (F106) position sits relative to steady motion between the first and last
     # epochs, split along the track (the drift speeding up or slowing down, which carries almost all of it here) and
     # across it; measured, and as the parallax model predicts at 8 AU, 40 AU and the best distance (px)
@@ -285,8 +308,19 @@ def run(cut, label):
 
 
 results = []
-for path in a.npz:
-    cut = Cut(path); r, obs, err, mj, wl, f = run(cut, "real")
+cuts = [Cut(p_) for p_ in a.npz]; diffs = [star_diffs(c_) for c_ in cuts]
+pooled = {}
+for b in ("F106", "F158"):
+    meds = [np.median(d[b], 0) for d in diffs if b in d and len(d[b]) >= 3]
+    allv = np.concatenate([d[b] for d in diffs if b in d and len(d[b])] or [np.zeros((0, 2))])
+    if len(meds):
+        md = np.median(np.array(meds), 0); sp = 1.4826 * np.median(np.abs(np.array(meds) - md), 0) if len(meds) > 2 else np.array([0.02, 0.02])
+        pooled[b] = (float(md[0]), float(md[1]), float(max(sp[0], 0.01)), float(max(sp[1], 0.01)), int(len(allv)), "detector median")
+    else:
+        pooled[b] = (0.0, 0.0, 0.05, 0.05, 0, "none")
+for cut, dif in zip(cuts, diffs):
+    off = offsets(dif, pooled); path = cut.path
+    r, obs, err, mj, wl, f = run(cut, "real", off)
     results.append(r)
     e = r["epochs"]
     print(f"{r['file']}: F146 {r['mag'] or 0:.2f}  epochs " + "  ".join(f"{b} ({e[b]['x_cor']:.2f},{e[b]['y_cor']:.2f})±({e[b]['ex_tot']:.3f},{e[b]['ey_tot']:.3f}) snr {e[b]['snr']:.0f}" for b in e)
@@ -294,14 +328,20 @@ for path in a.npz:
           f"  r {r['r_helio_au']} AU  v_perp {r['v_perp_kms']} km/s (escape {r['v_esc_kms']})", flush=True)
     for D in a.inject:                 # plant a copy at distance D: same sky rate, offset across the track, same flux
         g = Cut(path); f0 = fit_distance(g, obs, err, mj, wl, grid=np.array([D])); th = np.array(f0["theta"])
-        dy_as = a.inject_dy * PX; dirn = np.array([-(obs[-1][1] - obs[0][1]), obs[-1][0] - obs[0][0]]); dirn /= np.linalg.norm(dirn)
-        th_i = th.copy(); th_i[:2] += dirn * dy_as
-        allm = g.mjd; pos_tp = model(g, th_i, D, [[m] for m in allm], [[1.0] for _ in allm])
-        trk = np.array([g.tp2pix(xi, eta) for xi, eta in pos_tp])
+        dirn = np.array([-(obs[-1][1] - obs[0][1]), obs[-1][0] - obs[0][0]]); dirn /= np.linalg.norm(dirn)
+        best = None
+        for sgn in (1, -1):            # the side that keeps the copy farther from the cutout's edges
+            th_i = th.copy(); th_i[:2] += sgn * dirn * a.inject_dy * PX
+            pos_tp = model(g, th_i, D, [[m] for m in g.mjd], [[1.0] for _ in g.mjd]); trk = np.array([g.tp2pix(xi, eta) for xi, eta in pos_tp])
+            H, W = g.sci.shape[1:]; room = min((trk[:, 0] - g.box[0]).min(), (g.box[0] + W - 1 - trk[:, 0]).min(), (trk[:, 1] - g.box[1]).min(), (g.box[1] + H - 1 - trk[:, 1]).min())
+            if best is None or room > best[0]: best = (room, trk)
+        trk = best[1].copy()
+        for i_, b_ in enumerate(g.band):              # a planted source shares the real registration error between filters
+            o_ = off.get(str(b_)); trk[i_] += [o_[0], o_[1]] if o_ else [0, 0]
         g.inject(lambda i: trk[i], r["epochs"]["F146"]["flux"])
         x0, y0 = trk[np.argmin(np.abs(g.tau))]; vv = (trk[-1] - trk[0]) / (g.tau[-1] - g.tau[0])
         g.cand = dict(g.cand, x=float(x0), y=float(y0), vx=float(vv[0]), vy=float(vv[1]), per_band=None)
-        ri, *_ = run(g, f"injected {D} AU")
-        ri["true_distance_au"] = D; results.append(ri)
-        print(f"   injected {D:6.1f} AU -> {ri['distance_au']} [{ri['distance_lo']}, {ri['distance_hi']}]  near {ri['near_chi2']} far {ri['far_chi2']}", flush=True)
+        ri, *_ = run(g, f"injected {D} AU", off)
+        ri["true_distance_au"] = D; ri["plant_room_px"] = round(float(best[0]), 1); results.append(ri)
+        print(f"   injected {D:6.1f} AU -> {ri['distance_au']} [{ri['distance_lo']}, {ri['distance_hi']}]  near {ri['near_chi2']} far {ri['far_chi2']}  room {best[0]:.0f} px", flush=True)
 json.dump(results, open(a.out, "w"), indent=1)
