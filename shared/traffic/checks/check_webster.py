@@ -71,7 +71,7 @@ def run(site, car, q, seed):
 
 def main():
     site = sites.single_lane()
-    car = ts.P0_CLASSES[ts.CAR]
+    car = ts.P1_CLASSES[ts.CAR]
     h_sat = json.loads((HERE / "discharge.json").read_text())["sim_saturation_headway_s"]
     s = 1 / h_sat                                     # veh/s
     n_cyc, n_sd, green = capacity(site, car)

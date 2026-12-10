@@ -14,17 +14,17 @@ import numpy as np
 
 from . import build as _build
 
-VERSION = "trafficsim-physics-p0.2"
+VERSION = "trafficsim-physics-p1"
 MAX_LANES, MAX_MOVES, MAX_GROUPS, MAX_DET, MAX_STAGES = 24, 32, 16, 16, 8
 RED, RED_AMBER, GREEN, AMBER = 0, 1, 2, 3
-APPROACH, EXIT = 0, 1
+APPROACH, EXIT, FEED = 0, 1, 2
 CAR, BIKE, TRAM, HEAVY = 0, 1, 2, 3
 
 
 class TSConfig(C.Structure):
     _fields_ = [("n_lanes", C.c_int), ("n_moves", C.c_int), ("n_groups", C.c_int), ("n_det", C.c_int),
                 ("lane_kind", C.c_int * MAX_LANES), ("lane_len", C.c_double * MAX_LANES),
-                ("lane_vmax", C.c_double * MAX_LANES),
+                ("lane_vmax", C.c_double * MAX_LANES), ("lane_up", C.c_int * MAX_LANES),
                 ("move_from", C.c_int * MAX_MOVES), ("move_to", C.c_int * MAX_MOVES),
                 ("move_group", C.c_int * MAX_MOVES), ("move_box", C.c_double * MAX_MOVES),
                 ("move_vturn", C.c_double * MAX_MOVES),
@@ -35,7 +35,9 @@ class TSConfig(C.Structure):
 
 class TSArrival(C.Structure):
     _fields_ = [("t", C.c_double), ("move", C.c_int), ("kind", C.c_int), ("len", C.c_double), ("v0f", C.c_double),
-                ("T", C.c_double), ("s0", C.c_double), ("a", C.c_double), ("b", C.c_double)]
+                ("T", C.c_double), ("s0", C.c_double), ("a", C.c_double), ("b", C.c_double),
+                ("stop_x", C.c_double), ("stop_until", C.c_double), ("stop_dwell", C.c_double),
+                ("det_len", C.c_double), ("stop_exit", C.c_int)]
 
 
 class TSRecord(C.Structure):
@@ -90,6 +92,7 @@ class VehClass:
     b: float            # m/s^2, comfortable deceleration
     v0f_mean: float = 1.0   # desired speed / speed limit
     v0f_sd: float = 0.0
+    det_len: float = 0.0    # m of the vehicle (from the front) that loops see; 0 = all of it (p1)
 
 
 P0_CLASSES = {
@@ -99,12 +102,24 @@ P0_CLASSES = {
     HEAVY: VehClass(HEAVY, 12.0, 1.5, 2.0, 0.6, 1.2, 1.0, 0.0),
 }
 
+# p1: calibrated on January only (shared/traffic/P1_PLAN.md logs every rung). Trams: southbound free passes over d2
+# (7,230 in January) last 2.455 s on average at 8.17 m/s (d2 -> d3, 49 m). Read as the logged rows are (a second is
+# occupied at its end, or when a vehicle arrives in it: checks/_common.py LOOP_READING), a simulated pass matches
+# when the loop sees 18 m of the tram, not its 36 m body (p1c fitted 11 m under p0's any-substep reading).
+P1_CLASSES = {
+    CAR: P0_CLASSES[CAR],   # p1m: faster launches (a 1.5-4.0) fit the twin's discharge but fail the Webster and SUMO
+                            # checks; the textbook car stays (sites.ZURICH_EAST_FLARE, rungs/fit_discharge__p1m.json)
+    BIKE: P0_CLASSES[BIKE],
+    TRAM: VehClass(TRAM, 36.0, 1.5, 3.0, 1.0, 1.2, 1.0, 0.0, det_len=18.0),
+    HEAVY: P0_CLASSES[HEAVY],
+}
+
 
 @dataclass
 class Site:
     """Network geometry: lanes, movements, groups, loops. Lists are indexed by id."""
     name: str
-    lanes: list[dict]                 # {name, kind, len, vmax}
+    lanes: list[dict]                 # {name, kind, len, vmax, up (p1: the feeder upstream of an approach lane)}
     moves: list[dict]                 # {name, from, to, group, box, vturn}
     groups: list[str]
     dets: list[dict] = field(default_factory=list)   # {name, lane, x0, len}
@@ -117,8 +132,11 @@ class Site:
     def config(self) -> TSConfig:
         c = TSConfig()
         c.n_lanes, c.n_moves, c.n_groups, c.n_det = len(self.lanes), len(self.moves), len(self.groups), len(self.dets)
+        for i in range(MAX_LANES):
+            c.lane_up[i] = -1
         for i, l in enumerate(self.lanes):
             c.lane_kind[i] = l["kind"]; c.lane_len[i] = l["len"]; c.lane_vmax[i] = l["vmax"]  # noqa: E702
+            c.lane_up[i] = l.get("up", -1)
         for i, m in enumerate(self.moves):
             c.move_from[i] = m["from"]; c.move_to[i] = m["to"]; c.move_group[i] = m["group"]  # noqa: E702
             c.move_box[i] = m["box"]; c.move_vturn[i] = m.get("vturn", 0.0)  # noqa: E702
@@ -130,7 +148,8 @@ class Site:
 
 
 ARR_DTYPE = np.dtype([("t", "f8"), ("move", "i4"), ("kind", "i4"), ("len", "f8"), ("v0f", "f8"), ("T", "f8"),
-                      ("s0", "f8"), ("a", "f8"), ("b", "f8")], align=True)
+                      ("s0", "f8"), ("a", "f8"), ("b", "f8"), ("stop_x", "f8"), ("stop_until", "f8"),
+                      ("stop_dwell", "f8"), ("det_len", "f8"), ("stop_exit", "i4")], align=True)
 REC_DTYPE = np.dtype([("id", "i4"), ("move", "i4"), ("kind", "i4"), ("stops", "i4"), ("t_arr", "f8"),
                       ("t_enter", "f8"), ("t_stopline", "f8"), ("t_exit", "f8"), ("v0f", "f8")], align=True)
 COUNTERS = ["t", "step", "pushed", "entered", "exited", "present", "queued", "refused", "lost", "rec_dropped",
@@ -144,6 +163,7 @@ def arrivals(t, move, cls: VehClass, v0f=None) -> np.ndarray:
     a["t"] = t; a["move"] = move; a["kind"] = cls.kind; a["len"] = cls.len  # noqa: E702
     a["v0f"] = cls.v0f_mean if v0f is None else v0f
     a["T"] = cls.T; a["s0"] = cls.s0; a["a"] = cls.a; a["b"] = cls.b  # noqa: E702
+    a["det_len"] = cls.det_len
     return a
 
 

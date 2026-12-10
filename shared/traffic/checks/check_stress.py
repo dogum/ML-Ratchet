@@ -2,7 +2,8 @@
 
 200 runs of 1 h each, seeds 0-199:
 - even seeds: the Zurich geometry with every movement's demand drawn from 0-900 veh/h (often oversaturated),
-  a random mix of cars, bikes, heavy vehicles and trams, and RANDOM signal commands (each group toggles at random
+  a random mix of cars, bikes, heavy vehicles and trams (p1: the default site with its east flare, the p1 classes,
+  trams stopping at both platforms), and RANDOM signal commands (each group toggles at random
   intervals of 3-60 s, ignoring conflicts: this stresses the car-following, not the controller);
 - odd seeds: a single lane with random approach length (60-400 m), box (5-40 m), exit length (20-200 m), speed
   limit (20-70 km/h), demand 200-2,400 veh/h and random toggling.
@@ -16,7 +17,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from _common import trafficsim as ts, write
+from _common import trafficsim as ts, tram_stops, write
 from trafficsim import sites
 
 N_RUNS, T = 200, 3600
@@ -36,7 +37,7 @@ def random_cmds(rng, n, ng):
 
 def classes(rng):
     mix = {}
-    for k, base in ts.P0_CLASSES.items():
+    for k, base in ts.P1_CLASSES.items():
         mix[k] = base
     return mix
 
@@ -58,7 +59,7 @@ def demand(rng, site, cls_mix, rate_max):
             sel = t[kinds == k]
             v0f = np.clip(rng.normal(c.v0f_mean, 0.1, len(sel)), 0.3, 1.3)
             arr.append(ts.arrivals(sel, m, c, v0f))
-    return np.concatenate(arr) if arr else np.zeros(0, ts.ARR_DTYPE)
+    return tram_stops(np.concatenate(arr), site, rng) if arr else np.zeros(0, ts.ARR_DTYPE)
 
 
 def main():

@@ -18,8 +18,12 @@ HERE = Path(__file__).resolve().parent
 TRAFFIC = HERE.parent
 CHECKS = TRAFFIC / "checks"
 OUT = TRAFFIC / "work" / "tracker"
-AS_OF = "2026-12-06"
-TWIN = "twin_january__trafficsim-physics-p0.2.json"   # the current physics
+AS_OF = "2026-12-10"
+TWIN = "twin_january__trafficsim-physics-p1.json"   # the current physics
+# the p1 rungs, in order (checks/rungs/twin_january__<label>.json; P1_PLAN.md says what each changed)
+RUNGS = ["p1a-south-split", "p1b-tram-stop", "p1c-tram-det-len", "p1d-tram-stop-south", "p1e-east-swap",
+         "p1f-west-shares", "p1g-merge-yield", "p1h-merge-admit", "p1i-loop-latch", "p1j-tram-refit",
+         "p1l-tram-junction", "p1m-car-launch", "p1m-east-flare"]   # p1m-car-launch: frozen, then withdrawn
 
 # status: done | partial | failing | not started | owner (waiting on the owner) | later (spec: "If it works")
 PLAN = [
@@ -40,14 +44,15 @@ PLAN = [
      "Choice: none. Hamburg is 31.5 GB with no loop positions; Brockton has no phase/detector assignments. "
      "The owner can reverse this before training", "trafficdata/GATE.md"),
     (2, "C core: IDM, signals, amber rule, loops, stage shield", "TrafficSim v1", "done",
-     "trafficsim.h, physics p0.2; a full January runs in about 22 s on one core", "trafficsim/trafficsim.h"),
+     "trafficsim.h, physics p1 (p0.2 before 10 Dec); a full January runs in about 22 s on one core",
+     "trafficsim/trafficsim.h"),
     (2, "Python harness", "TrafficSim v1", "done", "ctypes (cffi not installed)", "trafficsim/__init__.py"),
     (2, "Ledger and no-overlap stress runs", "Checks", "done",
-     "200 runs, 356,323 vehicles, ledger exact, min gap 0.005 m", "checks/stress.json"),
+     "p1: 200 runs, 405,211 vehicles, ledger exact, min gap 0.974 m (p0.2: 0.005 m)", "checks/stress.json"),
     (2, "Queue discharge vs the exact IDM ODE", "Checks", "done", "1,633.5 vs 1,646.8 veh/h (-0.8 %)",
      "checks/discharge.json"),
-    (2, "Webster delay, v/c 0.30-0.85", "Checks", "done", "Within 6.1 % at every level", "checks/webster.json"),
-    (2, "SUMO cross-check, single lane", "Checks", "done", "Flow -2.3 %, delay within 2.4 %", "checks/sumo.json"),
+    (2, "Webster delay, v/c 0.30-0.85", "Checks", "done", "p1: within 4.8 % at every level", "checks/webster.json"),
+    (2, "SUMO cross-check, single lane", "Checks", "done", "p1: flow -2.3 %, delay within 5.2 %", "checks/sumo.json"),
     (2, "SUMO cross-check, full intersection", "Checks", "not started", "", ""),
     (2, "Shield: 10^6 random-action steps", "Guardrails", "done",
      "0 conflicting greens, 0 short intergreens, 0 short greens", "checks/shield.json"),
@@ -55,25 +60,33 @@ PLAN = [
      "MSVC /O2 and /Od, gcc -O2 and -O0, Python harness: same sha256", "checks/determinism.json"),
     (2, "Determinism: macOS and browser", "Checks", "not started",
      "No Mac here; a GitHub Actions macOS runner can do it. Browser after the emscripten build", ""),
-    (3, "Twin test on January", "The twin test", "failing",
-     "Fails on p0, p0.1 and p0.2: east approach about 3x too congested, south tram loops see cars, west exit lanes "
-     "reversed", "checks/" + TWIN),
-    (3, "p1 geometry: south leg split, east flare, lane shares", "TrafficSim v1 (p1)", "not started", "",
-     "P1_PLAN.md"),
-    (3, "p1 driver behaviour: discharge, start-up loss, speeds, bikes", "TrafficSim v1 (p1)", "not started", "",
-     "P1_PLAN.md"),
-    (3, "Twin test passes (p1 or p2)", "Done when", "not started", "Training waits for this", ""),
-    (4, "Demand generator: g1 Poisson, g2 platoons, g3 detector faults", "SignalPilot v1", "not started",
-     "Ranges set on January only", ""),
+    (3, "Twin test on January", "The twin test", "done",
+     "p1 passes; p0, p0.1 and p0.2 failed. p1 was fitted on January, so the pass is partly a fit; no "
+     "within-January holdout yet", "checks/" + TWIN),
+    (3, "p1 geometry: south leg split, east flare, lane shares", "TrafficSim v1 (p1)", "done",
+     "Tram lanes and platforms, east sg4/sg5 swap, 30 m east flare, west-exit shares fitted", "P1_PLAN.md"),
+    (3, "p1 driver behaviour: discharge, start-up loss, speeds, bikes", "TrafficSim v1 (p1)", "partial",
+     "Cars keep the textbook class: faster launches fit the discharge but fail Webster and SUMO. Trams fitted. "
+     "Bikes a prior, tested at 0/20/40 %. Car speed spread not done", "P1_PLAN.md"),
+    (3, "Twin test passes (p1 or p2)", "Done when", "done", "p1, 10 Dec 2026; every check re-run and passing",
+     "README.md"),
+    (4, "Demand generator: g1 Poisson, g2 platoons, g3 detector faults", "SignalPilot v1", "partial",
+     "g1 in the env: January hourly means per movement x a daily scale 0.76-1.29. g2, g3 not started",
+     "puffer/export_site.py"),
     (4, "Banks: train1, sel1, val1", "The ratchet", "not started", "Seeds 1000+, 7000+, 9000+ reserved",
      "trafficdata/splits.json"),
     (4, "Baselines: actuated (tuned on January), fixed time, max-pressure, equal splits, logged replay",
      "The exam", "not started", "", ""),
     (4, "Clairvoyant tripwire (rolling-horizon search)", "The ratchet", "not started", "", ""),
-    (5, "PufferLib env, pinned commit", "TrafficSim v1", "not started",
-     "signalpilot.h, binding.c, config, link script", "puffer/signalpilot/"),
+    (5, "PufferLib env, pinned commit", "TrafficSim v1", "partial",
+     "signalpilot.h + ini, link script (5.0 has no binding.c). Compiles into PufferLib's CPU eval and runs; "
+     "the CUDA trainer is not built", "puffer/signalpilot/"),
+    (5, "Env checks: safety, masks, max wait, determinism, demand", "Guardrails", "done",
+     "720,000 random steps: 0 conflicts; 538,778 masked actions refused; worst wait 138 s (bound 153 s)",
+     "checks/env.json"),
     (5, "GPU ready: RTX 3080 via WSL Ubuntu 24.04", "Hardware", "partial",
-     "Owner chose the local 3080 (6 Dec 2026); visible in WSL; PufferLib not installed yet", ""),
+     "Owner chose the local 3080 (6 Dec 2026); visible in WSL; no CUDA toolkit or clang (installing needs sudo)",
+     ""),
     (5, "Rungs: r1 defaults, observation and reward rungs, one Protein sweep", "The ratchet", "not started", "", ""),
     (5, "Dev gate on January: beat logged timing and actuated; p95 wait margin", "The ratchet", "not started",
      "", ""),
@@ -81,7 +94,8 @@ PLAN = [
     (6, "numpy export (at most 50 k weights) and checkpoint parity", "Guardrails", "not started", "", ""),
     (6, "Card and lab page", "Done when", "not started", "", ""),
     (6, "ml-audit information-boundary check", "Guardrails", "not started", "", ""),
-    (7, "Browser build (emscripten, at most 300 KB gzipped) and parity", "TrafficSim v1", "not started", "", ""),
+    (7, "Browser build (emscripten, at most 300 KB gzipped) and parity", "TrafficSim v1", "not started",
+     "sp_lib.c exports are ready; emscripten is not installed", "puffer/signalpilot/sp_lib.c"),
     (7, "\"Run the lights\" instrument and live scoreboard", "Done when", "owner",
      "The licence bars replaying a real Zurich morning: ask the authors, or replay a simulated one", ""),
     (8, "February exam, once: 7 arms, day-block bootstrap", "The exam", "owner",
@@ -104,6 +118,14 @@ DECISIONS = [
     ("Zurich licence and the site instrument", "open",
      "Ask the ETH authors for permission, or replay a simulated morning calibrated on January", ""),
     ("Merge PR 41 (stage 1 foundation)", "open", "CI green; later work can stack on main", ""),
+    ("p1's gate rule: best fit that passes every check", "open",
+     "Written after the first freeze (no flare, cars at a 3.5) failed three checks; it chose a 30 m flare with the "
+     "textbook car. Logged as post hoc in P1_PLAN.md; the owner may reverse it", "2026-12-10"),
+    ("Network for r1: MLP of at most 50 k weights, or PufferLib's MinGRU default", "open",
+     "The spec asks for the MLP so the site can run it; PufferLib 5.0's default has 116,736 weights and is "
+     "recurrent", ""),
+    ("Install toolchains: CUDA toolkit and clang in WSL (sudo), emscripten (user download)", "open",
+     "Needed for training on the 3080 and for the browser build", ""),
     ("February exam go-ahead", "later", "Only after the release choice is committed", ""),
 ]
 
@@ -127,6 +149,7 @@ def main():
 
     dis, web, sumo, st, sh, de = (j("discharge.json"), j("webster.json"), j("sumo.json"), j("stress.json"),
                                   j("shield.json"), j("determinism.json"))
+    ev = j("env.json")
     hashes = set(de["builds"].values())
     files["checks"] = ([
         {"check": "Queue discharge vs exact IDM ODE", "target": dis["target"], "status": "pass" if dis["pass"] else "fail",
@@ -148,11 +171,17 @@ def main():
         {"check": "Determinism, Windows and Linux", "target": de["target"], "status": "pass" if de["pass"] else "fail",
          "result": f"{len(de['builds'])} builds, {len(hashes)} hash ({next(iter(hashes))[:8]}...)",
          "physics": de["physics"]},
+        {"check": "SignalPilot env (safety, masks, max wait, determinism, demand)", "target": "see check_env.py",
+         "status": "pass" if ev["pass"] else "fail",
+         "result": f"{ev['random_masked']['steps']:,} steps, {ev['random_masked']['conflicts']} conflicts; worst wait "
+                   f"{ev['max_wait']['worst_s']:.0f} s (bound {ev['max_wait']['bound_s']:.0f} s); demand "
+                   f"{ev['demand']['ratio_total']:.3f} of expected", "physics": ev["physics"]},
         {"check": "SUMO, full intersection", "target": "delay and discharge within stated tolerances, N seeds",
          "status": "not run", "result": "", "physics": ""},
         {"check": "Determinism, macOS and browser", "target": "identical detector trace", "status": "not run",
          "result": "", "physics": ""},
-    ], meta("discharge.json", "webster.json", "sumo.json", "stress.json", "shield.json", "determinism.json"))
+    ], meta("discharge.json", "webster.json", "sumo.json", "stress.json", "shield.json", "determinism.json",
+            "env.json"))
 
     sumo_by = {r["v_c"]: r["sumo_delay_s"] for r in sumo["delay"]}
     files["webster"] = ([{"v_c": r["v_c"], "trafficsim_delay_s": r["sim_delay_s"],
@@ -168,7 +197,8 @@ def main():
     det_rows, hour_rows = [], []
     for d, r in p1["detectors"].items():
         sd = site["detectors"][d]
-        det_rows.append({"detector": d, "role": r["role"], "where": sd["lane"], "distance_m": sd["distance_m"],
+        det_rows.append({"detector": d, "role": r["role"], "fitted_on_january": r.get("fitted_on_january", ""),
+                         "where": sd["lane"], "distance_m": sd["distance_m"],
                          "real_pulses_h": r["pulses_per_h_real"], "sim_pulses_h": r["pulses_per_h_sim"],
                          "real_occupancy": r["occupancy_real"], "sim_occupancy": r["occupancy_sim"],
                          "sim_occupancy_p0": p0["detectors"][d]["occupancy_sim"],
@@ -187,6 +217,21 @@ def main():
                              "sim": a[m]["sim_mean"], "worst_hour_diff": a[m]["worst_hour_abs_diff"],
                              "tol": a[m]["tol"], "pass": a[m]["pass"]}
                             for g, a in p1["atspm"].items() for m in names], meta(TWIN))
+
+    rung_rows = []
+    for k, lab in enumerate(["trafficsim-physics-p0.2"] + RUNGS):
+        r = j(f"twin_january__{lab}.json") if k == 0 else j(f"rungs/twin_january__{lab}.json")
+        fails = [d for d, x in r["detectors"].items()   # d1 left out throughout: unscored from p1l (P1_PLAN item 4)
+                 if d != "d1" and not (x["pass_count"] and x["pass_occupancy"])]
+        fails += [f"{g} {m}" for g, a in r["atspm"].items() for m, x in a.items() if isinstance(x, dict) and
+                  "pass" in x and not x["pass"]]
+        rung_rows.append({"order": k, "rung": lab, "scored_failures": len(fails), "failing": ", ".join(fails),
+                          "d5_occupancy_sim": r["detectors"]["d5"]["occupancy_sim"],
+                          "d5_occupancy_real": r["detectors"]["d5"]["occupancy_real"],
+                          "hard_braking_substeps": r["emergency"], "min_gap_m": round(r["min_gap"], 3),
+                          "twin_pass": r["pass"]})
+    files["twin_rungs"] = (rung_rows, meta("checks/twin_january__trafficsim-physics-p0.2.json",
+                                           *[f"checks/rungs/twin_january__{x}.json" for x in RUNGS]))
 
     files["stages"] = ([{"stage": f"S{i + 1}", "groups": " + ".join(f"sg{g}" for g in s["groups"]),
                          "share_of_active_time": s["share_of_active_time_subset"]}

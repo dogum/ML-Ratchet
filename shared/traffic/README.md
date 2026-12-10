@@ -1,15 +1,17 @@
 # The traffic platform: TrafficSim + TrafficData
 
 The sixth shared platform, built for SignalPilot (spec: [`docs/signalpilot-spec.md`](../../docs/signalpilot-spec.md)).
-Status on 6 Dec 2026: the data gate passed; TrafficSim physics p0.2 passes every check run so far; the January twin
-test **fails** and says what p1 must fix. No policy has been trained. Nothing here drives a real signal.
+Status on 10 Dec 2026: the data gate passed. TrafficSim physics p1, calibrated on January only, passes the January
+twin test (p0.2 failed it) and every check. The SignalPilot env runs on it and passes its own checks, and it compiles
+into PufferLib 5.0. No policy has been trained, February has not been read, and nothing here drives a real signal.
 
 ```
 trafficdata/   the real data: fetch, loader, the data gate (GATE.md), site_zurich.json, splits.json, SOURCES.md
 trafficsim/    trafficsim.h (the only stepping code), ts_lib.c (ctypes exports), ts_trace.c (determinism driver),
                the Python harness (__init__.py), sites.py (geometry), build.py
-checks/        one script + one committed JSON per check; twin_january.py is the twin test
-data/, work/   git-ignored: raw Zurich CSVs, caches, the SUMO venv, determinism builds
+checks/        one script + one committed JSON per check; twin_january.py is the twin test; rungs/ the p1 rung log
+puffer/        the SignalPilot env: signalpilot/ (C, PufferLib 5.0 interface), export_site.py, spenv.py (ctypes)
+data/, work/   git-ignored: raw Zurich CSVs, caches, the SUMO venv, determinism builds, sweep candidates
 ```
 
 Quick start (Windows needs Visual Studio Build Tools; Linux and macOS use `cc`):
@@ -32,6 +34,146 @@ and three findings:
   sit on the tram track and see trams, not cars. Their demand comes from priors.
 - **No out-of-site exam.** Hamburg is one 31.5 GB zip with no loop positions; Brockton lacks its phase/loop
   assignments.
+
+## TrafficSim, physics p1 (10 Dec 2026)
+
+p1 is calibrated on January only, rung by rung; `P1_PLAN.md` logs every rung with its twin result, and
+`checks/rungs/` holds the records. February was not read. What changed from p0.2:
+
+- **South leg.** The northbound tram has its own approach lane (d6, d7) and both trams their own exit lanes (d8 on
+  the southbound one), so sg6's cars no longer drive over the tram loops.
+- **Tram platforms.** Northbound trams stand over d7 with their front 5 m before the line and leave when the logged
+  d7 pulse ends; southbound trams stop 44 m into their exit for 12 s (fitted on d8). Loops see 18 m of a tram, not
+  its 36 m body (fitted on d2), and southbound trams cross the junction at 5.75 m/s (fitted on d3).
+- **East approach.** sg5 releases east->west and sg4 east->north, the reverse of the article's table (the west-exit
+  loops start 5 s after sg5's green). One lane carries d5 and splits 30 m before the stop line into an
+  east->west and an east->north lane (a feeder lane in the C core), so a car waiting for sg4 no longer holds the
+  east->west queue. With one shared lane (rung p1l) d5's median occupancy error was 1.16.
+- **Shares.** 0.62 of d5's vehicles go west, 0.745 of them on the inner lane; stage-1 west traffic is 0.614 inner;
+  the south approach adds 0.20 x d4 west (fitted on the west-exit loops).
+- **Merges.** A crossing gives way to a vehicle from another approach that is still in the box short of its entry
+  point; an arrival enters no faster than the vehicle ahead allows.
+- **Cars** keep the textbook class (a = 1 m/s²). The flare and the car's acceleration were fitted together on the
+  queue discharge after east->west greens (35 candidates, `checks/fit_discharge.py`). The best fit, no flare with
+  a = 3.5 m/s², passed the twin but failed the discharge, Webster and SUMO checks, as did every a >= 1.5 tried, and
+  braked at the limit 18 times as often. p1 is the best-ranked candidate that passes the twin and every check: a
+  30 m flare with the textbook car. That gate was written after the first freeze failed, and `P1_PLAN.md` says
+  so.
+- **Loops.** A simulated second reads a loop the way the logged rows do: occupied at the end of the second, or in the
+  second a vehicle arrives (`checks/_common.py`, `LOOP_READING`). p0 used "occupied at any moment", which pulse
+  lengths rule out (95.6 % of d9's pulses last 1 s).
+
+### The January twin test (p1): passes
+
+`checks/twin_january__trafficsim-physics-p1.json`, same tolerances as p0 (written before the first run; they did not
+move). d1 is not scored: it is not a passage loop (160 pulses a day of 33 s median length, half of d2's trams), and
+the record says so.
+
+| Loop | Role | Pulses/h real -> sim (median error) | Occupancy real -> sim (median error) | Pass |
+|---|---|---|---|---|
+| d1 | unscored | 6.7 -> 13.6 (1.01) | 0.0671 -> 0.0113 (0.83) | not scored |
+| d2 | demand input | 13.6 -> 13.6 (0.00) | 0.0093 -> 0.0094 (0.03) | yes |
+| d3 | independent | 13.6 -> 13.6 (0.00) | 0.0153 -> 0.0139 (0.10) | yes |
+| d4 | demand input | 55.4 -> 55.1 (0.00) | 0.0375 -> 0.0448 (0.19) | yes |
+| d5 | demand input | 144.9 -> 144.9 (0.00) | 0.0617 -> 0.0448 (0.23) | yes |
+| d6 | independent | 13.9 -> 13.5 (0.02) | 0.0354 -> 0.0403 (0.10) | yes |
+| d7 | demand input | 13.8 -> 13.5 (0.02) | 0.1116 -> 0.1206 (0.07) | yes |
+| d8 | independent | 13.7 -> 13.6 (0.01) | 0.0194 -> 0.0149 (0.22) | yes |
+| d9 | independent | 100.8 -> 97.0 (0.10) | 0.0298 -> 0.0267 (0.14) | yes |
+| d10 | independent | 44.6 -> 42.4 (0.08) | 0.0128 -> 0.0117 (0.12) | yes |
+
+ATSPM, tolerance 0.10 in every hour:
+- sg2 (d4): arrivals on green 0.161 -> 0.169 (worst hour 0.021); green occupancy ratio 0.047 -> 0.049 (worst hour 0.011); split failures 0.001 -> 0.000 (worst hour 0.008)
+- sg4 (d5): arrivals on green 0.235 -> 0.244 (worst hour 0.024); green occupancy ratio 0.063 -> 0.049 (worst hour 0.042); split failures 0.000 -> 0.000 (worst hour 0.001)
+- sg5 (d5): arrivals on green 0.237 -> 0.245 (worst hour 0.026); green occupancy ratio 0.073 -> 0.048 (worst hour 0.079); split failures 0.000 -> 0.000 (worst hour 0.001)
+
+Replay: 32 segments, 2,221,879 s, 239,255 arrivals; ledger exact; min gap 0.97 m; 0 forced holds; braking at the 9 m/s² limit in 243 substeps.
+
+**What the pass is worth.** p1 was fitted on January, and the twin replays January, so most loops are now partly a
+fit: the record lists, per loop, what was fitted on its January statistics. Not fitted at all: d4's occupancy and
+sg2's ATSPM measures. A within-January holdout (fit on 1-15 January, test on 16-31) would show how much is fit; it
+was not run. February stays unread until the exam.
+
+### Checks on p1 (10 Dec 2026)
+
+Every p0 check was re-run on p1, with the targets written before p0's runs. The single-lane checks use the p1 car,
+which is p0's, so they reproduce p0.2's numbers; the Zurich checks run the p1 site (flare, tram lanes and platforms,
+merges).
+
+| Check | Result on p1 |
+|---|---|
+| Queue discharge vs the exact IDM ODE | 1,633.5 vs 1,646.8 veh/h (-0.8 %); worst car 4.7 %; **pass** |
+| Webster delay, v/c 0.30-0.85 | +4.8 %, -1.0 %, -1.6 %, -4.6 %; **pass** (0.90 +1.3 %, 0.95 -1.6 %) |
+| SUMO 1.29 IDM, same scenarios | flow -2.3 %; delay +1.1 % to -5.2 %; **pass** |
+| Ledger and overlaps, 200 stress runs x 1 h (405,211 vehicles) | ledger exact in 200/200; min gap 0.974 m (p0.2 0.005 m); 0 forced holds; **pass**. Braking at the 9 m/s² limit: 6,914 substeps in 116 runs (p0.2: 417,259 in 124) |
+| Shield, 10^6 random-action steps | 0 conflicting greens, 0 short intergreens, 0 short greens; **pass**. Braking at the limit: 1,855 substeps (p0.2: 0), not yet traced to a cause |
+| Determinism, 4 h Zurich run with every p1 path | MSVC /O2 and /Od, gcc 13.3 -O2 and -O0 (WSL2), Python harness: all `5b6cad75…`; **pass** |
+
+The discharge fit's leader would have failed three of these. Scratch runs of the single-lane checks at a = 1.5-3.5
+are kept as `checks/rungs/gate_a<a>__<check>.json`. At every a >= 1.5, Webster's delay was missed by +22 to +40 %
+and SUMO's at v/c 0.85 by -28 to -71 %; the discharge check itself failed at a >= 3.0 (worst car 5.4-6.0 % against 5 %; one 0.1 s time
+stamp is 5.6 % of the 1.78 s headway).
+
+**Open** (`P1_PLAN.md`): a car already within s0 of its stop point still brakes at the 9 m/s² limit when a vehicle
+from the other approach enters the box ahead of it (the replay has 243 substeps at the limit); simulated
+queues discharge in lockstep (one a and T for every car) where the logged discharge is smooth; at night d5 shows only
+about half the lone cars that later reach the west exit, which neither loop reading explains. The north
+approach's bicycle share stays a prior, 0.30 of d4's onsets, and the pass depends on it: with no bicycles d4's
+occupancy error is 1.02 and sg2's arrivals on green and green occupancy fail; at 0.2 the error is 0.45 (fails); at
+0.4 it is 0.10 (passes). Records: `checks/rungs/twin_january__item7-bike<pct>.json`.
+
+## The SignalPilot env (`puffer/`, 10 Dec 2026)
+
+```
+puffer/signalpilot/   sp_core.h: the env, header-only C over trafficsim.h; sp_site.h: generated site and demand;
+                      sp_lib.c: exports for Python and emscripten; signalpilot.h + .ini: the PufferLib 5.0 interface
+puffer/export_site.py writes sp_site.h from the frozen p1 site and January aggregates (hourly means, no logged rows)
+puffer/spenv.py       ctypes harness; builds puffer/_build/sp_lib
+puffer/link.sh        links the env into a PufferLib checkout at PUFFERLIB_COMMIT and runs its build
+```
+
+- **One agent, one intersection, one step per second.** Six actions: hold, or request one of the five stages. The
+  mask allows a request only once the last transition has settled, and never for the running stage. TrafficSim's
+  stage control runs minimum greens and intergreens. The shield gives a stage to any called group that has waited
+  more than 120 s (trams 90 s) and counts how often it overrode the policy.
+- **What the policy reads (137 floats)**: only what the real controller has. Per loop: occupied now, time since it
+  went on and off, onsets in the last 5, 15 and 60 s. Per signal group: its state and the time in it. The stage,
+  the target stage, the time in the stage and a transition flag; two tram requests; the hour (sin, cos) and a
+  weekend flag. No vehicle positions, queues or future arrivals.
+- **Calls.** d4 calls sg2 and sg3, d5 calls sg4 and sg5. A tram calls while it is on its approach, a stand-in for
+  the check-in the real controller gets. sg1, sg6 and the pedestrian groups sg7-sg10 have no loops and are on recall.
+- **Demand, generator g1.** Poisson arrivals per movement at January's mean rate for the clock hour and day type
+  (1-2 January count as weekend days), times one scale per episode drawn from 0.76-1.29: the 5-95 % range of
+  January's daily totals over their day type's mean. One-hour episodes from a random hour. No platoons yet (g2) and
+  no variation in turning shares beyond January's means.
+- **Reward (training only):** -0.01 per vehicle stopped or crawling (< 2 m/s) per second, counting arrivals held
+  outside and not trams at a platform; -0.1 per called group past a 90 s soft cap, per second.
+
+`checks/check_env.py` (record `checks/env.json`; targets written before the first run):
+
+| Part | Result |
+|---|---|
+| Safety: 200 one-hour episodes under a random masked policy (720,000 steps) | 0 conflicting greens, 0 short intergreens, 0 illegal actions; every observation finite and within [-1, 1]; masks as specified; **pass** |
+| Masked actions refused: the same episodes, random actions masked or not | 538,778 masked actions taken, every one refused and held; 0 conflicts; **pass** |
+| The shield's maximum wait: 50 episodes that never ask for a change | worst wait 138 s, bound 153 s (120 s + the longest transition); **pass** |
+| Determinism | the same seed twice gives the same sha256; another seed a different one; **pass** |
+| Demand: 24 weekday hours x 20 episodes | 181,201 arrivals vs 181,199.5 expected; every hour within 0.954-1.013; **pass** |
+
+For scale, not pass/fail: 21,800 steps a second through ctypes on one core. Mean control delay is 210 s under the
+random masked policy, 70 s when holding (the shield alone changes stage) and 480 s cycling through the five stages
+at 20 s each. None of these is a SignalPilot baseline; the spec's baselines (the logged timing, the actuated
+emulation, Webster fixed time, max-pressure) are not built in the env yet.
+
+**PufferLib.** `signalpilot.h` and `signalpilot.ini` follow PufferLib 5.0's env interface at the pinned commit
+(`puffer/PUFFERLIB_COMMIT`, `ea7f989`). In a separate clone at that commit, gcc 13.3 compiled the env into PufferLib's
+CPU eval binary (`src/puffercpu.c`, `-Wall`, no warnings from the env), and three headless episodes ran under the
+untrained default policy (perf 0.36, a mean delay of about 53 s). The CUDA trainer is not built: WSL has no CUDA
+toolkit or clang, and installing them needs sudo. The browser build needs emscripten, also not installed.
+
+**Open before training: which network.** The spec asks for an MLP of at most about 50 k weights that runs in numpy
+and in `site/src/lib/nn`, and names r1 "PufferLib defaults". PufferLib 5.0's default is recurrent: a linear encoder,
+two MinGRU layers of 128 and a linear decoder, 116,736 weights for this env. An MLP needs its own encoder in
+PufferLib. The owner decides.
 
 ## TrafficSim, physics p0.2
 
@@ -119,11 +261,12 @@ What it says, largest first:
 
 ## Not done
 
-- TrafficSim p1 (calibration on January) and a passing twin test.
+- A within-January holdout for p1; the merge braking, lockstep discharge and night d5 gap (`P1_PLAN.md`).
 - Full-intersection SUMO scenarios; macOS and browser determinism.
-- The PufferLib env (`puffer/signalpilot/`), the browser build and the site instrument.
-- SignalPilot itself: no scaffold, no banks, no training (the owner chose this PC's RTX 3080, through WSL; PufferLib
-  is not installed yet), no exam.
+- The env's baselines (logged timing, actuated emulation, Webster, max-pressure), generators g2 and g3, the
+  clairvoyant tripwire.
+- The CUDA build of PufferLib and the browser build (toolchains not installed), and the site instrument.
+- SignalPilot itself: no scaffold, no banks, no training (the owner chose this PC's RTX 3080, through WSL), no exam.
 
 Credit: Genser, Makridis, Yang, Ambühl, Menendez and Kouvelas (ETH Zurich) for the data; Treiber, Hennecke and
 Helbing for the IDM; Eclipse SUMO for the external reference.

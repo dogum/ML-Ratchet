@@ -1,6 +1,7 @@
 /* Determinism driver: run TrafficSim on a binary input file and write every observable to a binary output file.
  *   ts_trace in.bin out.bin
- * in.bin: "TSIN" | int32 version=1 | TSConfig | int32 n_arr | n_arr x TSArrival | int32 n_steps | int32 n_groups
+ * in.bin: "TSIN" | int32 version=3 (p1: TSConfig has lane_up; TSArrival has stop_x, stop_until, stop_dwell, det_len,
+ *         stop_exit) | TSConfig | int32 n_arr | n_arr x TSArrival | int32 n_steps | int32 n_groups
  *         | n_steps x n_groups int32 commands
  * out.bin: per step: det_any[n_det], det_now[n_det] (uint8), sig[n_groups] (int8); then every exit record
  *          (id int32, t_exit float64, stops int32) as it is drained each step; then the counters.
@@ -22,6 +23,7 @@ int main(int argc, char **argv) {
     f = fopen(argv[1], "rb");
     if (!f) return 3;
     if (fread(magic, 1, 4, f) != 4 || fread(&ver, 4, 1, f) != 1 || fread(&c, sizeof(c), 1, f) != 1) return 4;
+    if (ver != 3) { fprintf(stderr, "input version %d, need 3\n", ver); return 5; }
     if (fread(&n_arr, 4, 1, f) != 1) return 4;
     arr = (TSArrival *)malloc(sizeof(TSArrival) * (size_t)(n_arr > 0 ? n_arr : 1));
     if ((int)fread(arr, sizeof(TSArrival), (size_t)n_arr, f) != n_arr) return 4;

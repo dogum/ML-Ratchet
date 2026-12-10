@@ -38,7 +38,7 @@ def idm_rhs(cls: ts.VehClass, v0: float):
 
 def main():
     site = sites.single_lane()
-    car = ts.P0_CLASSES[ts.CAR]
+    car = ts.P1_CLASSES[ts.CAR]
     v0 = site.lanes[0]["vmax"]
     sim = ts.Sim(site)
     sim.add_arrivals(ts.arrivals(np.arange(N) * 2.0, 0, car))
@@ -68,7 +68,7 @@ def main():
     err_each = np.abs(h_sim[4:30] / h_ref[4:30] - 1).max()
     lost_sim = float((h_sim[:4] - hs).sum() + (t_sim[0] - t_green))
     out = {
-        "scenario": f"single 50 km/h lane, {N} cars queued during a {T_RED} s red; textbook p0 car (a {car.a}, "
+        "scenario": f"single 50 km/h lane, {N} cars queued during a {T_RED} s red; the p1 car (a {car.a}, "
                     f"b {car.b}, T {car.T} s, s0 {car.s0} m, length {car.len} m)",
         "target": f"saturation headway (cars 5-30) within {TOL_MEAN:.0%} of the exact IDM ODE; each within {TOL_EACH:.0%}",
         "sim_saturation_headway_s": round(float(hs), 4),

@@ -1,7 +1,9 @@
 """Check: the same inputs give the same detector trace, bit for bit, across compilers, platforms and front ends.
 
 Input: the Zurich site, 4 h of mixed traffic (cars, bikes, heavy vehicles, trams; desired speeds spread +-10 %),
-and signal commands recorded from the stage controller under random stage requests (seed 7).
+and signal commands recorded from the stage controller under random stage requests (seed 7). p1: the default site
+(east flare, tram lanes, the southbound junction speed), the p1 classes (loops see 18 m of a tram) and both tram
+platforms, so the trace covers every p1 path (feeder lanes, merges, stops).
 Builds of trafficsim/ts_trace.c, the C driver:
   - Windows, MSVC /O2 /fp:precise and MSVC /Od, and, through WSL2 Ubuntu if present, gcc -O2 and -O0;
   - Linux or macOS, the local `cc` at -O2 and -O0 (-ffp-contract=off).
@@ -23,7 +25,7 @@ import sys
 
 import numpy as np
 
-from _common import HERE, trafficsim as ts, write
+from _common import HERE, trafficsim as ts, tram_stops, write
 from trafficsim import build as tsbuild, sites
 
 WORK = HERE.parent / "work" / "determinism"
@@ -39,17 +41,17 @@ def make_input(seed=7):
     for m, mv in enumerate(site.moves):
         if "tram" in mv["name"]:
             t = np.cumsum(rng.exponential(600, 40))
-            arrs.append(ts.arrivals(t[t < T], m, ts.P0_CLASSES[ts.TRAM]))
+            arrs.append(ts.arrivals(t[t < T], m, ts.P1_CLASSES[ts.TRAM]))
             continue
         q = rng.uniform(100, 450) / 3600
         t = np.cumsum(rng.exponential(1 / q, int(q * T * 1.3) + 10))
         t = t[t < T]
         kinds = rng.choice([ts.CAR, ts.BIKE, ts.HEAVY], size=len(t), p=[0.8, 0.12, 0.08])
         for k in (ts.CAR, ts.BIKE, ts.HEAVY):
-            c = ts.P0_CLASSES[k]
+            c = ts.P1_CLASSES[k]
             sel = t[kinds == k]
             arrs.append(ts.arrivals(sel, m, c, np.clip(rng.normal(c.v0f_mean, 0.1 * c.v0f_mean, len(sel)), 0.3, 1.5)))
-    arr = np.concatenate(arrs)
+    arr = tram_stops(np.concatenate(arrs), site, rng)
     arr = arr[np.argsort(arr["t"], kind="stable")]
     # signal commands: the stage controller under random requests, recorded
     sim = ts.Sim(site)
@@ -71,7 +73,7 @@ def write_input(path, site, arr, cmds):
     cfg = site.config()
     with open(path, "wb") as f:
         f.write(b"TSIN")
-        f.write(np.int32(1).tobytes())
+        f.write(np.int32(3).tobytes())   # input format 3 (p1): TSConfig.lane_up; TSArrival stops and det_len
         f.write(bytes(cfg))
         f.write(np.int32(len(arr)).tobytes())
         f.write(np.ascontiguousarray(arr).tobytes())

@@ -1,7 +1,7 @@
 {
  "check": "shield",
- "physics": "trafficsim-physics-p0.2",
- "date": "2026-12-06",
+ "physics": "trafficsim-physics-p1",
+ "date": "2026-12-10",
  "machine": "Windows AMD64, Python 3.14.9",
  "scenario": "Zurich, January stage table (2+3+6+7+9+11, 1+4+5+8+10, 7+9+11+12, 8+9+10, 8+9+12); 50 runs x 20000 s of random stage requests (hold p 0.6) and random tram calls; car demand 100-500 veh/h per movement",
  "target": "0 conflicting greens, 0 short intergreens, 0 short greens (Python and C audits)",
@@ -11,12 +11,12 @@
  "short_green": 0,
  "c_conflicts": 0,
  "c_ig": 0,
- "overrides": 510123,
- "stage_changes": 76962,
- "emergency": 0,
+ "overrides": 509799,
+ "stage_changes": 76884,
+ "emergency": 1855,
  "forced": 0,
  "min_gap": 1.772,
  "ledger_ok": true,
- "override_share": 0.5101,
+ "override_share": 0.5098,
  "pass": true
 }

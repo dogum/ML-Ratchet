@@ -1,7 +1,7 @@
 {
  "check": "sumo",
- "physics": "trafficsim-physics-p0.2",
- "date": "2026-12-06",
+ "physics": "trafficsim-physics-p1",
+ "date": "2026-12-10",
  "machine": "Windows AMD64, Python 3.14.9",
  "reference": "Eclipse SUMO 1.29.0 (pip eclipse-sumo), carFollowModel IDM, step 0.1 s",
  "target": "saturation flow within 5%; mean delay within 15% at v/c [0.3, 0.5, 0.7, 0.85]",
@@ -47,7 +47,7 @@
    "v_c": 0.3,
    "sumo_delay_s": 13.64,
    "trafficsim_delay_s": 13.79,
-   "rel_diff": 0.0108,
+   "rel_diff": 0.0109,
    "pass": true,
    "per_seed_sumo": [
     13.66,
@@ -88,8 +88,8 @@
   {
    "v_c": 0.7,
    "sumo_delay_s": 19.13,
-   "trafficsim_delay_s": 18.52,
-   "rel_diff": -0.0321,
+   "trafficsim_delay_s": 18.54,
+   "rel_diff": -0.031,
    "pass": true,
    "per_seed_sumo": [
     18.65,
@@ -99,7 +99,7 @@
     18.42
    ],
    "per_seed_trafficsim": [
-    17.82,
+    17.92,
     20.41,
     19.38,
     17.82,

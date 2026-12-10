@@ -1,0 +1,140 @@
+{
+ "check": "sumo",
+ "physics": "trafficsim-physics-p1",
+ "date": "2026-12-10",
+ "machine": "Windows AMD64, Python 3.14.9",
+ "reference": "Eclipse SUMO 1.29.0 (pip eclipse-sumo), carFollowModel IDM, step 0.1 s",
+ "target": "saturation flow within 5%; mean delay within 15% at v/c [0.3, 0.5, 0.7, 0.85]",
+ "discharge": {
+  "sumo_saturation_flow_veh_h": 1986.0,
+  "trafficsim_saturation_flow_veh_h": 1978.9,
+  "rel_diff": -0.0036,
+  "sumo_headways_s": [
+   3.18,
+   2.32,
+   2.1,
+   1.97,
+   1.91,
+   1.86,
+   1.83,
+   1.82,
+   1.8,
+   1.81,
+   1.8,
+   1.79,
+   1.8,
+   1.8,
+   1.8,
+   1.81,
+   1.8,
+   1.8,
+   1.81,
+   1.8,
+   1.81,
+   1.8,
+   1.81,
+   1.81,
+   1.81,
+   1.81,
+   1.81,
+   1.81,
+   1.81,
+   1.81
+  ]
+ },
+ "delay": [
+  {
+   "v_c": 0.3,
+   "sumo_delay_s": 11.78,
+   "trafficsim_delay_s": 11.23,
+   "rel_diff": -0.0463,
+   "pass": true,
+   "per_seed_sumo": [
+    11.49,
+    11.99,
+    12.54,
+    10.71,
+    12.17
+   ],
+   "per_seed_trafficsim": [
+    11.16,
+    11.41,
+    11.91,
+    10.22,
+    11.46
+   ]
+  },
+  {
+   "v_c": 0.5,
+   "sumo_delay_s": 14.35,
+   "trafficsim_delay_s": 13.43,
+   "rel_diff": -0.0635,
+   "pass": true,
+   "per_seed_sumo": [
+    14.54,
+    14.15,
+    14.15,
+    13.99,
+    14.89
+   ],
+   "per_seed_trafficsim": [
+    13.53,
+    13.08,
+    13.1,
+    13.41,
+    14.05
+   ]
+  },
+  {
+   "v_c": 0.7,
+   "sumo_delay_s": 18.89,
+   "trafficsim_delay_s": 16.66,
+   "rel_diff": -0.1179,
+   "pass": true,
+   "per_seed_sumo": [
+    18.45,
+    19.43,
+    19.52,
+    18.45,
+    18.58
+   ],
+   "per_seed_trafficsim": [
+    16.17,
+    16.85,
+    17.32,
+    16.25,
+    16.72
+   ]
+  },
+  {
+   "v_c": 0.85,
+   "sumo_delay_s": 33.43,
+   "trafficsim_delay_s": 24.23,
+   "rel_diff": -0.2753,
+   "pass": false,
+   "per_seed_sumo": [
+    28.83,
+    37.6,
+    31.82,
+    29.19,
+    39.71
+   ],
+   "per_seed_trafficsim": [
+    21.41,
+    25.65,
+    23.64,
+    23.11,
+    27.33
+   ]
+  }
+ ],
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "hours_each": 4.0,
+ "pass": false
+}

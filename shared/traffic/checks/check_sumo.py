@@ -2,8 +2,8 @@
 
 SUMO 1.29.0 (pip `eclipse-sumo`, installed into shared/traffic/work/sumoenv; EPL-2.0) runs independently of
 trafficsim.h. Network: a 300 m approach, a signalised junction, a 115 m exit (TrafficSim: 300 m + 15 m box + 100 m).
-Vehicle: IDM with TrafficSim's p0 car (accel 1.0, decel 1.5, tau 1.0 s, minGap 2.0 m, length 4.5 m, 13.89 m/s,
-sigma 0, no speed deviation, delta 4), step 0.1 s, emergencyDecel 9.
+Vehicle: IDM with TrafficSim's car class (p0.2: accel 1.0; p1: P1_CLASSES, the fitted accel; decel 1.5, tau 1.0 s,
+minGap 2.0 m, length 4.5 m, 13.89 m/s, sigma 0, no speed deviation, delta 4), step 0.1 s, emergencyDecel 9.
 Signal: TrafficSim's fixed-time cycle as SUMO phases: red-amber 1 s, green 29 s, amber 3 s, red 27 s (C = 60 s).
 
 1. Discharge: 40 cars queued during a 120 s red, then green. Saturation flow from the stop-line crossing times of
@@ -64,8 +64,9 @@ def additional(tl_phases):
 
 
 def vtype():
-    return ('<vType id="car" carFollowModel="IDM" accel="1.0" decel="1.5" emergencyDecel="9" tau="1.0" '
-            'minGap="2.0" length="4.5" maxSpeed="13.89" sigma="0" speedFactor="1" speedDev="0" delta="4"/>')
+    c = ts.P1_CLASSES[ts.CAR]
+    return (f'<vType id="car" carFollowModel="IDM" accel="{c.a}" decel="{c.b}" emergencyDecel="9" tau="{c.T}" '
+            f'minGap="{c.s0}" length="{c.len}" maxSpeed="13.89" sigma="0" speedFactor="1" speedDev="0" delta="4"/>')
 
 
 def run_sumo(depart, phases, end, tag):
@@ -91,7 +92,7 @@ def run_sumo(depart, phases, end, tag):
 def main():
     build_net()
     site = sites.single_lane()
-    car = ts.P0_CLASSES[ts.CAR]
+    car = ts.P1_CLASSES[ts.CAR]
     # 1. discharge
     N, T_RED = 40, 120
     dep = np.arange(N) * 2.0

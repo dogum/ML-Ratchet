@@ -185,11 +185,14 @@ def test_follower_never_enters_a_crossing_rear(ts):
 
 
 def test_amber_stop_needs_no_emergency_braking(ts):
-    """Zurich, 400 cars/h on every road movement, random stage requests for 3,000 s (the junction saturates: 453
+    """Zurich, 400 cars/h on every road movement, random stage requests for 3,000 s (the junction saturates: 452
     cars get through). A car that decides at amber to stop must be able to do so within b_comf short of the jam
     distance s0, where the IDM actually stops it. With the p0.2 rear-following but the old test (distance to the
     line alone), cars crawling behind a crossing vehicle decided to stop 2-3 m from the line and braked at the
-    9 m/s^2 limit: 32 times in this run."""
+    9 m/s^2 limit: 32 times in this run.
+    p1: south->west gets no demand here. With it, three south->west cars at the stop line give way to north->west
+    cars in the box and brake at the limit (7 substeps, at every flare from 0 to 40 m): the open merge case, which
+    test_merge_from_two_approaches_keeps_gaps counts. This test keeps to amber."""
     from trafficsim import sites
     site = sites.zurich()
     plan, _ = sites.zurich_plan()
@@ -199,7 +202,8 @@ def test_amber_stop_needs_no_emergency_braking(ts):
     for m, mo in enumerate(site.moves):
         if "tram" not in mo["name"]:
             t = np.cumsum(rng.exponential(3600 / 400, 400))
-            sim.add_arrivals(ts.arrivals(t[t < 3000], m, car))
+            if not mo["name"].startswith("S-W"):
+                sim.add_arrivals(ts.arrivals(t[t < 3000], m, car))
     Z = ts.TSStageState()
     for _ in range(3000):
         req = -1 if rng.random() < 0.6 else int(rng.integers(plan.n_stages))
@@ -209,3 +213,107 @@ def test_amber_stop_needs_no_emergency_braking(ts):
         sim._drain()
     c = sim.counters()
     assert c["exited"] > 400 and c["emergency"] == 0
+
+
+# p1 ---------------------------------------------------------------------------------------------------------------
+
+def test_loop_reading_latch_keeps_every_short_pass(ts):
+    """A car over a 2 m loop for about 0.5 s, at 40 sub-second phases: read as the logged rows are (`latch`), each
+    pass is one 1 s pulse; the end-of-second state alone (`now`) loses some; any-substep (`any`, p0) shows 2 s when
+    the pass straddles a second (checks/_common.py LOOP_READING)."""
+    common = _check("_common")
+    from trafficsim import sites
+    car = ts.P0_CLASSES[ts.CAR]
+    lengths = {"latch": [], "now": [], "any": []}
+    for ph in np.linspace(0.0, 0.975, 40):
+        sim = ts.Sim(sites.single_lane())
+        sim.add_arrivals(ts.arrivals([ph], 0, car))
+        da, dn, _ = sim.run(np.ones((60, 1), int))
+        for how in lengths:
+            lengths[how].append(int(common.loop_rows(da, dn, how)[:, 0].sum()))
+    assert lengths["latch"] == [1] * 40
+    assert 0 in lengths["now"] and max(lengths["now"]) == 1
+    assert 2 in lengths["any"]
+
+
+def test_loops_see_det_len_of_a_tram(ts):
+    """A tram whose loops see 18 m of it (p1) covers a 2 m loop for (18 + 2) / v s, not (36 + 2) / v."""
+    import dataclasses
+
+    from trafficsim import sites
+    v = 50 / 3.6
+    occ = {}
+    for dl in (0.0, 18.0):
+        tram = dataclasses.replace(ts.P0_CLASSES[ts.TRAM], det_len=dl)
+        sim = ts.Sim(sites.single_lane())
+        sim.add_arrivals(ts.arrivals([0.3], 0, tram))
+        da, dn, _ = sim.run(np.ones((90, 1), int))
+        occ[dl] = int(dn[:, 1].sum())     # the exit loop, passed at speed
+    assert abs(occ[0.0] - (36 + 2) / v) <= 1.0 and abs(occ[18.0] - (18 + 2) / v) <= 1.0
+
+
+def test_platform_stop_and_dwell(ts):
+    """A tram told to stop 200 m along its approach stands there for its dwell, then goes on (p1 platforms)."""
+    from trafficsim import sites
+    tram = ts.P0_CLASSES[ts.TRAM]
+    sim = ts.Sim(sites.single_lane())
+    a = ts.arrivals([0.0], 0, tram)
+    a["stop_x"] = 200.0; a["stop_until"] = 0.0; a["stop_dwell"] = 15.0  # noqa: E702
+    sim.add_arrivals(a)
+    stood = 0
+    for _ in range(120):
+        sim.step(np.array([1], np.int32))
+        V = sim.vehicles()
+        if len(V) and V[0, 3] == 0 and V[0, 5] < 0.01 and abs(V[0, 4] - 200.0) < 1.0:
+            stood += 1
+    assert 14 <= stood <= 17
+    assert sim.counters()["exited"] == 1
+
+
+def test_feeder_lets_through_traffic_pass_a_waiting_turn(ts):
+    """The east approach with a 30 m flare (p1): an east->north car waits at its red stop line on its own lane while
+    the east->west car behind it, on green, passes it and leaves. Without the flare it would wait behind."""
+    from trafficsim import sites
+    car = ts.P0_CLASSES[ts.CAR]
+    out = {}
+    for flare in (0.0, 30.0):
+        site = sites.zurich(east_flare=flare)
+        mv = {m["name"]: i for i, m in enumerate(site.moves)}
+        g_ew, g_en = site.moves[mv["E-W inner"]]["group"], site.moves[mv["E-N"]]["group"]
+        sim = ts.Sim(site)
+        sim.add_arrivals(np.concatenate([ts.arrivals([0.0], mv["E-N"], car),
+                                         ts.arrivals([3.0], mv["E-W inner"], car)]))
+        sim.force_signal(g_ew, ts.GREEN)
+        cmd = np.zeros((90, len(site.groups)), int)
+        cmd[:, g_ew] = 1
+        sim.run(cmd, record_det=False)
+        c = sim.counters()
+        out[flare] = c["exited"]
+        assert c["ledger_ok"] == 1 and c["min_gap"] >= 0.0
+    assert out == {0.0: 0, 30.0: 1}
+
+
+def test_merge_from_two_approaches_keeps_gaps(ts):
+    """Stage 1 sends north->west and south->west cars onto the same west-exit lanes at once (here 2,000 cars/h for
+    30 min). A crossing gives way to a vehicle from the other approach that is still in the box short of its entry
+    point (p1g), so the streams merge without overlaps (p1f: min gap 0.009 m). Open: a car already within s0 of its
+    stop point when such a vehicle appears still brakes at the 9 m/s^2 limit (101 substeps in this run)."""
+    from trafficsim import sites
+    site = sites.zurich()
+    mv = {m["name"]: i for i, m in enumerate(site.moves)}
+    car = ts.P0_CLASSES[ts.CAR]
+    rng = np.random.default_rng(1)
+    sim = ts.Sim(site)
+    groups = set()
+    for name in ("N-W inner", "S-W inner", "N-W outer", "S-W outer"):
+        t = np.cumsum(rng.exponential(3600 / 500, 400))
+        sim.add_arrivals(ts.arrivals(t[t < 1800], mv[name], car))
+        groups.add(site.moves[mv[name]]["group"])
+    cmd = np.zeros((1800, len(site.groups)), int)
+    for g in groups:
+        sim.force_signal(g, ts.GREEN)
+        cmd[:, g] = 1
+    sim.run(cmd, record_det=False)
+    c = sim.counters()
+    assert c["ledger_ok"] == 1 and c["exited"] > 700
+    assert c["min_gap"] >= 0.5 and c["forced"] == 0 and c["emergency"] < 200

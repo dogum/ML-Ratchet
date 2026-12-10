@@ -37,7 +37,7 @@ def main():
     for seed in range(RUNS):
         rng = np.random.default_rng(seed)
         sim = ts.Sim(site)
-        car = ts.P0_CLASSES[ts.CAR]
+        car = ts.P1_CLASSES[ts.CAR]
         for m, mv in enumerate(site.moves):
             if "tram" in mv["name"]:
                 continue
