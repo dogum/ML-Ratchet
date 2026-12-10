@@ -18,7 +18,8 @@ a = ap.parse_args()
 SIG, CLIP, BRIGHT, ZP = 0.70, 4.0, 300.0, 26.977
 meta = json.load(open(f"{a.prep}/meta.json")); grid = json.load(open(f"{a.run}/grid.json"))
 cands = json.load(open(f"{a.run}/candidates.json"))[:a.top]
-FR = list(range(1, len(meta["frames"]))); N = len(FR); t = np.array(grid["t_hours"]); snu = grid["nu_scale"]
+FR = [k for k, f in enumerate(meta["frames"]) if math.hypot(f["dx"] - float(np.median([g["dx"] for g in meta["frames"]])), f["dy"] - float(np.median([g["dy"] for g in meta["frames"]]))) <= 0.15]  # frames registered with the night (PREREG_run2: >0.15 px off is dropped)
+N = len(FR); t = np.array(grid["t_hours"]); snu = grid["nu_scale"]
 INFL = 1 + math.pi / (2 * N)
 
 

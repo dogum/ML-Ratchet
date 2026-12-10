@@ -1,13 +1,15 @@
 """Sky positions, drift rates and implied distances for vetted candidates.
 Usage: python -I sky_positions.py <prepdir> <rundir> <cal file nearest mid-sequence>"""
-import json, sys, math, warnings, numpy as np
+import json, math, sys, warnings, numpy as np
 warnings.filterwarnings("ignore")
 import roman_datamodels as rdm
 from astropy.time import Time
 prep, run, ref = sys.argv[1:4]
 meta = json.load(open(f"{prep}/meta.json")); grid = json.load(open(f"{run}/grid.json"))
-FR = list(range(1, len(meta["frames"]))); mjd_mid = float(np.mean([meta["frames"][k]["mjd_mid"] for k in FR]))
-w = rdm.open(ref).meta.wcs
+FR = [k for k, f in enumerate(meta["frames"]) if math.hypot(f["dx"] - float(np.median([g["dx"] for g in meta["frames"]])), f["dy"] - float(np.median([g["dy"] for g in meta["frames"]]))) <= 0.15]  # frames registered with the night (PREREG_run2: >0.15 px off is dropped)
+mjd_mid = float(np.mean([meta["frames"][k]["mjd_mid"] for k in FR]))
+import asdf
+w = asdf.open(ref).tree["roman"]["wcs_l2"] if ref.endswith("_wcs.asdf") else rdm.open(ref).meta.wcs
 e_lon = np.array(meta["ecl_dir_px"]); e_lat = np.array([-e_lon[1], e_lon[0]])
 dr = meta["drift"]; rs = np.array(sorted(int(k) for k in dr)); along = np.array([np.dot(dr[str(r)]["px_per_hr"], e_lon) for r in rs])
 out = []

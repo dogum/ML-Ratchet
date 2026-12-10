@@ -19,7 +19,7 @@ a = ap.parse_args()
 CLIP, BRIGHT, ZP = 4.0, 300.0, 26.977
 m146 = json.load(open(f"{a.prep}/meta.json")); grid = json.load(open(f"{a.run}/grid.json"))
 cmeta = json.load(open(f"{a.cprep}/meta.json"))
-FR = list(range(1, len(m146["frames"])))
+FR = [k for k, f in enumerate(m146["frames"]) if math.hypot(f["dx"] - float(np.median([g["dx"] for g in m146["frames"]])), f["dy"] - float(np.median([g["dy"] for g in m146["frames"]]))) <= 0.15]  # frames registered with the night (PREREG_run2: >0.15 px off is dropped)
 mjd_ref = float(np.mean([m146["frames"][k]["mjd_mid"] for k in FR]))
 vet = [c for c in json.load(open(f"{a.run}/vetted.json")) if c["passed"]]
 bands = {}
@@ -105,13 +105,14 @@ def single_track_scale(band, rng, nsamp=400):
     vals = []
     while len(vals) < nsamp:
         x, y = rng.uniform(200, 3888, 2)
-        r = window(band, x, y, -7.5, 3.2, pad=12)
+        r = window(band, x, y, *V40, pad=12)
         if r is None: continue
         ps, ph = r[0], r[1]; c = len(TR) // 2      # the centre track only
         if ph[c] > 0: vals.append(ps[c] / math.sqrt(ph[c]))
     v = np.array(vals); return float(1.4826 * np.median(np.abs(v - np.median(v))))
 
 
+V40 = tuple(m146["drift"]["40"]["px_per_hr"])   # a typical Kuiper Belt path on this detector, for the noise scale
 rng = np.random.default_rng(7)
 B = [Band(n, fr) for n, fr in sorted(bands.items())]
 for b in B:
@@ -120,14 +121,14 @@ for b in B:
 results, stamps = [], []
 for c in vet:
     per = {}
-    tot_ps = np.zeros(len(TR)); tot_ph = np.zeros(len(TR)); vis = []
+    tot_ps = np.zeros(len(TR)); tot_ph = np.zeros(len(TR)); vis = []; used = []
     for b in B:
         r = window(b, c["x"], c["y"], c["vx"], c["vy"])
         if r is None: per[b.name] = None; continue
         ps, ph, (Z, x0, y0, Q) = r
         nu = ps / np.sqrt(np.maximum(ph, 1e-12)) / b.scale; j = int(np.argmax(nu))
         per[b.name] = dict(nu=float(nu[j]), track=TR[j].tolist())
-        tot_ps += ps / b.scale; tot_ph += ph / b.scale ** 2
+        tot_ps += ps / b.scale; tot_ph += ph / b.scale ** 2; used.append(b.name)
         vis.append((b, Z, x0, y0, Q[j]))
     nu_c = tot_ps / np.sqrt(np.maximum(tot_ph, 1e-12)); j = int(np.argmax(nu_c))
     # empirical false-alarm rate of the window maximum at random places, same velocity
@@ -144,7 +145,8 @@ for c in vet:
     nulls = np.array(nulls)
     rec = dict(c, confirm_nu=float(nu_c[j]), confirm_track=TR[j].tolist(), per_band=per,
                null_window_max_median=float(np.median(nulls)), null_window_max_p99=float(np.percentile(nulls, 99)),
-               false_alarm_rate=float((nulls >= nu_c[j]).mean()), confirmed=bool(nu_c[j] >= 5.0))
+               false_alarm_rate=float((nulls >= nu_c[j]).mean()), bands_used=used,
+               status=('left the detector' if not used else ('confirmed' if nu_c[j] >= 5.0 else 'not confirmed')), confirmed=bool(used and nu_c[j] >= 5.0))
     results.append(rec)
     print(f"cand ({c['x']:.0f},{c['y']:.0f}) F146 nu {c['nu']:.1f} -> later frames nu {nu_c[j]:.1f} "
           f"[{', '.join(f'{k} {v['nu']:.1f}' for k, v in per.items() if v)}]  nulls: median {np.median(nulls):.1f}, 99% {np.percentile(nulls, 99):.1f}"

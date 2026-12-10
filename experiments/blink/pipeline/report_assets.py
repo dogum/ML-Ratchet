@@ -11,7 +11,8 @@ warnings.filterwarnings("ignore")
 prep, cprep, run, outp = sys.argv[1:5]
 ZP, CLIP, BRIGHT = 26.977, 4.0, 300.0
 m146 = json.load(open(f"{prep}/meta.json")); cm = json.load(open(f"{cprep}/meta.json")); grid = json.load(open(f"{run}/grid.json"))
-FR = list(range(1, len(m146["frames"]))); mjd_ref = float(np.mean([m146["frames"][k]["mjd_mid"] for k in FR]))
+FR = [k for k, f in enumerate(m146["frames"]) if math.hypot(f["dx"] - float(np.median([g["dx"] for g in m146["frames"]])), f["dy"] - float(np.median([g["dy"] for g in m146["frames"]]))) <= 0.15]  # frames registered with the night (PREREG_run2: >0.15 px off is dropped)
+mjd_ref = float(np.mean([m146["frames"][k]["mjd_mid"] for k in FR]))
 t146 = np.array(grid["t_hours"])
 objs = {(round(o["x"]), round(o["y"])): o for o in json.load(open(f"{run}/objects.json"))}
 conf = json.load(open(f"{run}/confirmed.json"))

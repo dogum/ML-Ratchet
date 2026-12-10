@@ -4,7 +4,8 @@ import json, math, sys, warnings, numpy as np
 from scipy import ndimage as ndi
 warnings.filterwarnings("ignore")
 prep = sys.argv[1]; X, Y, R, VMAX = int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), float(sys.argv[5])
-meta = json.load(open(f"{prep}/meta.json")); FR = list(range(1, len(meta["frames"]))); N = len(FR)
+meta = json.load(open(f"{prep}/meta.json")); FR = [k for k, f in enumerate(meta["frames"]) if math.hypot(f["dx"] - float(np.median([g["dx"] for g in meta["frames"]])), f["dy"] - float(np.median([g["dy"] for g in meta["frames"]]))) <= 0.15]  # frames registered with the night (PREREG_run2: >0.15 px off is dropped)
+N = len(FR)
 t = (np.array([meta["frames"][k]["mjd_mid"] for k in FR]) - np.mean([meta["frames"][k]["mjd_mid"] for k in FR])) * 24
 x0, x1, y0, y1 = max(0, X - R), min(4088, X + R), max(0, Y - R), min(4088, Y + R)
 sci = np.stack([np.load(f"{prep}/sci_{k:02d}.npy", mmap_mode="r")[y0:y1, x0:x1] for k in FR]).astype(np.float32)
