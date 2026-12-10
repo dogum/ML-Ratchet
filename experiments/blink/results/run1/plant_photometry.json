@@ -1,0 +1,81 @@
+{
+ "note": "measured minus planted F146 magnitude for found plants; core = planted brighter than 27.6",
+ "n": 300,
+ "found": 215,
+ "offset_core_median": 0.643,
+ "offset_core_mean": 0.645,
+ "offset_core_err": 0.012,
+ "n_core": 186,
+ "bins": [
+  {
+   "range": [
+    26.0,
+    26.4
+   ],
+   "n": 51,
+   "found": 51,
+   "offset_median": 0.666,
+   "offset_sd": 0.106
+  },
+  {
+   "range": [
+    26.4,
+    26.8
+   ],
+   "n": 57,
+   "found": 56,
+   "offset_median": 0.627,
+   "offset_sd": 0.127
+  },
+  {
+   "range": [
+    26.8,
+    27.2
+   ],
+   "n": 38,
+   "found": 38,
+   "offset_median": 0.578,
+   "offset_sd": 0.137
+  },
+  {
+   "range": [
+    27.2,
+    27.6
+   ],
+   "n": 43,
+   "found": 41,
+   "offset_median": 0.688,
+   "offset_sd": 0.143
+  },
+  {
+   "range": [
+    27.6,
+    28.0
+   ],
+   "n": 43,
+   "found": 25,
+   "offset_median": 0.582,
+   "offset_sd": 0.156
+  },
+  {
+   "range": [
+    28.0,
+    28.4
+   ],
+   "n": 41,
+   "found": 4,
+   "offset_median": 0.339,
+   "offset_sd": 0.045
+  },
+  {
+   "range": [
+    28.4,
+    28.8
+   ],
+   "n": 27,
+   "found": 0,
+   "offset_median": null,
+   "offset_sd": null
+  }
+ ]
+}

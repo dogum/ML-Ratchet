@@ -1,0 +1,69 @@
+{
+ "note": "cumulative F146 count slope in total magnitudes, completeness-corrected maximum likelihood",
+ "b_real": 0.29,
+ "b_real_n": 43,
+ "b_plant": 0.643,
+ "completeness_shift": 0.353,
+ "m50_plant": 27.85,
+ "m50_real": 28.21,
+ "mag_range": [
+  23.61,
+  28.44
+ ],
+ "main": {
+  "range": [
+   23.5,
+   28.3
+  ],
+  "n": 117,
+  "alpha": 0.341,
+  "lo": 0.303,
+  "hi": 0.38
+ },
+ "other_ranges": [
+  {
+   "range": [
+    23.5,
+    27.6
+   ],
+   "n": 75,
+   "alpha": 0.355,
+   "lo": 0.302,
+   "hi": 0.409
+  },
+  {
+   "range": [
+    24.5,
+    28.3
+   ],
+   "n": 113,
+   "alpha": 0.345,
+   "lo": 0.3,
+   "hi": 0.391
+  },
+  {
+   "range": [
+    25.5,
+    28.3
+   ],
+   "n": 105,
+   "alpha": 0.347,
+   "lo": 0.288,
+   "hi": 0.407
+  },
+  {
+   "range": [
+    26.0,
+    28.3
+   ],
+   "n": 100,
+   "alpha": 0.301,
+   "lo": 0.23,
+   "hi": 0.372
+  }
+ ],
+ "context": {
+  "jwst_alpha": 0.29,
+  "jwst_ref": "Eduardo et al. 2026, arXiv:2609.09044 (F150W2, 27 TNOs in 0.05 deg2, 40% at 28.8)"
+ }
+}

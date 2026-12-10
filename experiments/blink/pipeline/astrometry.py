@@ -28,14 +28,16 @@ from scipy import ndimage as ndi
 from scipy.optimize import least_squares
 
 warnings.filterwarnings("ignore")
-ap = argparse.ArgumentParser(); ap.add_argument("npz", nargs="+"); ap.add_argument("--observer", default="results/observer.json")
-ap.add_argument("--out", required=True); ap.add_argument("--inject", type=float, nargs="*", default=[]); ap.add_argument("--inject-dy", type=float, default=12.0)
-a = ap.parse_args()
 AU, GM, PX = 1.495978707e8, 1.32712440018e11, 0.1089          # km, km^3/s^2, arcsec per pixel
 RAD = 206264.806
 SIG = {"F146": 0.70, "F106": 0.65, "F158": 0.70}                 # PSF sigma (px) used only for injections
-O = json.load(open(a.observer))["frames"]
-o_mjd = np.array([f["mjd_utc"] for f in O]); o_pos = np.array([f["helio_au"] for f in O]) * AU
+o_mjd = o_pos = None                                             # Roman's heliocentric positions per frame (km)
+
+
+def load_observer(path):
+    global o_mjd, o_pos
+    O = json.load(open(path))["frames"]
+    o_mjd = np.array([f["mjd_utc"] for f in O]); o_pos = np.array([f["helio_au"] for f in O]) * AU
 
 
 def observer(mjd):
@@ -307,41 +309,49 @@ def run(cut, label, off):
     return res, obs, err, mj, wl, f
 
 
-results = []
-cuts = [Cut(p_) for p_ in a.npz]; diffs = [star_diffs(c_) for c_ in cuts]
-pooled = {}
-for b in ("F106", "F158"):
-    meds = [np.median(d[b], 0) for d in diffs if b in d and len(d[b]) >= 3]
-    allv = np.concatenate([d[b] for d in diffs if b in d and len(d[b])] or [np.zeros((0, 2))])
-    if len(meds):
-        md = np.median(np.array(meds), 0); sp = 1.4826 * np.median(np.abs(np.array(meds) - md), 0) if len(meds) > 2 else np.array([0.02, 0.02])
-        pooled[b] = (float(md[0]), float(md[1]), float(max(sp[0], 0.01)), float(max(sp[1], 0.01)), int(len(allv)), "detector median")
-    else:
-        pooled[b] = (0.0, 0.0, 0.05, 0.05, 0, "none")
-for cut, dif in zip(cuts, diffs):
-    off = offsets(dif, pooled); path = cut.path
-    r, obs, err, mj, wl, f = run(cut, "real", off)
-    results.append(r)
-    e = r["epochs"]
-    print(f"{r['file']}: F146 {r['mag'] or 0:.2f}  epochs " + "  ".join(f"{b} ({e[b]['x_cor']:.2f},{e[b]['y_cor']:.2f})±({e[b]['ex_tot']:.3f},{e[b]['ey_tot']:.3f}) snr {e[b]['snr']:.0f}" for b in e)
-          + f"\n   star offsets {r['star_offsets_px']}\n   distance {r['distance_au']} AU [{r['distance_lo']}, {r['distance_hi']}]  chi2 min {r['chi2_min']}  near(5-15 AU) {r['near_chi2']}  far(25-150 AU) {r['far_chi2']}"
-          f"  r {r['r_helio_au']} AU  v_perp {r['v_perp_kms']} km/s (escape {r['v_esc_kms']})", flush=True)
-    for D in a.inject:                 # plant a copy at distance D: same sky rate, offset across the track, same flux
-        g = Cut(path); f0 = fit_distance(g, obs, err, mj, wl, grid=np.array([D])); th = np.array(f0["theta"])
-        dirn = np.array([-(obs[-1][1] - obs[0][1]), obs[-1][0] - obs[0][0]]); dirn /= np.linalg.norm(dirn)
-        best = None
-        for sgn in (1, -1):            # the side that keeps the copy farther from the cutout's edges
-            th_i = th.copy(); th_i[:2] += sgn * dirn * a.inject_dy * PX
-            pos_tp = model(g, th_i, D, [[m] for m in g.mjd], [[1.0] for _ in g.mjd]); trk = np.array([g.tp2pix(xi, eta) for xi, eta in pos_tp])
-            H, W = g.sci.shape[1:]; room = min((trk[:, 0] - g.box[0]).min(), (g.box[0] + W - 1 - trk[:, 0]).min(), (trk[:, 1] - g.box[1]).min(), (g.box[1] + H - 1 - trk[:, 1]).min())
-            if best is None or room > best[0]: best = (room, trk)
-        trk = best[1].copy()
-        for i_, b_ in enumerate(g.band):              # a planted source shares the real registration error between filters
-            o_ = off.get(str(b_)); trk[i_] += [o_[0], o_[1]] if o_ else [0, 0]
-        g.inject(lambda i: trk[i], r["epochs"]["F146"]["flux"])
-        x0, y0 = trk[np.argmin(np.abs(g.tau))]; vv = (trk[-1] - trk[0]) / (g.tau[-1] - g.tau[0])
-        g.cand = dict(g.cand, x=float(x0), y=float(y0), vx=float(vv[0]), vy=float(vv[1]), per_band=None)
-        ri, *_ = run(g, f"injected {D} AU", off)
-        ri["true_distance_au"] = D; ri["plant_room_px"] = round(float(best[0]), 1); results.append(ri)
-        print(f"   injected {D:6.1f} AU -> {ri['distance_au']} [{ri['distance_lo']}, {ri['distance_hi']}]  near {ri['near_chi2']} far {ri['far_chi2']}  room {best[0]:.0f} px", flush=True)
-json.dump(results, open(a.out, "w"), indent=1)
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("npz", nargs="+"); ap.add_argument("--observer", default="results/observer.json")
+    ap.add_argument("--out", required=True); ap.add_argument("--inject", type=float, nargs="*", default=[]); ap.add_argument("--inject-dy", type=float, default=12.0)
+    a = ap.parse_args(); load_observer(a.observer)
+    results = []
+    cuts = [Cut(p_) for p_ in a.npz]; diffs = [star_diffs(c_) for c_ in cuts]
+    pooled = {}
+    for b in ("F106", "F158"):
+        meds = [np.median(d[b], 0) for d in diffs if b in d and len(d[b]) >= 3]
+        allv = np.concatenate([d[b] for d in diffs if b in d and len(d[b])] or [np.zeros((0, 2))])
+        if len(meds):
+            md = np.median(np.array(meds), 0); sp = 1.4826 * np.median(np.abs(np.array(meds) - md), 0) if len(meds) > 2 else np.array([0.02, 0.02])
+            pooled[b] = (float(md[0]), float(md[1]), float(max(sp[0], 0.01)), float(max(sp[1], 0.01)), int(len(allv)), "detector median")
+        else:
+            pooled[b] = (0.0, 0.0, 0.05, 0.05, 0, "none")
+    for cut, dif in zip(cuts, diffs):
+        off = offsets(dif, pooled); path = cut.path
+        r, obs, err, mj, wl, f = run(cut, "real", off)
+        results.append(r)
+        e = r["epochs"]
+        print(f"{r['file']}: F146 {r['mag'] or 0:.2f}  epochs " + "  ".join(f"{b} ({e[b]['x_cor']:.2f},{e[b]['y_cor']:.2f})±({e[b]['ex_tot']:.3f},{e[b]['ey_tot']:.3f}) snr {e[b]['snr']:.0f}" for b in e)
+              + f"\n   star offsets {r['star_offsets_px']}\n   distance {r['distance_au']} AU [{r['distance_lo']}, {r['distance_hi']}]  chi2 min {r['chi2_min']}  near(5-15 AU) {r['near_chi2']}  far(25-150 AU) {r['far_chi2']}"
+              f"  r {r['r_helio_au']} AU  v_perp {r['v_perp_kms']} km/s (escape {r['v_esc_kms']})", flush=True)
+        for D in a.inject:                 # plant a copy at distance D: same sky rate, offset across the track, same flux
+            g = Cut(path); f0 = fit_distance(g, obs, err, mj, wl, grid=np.array([D])); th = np.array(f0["theta"])
+            dirn = np.array([-(obs[-1][1] - obs[0][1]), obs[-1][0] - obs[0][0]]); dirn /= np.linalg.norm(dirn)
+            best = None
+            for sgn in (1, -1):            # the side that keeps the copy farther from the cutout's edges
+                th_i = th.copy(); th_i[:2] += sgn * dirn * a.inject_dy * PX
+                pos_tp = model(g, th_i, D, [[m] for m in g.mjd], [[1.0] for _ in g.mjd]); trk = np.array([g.tp2pix(xi, eta) for xi, eta in pos_tp])
+                H, W = g.sci.shape[1:]; room = min((trk[:, 0] - g.box[0]).min(), (g.box[0] + W - 1 - trk[:, 0]).min(), (trk[:, 1] - g.box[1]).min(), (g.box[1] + H - 1 - trk[:, 1]).min())
+                if best is None or room > best[0]: best = (room, trk)
+            trk = best[1].copy()
+            for i_, b_ in enumerate(g.band):              # a planted source shares the real registration error between filters
+                o_ = off.get(str(b_)); trk[i_] += [o_[0], o_[1]] if o_ else [0, 0]
+            g.inject(lambda i: trk[i], r["epochs"]["F146"]["flux"])
+            x0, y0 = trk[np.argmin(np.abs(g.tau))]; vv = (trk[-1] - trk[0]) / (g.tau[-1] - g.tau[0])
+            g.cand = dict(g.cand, x=float(x0), y=float(y0), vx=float(vv[0]), vy=float(vv[1]), per_band=None)
+            ri, *_ = run(g, f"injected {D} AU", off)
+            ri["true_distance_au"] = D; ri["plant_room_px"] = round(float(best[0]), 1); results.append(ri)
+            print(f"   injected {D:6.1f} AU -> {ri['distance_au']} [{ri['distance_lo']}, {ri['distance_hi']}]  near {ri['near_chi2']} far {ri['far_chi2']}  room {best[0]:.0f} px", flush=True)
+    json.dump(results, open(a.out, "w"), indent=1)
+
+
+if __name__ == "__main__":
+    main()

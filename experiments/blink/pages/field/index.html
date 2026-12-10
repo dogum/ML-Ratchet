@@ -291,7 +291,8 @@ function hist(svgId, vals, lo, hi, step, xlabel, curve) {
   cnt.forEach((n, i) => { if (n) s.appendChild(svgEl('rect', {x: X(lo + i * step) + 1, y: Y(n), width: Math.max(1, X(lo + (i + 1) * step) - X(lo + i * step) - 2), height: Y(0) - Y(n), fill: 'var(--car)'})); });
   s.appendChild(svgEl('line', {x1: ml, x2: Wd - mr, y1: Y(0), y2: Y(0), stroke: 'var(--rule)'}));
   [0, Math.ceil(ymax / 2), ymax].forEach(v => s.appendChild(svgEl('text', {x: ml - 6, y: Y(v) + 4, 'text-anchor': 'end'}, String(v))));
-  axisX(s, X, lo, hi, 0.5, Hd - 20, null, Wd, ml, mr, 1); s.appendChild(svgEl('text', {x: (ml + Wd - mr) / 2, y: Hd - 3, 'text-anchor': 'middle'}, xlabel));
+  const tick = (hi - lo) / 0.5 * 34 > Wd - ml - mr ? 1 : 0.5;   // whole magnitudes when half-magnitude labels would collide
+  axisX(s, X, lo, hi, tick, Hd - 20, null, Wd, ml, mr, tick < 1 ? 1 : 0); s.appendChild(svgEl('text', {x: (ml + Wd - mr) / 2, y: Hd - 3, 'text-anchor': 'middle'}, xlabel));
   if (curve) { const Yc = f => mt + (1 - f) * (Hd - mt - mb);
     s.appendChild(svgEl('path', {d: curve.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Yc(p[2]).toFixed(1)).join(''), fill: 'none', stroke: 'var(--pru)', 'stroke-width': 2.5}));
     [0, 0.5, 1].forEach(f => s.appendChild(svgEl('text', {x: Wd - mr + 6, y: Yc(f) + 4}, (f * 100) + '%'))); }
@@ -299,15 +300,15 @@ function hist(svgId, vals, lo, hi, step, xlabel, curve) {
 function sizes() {   // magnitude against distance, with lines of constant diameter (albedo 0.08, V = F146 + 0.5)
   const s = $('sizefig'), [Wd, Hd] = size(s), ml = 40, mr = 14, mt = 12, mb = 42; s.setAttribute('viewBox', `0 0 ${Wd} ${Hd}`); s.replaceChildren();
   const O = F.objects.filter(o => Number.isFinite(o.r_par)); if (!O.length) return;
-  const X = v => ml + (v - 15) / (95 - 15) * (Wd - ml - mr), m0 = 25.5, m1 = 28.6, Y = m => mt + (m - m0) / (m1 - m0) * (Hd - mt - mb);
+  const X = v => ml + (v - 15) / (95 - 15) * (Wd - ml - mr), m0 = 23.4, m1 = 28.8, Y = m => mt + (m - m0) / (m1 - m0) * (Hd - mt - mb);
   const magAt = (Dkm, r) => { const H = 5 * Math.log10(1329 / (Dkm * Math.sqrt(0.08))); return H + 5 * Math.log10(r * (r - 0.42)) - 0.5; };
-  [10, 25, 50, 100].forEach(Dkm => { const pts = []; for (let r = 15; r <= 95; r += 1) { const m = magAt(Dkm, r); if (m >= m0 && m <= m1) pts.push([X(r), Y(m)]); }
+  [10, 25, 50, 100, 200].forEach(Dkm => { const pts = []; for (let r = 15; r <= 95; r += 1) { const m = magAt(Dkm, r); if (m >= m0 && m <= m1) pts.push([X(r), Y(m)]); }
     if (pts.length > 1) { s.appendChild(svgEl('path', {d: 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(',')).join('L'), fill: 'none', stroke: 'var(--pru)', 'stroke-dasharray': '4 3', opacity: 0.7}));
       const q = pts[pts.length - 1]; s.appendChild(svgEl('text', {x: q[0] - 4, y: q[1] - 6, 'text-anchor': 'end'}, Dkm + ' km')); } });
   O.forEach(o => { s.appendChild(svgEl('line', {x1: X(Math.max(15, o.r_lo)), x2: X(Math.min(95, o.r_hi)), y1: Y(o.mag), y2: Y(o.mag), stroke: 'var(--car)', opacity: 0.35}));
     s.appendChild(svgEl('circle', {cx: X(Math.min(95, o.r_par)), cy: Y(o.mag), r: 3, fill: o.r_par > 95 ? 'var(--bg)' : 'var(--car)', stroke: 'var(--car)'})); });
   axisX(s, X, 20, 90, 10, Hd - 24, 'AU from the Sun (parallax)', Wd, ml, mr, 0);
-  [26, 27, 28].forEach(m => s.appendChild(svgEl('text', {x: ml - 8, y: Y(m) + 4, 'text-anchor': 'end'}, String(m))));
+  [24, 25, 26, 27, 28].forEach(m => s.appendChild(svgEl('text', {x: ml - 8, y: Y(m) + 4, 'text-anchor': 'end'}, String(m))));
 }
 function orbitMap() {
   const G = F.geometry, s = $('orbitfig'); if (!G) return; const [Wd, Hd] = size(s); s.setAttribute('viewBox', `0 0 ${Wd} ${Hd}`); s.replaceChildren();
@@ -349,7 +350,7 @@ function orbitMap() {
     ['3', `Beyond 40 AU it runs through the classical Kuiper Belt, where most of the objects found here sit.`]
   ].map(([n, t]) => `<li><b>${n}</b><p>${esc(t)}</p></li>`).join('');
 }
-function draw() { if (!F) return; drawMap(); orbitMap(); ruler(); parallax(); sizes(); hist('magfig', F.objects.map(o => o.mag), 25.5, 28.6, 0.2, 'F146 magnitude (AB)', F.completeness.bins); }
+function draw() { if (!F) return; drawMap(); orbitMap(); ruler(); parallax(); sizes(); hist('magfig', F.objects.map(o => o.mag), 23.4, 28.8, 0.2, 'F146 total magnitude (AB)', F.completeness.bins); }
 const hh = h => { const d = new Date(Date.UTC(2026, 8, 30, 17, 24, 54) + h * 3600e3); return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); };
 function tileStyle(o) {   // fit the object's tile inside the 16:10 frame without stretching it
   if (!o.sprite) return ''; const a = o.tw / o.th, f = 1.6, w = a > f ? 100 : a / f * 100, h = a > f ? f / a * 100 : 100;
@@ -381,8 +382,8 @@ function tables() {
   $('dettab').innerHTML = `<thead><tr>${dcols.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${D.map(d => `<tr>${dcols.map(([k, l]) => `<td data-l="${esc(l)}"${k === 'conf' ? ' class="c"' : k === 'mirror_confirmed' ? ' class="w"' : ''}>${esc(dv(d, k))}</td>`).join('')}</tr>`).join('')}</tbody>`;
   const T = F.totals;
   $('ctl-p').textContent = `Across ${T.detectors} detectors the search raised ${T.peaks} peaks over 6.5σ; ${T.vetted} passed vetting and ${T.confirmed} were seen again in the later frames${T.left ? `; ${T.left} left the detector before the later frames` : ''}${T.not_confirmed ? `; ${T.not_confirmed} did not reappear` : ''}. A flag marks a detector whose noise scale strays more than 5% from WFI07's.`;
-  const ccols = [['id', '#'], ['det', 'Det'], ['ra', 'RA (°)'], ['dec', 'Dec (°)'], ['mag', 'F146'], ['nu', 'σ F146 → later'], ['west', 'West ″/hr'], ['across', 'Across ″/hr'], ['r_au', 'Circular AU'], ['par', 'Parallax AU']];
-  const cv = (o, k) => ({id: o.id, det: o.det.toUpperCase(), ra: fmt(o.ra, 5), dec: fmt(o.dec, 5), mag: fmt(o.mag, 2), nu: `${fmt(o.nu146, 1)} → ${fmt(o.nu_later, 1)}`, west: fmt(o.west, 3), across: fmt(o.across, 3),
+  const ccols = [['id', '#'], ['det', 'Det'], ['ra', 'RA (°)'], ['dec', 'Dec (°)'], ['mag', 'F146'], ['mags', 'F146 search'], ['nu', 'σ F146 → later'], ['west', 'West ″/hr'], ['across', 'Across ″/hr'], ['r_au', 'Circular AU'], ['par', 'Parallax AU']];
+  const cv = (o, k) => ({id: o.id, det: o.det.toUpperCase(), ra: fmt(o.ra, 5), dec: fmt(o.dec, 5), mag: fmt(o.mag, 2), mags: fmt(o.mag_search, 2), nu: `${fmt(o.nu146, 1)} → ${fmt(o.nu_later, 1)}`, west: fmt(o.west, 3), across: fmt(o.across, 3),
     r_au: fmt(o.r_au, 1), par: Number.isFinite(o.r_par) ? `${fmt(o.r_par, 0)} (${fmt(o.r_lo, 0)}–${fmt(o.r_hi, 0)})` : '–'})[k];
   $('cattab').innerHTML = `<thead><tr>${ccols.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${F.objects.map(o => `<tr>${ccols.map(([k, l], i) => `<td data-l="${esc(l)}"${i === 0 ? ' class="c"' : ''}>${esc(cv(o, k))}</td>`).join('')}</tr>`).join('')}</tbody>`;
 }
@@ -391,7 +392,7 @@ function text() {
   $('n-title').textContent = `${O.length} distant moving objects`;
   $('figs').innerHTML = [[String(O.length), `objects confirmed across ${T.detectors} of 18 detectors`, 'hit'],
     [P.length ? `${T.near_ruled_out} of ${P.length}` : '–', 'with the 5–15 AU reading of their drift ruled out at 3σ or more'],
-    [P.length ? fmt(median(r), 0) + ' AU' : '–', 'median distance from the Sun, by parallax'], [fmt(F.completeness.m50, 2), 'F146 magnitude where half of injected movers are recovered']]
+    [P.length ? fmt(median(r), 0) + ' AU' : '–', 'median distance from the Sun, by parallax'], [fmt(F.completeness.m50, 2), 'F146 magnitude where the search finds half of all objects']]
     .map(([a, b, c]) => `<div class="${c || ''}"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
   const rs = [...r].sort((a, b) => a - b), pq = f => rs[Math.min(rs.length - 1, Math.floor(f * rs.length))];
   $('lead').textContent = P.length ? `By parallax, the middle half of the ${P.length} with a measured distance sit ${fmt(pq(0.25), 0)}–${fmt(pq(0.75), 0)} AU from the Sun: the Kuiper Belt, past Neptune's 30 AU. The brightest is F146 ${fmt(Math.min(...O.map(o => o.mag)), 1)}, the faintest ${fmt(Math.max(...O.map(o => o.mag)), 1)}, close to where the search starts to miss.` :
@@ -408,7 +409,8 @@ function text() {
     (nfl ? ` ${nfl} ${nfl === 1 ? 'object has' : 'objects have'} no parallax: ${[fl.edge ? `${fl.edge} ${fl.edge === 1 ? 'runs' : 'run'} off a detector edge` : '', fl.faint ? `${fl.faint} ${fl.faint === 1 ? 'drops' : 'drop'} under 3σ at one stop` : '', fl.inconsistent ? `${fl.inconsistent} ${fl.inconsistent === 1 ? 'has stops that disagree' : 'have stops that disagree'} with any distance` : ''].filter(Boolean).join(', ')}.` : '') + (T.near_neptune ? ` Ringed: ${T.near_neptune} ${T.near_neptune === 1 ? 'object' : 'objects'} with a best distance of 26–35 AU and an interval that ends below 42 AU. On this line of sight that is Neptune's L5 Trojan cloud, though Plutinos passing the near end of their orbits sit there too; one night cannot tell the two apart.` : '')
     : '';
   const area = T.detectors * 0.01529;   // one detector: 4088 px of 0.1089 arcsec, squared
-  $('mag-p').textContent = `Bars count objects by F146 brightness; the line is the share of injected movers the search recovered on WFI07. Counts climb toward faint magnitudes until the search runs out of sensitivity near ${fmt(F.completeness.m50, 2)}. In all, ${O.length} in ${fmt(area, 2)} square degrees: about ${fmt(O.length / area, 0)} per square degree to that depth. For scale, JWST's deepest search for these bodies, published in 2026, found 27 in 0.05 square degrees, 1.1° off the ecliptic and about a magnitude fainter.`;
+  const C = F.completeness, SL = C.slope;
+  $('mag-p').textContent = `Bars count objects by F146 total brightness, measured on a stack whose template leaves each object out. The search's own quick values read ${fmt(C.b_real || 0, 2)} mag too faint, and far more for the brightest, whose cores it clips at 4σ per pixel. The line is the share of planted movers the search recovered on WFI07, moved ${fmt(C.shift || 0, 2)} mag onto the real objects' scale: plants read ${fmt(C.b_plant || 0, 2)} mag faint in the search, real objects ${fmt(C.b_real || 0, 2)}. Counts climb toward faint magnitudes until the search runs out of sensitivity near ${fmt(C.m50, 2)}. In all, ${O.length} in ${fmt(area, 2)} square degrees: about ${fmt(O.length / area, 0)} per square degree to that depth.` + (SL ? ` The number brighter than a magnitude grows by 10^${fmt(SL.alpha, 2)} per magnitude (${fmt(SL.lo, 2)}–${fmt(SL.hi, 2)}), close to the 0.29 JWST measured.` : '') + ` For scale, JWST's deepest search for these bodies, published in 2026, found 27 in 0.05 square degrees, 1.1° off the ecliptic and about 0.6 magnitudes fainter.`;
   const dkm = P.filter(o => o.r_hi - o.r_lo < o.r_par).map(o => { const H = o.mag + 0.5 - 5 * Math.log10(o.r_par * (o.r_par - 0.42)); return 1329 / Math.sqrt(0.08) * Math.pow(10, -H / 5); }).sort((a, b) => a - b);
   const q = f => dkm[Math.min(dkm.length - 1, Math.floor(f * dkm.length))];
   $('size-p').textContent = dkm.length ? `Brightness against distance. Dashed lines mark diameters for a dark surface (albedo 0.08, V ≈ F146 + 0.5). For the ${dkm.length} with the tighter distances, half are ${fmt(q(0.25), 0)}–${fmt(q(0.75), 0)} km across on that assumption, from about ${fmt(dkm[0], 0)} to ${fmt(dkm[dkm.length - 1], 0)} km. A brighter surface would make every one smaller.` : '';
@@ -416,13 +418,15 @@ function text() {
   $('mir-p').textContent = `The mirrored search runs the same code along paths drifting east, which a body on a circular orbit more than about 6 AU from the Sun cannot do at this pointing. Across ${T.detectors} detectors it raised ${T.mirror_peaks} peaks. ${T.mirror_peaks - T.mirror_noise} sit on real westward movers, seen along a wrong path; ${T.mirror_noise} do not. ${T.mirror_false} of those passed vetting${T.mirror_false ? (T.mirror_unchecked ? `; ${T.mirror_false - T.mirror_unchecked} ${T.mirror_false - T.mirror_unchecked === 1 ? 'has' : 'have'} been through the same confirmation in the later frames so far and ${T.mirror_confirmed} reappeared, with ${T.mirror_unchecked} still to check.` : `, and all ${T.mirror_false} went through the same confirmation in the later frames.`) : '.'}` +
     (PG.length ? ` ${PG.length === 1 ? 'One' : PG.length === 2 ? 'Two' : PG.length} reappeared where predicted, so ${PG.length === 1 ? 'it is a real body' : 'they are real bodies'} drifting east; on a circular orbit that would put ${PG.length === 1 ? 'it' : 'them'} inside about 6 AU. ` + PG.map(o => {
       if (!Number.isFinite(o.r_par)) return `${o.id} (F146 ${fmt(o.mag, 1)}, ${fmt(o.speed, 1)}″/hr) is too faint at the later stops for a parallax distance.`;
-      const vc = 29.78 / Math.sqrt(o.r_par), hil = o.r_lo <= 5.3;
+      const vc = 29.78 / Math.sqrt(o.r_par), hilda = o.r_lo <= 5.3 && o.r_hi >= 3.6;
       return `${o.id} (F146 ${fmt(o.mag, 1)}, ${fmt(o.speed, 1)}″/hr): parallax puts it ${fmt(o.r_par, 1)} AU from the Sun (${fmt(o.r_lo, 1)}–${fmt(o.r_hi, 1)}), ${o.r_par > 5.2 ? 'beyond' : 'inside'} Jupiter's orbit, crossing the line of sight at ${fmt(o.v_perp, 1)} km/s where a circular orbit would give ${fmt(vc, 1)}` +
-        (o.v_perp > vc * 1.05 ? `: an eccentric orbit, on the inner part of its loop, like a Centaur's or a comet's.` : '.') + (hil ? ' Its interval reaches the Hilda lobe, so a Hilda is not ruled out.' : ' Hildas do not get that far out.'); }).join(' ') + ` Shown below in blue.` : (T.mirror_false && !T.mirror_unchecked ? ' Confirmation removes every mirrored peak that vetting let through: the false-alarm count after both steps is zero.' : ''));
+        (o.v_perp > vc * 1.05 ? `: an eccentric orbit, on the inner part of its loop, like a Centaur's or a comet's.` : o.v_perp < vc * 0.95 ? `: the outer part of an eccentric orbit.` : '.') +
+        (hilda ? (o.v_perp < vc * 0.95 ? ` At that distance this line of sight is 180° from Jupiter, where Hildas bunch up near the far end of their orbits: probably a Hilda. An orbit from more nights would settle it.` : ` Its interval reaches the Hilda lobe, so a Hilda is not ruled out.`) : ' Hildas rarely get that far out.') +
+        (o.par_method === 'curved track' ? ` (Measured by stacking its last stop along curved tracks: ${fmt(o.f158_snr, 0)}σ there.)` : ''); }).join(' ') + ` Shown below in blue.` : (T.mirror_false && !T.mirror_unchecked ? ' Confirmation removes every mirrored peak that vetting let through: the false-alarm count after both steps is zero.' : ''));
 }
 fetch('field.json').then(r => r.json()).then(j => { F = j; [...F.objects, ...(F.prograde || [])].forEach(o => byId.set(String(o.id), o)); text(); draw(); gallery(ROWS); tables(); }).catch(e => { $('status').textContent = 'The field data did not load.'; console.error(e); });
 $('more').onclick = () => gallery(F.objects.length);
-$('copy').onclick = async () => { const keys = ['id', 'det', 'ra', 'dec', 'utc', 'mag', 'nu146', 'nu106', 'nu158', 'nu_later', 'west', 'across', 'r_au', 'r_par', 'r_lo', 'r_hi', 'near'];
+$('copy').onclick = async () => { const keys = ['id', 'det', 'ra', 'dec', 'utc', 'mag', 'mag_err', 'mag_search', 'nu146', 'nu106', 'nu158', 'nu_later', 'west', 'across', 'r_au', 'r_par', 'r_lo', 'r_hi', 'near'];
   const csv = [keys.join(',')].concat(F.objects.map(o => keys.map(k => o[k] == null ? '' : String(o[k])).join(','))).join('\n');
   try { await navigator.clipboard.writeText(csv); $('copied').textContent = 'Copied.'; $('csvbox').style.display = 'none'; }
   catch (e) { $('csvbox').value = csv; $('csvbox').style.display = 'block'; $('csvbox').select(); $('copied').textContent = 'Select and copy below.'; } };

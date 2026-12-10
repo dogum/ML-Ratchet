@@ -244,17 +244,20 @@
     "ra": 303.204567,
     "dec": -19.881398,
     "utc": "2026-09-30T17:24:54",
-    "mag": 25.94,
+    "mag": 24.73,
+    "mag_err": 0.018,
+    "mag_search": 25.94,
     "nu146": 47.0,
     "nu_later": 46.3,
-    "east": 1.496,
-    "across": 0.051,
-    "speed": 1.496,
-    "r_par": 6.4,
-    "r_lo": 5.8,
-    "r_hi": 7.2,
-    "v_perp": 13.53,
-    "par_quality": "ok"
+    "east": 1.539,
+    "across": 0.072,
+    "speed": 1.541,
+    "r_par": 5.82,
+    "r_lo": 5.4,
+    "r_hi": 6.28,
+    "v_perp": 13.35,
+    "v_circ": 12.34,
+    "par_method": "curved track"
    },
    {
     "id": "P2",
@@ -262,20 +265,106 @@
     "ra": 303.18782,
     "dec": -19.780278,
     "utc": "2026-09-30T17:24:54",
-    "mag": 26.13,
+    "mag": 24.88,
+    "mag_err": 0.023,
+    "mag_search": 26.13,
     "nu146": 38.6,
     "nu_later": 7.5,
-    "east": 1.891,
-    "across": -0.372,
-    "speed": 1.927,
-    "r_par": null,
-    "r_lo": null,
-    "r_hi": null,
-    "v_perp": null,
-    "par_quality": "faint"
+    "east": 2.149,
+    "across": -0.4,
+    "speed": 2.186,
+    "r_par": 4.14,
+    "r_lo": 3.92,
+    "r_hi": 4.36,
+    "v_perp": 13.24,
+    "v_circ": 14.65,
+    "par_method": "curved track"
    }
   ],
   "catalogue": "results/field_catalog.csv",
-  "known_objects": "not checked: pipeline/known_objects.py needs ssd-api.jpl.nasa.gov"
+  "known_objects": "not checked: pipeline/known_objects.py needs ssd-api.jpl.nasa.gov",
+  "surface_density_depth_f146": 28.21,
+  "photometry": {
+   "method": "aperture r=3 px on F146 stacks with a template that leaves the object out; star correction to the 13x13 box",
+   "file": "results/photometry_check.json",
+   "star_ratio3": 0.9099,
+   "stars": 844,
+   "fake_recovered": 0.997,
+   "fake_recovered_err": 0.012,
+   "fake_recovered_plain_template": 0.82,
+   "error_scale": 1.73,
+   "search_mag_offset_real": 0.29,
+   "search_mag_offset_plants": 0.643,
+   "self_subtraction_median": 0.178,
+   "total_mag_range": [
+    23.61,
+    28.44
+   ]
+  },
+  "completeness": {
+   "m50_planted": 27.85,
+   "shift_to_real": 0.353,
+   "m50_real": 28.21
+  },
+  "count_slope": {
+   "alpha": 0.341,
+   "lo": 0.303,
+   "hi": 0.38,
+   "range": [
+    23.5,
+    28.3
+   ],
+   "n": 117,
+   "other_ranges": [
+    {
+     "range": [
+      23.5,
+      27.6
+     ],
+     "n": 75,
+     "alpha": 0.355,
+     "lo": 0.302,
+     "hi": 0.409
+    },
+    {
+     "range": [
+      24.5,
+      28.3
+     ],
+     "n": 113,
+     "alpha": 0.345,
+     "lo": 0.3,
+     "hi": 0.391
+    },
+    {
+     "range": [
+      25.5,
+      28.3
+     ],
+     "n": 105,
+     "alpha": 0.347,
+     "lo": 0.288,
+     "hi": 0.407
+    },
+    {
+     "range": [
+      26.0,
+      28.3
+     ],
+     "n": 100,
+     "alpha": 0.301,
+     "lo": 0.23,
+     "hi": 0.372
+    }
+   ],
+   "jwst": 0.29,
+   "superseded": {
+    "alpha": 0.76,
+    "lo": 0.69,
+    "hi": 0.83,
+    "why": "search magnitudes fitted with the plants' completeness curve"
+   },
+   "file": "results/count_slope.json"
+  }
  }
 }

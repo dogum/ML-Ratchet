@@ -182,3 +182,56 @@ Neptune's L5, done properly
 Pages and files
 - Field page published (claude.ai/artifact/UWMnZsDBUFRfvk2jNYSC3d), source in pages/field/.
 - results/field_catalog.csv has all 118 with both distances; results/prograde_catalog.json the two eastward movers.
+
+## 2026-12-10, 22:35 UTC: P2 on a curved track, the guide, and the brightness scale
+
+P2's distance, by curved-track stacking
+- P2's F158 stop was under 2σ on the straight-line track. A body 4 AU out bends several pixels from a straight line
+  over the night (Roman's acceleration, ∝ 1/distance), so its last stop falls outside a straight-line window.
+- Its true drift, (16.7, −11.2) px/hr = 2.19″/hr, was off the vetted grid path (14.6, −10.0); the saved cutout box
+  missed the F158 track. Re-downloaded WFI02's frames and cut a wider box (pad 40 px).
+- `pipeline/curve_scan.py`: for each trial distance (2–60 AU, 90 steps) fit the parallax model to the F146 and F106
+  stops, predict the F158 positions, stack the F158 difference frames along them; 60 sideways tracks give the null.
+  Then fit all three stops. `pipeline/astrometry.py` made importable for this (`main()`); a rerun on WFI02's mirror
+  cutouts reproduced 5.91 and 7.88 AU and the same flags.
+- P2: scan peak 3.98 AU at 41.8σ (null 99th percentile 1.79), F158 stop 49.6σ. 3.62 (3.40–3.85) AU from Roman, 4.14
+  (3.92–4.36) from the Sun, 13.2 km/s across the line of sight against 14.7 for a circular orbit. The line of sight at
+  that distance is 178° from Jupiter, where Hildas sit near aphelion: probably a Hilda.
+- P1, same method: scan peak 5.61 AU at 37σ; 5.82 (5.40–6.28) AU from the Sun, 13.4 km/s against 12.3 circular.
+  The straight-line pass had 6.4 (5.8–7.2).
+- Both bodies' east/across drift now comes from the measured stops: P2 2.15″/hr east (the grid path said 1.89).
+
+The guide
+- `pages/guide/`: "How Blink works", the method from first principles with live pieces, the timeline, how sure each
+  claim is, and which machine can run what. `pages/guide/build.py` fills in the numbers from the results.
+  Published: https://claude.ai/artifact/JfYHyTQACm2u4RDY2JuZqJ
+
+The brightness scale was off (what failed)
+- A first count-slope fit (completeness-corrected maximum likelihood) gave α = 0.76 (0.69–0.83), far steeper than
+  JWST's 0.29. It used the search's magnitudes with the plants' completeness curve. Both turned out wrong.
+- Plants read faint: found plants brighter than 27.6 come back 0.64 mag fainter than planted (186 plants;
+  `pipeline/plant_photometry.py`). A noise-free test of the injection and the search's flux readout
+  (`pipeline/plant_readout_sim.py`) gives 0.77 of the flux (0.29 mag): plants are the average star shape placed by linear interpolation, broader than a real object,
+  read at a whole pixel after whole-pixel shifts. The rest is the template.
+- The search's median template keeps part of each mover's own light: a slow mover sits within a PSF width of a given
+  pixel for about 5 of 24 frames, which drags that pixel's median up. And the search clips each pixel at ±4σ per
+  frame, which caps bright objects: ν stalls near 50 however bright.
+- `pipeline/photometry_check.py`: aperture photometry (r = 3 px; correction to the 13 × 13 box 0.910, median of
+  844 stars) on F146 stacks whose median template leaves out, pixel by pixel, the frames with the object within 5 px.
+  First version left the template empty in the middle of slow movers' tracks (all frames excluded), which left
+  the sky in and drew streaks: 4 objects read up to 0.8 mag too bright. Fixed by keeping at least the 6 frames
+  with the object farthest away.
+- Check: a Gaussian fake mover (σ 0.70 px, 1 DN/s) planted 12 px beside each of the 118 objects comes back at
+  0.997 ± 0.012 this way, 0.82 with the plain median template. Fake scatter is 1.73 × the pixel-weight error;
+  magnitude errors are scaled by that.
+- Real objects: the search's magnitudes read 0.29 mag faint (median of 43 at search magnitude 26.8–27.8); 18% of
+  the light goes to the template (median). At the bright end the offset grows to 1.9 mag (object 2: 25.50 → 23.61).
+- Completeness on the real objects' scale: detection depends only on the measured signal, so a real object is found
+  as often as a plant 0.35 mag fainter in planted magnitude. 50% at F146 28.21 for real objects (27.85 planted).
+- Count slope on total magnitudes 23.5–28.3 (117 objects), completeness shifted: α = 0.34 (0.30–0.38); 0.36 over
+  23.5–27.6, 0.35 over 25.5–28.3, 0.30 over 26.0–28.3. Close to JWST's 0.29 (`pipeline/count_slope.py`).
+- `field_summary.py` now writes `mag` (total), `mag_err` and `mag_search`; objects keep the numbers the search's
+  brightness order gave them. The field page and the guide show total magnitudes.
+- Sizes for V = F146 + 0.5: P1 about 2 km (albedo 0.04), P2 about 0.7 km (albedo 0.05).
+- Not changed: the search itself, its candidates, vetting and confirmation. The search loses about 0.25 mag of depth
+  to its template; a per-frame template from frames 40+ minutes away would keep it (a run 3, pre-registered first).

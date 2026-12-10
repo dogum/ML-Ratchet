@@ -22,7 +22,7 @@ where the same check at random places reaches about 3.6σ at the 99th percentile
 
 **They drift like Kuiper Belt objects.** All nine move west at 0.65–0.97″/hr along the ecliptic, which at 114.5° from
 the Sun means 36–64 AU on circular orbits; five sit at 41–46 AU. F146 magnitudes run 25.9 to 28.2, roughly 10–80 km
-across for albedos 0.16–0.04.
+across for albedos 0.16–0.04 (the search's own magnitudes; run 2 found they read faint).
 
 **The controls hold.** The mirrored search (prograde, where no bound body beyond 15 AU can move here) found 15 peaks
 over the bar, every one sitting on a real mover. Injected movers built from the measured PSF are recovered down to
@@ -37,8 +37,8 @@ cores of bright movers, so they look like rings in single frames. Distances assu
 **118 moving objects on 18 detectors, every one seen again hours later in other filters.** Same search, same rules
 ([`PREREG_run2.md`](../../experiments/blink/PREREG_run2.md), written before any new detector was searched): 150 peaks
 over 6.5σ, 134 passed vetting, 118 reappeared where predicted, 7 had left the detector, 9 did not reappear. That is
-about 430 per square degree down to F146 ≈ 27.9. For scale, JWST's deepest search for these bodies (Eduardo et al.
-2026) found 27 in 0.05 deg², 1.1° off the ecliptic and about a magnitude fainter.
+about 430 per square degree down to F146 ≈ 28.2, where the search finds half. For scale, JWST's deepest search for
+these bodies (Eduardo et al. 2026) found 27 in 0.05 deg², 1.1° off the ecliptic and about 0.6 magnitudes fainter.
 
 **Distances from one night.** One night's drift rate has two readings here: 0.81″/hr is either about 45 AU or about
 8 AU on a circular orbit. Roman's own acceleration around the Sun, about 6 mm/s², separates them: it makes a distant
@@ -55,8 +55,19 @@ from a Plutino; their orbits will.
 
 **The control found two real bodies.** The mirrored search, along paths drifting east, is a false-alarm count only
 for bodies beyond about 6 AU. Of its 5 peaks that passed vetting off any westward mover, 3 did not reappear and 2
-did, both on WFI02. One is 6.4 AU from the Sun by parallax, on an eccentric orbit, about 1 km across; the other's
-last stop is too faint for a distance.
+did, both on WFI02. P1 is 5.8 AU from the Sun by parallax, faster than a circular orbit there: an eccentric
+orbit, like a Centaur's or a comet's, about 2 km across. P2's last stop had faded on a straight-line track; near
+bodies' tracks curve overnight, and stacked along curved tracks for each trial distance it comes back at 50σ. It is
+4.1 AU from the Sun, slower than a circular orbit there, on a line of sight 178° from Jupiter: probably a Hilda,
+under a kilometre across.
+
+**The brightness scale was off, and fixing it changed a result.** A first fit of the count slope gave 0.76, far
+steeper than JWST's 0.29. It fitted the search's magnitudes with the planted movers' completeness, and both were
+wrong. The search's median template keeps part of each slow mover's own light (18% median), and its 4σ per-pixel clip
+caps the bright ones, so its magnitudes read 0.29 mag faint, up to 1.9 at the bright end. Re-measured on stacks whose
+template leaves the object out (checked with a fake mover beside each object: 0.997 recovered), the brightest object
+is F146 23.6. Planted movers read 0.64 mag faint in the search, so for real objects the depth is 28.2, not 27.85.
+With both fixed the slope is 0.34 (0.30–0.38), close to JWST's.
 
 **What failed or is missing.** Known objects are still unchecked (JPL is unreachable from the workspace; the query
 is written). The first parallax pass rejected nearly every reference star on a χ² cut that bright stars always fail,
@@ -65,6 +76,7 @@ coming back biased, and fixed. Running a second detector's download beside a sea
 
 ## Next
 
-The known-object check from a machine that can reach JPL; a wider eastward grid and curved-track stacking for bodies
-a few AU out; calibrated near-infrared colours; a vetting model trained only on injections; and other Roman visits
-to this spot, for orbits.
+The known-object check from a machine that can reach JPL; a wider eastward grid; a search template that keeps each
+mover's light (about 0.25 mag more depth); calibrated near-infrared colours; a vetting model trained only on
+injections; and other Roman visits to this spot, for orbits. A plain-language guide to all of this:
+[How Blink works](https://claude.ai/artifact/JfYHyTQACm2u4RDY2JuZqJ) (source in `experiments/blink/pages/guide/`).

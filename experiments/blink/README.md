@@ -11,15 +11,20 @@ Telescope's public calibrated frames. The search is classical: nothing here is t
 Run 2 is done: all 18 detectors of program 1083's night on the ecliptic (30 Sep – 1 Oct 2026).
 
 - 118 moving objects confirmed: each found in 23 F146 frames and seen again where predicted in 96 later F106 and
-  F158 frames, 3 to 13 hours on. About 430 per square degree to F146 ≈ 27.9.
+  F158 frames, 3 to 13 hours on. About 430 per square degree to F146 ≈ 28.2, where the search finds half.
+- Brightness: each object re-measured on a stack whose median template leaves it out (`pipeline/photometry_check.py`).
+  The search's own magnitudes read 0.29 mag faint, up to 1.9 at the bright end; the brightest object is F146 23.6.
+  The count of objects climbs by 10^0.34 per magnitude (0.30–0.38), close to JWST's 0.29. A first fit said 0.76:
+  it mixed the search's magnitudes with the planted movers' completeness scale.
 - Distances from one night, by parallax: Roman's acceleration makes a distant object's drift speed up overnight by
   an amount that shrinks with distance. 107 measured; the middle half sit 34–53 AU from the Sun. For 78 the "8 AU"
   reading of the same drift is ruled out at 3σ or more. Checked by planting copies of every object at 8, 20 and
   45 AU: 259 of 318 come back inside their 1σ interval, median recovered/true 0.996–1.005.
 - The field sits on Neptune's trailing Lagrange point: L5, as Roman saw it, falls on detector WFI12. 12 objects
   sit near Neptune's distance; one night cannot tell an L5 Trojan from a Plutino.
-- The mirrored control (paths drifting east) turned up 2 real bodies drifting east, both on WFI02. P1 is 6.4 AU
-  from the Sun by parallax, on an eccentric orbit.
+- The mirrored control (paths drifting east) turned up 2 real bodies drifting east, both on WFI02. P1 is 5.8 AU
+  from the Sun by parallax, on an eccentric orbit; P2, 4.1 AU and slower than a circular orbit there, is probably a
+  Hilda. P2's distance needed its F158 stop stacked along curved tracks (`pipeline/curve_scan.py`).
 - Not checked against known objects yet: JPL's service is unreachable from the cloud workspace.
 
 ## Pages
@@ -27,6 +32,7 @@ Run 2 is done: all 18 detectors of program 1083's night on the ecliptic (30 Sep 
 | Page | What it is | Live copy |
 |---|---|---|
 | `pages/field/index.html` | Whole field: detector map with every track, where the field points in the solar system, the parallax ruler and distances, brightness against completeness, a blinking gallery of all 118, the mirrored control, per-detector table, copyable catalogue. Needs its `field.json` and `img/` beside it (serve the folder: `python -m http.server`). | https://claude.ai/artifact/UWMnZsDBUFRfvk2jNYSC3d |
+| `pages/guide/index.html` | How Blink works: the method from first principles, in plain language, with live pieces (brightness calculator, drift curve, a shift-and-stack demo, the threshold, the parallax ruler, the field's geometry), the timeline of this work, how sure each claim is, and which machine can run what. Built by `python pages/guide/build.py` from `pages/guide/guide_src.html` and the results; needs `img/` beside it. | https://claude.ai/artifact/JfYHyTQACm2u4RDY2JuZqJ |
 | `pages/sandbox.html` | Teaching sandbox: synthetic Roman and TESS frames, drag a path, sweep every path, read distance and size; map of the public bucket | https://claude.ai/artifact/ESpFEPFCMvTb9Qbw7E1df9 |
 | `pages/run1_report.html` | Run 1 report: detector map, three-epoch blinks of each object, controls, completeness, table | https://claude.ai/artifact/Sh422Rc9xgvGr6FpVdZR5c |
 
@@ -38,10 +44,10 @@ injects their data. The field page's data and images come from `pipeline/field_s
 | Path | What it holds |
 |---|---|
 | `bucket/` | List the public bucket and read every exposure's header with HTTP range requests. Outputs go to `work/bucket/`; committed copies are in `bucket/manifests/` (16,051 exposures in `exposures.csv.gz`). |
-| `pipeline/` | Run 1 scripts (`fetch.sh`, `prep.py`, `drift.py`, `psf_width.py`, `search.py`, `vet.py`, `completeness.py`, `confirm_prep.py`, `confirm.py`, `sky_positions.py`, `fast_local.py`, `report_assets.py`) and run 2's: `rangeio.py` + `prep_remote.py` (range-read frame access), `run_detector.sh` / `run_field.sh` (one resumable chain per detector), `object_assets.py`, `cutouts.py`, `observer_state.py`, `astrometry.py` + `run_astrometry.sh` (parallax), `geometry.py`, `field_summary.py`, `known_objects.py` (JPL check, for a machine that can reach it). File lists in `pipeline/lists/`. |
+| `pipeline/` | Run 1 scripts (`fetch.sh`, `prep.py`, `drift.py`, `psf_width.py`, `search.py`, `vet.py`, `completeness.py`, `confirm_prep.py`, `confirm.py`, `sky_positions.py`, `fast_local.py`, `report_assets.py`) and run 2's: `rangeio.py` + `prep_remote.py` (range-read frame access), `run_detector.sh` / `run_field.sh` (one resumable chain per detector), `object_assets.py`, `cutouts.py`, `observer_state.py`, `astrometry.py` + `run_astrometry.sh` (parallax), `curve_scan.py` (curved-track stacking for near bodies), `photometry_check.py` (total magnitudes, with fake-mover check), `plant_photometry.py`, `count_slope.py`, `geometry.py`, `field_summary.py`, `known_objects.py` (JPL check, for a machine that can reach it). File lists in `pipeline/lists/`. |
 | `results/run1/` | WFI07: candidate, vetted, confirmed and object lists, grid, completeness, frame metadata, stamp sheets, parallax. |
 | `results/run2/wfiNN/` | The same for the other 17 detectors, plus mirrored-peak confirmations and parallax (`astrometry*.json`). |
-| `results/` | `field_catalog.csv/.json` (all 118), `prograde_catalog.json`, `observer.json` (Roman's state per frame), `geometry.json`. |
+| `results/` | `field_catalog.csv/.json` (all 118; `mag` is the total F146 magnitude, `mag_search` the search's), `prograde_catalog.json`, `observer.json` (Roman's state per frame), `geometry.json`, `photometry_check.json`, `count_slope.json`. |
 | `work/` | Downloads, frame arrays and cutouts (about 17 GB left after run 2). Ignored by git, rebuilt by the steps below. |
 
 ## Rebuilding
@@ -56,8 +62,14 @@ Run 2 (about 6 minutes per detector on 2 cores and 7 GB of memory; frame arrays 
 bash pipeline/run_field.sh                         # all 18, resumable; log in work/run2_field.log
 python -I pipeline/observer_state.py work/prep/f146_wfi01/wcs work/prep/confirm_wfi01/wcs results/observer.json
 bash pipeline/run_astrometry.sh                    # parallax for every object, with planted copies at 8, 20, 45 AU
+python -I pipeline/curve_scan.py work/cutouts/wfi02_p2/mirror_977_561.npz   # near bodies: curved-track stacking (repeat per object;
+                                                   # results kept in results/run2/wfi02/curve_scan_mirror.json)
 python -I pipeline/field_summary.py pages/field    # catalogue, page data and images
+python -I pipeline/photometry_check.py             # total magnitudes from the cutouts, with a fake mover beside each object
+python -I pipeline/plant_photometry.py work/run/inject1 work/run/inject2   # how bright the search reads planted movers
+python -I pipeline/count_slope.py                  # completeness on the real objects' scale, and the count slope
 python -I pipeline/geometry.py pages/field/field.json results/geometry.json && python -I pipeline/field_summary.py pages/field
+python3 pages/guide/build.py                       # the guide page
 ```
 
 WFI07 is run 1's detector; its frames were kept, so its cutouts came from `work/prep/f146_wfi07` and
@@ -91,9 +103,10 @@ python pages/build_pages.py --report work/run/main/report_assets.json
   catalogue. `--dry-run` prints the request; the reply is saved to `results/sb_ident_response.json`.
 - **Faster eastward movers.** The mirrored grid stops at 16.5 px/hr; P2 sits past its edge. A grid out to about
   40 px/hr on WFI02 (and the rest) costs about 6 times the search time.
-- **Curved tracks for near objects.** For bodies a few AU out the overnight speed-up is several pixels, enough to
-  push the F158 stop outside a straight-line window (P2). Stacking along the parallax model at a grid of distances
-  would recover those stops and give their distances.
+- **A search that keeps its light.** The search's median template takes about a fifth of a slow mover's light, and
+  its 4σ clip caps the bright ones. Giving each frame its own template, the median of frames taken at least 40
+  minutes earlier or later (by then a mover has moved on), would keep that light: about 0.25 mag more depth. It
+  needs a new pre-registration (PREREG_run3) and a rerun of all 18 detectors.
 - **A vetting model.** Injected movers are labelled examples that never touch a real label; the 118 confirmed
   objects and the control peaks are the exam. The JWST team behind the deepest TNO survey so far used a network
   for the same job.

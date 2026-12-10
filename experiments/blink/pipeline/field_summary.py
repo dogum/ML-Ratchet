@@ -4,7 +4,8 @@ Usage: python -I field_summary.py <page folder>
 
 Reads results/run1 (WFI07) and results/run2/wfiNN: search, vetting and confirmation files, the parallax astrometry
 (astrometry.json, astrometry_mirror.json), each detector's saved WCS under work/prep/f146_wfiNN/wcs, and the page
-assets (assets.json, mirror_assets.json) made before the frame arrays were deleted. Writes <page>/field.json,
+assets (assets.json, mirror_assets.json) made before the frame arrays were deleted, and, when present, total magnitudes
+(results/photometry_check.json) and the count slope with its completeness shift (results/count_slope.json). Writes <page>/field.json,
 <page>/img/*.{jpg,png} and results/field_catalog.json / .csv (retrograde movers) and results/prograde_catalog.json.
 
 Mirrored-search peaks are sorted three ways: on a real (retrograde) mover's track, within 25 px of it at some time in
@@ -76,6 +77,21 @@ def load_ast(p):
     return real
 
 
+# total magnitudes (pipeline/photometry_check.py): the search's own magnitudes read about 0.34 mag faint, and far more for
+# the brightest objects, whose cores the search clips; and the completeness curve moved onto the real objects' scale
+# (pipeline/count_slope.py). Objects keep the numbers the search's brightness order gave them.
+PHOT = {(q["det"], round(q["x"]), round(q["y"])): q for q in (load("results/photometry_check.json", {}) or {}).get("objects", []) if "x" in q}
+SLOPE = load("results/count_slope.json", {}) or {}
+
+
+def with_total(rec):
+    q = PHOT.get((rec["det"], round(rec["x"]), round(rec["y"])))
+    rec["mag_search"] = rec["mag"]
+    if q and q.get("mag_total"):
+        rec["mag"] = round(q["mag_total"], 2); rec["mag_err"] = round(q["mag_total_err"], 3)
+    return rec
+
+
 rows, cat, pro = [], [], []
 for name in sorted(dets):
     R = dets[name]
@@ -86,6 +102,7 @@ for name in sorted(dets):
     mvet = load(f"{R}/mirror_vetted.json", []); mcand = load(f"{R}/mirror_candidates.json", None) or mvet   # run 1 kept peaks in the vetting file
     mconf = load(f"{R}/mirror_confirmed.json", None); mobjs = load(f"{R}/mirror_objects.json", []); massets = load(f"{R}/mirror_assets.json", {})
     ast, mast = load_ast(f"{R}/astrometry.json"), load_ast(f"{R}/astrometry_mirror.json")
+    cscan = {s["file"]: s for s in (load(f"{R}/curve_scan_mirror.json", {}) or {}).get("scans", [])}   # curved-track results win for near bodies
     th = grid["t_hours"]; t0, t1 = min(th) - 0.3, max(th) + 0.3
     near = lambda m: any(track_dist(m["x"], m["y"], c, t0, t1) <= 25 for c in cand)
     on_real = sum(1 for m in mcand if near(m))
@@ -127,10 +144,22 @@ for name in sorted(dets):
                    utc=o["utc"][:19] if o else None, mag=round(c["mag"], 2), nu146=round(c["nu"], 1), nu_later=round(c["confirm_nu"], 1),
                    east=round(o["rate_lon_arcsec_hr"], 3) if o else None, across=round(o["rate_lat_arcsec_hr"], 3) if o else None,
                    speed=round(c["speed_arcsec_hr"], 3), sky=sky, taus=a["taus"] if a else None, **parallax(mast, c))
+        cs = cscan.get(f"mirror_{round(c['x'])}_{round(c['y'])}.npz")
+        if cs:
+            (xa, ya, _), (xb, yb, _) = cs["stops"]["F146"], cs["stops"]["F106"]
+            rec.update(par_quality="ok", par_method="curved track", r_par=round(cs["r_helio_au"], 2), r_lo=round(cs["r_lo"], 2), r_hi=round(cs["r_hi"], 2),
+                       v_perp=cs["v_perp_kms"], v_circ=cs["v_circ_kms"], f158_snr=cs["f158_fit"]["snr"],
+                       speed=round(math.hypot(xb - xa, yb - ya) / 4.906 * 0.1089, 3))   # F146 to F106 stops, 4.906 h apart
+            el = (load(f"{R}/f146_meta.json", {}) or {}).get("ecl_dir_px")
+            if el:   # drift from the measured stops, not the nearest grid path (a near body can sit off the grid)
+                vx, vy = (xb - xa) / 4.906, (yb - ya) / 4.906
+                rec.update(east=round((vx * el[0] + vy * el[1]) * 0.1089, 3), across=round((-vx * el[1] + vy * el[0]) * 0.1089, 3))
         pro.append((rec, a))
 
 # field-wide numbering: brightest first
-cat.sort(key=lambda ra_: ra_[0]["mag"]); pro.sort(key=lambda ra_: ra_[0]["mag"])
+cat.sort(key=lambda ra_: ra_[0]["mag"]); pro.sort(key=lambda ra_: ra_[0]["mag"])     # numbering: the search's brightness order
+for rec, _ in cat + pro:
+    with_total(rec)
 objects, prograde = [], []
 for i, (rec, a) in enumerate(cat, 1):
     rec["id"] = i
@@ -145,6 +174,12 @@ for i, (rec, a) in enumerate(pro, 1):
 allc = [c for r in rows if r["corners"] for c in r["corners"]]
 c0 = SkyCoord(np.mean([c[0] for c in allc]) * u.deg, np.mean([c[1] for c in allc]) * u.deg) if allc else None
 comp = load("results/run1/completeness.json", {})
+if SLOPE.get("completeness_shift") is not None:   # planted magnitude -> the real objects' total magnitude
+    sh = SLOPE["completeness_shift"]
+    comp = dict(comp, bins_plant=comp["bins"], m50_plant=comp["m50"], shift=sh, bins=[[round(m + sh, 2), n, f] for m, n, f in comp["bins"]],
+                m50=round(comp["m50"] + sh, 2), b_real=SLOPE.get("b_real"), b_plant=SLOPE.get("b_plant"))
+if SLOPE.get("main"):
+    comp["slope"] = dict(SLOPE["main"], other_ranges=SLOPE.get("other_ranges"))
 withp = [o for o in objects if "r_par" in o]
 for o in withp:   # parallax puts it near Neptune's distance: best value 26-35 AU and the interval's far end under 42 AU
     o["near_neptune"] = bool(26 <= o["r_par"] <= 35 and o["r_hi"] <= 42)
@@ -187,11 +222,11 @@ def clean(o):
 
 out = clean(out)                      # an epoch off the detector keeps a null position; the page draws the rest
 json.dump(out, open(f"{page}/field.json", "w"), indent=0, allow_nan=False)
-keys = ["id", "det", "x", "y", "ra", "dec", "utc", "mag", "nu146", "nu106", "nu158", "nu_later", "west", "across", "r_au", "r_par", "r_lo", "r_hi", "dchi_near", "near", "near_neptune"]
+keys = ["id", "det", "x", "y", "ra", "dec", "utc", "mag", "mag_err", "mag_search", "nu146", "nu106", "nu158", "nu_later", "west", "across", "r_au", "r_par", "r_lo", "r_hi", "dchi_near", "near", "near_neptune"]
 json.dump([{k: o.get(k) for k in keys} for o in objects], open("results/field_catalog.json", "w"), indent=1)
 with open("results/field_catalog.csv", "w", newline="") as fh:
     wr = csv.DictWriter(fh, fieldnames=keys); wr.writeheader(); [wr.writerow({k: o.get(k) for k in keys}) for o in objects]
-pkeys = ["id", "det", "x", "y", "ra", "dec", "utc", "mag", "nu146", "nu_later", "east", "across", "speed", "r_par", "r_lo", "r_hi"]
+pkeys = ["id", "det", "x", "y", "ra", "dec", "utc", "mag", "mag_err", "mag_search", "nu146", "nu_later", "east", "across", "speed", "r_par", "r_lo", "r_hi", "v_perp", "v_circ", "par_method"]
 json.dump([{k: o.get(k) for k in pkeys} for o in prograde], open("results/prograde_catalog.json", "w"), indent=1)
 print(json.dumps(out["totals"]))
 for r in rows:
