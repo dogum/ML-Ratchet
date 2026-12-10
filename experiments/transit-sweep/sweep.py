@@ -85,7 +85,23 @@ def vet(net, secs, pk):
 def passes(row, rule=RULE):
     v = row.get('vet')
     return bool(v and v['snr'] >= rule['snr_min'] and v['n_transits'] >= rule['ntr_min']
-                and v['p_planet'] >= rule['p_planet_min'])
+                and v['p_planet'] >= rule['p_planet_min'] and row['found']['sde'] >= rule.get('sde_min', -np.inf))
+
+
+def dev_stars():
+    """{tic: {kind, P, name}} for TransitNet's 40 dev readings (20 planets, 20 follow-up false positives). The split is
+    TransitNet's own (models/transitnet/training/split.py): its split.json if present, else the same seeded draw redone
+    here from real_meta.json. Their stars are left out of TransitNet's exam, so a rule set on them touches no exam star."""
+    M = json.load(open(TN_DATA + 'real_meta.json'))
+    if os.path.exists(TN_DATA + 'split.json'):
+        dev = json.load(open(TN_DATA + 'split.json'))['dev']
+    else:                                                    # split.py, line for line
+        rng = np.random.default_rng(2026)
+        pl = [i for i, m in enumerate(M) if m['kind'] == 'planet' and m['info']['snr'] >= 10
+              and np.isfinite([m['k'], m['b'], m['aR']]).all()]
+        fp = [i for i, m in enumerate(M) if m['kind'] == 'FP' and m['info']['snr'] >= 10]
+        dev = sorted(rng.choice(pl, 20, replace=False).tolist() + rng.choice(fp, 20, replace=False).tolist())
+    return {str(M[i]['tic']): dict(kind=M[i]['kind'], P=float(M[i]['P']), name=M[i]['name']) for i in dev}
 
 
 def inject(secs, rng):
@@ -143,16 +159,19 @@ def cmd_search(a):
     fn = f'{d}/rows.jsonl'
     done = {json.loads(l)['tic'] for l in open(fn)} if os.path.exists(fn) else set()
     tics = store_tics(a.sector)
+    dev = dev_stars() if a.split == 'dev' else None
+    if dev is not None:
+        tics = {k: v for k, v in tics.items() if k in dev}
     todo = [k for k in tics if k not in done][:a.limit or None]
     json.dump(dict(run=a.run, sector=a.sector, invert=a.invert, inject=a.inject, device=a.device or 'numpy',
-                   rule=RULE, vet_snr=VET_SNR, pmin=PMIN, window=WINDOW, started=time.strftime('%Y-%m-%d %H:%M:%S')),
+                   split=a.split, rule=RULE, vet_snr=VET_SNR, pmin=PMIN, window=WINDOW, started=time.strftime('%Y-%m-%d %H:%M:%S')),
               open(f'{d}/run.json', 'w'), indent=1)
     net = tn.TransitNet()
     t0 = time.time()
     print(f'{len(tics)} stars in the store, {len(done)} done, {len(todo)} to do', flush=True)
     with open(fn, 'a') as out:
         for n, k in enumerate(todo):
-            row = dict(tic=k)
+            row = dict(tic=k) if dev is None else dict(tic=k, dev=dev[k])
             try:
                 secs = PL.load(k, sectors=None if a.sector is None else {a.sector})
                 if not secs:
@@ -175,6 +194,53 @@ def cmd_search(a):
             if (n + 1) % 100 == 0:
                 print(f'{n + 1}/{len(todo)}  {(time.time() - t0) / (n + 1):.2f} s per star', flush=True)
     print('done', len(todo), '%.0fs' % (time.time() - t0))
+
+
+# The rule for setting a cut on the box search's detection efficiency (SDE), written on 10 Dec 2026 before the dev runs:
+# on a 0.5 grid, sde_min is the smallest value at which no inverted dev star passes the rule. It is adopted only if it
+# keeps all but at most MAX_LOST of the dev planets the old rule recovered at their catalogue period.
+SDE_GRID = np.arange(0.0, 30.01, 0.5)
+MAX_LOST = 2
+
+
+def dev_score(rows, rule):
+    """Counts on a dev run under a rule: planets recovered at the catalogue period, false positives passed, injections
+    recovered, inverted stars passed (each only where that kind of row is present)."""
+    out = dict(stars=len(rows), searched=sum(bool(r.get('found')) for r in rows))
+    pl = [r for r in rows if r.get('dev', {}).get('kind') == 'planet' and 'truth' not in r]
+    if pl and not any(r.get('inverted') for r in rows):
+        out['planets'] = len(pl)
+        out['planets_recovered'] = sum(bool(r.get('found')) and passes(r, rule) and same_period(r['vet']['period'], r['dev']['P']) for r in pl)
+        fp = [r for r in rows if r.get('dev', {}).get('kind') == 'FP' and 'truth' not in r]
+        out['fps'], out['fps_passed'] = len(fp), sum(bool(r.get('found')) and passes(r, rule) for r in fp)
+    inj = [r for r in rows if 'truth' in r]
+    if inj:
+        out['injected'] = len(inj)
+        out['injected_recovered'] = sum(bool(r.get('found')) and passes(r, rule) and same_period(r['vet']['period'], r['truth']['P']) for r in inj)
+    return out
+
+
+def cmd_calib(a):
+    """Set sde_min on the three dev runs (plain, inverted, injected) by the rule above; write calibration.json."""
+    plain, inv, inj = load_rows(a.run), load_rows(a.control), load_rows(a.inject_run)
+    for r in inv:
+        r['inverted'] = True
+    passed_inv = lambda rule: sum(bool(r.get('found')) and passes(r, rule) for r in inv)
+    sde_min = next((float(v) for v in SDE_GRID if passed_inv(dict(RULE, sde_min=float(v))) == 0), None)
+    new = dict(RULE, sde_min=sde_min) if sde_min is not None else None
+    old_s = dict(plain=dev_score(plain, RULE), inverted_passed=passed_inv(RULE), injected=dev_score(inj, RULE))
+    new_s = dict(plain=dev_score(plain, new), inverted_passed=passed_inv(new), injected=dev_score(inj, new)) if new else None
+    lost = old_s['plain']['planets_recovered'] - new_s['plain']['planets_recovered'] if new else None
+    adopted = bool(new) and lost <= MAX_LOST
+    sde = lambda rows, kind: sorted(round(r['found']['sde'], 2) for r in rows if r.get('found') and passes(r)
+                                    and (kind is None or r.get('dev', {}).get('kind') == kind))
+    C = dict(written=time.strftime('%Y-%m-%d %H:%M:%S'), runs=[a.run, a.control, a.inject_run], rule_old=RULE,
+             sde_grid=[float(SDE_GRID[0]), float(SDE_GRID[-1]), 0.5], max_lost=MAX_LOST, sde_min=sde_min,
+             planets_lost=lost, adopted=adopted, old=old_s, new=new_s,
+             sde_of_passing=dict(planets=sde(plain, 'planet'), fps=sde(plain, 'FP'), inverted=sde(inv, None),
+                                 injected=sde(inj, None)))
+    json.dump(C, open(f'{WORK}/{a.run}/calibration.json', 'w'), indent=1)
+    print(json.dumps(C, indent=1))
 
 
 def load_rows(run):
@@ -246,6 +312,9 @@ if __name__ == '__main__':
     p = sub.add_parser('search'); p.add_argument('--run', required=True); p.add_argument('--sector', type=int)
     p.add_argument('--device'); p.add_argument('--limit', type=int)
     p.add_argument('--invert', action='store_true'); p.add_argument('--inject', action='store_true')
+    p.add_argument('--split', choices=['dev'], help="search only TransitNet's 40 dev stars (for setting a rule)")
     p = sub.add_parser('rank'); p.add_argument('--run', required=True); p.add_argument('--control')
+    p = sub.add_parser('calib'); p.add_argument('--run', required=True); p.add_argument('--control', required=True)
+    p.add_argument('--inject-run', required=True)
     a = ap.parse_args()
-    dict(jobs=cmd_jobs, search=cmd_search, rank=cmd_rank)[a.cmd](a)
+    dict(jobs=cmd_jobs, search=cmd_search, rank=cmd_rank, calib=cmd_calib)[a.cmd](a)
