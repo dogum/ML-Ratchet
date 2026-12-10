@@ -235,3 +235,31 @@ The brightness scale was off (what failed)
 - Sizes for V = F146 + 0.5: P1 about 2 km (albedo 0.04), P2 about 0.7 km (albedo 0.05).
 - Not changed: the search itself, its candidates, vetting and confirmation. The search loses about 0.25 mag of depth
   to its template; a per-frame template from frames 40+ minutes away would keep it (a run 3, pre-registered first).
+
+## 2026-12-10, 22:55 UTC: one zero point for 18 detectors (what failed), and a first look at colours
+
+Zero points
+- Runs 1 and 2 turned DN/s into magnitudes with 26.977 on every detector. Reading each frame's own photometry
+  keywords (`pipeline/zeropoints.py`, one header per detector and filter by range request) gives F146 zero points of
+  26.95 (WFI01) to 27.36 (WFI18), and WFI07's is 27.023. F106 and F158: 25.71–26.12 and 25.75–26.17.
+- Check: the sky in DN/s varies 8.3% across the 18 detectors; times each detector's conversion it is uniform to 1.0%
+  (0.315–0.324 MJy/sr). So the keywords hold and one zero point did not.
+- Total magnitudes now use each detector's zero point. The search's own magnitudes are left as they were
+  (`mag_search`); the light the search misses is now measured as a flux ratio, which does not depend on zero points.
+  The brightest object is F146 23.81 (object 2, WFI08); the range is 23.81–28.56.
+- Depth by detector: the zero point and the per-pixel noise in DN/s together move the depth by −0.03 to +0.06 mag
+  from WFI07's. 50% completeness for real objects: 28.25 on WFI07, 28.22–28.31 across detectors, median 28.28.
+- Count slope with each detector's own completeness: α = 0.36 (0.32–0.40) over 23.5–28.4 (115 objects); 0.35 over
+  23.5–27.6, 0.37 over 25.5–28.4, 0.32 over 26.0–28.4. JWST: 0.29.
+- Superseded from the 22:35 entry: brightest 23.61, depth 28.21, slope 0.34. The offsets (0.29 real, 0.64 plants)
+  stand.
+
+Colours, first look (`pipeline/colors.py`)
+- F106 and F158 measured like F146: masked template, 3 px aperture, that filter's stars for the aperture correction,
+  that filter's zero point; each filter stacked at the object's speed then (a quadratic through the three stops, which
+  matters for the near bodies). No fake-mover check in these two filters yet; errors scaled by the F146 factor, 1.73.
+- 24 objects have errors under 0.1 mag in all three. F106 − F158 median −0.11 (spread 0.11; about 0.08 beyond the
+  errors); the Sun is about −0.12. F106 − F146 median −0.13 and F146 − F158 +0.01 anticorrelate (−0.66): the F146
+  stack, taken 5 and 11 hours before the others, moves both together. A spinning, elongated body does that; so would
+  an F146 measurement error. Each conversion keyword carries about 6%, so a colour's zero is uncertain by ~0.08 mag.
+- P2: F106 − F146 −0.35, F146 − F158 +0.25: F146 is the odd one out again. A 0.7 km body spinning in hours can do it.

@@ -244,7 +244,7 @@
     "ra": 303.204567,
     "dec": -19.881398,
     "utc": "2026-09-30T17:24:54",
-    "mag": 24.73,
+    "mag": 24.89,
     "mag_err": 0.018,
     "mag_search": 25.94,
     "nu146": 47.0,
@@ -265,7 +265,7 @@
     "ra": 303.18782,
     "dec": -19.780278,
     "utc": "2026-09-30T17:24:54",
-    "mag": 24.88,
+    "mag": 25.05,
     "mag_err": 0.023,
     "mag_search": 26.13,
     "nu146": 38.6,
@@ -283,7 +283,6 @@
   ],
   "catalogue": "results/field_catalog.csv",
   "known_objects": "not checked: pipeline/known_objects.py needs ssd-api.jpl.nasa.gov",
-  "surface_density_depth_f146": 28.21,
   "photometry": {
    "method": "aperture r=3 px on F146 stacks with a template that leaves the object out; star correction to the 13x13 box",
    "file": "results/photometry_check.json",
@@ -293,78 +292,115 @@
    "fake_recovered_err": 0.012,
    "fake_recovered_plain_template": 0.82,
    "error_scale": 1.73,
-   "search_mag_offset_real": 0.29,
    "search_mag_offset_plants": 0.643,
    "self_subtraction_median": 0.178,
    "total_mag_range": [
-    23.61,
-    28.44
-   ]
+    23.81,
+    28.56
+   ],
+   "search_light_missed_mag": 0.29
   },
   "completeness": {
    "m50_planted": 27.85,
-   "shift_to_real": 0.353,
-   "m50_real": 28.21
+   "planted_to_ab_wfi07": 0.399,
+   "m50_wfi07": 28.25,
+   "m50_field_median": 28.28,
+   "m50_range": [
+    28.22,
+    28.31
+   ]
   },
   "count_slope": {
-   "alpha": 0.341,
-   "lo": 0.303,
-   "hi": 0.38,
+   "alpha": 0.363,
+   "lo": 0.324,
+   "hi": 0.404,
    "range": [
     23.5,
-    28.3
+    28.4
    ],
-   "n": 117,
+   "n": 115,
    "other_ranges": [
     {
      "range": [
       23.5,
       27.6
      ],
-     "n": 75,
-     "alpha": 0.355,
-     "lo": 0.302,
-     "hi": 0.409
+     "n": 64,
+     "alpha": 0.345,
+     "lo": 0.289,
+     "hi": 0.403
     },
     {
      "range": [
       24.5,
-      28.3
+      28.4
      ],
-     "n": 113,
-     "alpha": 0.345,
-     "lo": 0.3,
-     "hi": 0.391
+     "n": 112,
+     "alpha": 0.365,
+     "lo": 0.32,
+     "hi": 0.411
     },
     {
      "range": [
       25.5,
-      28.3
+      28.4
      ],
      "n": 105,
-     "alpha": 0.347,
-     "lo": 0.288,
-     "hi": 0.407
+     "alpha": 0.374,
+     "lo": 0.315,
+     "hi": 0.433
     },
     {
      "range": [
       26.0,
-      28.3
+      28.4
      ],
-     "n": 100,
-     "alpha": 0.301,
-     "lo": 0.23,
-     "hi": 0.372
+     "n": 102,
+     "alpha": 0.32,
+     "lo": 0.252,
+     "hi": 0.389
     }
    ],
    "jwst": 0.29,
-   "superseded": {
-    "alpha": 0.76,
-    "lo": 0.69,
-    "hi": 0.83,
-    "why": "search magnitudes fitted with the plants' completeness curve"
-   },
-   "file": "results/count_slope.json"
+   "file": "results/count_slope.json",
+   "superseded": [
+    {
+     "alpha": 0.76,
+     "lo": 0.69,
+     "hi": 0.83,
+     "why": "search magnitudes fitted with the plants' completeness curve"
+    },
+    {
+     "alpha": 0.34,
+     "lo": 0.3,
+     "hi": 0.38,
+     "why": "one zero point for all detectors"
+    }
+   ]
+  },
+  "surface_density_depth_f146_ab": 28.28,
+  "zero_points": {
+   "file": "results/zeropoints.json",
+   "f146_range": [
+    26.9491,
+    27.3577
+   ],
+   "used_before": 26.977,
+   "sky_check": "sky in DN/s varies 8.3% between detectors; times each conversion, 1.0%"
+  },
+  "colors": {
+   "file": "results/colors.json",
+   "n_good": 24,
+   "F106_F158_median": -0.109,
+   "F106_F158_sd": 0.109,
+   "F106_F146_median": -0.125,
+   "F146_F158_median": 0.008,
+   "corr": -0.66,
+   "solar": {
+    "F106_F146": -0.08,
+    "F146_F158": -0.04,
+    "F106_F158": -0.12
+   }
   }
  }
 }

@@ -1,24 +1,70 @@
 {
- "note": "cumulative F146 count slope in total magnitudes, completeness-corrected maximum likelihood",
+ "note": "cumulative F146 count slope in total AB magnitudes, completeness-corrected maximum likelihood, per detector",
  "b_real": 0.29,
  "b_real_n": 43,
  "b_plant": 0.643,
  "completeness_shift": 0.353,
+ "planted_to_ab_wfi07": 0.399,
  "m50_plant": 27.85,
- "m50_real": 28.21,
+ "m50_wfi07": 28.25,
+ "m50_field_median": 28.28,
+ "m50_range": [
+  28.22,
+  28.31
+ ],
+ "m50_by_detector": {
+  "wfi01": 28.23,
+  "wfi02": 28.28,
+  "wfi03": 28.3,
+  "wfi04": 28.22,
+  "wfi05": 28.28,
+  "wfi06": 28.3,
+  "wfi07": 28.25,
+  "wfi08": 28.28,
+  "wfi09": 28.31,
+  "wfi10": 28.24,
+  "wfi11": 28.28,
+  "wfi12": 28.3,
+  "wfi13": 28.24,
+  "wfi14": 28.27,
+  "wfi15": 28.28,
+  "wfi16": 28.25,
+  "wfi17": 28.3,
+  "wfi18": 28.3
+ },
+ "depth_vs_wfi07": {
+  "wfi01": -0.023,
+  "wfi02": 0.026,
+  "wfi03": 0.046,
+  "wfi04": -0.03,
+  "wfi05": 0.027,
+  "wfi06": 0.045,
+  "wfi07": 0.0,
+  "wfi08": 0.027,
+  "wfi09": 0.06,
+  "wfi10": -0.01,
+  "wfi11": 0.028,
+  "wfi12": 0.052,
+  "wfi13": -0.013,
+  "wfi14": 0.017,
+  "wfi15": 0.025,
+  "wfi16": -0.006,
+  "wfi17": 0.051,
+  "wfi18": 0.051
+ },
  "mag_range": [
-  23.61,
-  28.44
+  23.81,
+  28.56
  ],
  "main": {
   "range": [
    23.5,
-   28.3
+   28.4
   ],
-  "n": 117,
-  "alpha": 0.341,
-  "lo": 0.303,
-  "hi": 0.38
+  "n": 115,
+  "alpha": 0.363,
+  "lo": 0.324,
+  "hi": 0.404
  },
  "other_ranges": [
   {
@@ -26,40 +72,40 @@
     23.5,
     27.6
    ],
-   "n": 75,
-   "alpha": 0.355,
-   "lo": 0.302,
-   "hi": 0.409
+   "n": 64,
+   "alpha": 0.345,
+   "lo": 0.289,
+   "hi": 0.403
   },
   {
    "range": [
     24.5,
-    28.3
+    28.4
    ],
-   "n": 113,
-   "alpha": 0.345,
-   "lo": 0.3,
-   "hi": 0.391
+   "n": 112,
+   "alpha": 0.365,
+   "lo": 0.32,
+   "hi": 0.411
   },
   {
    "range": [
     25.5,
-    28.3
+    28.4
    ],
    "n": 105,
-   "alpha": 0.347,
-   "lo": 0.288,
-   "hi": 0.407
+   "alpha": 0.374,
+   "lo": 0.315,
+   "hi": 0.433
   },
   {
    "range": [
     26.0,
-    28.3
+    28.4
    ],
-   "n": 100,
-   "alpha": 0.301,
-   "lo": 0.23,
-   "hi": 0.372
+   "n": 102,
+   "alpha": 0.32,
+   "lo": 0.252,
+   "hi": 0.389
   }
  ],
  "context": {

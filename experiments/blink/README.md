@@ -11,11 +11,14 @@ Telescope's public calibrated frames. The search is classical: nothing here is t
 Run 2 is done: all 18 detectors of program 1083's night on the ecliptic (30 Sep – 1 Oct 2026).
 
 - 118 moving objects confirmed: each found in 23 F146 frames and seen again where predicted in 96 later F106 and
-  F158 frames, 3 to 13 hours on. About 430 per square degree to F146 ≈ 28.2, where the search finds half.
-- Brightness: each object re-measured on a stack whose median template leaves it out (`pipeline/photometry_check.py`).
-  The search's own magnitudes read 0.29 mag faint, up to 1.9 at the bright end; the brightest object is F146 23.6.
-  The count of objects climbs by 10^0.34 per magnitude (0.30–0.38), close to JWST's 0.29. A first fit said 0.76:
-  it mixed the search's magnitudes with the planted movers' completeness scale.
+  F158 frames, 3 to 13 hours on. About 430 per square degree to F146 ≈ 28.3 AB, where the search finds half.
+- Brightness: each object re-measured on a stack whose median template leaves it out (`pipeline/photometry_check.py`),
+  with each detector's own zero point (`pipeline/zeropoints.py`: 26.95–27.36 in F146; runs 1 and 2 used 26.977 on all
+  18). The search's own measurement misses 0.29 mag of light, up to 1.9 at the bright end; the brightest object is
+  F146 23.8. The count of objects climbs by 10^0.36 per magnitude (0.32–0.40), close to JWST's 0.29. A first fit said
+  0.76: it mixed the search's magnitudes with the planted movers' completeness scale.
+- Colours, first look (`pipeline/colors.py`): F106 − F158 for the 24 best-measured objects has median −0.11, the
+  Sun's about −0.12; single colours are rough, because the three filters were taken hours apart.
 - Distances from one night, by parallax: Roman's acceleration makes a distant object's drift speed up overnight by
   an amount that shrinks with distance. 107 measured; the middle half sit 34–53 AU from the Sun. For 78 the "8 AU"
   reading of the same drift is ruled out at 3σ or more. Checked by planting copies of every object at 8, 20 and
@@ -44,10 +47,10 @@ injects their data. The field page's data and images come from `pipeline/field_s
 | Path | What it holds |
 |---|---|
 | `bucket/` | List the public bucket and read every exposure's header with HTTP range requests. Outputs go to `work/bucket/`; committed copies are in `bucket/manifests/` (16,051 exposures in `exposures.csv.gz`). |
-| `pipeline/` | Run 1 scripts (`fetch.sh`, `prep.py`, `drift.py`, `psf_width.py`, `search.py`, `vet.py`, `completeness.py`, `confirm_prep.py`, `confirm.py`, `sky_positions.py`, `fast_local.py`, `report_assets.py`) and run 2's: `rangeio.py` + `prep_remote.py` (range-read frame access), `run_detector.sh` / `run_field.sh` (one resumable chain per detector), `object_assets.py`, `cutouts.py`, `observer_state.py`, `astrometry.py` + `run_astrometry.sh` (parallax), `curve_scan.py` (curved-track stacking for near bodies), `photometry_check.py` (total magnitudes, with fake-mover check), `plant_photometry.py`, `count_slope.py`, `geometry.py`, `field_summary.py`, `known_objects.py` (JPL check, for a machine that can reach it). File lists in `pipeline/lists/`. |
+| `pipeline/` | Run 1 scripts (`fetch.sh`, `prep.py`, `drift.py`, `psf_width.py`, `search.py`, `vet.py`, `completeness.py`, `confirm_prep.py`, `confirm.py`, `sky_positions.py`, `fast_local.py`, `report_assets.py`) and run 2's: `rangeio.py` + `prep_remote.py` (range-read frame access), `run_detector.sh` / `run_field.sh` (one resumable chain per detector), `object_assets.py`, `cutouts.py`, `observer_state.py`, `astrometry.py` + `run_astrometry.sh` (parallax), `curve_scan.py` (curved-track stacking for near bodies), `photometry_check.py` (total magnitudes, with fake-mover check), `zeropoints.py`, `plant_photometry.py`, `plant_readout_sim.py`, `count_slope.py`, `colors.py`, `geometry.py`, `field_summary.py`, `known_objects.py` (JPL check, for a machine that can reach it). File lists in `pipeline/lists/`. |
 | `results/run1/` | WFI07: candidate, vetted, confirmed and object lists, grid, completeness, frame metadata, stamp sheets, parallax. |
 | `results/run2/wfiNN/` | The same for the other 17 detectors, plus mirrored-peak confirmations and parallax (`astrometry*.json`). |
-| `results/` | `field_catalog.csv/.json` (all 118; `mag` is the total F146 magnitude, `mag_search` the search's), `prograde_catalog.json`, `observer.json` (Roman's state per frame), `geometry.json`, `photometry_check.json`, `count_slope.json`. |
+| `results/` | `field_catalog.csv/.json` (all 118; `mag` is the total F146 magnitude, `mag_search` the search's), `prograde_catalog.json`, `observer.json` (Roman's state per frame), `geometry.json`, `zeropoints.json`, `photometry_check.json`, `count_slope.json`, `colors.json`. |
 | `work/` | Downloads, frame arrays and cutouts (about 17 GB left after run 2). Ignored by git, rebuilt by the steps below. |
 
 ## Rebuilding
@@ -65,9 +68,11 @@ bash pipeline/run_astrometry.sh                    # parallax for every object, 
 python -I pipeline/curve_scan.py work/cutouts/wfi02_p2/mirror_977_561.npz   # near bodies: curved-track stacking (repeat per object;
                                                    # results kept in results/run2/wfi02/curve_scan_mirror.json)
 python -I pipeline/field_summary.py pages/field    # catalogue, page data and images
+python -I pipeline/zeropoints.py                   # each detector's AB zero points, from the frames' own keywords
 python -I pipeline/photometry_check.py             # total magnitudes from the cutouts, with a fake mover beside each object
 python -I pipeline/plant_photometry.py work/run/inject1 work/run/inject2   # how bright the search reads planted movers
 python -I pipeline/count_slope.py                  # completeness on the real objects' scale, and the count slope
+python -I pipeline/colors.py                       # F106 and F158 magnitudes, near-infrared colours
 python -I pipeline/geometry.py pages/field/field.json results/geometry.json && python -I pipeline/field_summary.py pages/field
 python3 pages/guide/build.py                       # the guide page
 ```
@@ -110,8 +115,8 @@ python pages/build_pages.py --report work/run/main/report_assets.json
 - **A vetting model.** Injected movers are labelled examples that never touch a real label; the 118 confirmed
   objects and the control peaks are the exam. The JWST team behind the deepest TNO survey so far used a network
   for the same job.
-- **Colours.** Every object has F146, F106 and F158 stacks already; calibrated near-infrared colours need each
-  filter's photometric zero point from the cal headers and an aperture correction from the reference stars.
+- **Colours.** A first look is in `results/colors.json`. Better ones need each filter's stack split in time to
+  follow brightness changes from spin, and the same night repeated.
 - **Other nights.** No other Roman visit to this spot is in the bucket as of Dec 8, so orbits wait. Program 1054's
   bulge fields are next.
 

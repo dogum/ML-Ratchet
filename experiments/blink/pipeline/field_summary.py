@@ -77,8 +77,8 @@ def load_ast(p):
     return real
 
 
-# total magnitudes (pipeline/photometry_check.py): the search's own magnitudes read about 0.34 mag faint, and far more for
-# the brightest objects, whose cores the search clips; and the completeness curve moved onto the real objects' scale
+# total magnitudes (pipeline/photometry_check.py, each detector's own zero point): the search's own magnitudes miss about
+# 0.3 mag of light, and far more for the brightest objects, whose cores the search clips; and the completeness curve moved onto the real objects' scale
 # (pipeline/count_slope.py). Objects keep the numbers the search's brightness order gave them.
 PHOT = {(q["det"], round(q["x"]), round(q["y"])): q for q in (load("results/photometry_check.json", {}) or {}).get("objects", []) if "x" in q}
 SLOPE = load("results/count_slope.json", {}) or {}
@@ -174,10 +174,11 @@ for i, (rec, a) in enumerate(pro, 1):
 allc = [c for r in rows if r["corners"] for c in r["corners"]]
 c0 = SkyCoord(np.mean([c[0] for c in allc]) * u.deg, np.mean([c[1] for c in allc]) * u.deg) if allc else None
 comp = load("results/run1/completeness.json", {})
-if SLOPE.get("completeness_shift") is not None:   # planted magnitude -> the real objects' total magnitude
-    sh = SLOPE["completeness_shift"]
+if SLOPE.get("planted_to_ab_wfi07") is not None:   # planted magnitude on WFI07 -> the real objects' total AB magnitude
+    sh = SLOPE["planted_to_ab_wfi07"]
     comp = dict(comp, bins_plant=comp["bins"], m50_plant=comp["m50"], shift=sh, bins=[[round(m + sh, 2), n, f] for m, n, f in comp["bins"]],
-                m50=round(comp["m50"] + sh, 2), b_real=SLOPE.get("b_real"), b_plant=SLOPE.get("b_plant"))
+                m50=SLOPE["m50_field_median"], m50_wfi07=SLOPE["m50_wfi07"], m50_range=SLOPE["m50_range"], b_real=SLOPE.get("b_real"),
+                b_plant=SLOPE.get("b_plant"), shift_signal=SLOPE.get("completeness_shift"))
 if SLOPE.get("main"):
     comp["slope"] = dict(SLOPE["main"], other_ranges=SLOPE.get("other_ranges"))
 withp = [o for o in objects if "r_par" in o]

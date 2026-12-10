@@ -14,7 +14,8 @@ plus, for plants only, the linear interpolation used to place them. This script 
      no clipping; the flux inside 3 px of the fitted centre is measured, background from a ring 6-9 px out;
   3. stars in the same cutouts, stacked the same way, give the ratio of flux inside 3 px to flux in a 13 x 13 box
      (the box the search's PSF is normalised to); dividing by it gives the object's total flux on the search's scale;
-  4. check: a fake mover of known flux is planted 12 px beside each object's track and measured the same way; the
+  4. the magnitude uses the detector's own zero point (results/zeropoints.json); the search used 26.977 everywhere;
+  5. check: a fake mover of known flux is planted 12 px beside each object's track and measured the same way; the
      median recovered fraction calibrates the method, and the scatter sets the error bars (the template made from
      fewer frames adds noise the pixel weights don't know about).
 
@@ -194,14 +195,16 @@ for o in json.load(open(f"{root}/results/prograde_catalog.json")):
     print(f"{len(rows):3d} {o['det']} {o['id']}  search {rows[-1]['mag_search']:.2f}  masked ap3 {flm[3.0][0]:.3f}±{flm[3.0][1]:.3f}", flush=True)
 
 R3 = float(np.median([s["ratio3"] for s in stars]))
+ZPS = json.load(open(f"{root}/results/zeropoints.json"))          # per-detector AB zero points (pipeline/zeropoints.py)
 fk = [q["fake"] for q in rows if q.get("fake") and np.isfinite(q["fake"]["masked"])]
 rec = float(np.median([f["masked"] for f in fk])); rec_full = float(np.median([f["full"] for f in fk]))
 pull = np.array([(f["masked"] - rec) / f["masked_err"] for f in fk]); kerr = float(1.4826 * np.median(np.abs(pull)))   # true scatter / quoted error
 for q in rows:
     q["flux_total"] = q["ap3_masked"] / (q["star_ratio3"] or R3) / rec
-    q["mag_total"] = ZP - 2.5 * math.log10(q["flux_total"]) if q["flux_total"] > 0 else None
+    q["zp"] = ZPS[q["det"]]["F146"]["zp"]                             # the search used 26.977 on every detector
+    q["mag_total"] = q["zp"] - 2.5 * math.log10(q["flux_total"]) if q["flux_total"] > 0 else None
     q["mag_total_err"] = 1.0857 * max(kerr, 1.0) * q["ap3_masked_err"] / q["ap3_masked"] if q["ap3_masked"] > 0 else None
-    q["offset"] = q["mag_search"] - q["mag_total"] if q["mag_total"] else None
+    q["offset"] = 2.5 * math.log10(q["flux_total"] / q["flux_search"]) if q["flux_total"] > 0 else None   # light the search misses, in mag
     q["self_subtraction"] = 1 - q["ap3"] / q["ap3_masked"] if q["ap3_masked"] > 0 and np.isfinite(q["ap3"]) else None
 good = [q for q in rows if q["offset"] is not None and q["nu146"] >= 15 and isinstance(q["id"], int)]
 off = np.array([q["offset"] for q in good]); ms = np.array([q["mag_search"] for q in good])
