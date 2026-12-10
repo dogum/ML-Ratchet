@@ -9,8 +9,18 @@ released TransitNet, unchanged, says what the dip is.
 
 The search is the expensive part. One sector of one star is about 10,000 trial periods times 18,000 points. In numpy
 that took about 5 s per sector on the build machine, so a whole sector of about 20,000 stars is more than a day on
-one core. `bls.py` runs the same code on a CUDA GPU through torch (`--device cuda`). **The GPU speed has not been
-measured**: the torch path was run on a CPU only, where it matches numpy to 4 × 10⁻¹⁵ in SNR.
+one core. `bls.py` runs the same code on a CUDA GPU through torch (`--device cuda`).
+
+**GPU speed, measured 10 Dec 2026** on an RTX 3080 (10 GB, Windows, torch 2.11 + CUDA 12.8), one sector each of six
+dev stars (13,656 to 18,039 points, 9,247 to 11,104 trial periods):
+
+- box search: 0.10 to 0.13 s on the GPU against 3.8 to 5.6 s in numpy, a median speed-up of 43×; SNR agrees to
+  2 × 10⁻¹⁴;
+- a whole star-sector (flatten, search and TransitNet's vetting): median 0.17 s + 0.03 s, after a one-off CUDA start-up
+  of about 2.5 s.
+
+At that rate a sector of about 20,000 stars is about 70 minutes of compute on this card, against more than a day in
+numpy. Downloading the light curves (about 5 GB a sector) was not timed.
 
 ## What a sweep is for, and what it is not
 
