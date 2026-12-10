@@ -1,0 +1,157 @@
+"""Merge every searched detector into one field catalogue, and write the field page's data and images.
+
+Usage: python -I field_summary.py <page folder>
+
+Reads results/run1 (WFI07) and results/run2/wfiNN: search, vetting and confirmation files, the parallax astrometry
+(astrometry.json, astrometry_mirror.json), each detector's saved WCS under work/prep/f146_wfiNN/wcs, and the page
+assets (assets.json, mirror_assets.json) made before the frame arrays were deleted. Writes <page>/field.json,
+<page>/img/*.{jpg,png} and results/field_catalog.json / .csv (retrograde movers) and results/prograde_catalog.json.
+
+Mirrored-search peaks are sorted three ways: on a real (retrograde) mover's track, within 25 px of it at some time in
+the F146 run; passing vetting off any such track; and, of those, confirmed in the later frames. A confirmed mirrored
+peak is a real body drifting east, which at this pointing means about 6 AU from the Sun or closer.
+"""
+import base64, csv, glob, json, math, os, sys, warnings
+import numpy as np
+
+warnings.filterwarnings("ignore")
+import asdf
+from astropy.coordinates import SkyCoord
+import astropy.units as u
+
+page = sys.argv[1]; os.makedirs(f"{page}/img", exist_ok=True)
+dets = {"wfi07": "results/run1"}
+for d in sorted(glob.glob("results/run2/wfi*")):
+    dets[os.path.basename(d)] = d
+
+
+def load(p, default=None):
+    return json.load(open(p)) if os.path.exists(p) else default
+
+
+def save_uri(uri, path):
+    open(path, "wb").write(base64.b64decode(uri.split(",", 1)[1])); return os.path.relpath(path, page)
+
+
+def track_dist(px, py, c, t0, t1):
+    """distance from (px, py) to candidate c's straight path between t0 and t1 hours"""
+    ts = np.linspace(t0, t1, 25); return float(np.min(np.hypot(c["x"] + c["vx"] * ts - px, c["y"] + c["vy"] * ts - py)))
+
+
+def parallax(ast, c):
+    """parallax fields for candidate c; heliocentric interval = distance interval shifted by (r - distance) at the best fit"""
+    r = ast.get((round(c["x"]), round(c["y"])))
+    if not r:
+        return {}
+    off = r["r_helio_au"] - r["distance_au"]; dchi = r["near_chi2"] - r["far_chi2"]
+    inj = [q for q in r.get("_inj", [])]
+    return dict(r_par=round(r["r_helio_au"], 1), r_lo=round(r["distance_lo"] + off, 1), r_hi=round(min(r["distance_hi"], 399) + off, 1),
+                dchi_near=round(dchi, 1), near=("ruled out" if dchi >= 9 else "disfavoured" if dchi >= 4 else "not decided"),
+                bend=r.get("bend"), snr=[round(e["snr"], 1) for e in r["epochs"].values()],
+                star_n=min(o["n"] for b, o in r["star_offsets_px"].items() if b != "F146") if len(r["star_offsets_px"]) > 1 else 0,
+                inj=[[q["true_distance_au"], q["distance_au"], q["distance_lo"], q["distance_hi"]] for q in inj])
+
+
+def load_ast(p):
+    R = load(p, []); real = {}
+    for r in R:
+        if r["label"] == "real":
+            r["_inj"] = []; real[(round(r["x"]), round(r["y"]))] = r; last = r
+        else:
+            last["_inj"].append(r)            # planted copies follow the object they were made from
+    return real
+
+
+rows, cat, pro = [], [], []
+for name in sorted(dets):
+    R = dets[name]
+    grid = load(f"{R}/grid.json"); cand = load(f"{R}/candidates.json", []); vet = load(f"{R}/vetted.json", [])
+    if grid is None:
+        continue
+    conf = load(f"{R}/confirmed.json", []); objs = load(f"{R}/objects.json", []); assets = load(f"{R}/assets.json", {})
+    mvet = load(f"{R}/mirror_vetted.json", []); mcand = load(f"{R}/mirror_candidates.json", None) or mvet   # run 1 kept peaks in the vetting file
+    mconf = load(f"{R}/mirror_confirmed.json", None); mobjs = load(f"{R}/mirror_objects.json", []); massets = load(f"{R}/mirror_assets.json", {})
+    ast, mast = load_ast(f"{R}/astrometry.json"), load_ast(f"{R}/astrometry_mirror.json")
+    th = grid["t_hours"]; t0, t1 = min(th) - 0.3, max(th) + 0.3
+    near = lambda m: any(track_dist(m["x"], m["y"], c, t0, t1) <= 25 for c in cand)
+    on_real = sum(1 for m in mcand if near(m))
+    off_vetted = [m for m in mvet if m["passed"] and not near(m)]
+    off_conf = [m for m in (mconf or []) if m.get("confirmed") and not near(m)]
+    wf = sorted(glob.glob(f"work/prep/f146_{name}/wcs/*_wcs.asdf"))
+    w = asdf.open(wf[len(wf) // 2]).tree["roman"]["wcs_l2"] if wf else None
+    corners = [list(map(float, w(x, y))) for x, y in ((0, 0), (4087, 0), (4087, 4087), (0, 4087))] if w else None
+    img = save_uri(assets["template"], f"{page}/img/{name}.jpg") if assets.get("template") else None
+    st = {}
+    for c in conf:
+        k = c.get("status", "confirmed" if c.get("confirmed") else "not confirmed"); st[k] = st.get(k, 0) + 1
+    rows.append(dict(det=name, nu_scale=round(grid["nu_scale"], 3), seconds=round(grid["seconds"]), peaks=len(cand),
+                     vetted=sum(v["passed"] for v in vet), status=st, mirror_peaks=len(mcand), mirror_on_real=on_real,
+                     mirror_noise=len(mcand) - on_real, mirror_vetted=sum(m["passed"] for m in mvet), mirror_false=len(off_vetted),
+                     mirror_checked=mconf is not None or not off_vetted, mirror_confirmed=len(off_conf), corners=corners, img=img,
+                     flag=abs(grid["nu_scale"] - 0.962) > 0.05 * 0.962))
+    byxy = {(round(o["x"]), round(o["y"])): o for o in objs}
+    ass = {(round(a["x"]), round(a["y"])): a for a in assets.get("objects", [])}
+    for c in conf:
+        if not c.get("confirmed"):
+            continue
+        o = byxy.get((round(c["x"]), round(c["y"]))); a = ass.get((round(c["x"]), round(c["y"])))
+        if o is None:
+            continue
+        sky = [list(map(float, w(p[0], p[1]))) for p in a["pos"]] if (a and w) else None
+        rec = dict(det=name, x=round(c["x"], 1), y=round(c["y"], 1), ra=round(o["ra"], 6), dec=round(o["dec"], 6), utc=o["utc"][:19],
+                   mag=round(o["mag"], 2), nu146=round(c["nu"], 1), nu106=round(c["per_band"]["F106"]["nu"], 1) if c["per_band"].get("F106") else None,
+                   nu158=round(c["per_band"]["F158"]["nu"], 1) if c["per_band"].get("F158") else None, nu_later=round(c["confirm_nu"], 1),
+                   null_p99=round(c["null_window_max_p99"], 2), west=round(-o["rate_lon_arcsec_hr"], 3), across=round(o["rate_lat_arcsec_hr"], 3),
+                   r_au=round(o["r_circ_au"], 1) if o["r_circ_au"] else None, sky=sky, taus=a["taus"] if a else None, **parallax(ast, c))
+        cat.append((rec, a))
+    mby = {(round(o["x"]), round(o["y"])): o for o in mobjs}; mass_ = {(round(a["x"]), round(a["y"])): a for a in massets.get("objects", [])}
+    for c in off_conf:
+        o = mby.get((round(c["x"]), round(c["y"]))); a = mass_.get((round(c["x"]), round(c["y"])))
+        ra, dec = (o["ra"], o["dec"]) if o else (map(float, w(c["x"], c["y"])) if w else (None, None))
+        sky = [list(map(float, w(p[0], p[1]))) for p in a["pos"]] if (a and w) else None
+        rec = dict(det=name, x=round(c["x"], 1), y=round(c["y"], 1), ra=round(float(ra), 6) if ra is not None else None, dec=round(float(dec), 6) if dec is not None else None,
+                   utc=o["utc"][:19] if o else None, mag=round(c["mag"], 2), nu146=round(c["nu"], 1), nu_later=round(c["confirm_nu"], 1),
+                   east=round(o["rate_lon_arcsec_hr"], 3) if o else None, across=round(o["rate_lat_arcsec_hr"], 3) if o else None,
+                   speed=round(c["speed_arcsec_hr"], 3), sky=sky, taus=a["taus"] if a else None, **parallax(mast, c))
+        pro.append((rec, a))
+
+# field-wide numbering: brightest first
+cat.sort(key=lambda ra_: ra_[0]["mag"]); pro.sort(key=lambda ra_: ra_[0]["mag"])
+objects, prograde = [], []
+for i, (rec, a) in enumerate(cat, 1):
+    rec["id"] = i
+    if a:
+        rec["img"] = [save_uri(u_, f"{page}/img/o{i:03d}_{k}.png") for k, u_ in enumerate(a["epochs"])]
+        rec["comp"] = save_uri(a["composite"], f"{page}/img/o{i:03d}_c.png")
+    objects.append(rec)
+for i, (rec, a) in enumerate(pro, 1):
+    rec["id"] = f"P{i}"
+    if a:
+        rec["img"] = [save_uri(u_, f"{page}/img/p{i:03d}_{k}.png") for k, u_ in enumerate(a["epochs"])]
+        rec["comp"] = save_uri(a["composite"], f"{page}/img/p{i:03d}_c.png")
+    prograde.append(rec)
+allc = [c for r in rows if r["corners"] for c in r["corners"]]
+c0 = SkyCoord(np.mean([c[0] for c in allc]) * u.deg, np.mean([c[1] for c in allc]) * u.deg) if allc else None
+comp = load("results/run1/completeness.json", {})
+withp = [o for o in objects if "r_par" in o]
+out = dict(center=[float(c0.ra.deg), float(c0.dec.deg)] if c0 else None, detectors=rows, objects=objects, prograde=prograde, completeness=comp,
+           totals=dict(detectors=len(rows), confirmed=len(objects), peaks=sum(r["peaks"] for r in rows), vetted=sum(r["vetted"] for r in rows),
+                       mirror_peaks=sum(r["mirror_peaks"] for r in rows), mirror_noise=sum(r["mirror_noise"] for r in rows),
+                       mirror_false=sum(r["mirror_false"] for r in rows), mirror_confirmed=sum(r["mirror_confirmed"] for r in rows),
+                       mirror_unchecked=sum(r["mirror_false"] for r in rows if not r["mirror_checked"]),
+                       left=sum(r["status"].get("left the detector", 0) for r in rows), not_confirmed=sum(r["status"].get("not confirmed", 0) for r in rows),
+                       parallax=len(withp), near_ruled_out=sum(o["near"] == "ruled out" for o in withp),
+                       near_disfavoured=sum(o["near"] == "disfavoured" for o in withp), near_undecided=sum(o["near"] == "not decided" for o in withp),
+                       injections=sum(len(o["inj"]) for o in withp),
+                       injections_covered=sum(lo <= t <= hi for o in withp for t, _, lo, hi in o["inj"]), prograde=len(prograde)))
+json.dump(out, open(f"{page}/field.json", "w"), indent=0)
+keys = ["id", "det", "x", "y", "ra", "dec", "utc", "mag", "nu146", "nu106", "nu158", "nu_later", "west", "across", "r_au", "r_par", "r_lo", "r_hi", "dchi_near", "near"]
+json.dump([{k: o.get(k) for k in keys} for o in objects], open("results/field_catalog.json", "w"), indent=1)
+with open("results/field_catalog.csv", "w", newline="") as fh:
+    wr = csv.DictWriter(fh, fieldnames=keys); wr.writeheader(); [wr.writerow({k: o.get(k) for k in keys}) for o in objects]
+pkeys = ["id", "det", "x", "y", "ra", "dec", "utc", "mag", "nu146", "nu_later", "east", "across", "speed", "r_par", "r_lo", "r_hi"]
+json.dump([{k: o.get(k) for k in pkeys} for o in prograde], open("results/prograde_catalog.json", "w"), indent=1)
+print(json.dumps(out["totals"]))
+for r in rows:
+    print(f"{r['det']}: scale {r['nu_scale']} peaks {r['peaks']} vetted {r['vetted']} {r['status']} | mirrored {r['mirror_peaks']}, on real movers {r['mirror_on_real']}, "
+          f"off them and vetted {r['mirror_false']}, of those confirmed {r['mirror_confirmed']}{'' if r['mirror_checked'] else ' (not yet checked)'}{' FLAG' if r['flag'] else ''}")

@@ -71,3 +71,49 @@ Open
   repo ignores.
 - Help wanted: `ssd-api.jpl.nasa.gov` is unreachable from the cloud workspace (shell times out; the fetch tool
   returned an error), so the known-object check waits for a machine that can reach it.
+
+## 2026-12-10: run 2, the other 17 detectors (in progress)
+
+Set-up
+- PREREG_run2.md written 03:05 UTC, before any new detector was searched. Same search, vetting and confirmation as
+  run 1; frames fetched by HTTP range reads (data, dq and err blocks only, about half the bytes); F146 frames more
+  than 0.15 px off the night's median registration dropped; mirrored search on every detector.
+- Each detector runs as one resumable chain (`pipeline/run_detector.sh`), about 6 minutes, frames deleted after.
+
+Added after WFI02, not in PREREG_run2
+- WFI02's mirrored search gave 3 peaks that pass vetting and sit on no westward mover, at 13–18 px/hr eastward.
+  So from WFI04 on, mirrored peaks that pass vetting get the same confirmation in the later frames, and every
+  confirmed object (both searches) leaves small per-frame cutouts in `work/cutouts/` before the frames go.
+  WFI01–03 get these steps at the end of the loop, which means fetching their frames again.
+- WFI07's two vetted mirrored peaks (ghosts of run 1's fast object) went through the same confirmation: neither
+  came back (2.6σ and 2.9σ; the null windows' 99th percentile is 3.4σ).
+- WFI06's one vetted off-track mirrored peak (6.6σ) did not come back either (2.6σ against 2.8σ).
+
+A correction to my own geometry
+- At this pointing a circular orbit drifts east only inside about 6 AU. Between about 6.5 and 15 AU it drifts west
+  at the same rates as objects 30–100 AU out: 0.81″/hr reads as about 8 AU or about 45 AU. Run 1 took the far
+  reading without saying so. PREREG.md's statement (nothing beyond 15 AU drifts east) is still true, but the
+  mirrored half is not empty of real bodies: anything near 5 AU drifts east at 1–1.8″/hr, inside the grid. Along
+  this line of sight 4.8 AU from the Sun is heliocentric longitude 312°, 181° from Jupiter (131°): the Hilda
+  group's lobe opposite Jupiter, where Hildas are near aphelion. An aphelic Hilda (a 3.97 AU, e 0.2) would drift
+  about 1.5″/hr east. A hypothesis for WFI02's peaks until they are confirmed and measured.
+
+Parallax distances (pipeline/astrometry.py)
+- Roman accelerates around the Sun at about 6 mm/s². Here that makes a distant object's westward drift speed up
+  during the night, in proportion to 1/distance: at the F106 stop (22:10 UT) an object 8 AU away is 1.6 px ahead
+  of steady motion between the F146 and F158 stops, one 40 AU away 0.32 px. The across-track part is under 0.1 px.
+- Method: per epoch, frames put on the reference grid with their stored maps, a per-band median template
+  subtracted, shifted to the band's mean time, clipped and stacked; Gaussian fit; errors the larger of the fit's
+  and an 8-group jackknife. Up to 16 stars near each object tie the three filters together (offsets so far 0.02–0.05
+  px). Then a straight-line heliocentric motion plus the Sun's pull, seen from Roman's recorded positions
+  (results/observer.json, from the WCS files' ephemeris), fitted with the distance profiled on a grid.
+- Check on WFI07, before using it anywhere else: copies of each of the 9 objects planted at 6, 10, 20, 40 and
+  80 AU into the object's own cutouts and measured blind. All 45 true distances fell inside the 1σ interval;
+  median recovered/true 0.97–1.01 at each distance. The intervals err wide.
+- WFI07's nine: distances 26–66 AU; the 5–15 AU reading ruled out at 3σ or more for 7 of 9 (Δχ² 10–91), at 2σ for
+  the faintest (Δχ² 4.2). Three sit nearer than their circular-orbit reading (26, 28, 32 AU against 43, 40, 37),
+  one farther (66 against 44); the faint ones have wide intervals.
+
+Things that went wrong
+- Running WFI02's catch-up fetch alongside WFI05's search went over the workspace's memory limit; the kernel killed
+  the fetch. The catch-ups now run at the end of the loop, one thing at a time.
