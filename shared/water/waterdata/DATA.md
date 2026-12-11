@@ -55,6 +55,7 @@ metrics.summary(obs, sim)                                 # NSE, KGE(r, alpha, b
 | `proc/reservoirs/cdec/<STA>.parquet`, `crosswalk.csv` | CDEC 1990-2025 for 18 California reservoirs (extends ResOpsUS past 2020) |
 | `proc/baselines/` | exam baselines: `summary.json`, `flow_*`, `snow_*`, `detective_*`, `reservoir_*`, `gr4j/` params, `sims/` |
 | `raw/` | downloads kept for rebuilds (Caravan attributes + licences, NWIS RDB, SNOTEL CSV, ResOpsUS zip, CDEC CSV, lists) |
+| `raw/camels_forcing/{daymet,nldas}/<huc2>/<gauge>_lump_*_forcing_leap.txt`, `MANIFEST.json` | optional (11 Dec 2026): CAMELS v1.2 basin-mean Daymet (677 files) and NLDAS (675) forcing 1980-01-01..2014-12-31 as published, with sizes, sha256 and CRC-32; read through `watersim.camels_forcing` (see 9) |
 | `scripts/` | fetch_*, build_*, make_splits.py, run_* (baselines) |
 
 ## 2. Sources, licences, citations
@@ -76,6 +77,7 @@ metrics.summary(obs, sim)                                 # NSE, KGE(r, alpha, b
 | ResOpsUS v2 | CC BY 4.0 | J. Steyaert, L. Condon, S. Turner, N. Voisin, "ResOpsUS, a dataset of historical reservoir operations in the contiguous United States", Sci. Data 9, 34 (2022); doi:10.5281/zenodo.6612040 |
 | GRanD attributes (via ResOpsUS+CARS) | CC BY 4.0 | B. Lehner et al., Front. Ecol. Environ. 9, 494 (2011); J. Casado-Rodriguez et al., ResOpsUS+CARS v1.0, doi:10.5281/zenodo.15978041 (only `attributes/*.csv` read by HTTP range) |
 | California CDEC | public (California DWR) | cdec.water.ca.gov/dynamicapp/req/CSVDataServlet, sensors 15/76/23 daily |
+| CAMELS v1.2 basin-mean Daymet and NLDAS forcing (optional, water-forcing check) | CC BY 4.0 | A. Newman et al., HESS 19, 209-223 (2015); dataset doi:10.5065/D6MW2F4D, now Zenodo record 15529996 (`basin_timeseries_v1p2_metForcing_obsFlow.zip`, 3.41 GB; only `basin_mean_forcing/daymet` and `/nldas` read by HTTP range, 11 Dec 2026). Daymet: P. Thornton et al. (ORNL DAAC); NLDAS-2: Y. Xia et al., JGR 117, D03109 (2012). The old NCAR GDEX URLs answer 404 |
 
 ## 3. Units, time, and conventions
 
@@ -312,3 +314,15 @@ Order: `fetch_caravan.py` (streams 24.8 GB once; ~2-3 h) -> `fetch_nwis.py` -> `
 `run_baselines_snow.py`, `run_baselines_reservoir.py`, `run_baselines_reservoir_recent.py` -> `build_summary.py`.
 All fetchers are resumable (skip files on disk). Downloaded archives were treated as data only (no code from them was
 run). Disk: 2.9 GB (proc/caravan 1.5 GB; ResOpsUS zip 0.3 GB; NWM hourly 0.2 GB; baselines 0.17 GB).
+
+**Optional: independent forcing (11 Dec 2026).** `fetch_camels_forcing.py` (or `build.py --only camels_forcing`; it is
+not in the default order and `verify` ignores it) reads the CAMELS v1.2 zip's central directory, then the two
+basin-mean forcing folders in about 18 HTTP range requests of 16 MB: 289 MB compressed, 1.02 GB as text (677 Daymet and
+675 NLDAS files; 3 stray Daymet members skipped and listed). Each member's CRC-32 is checked against the central
+directory before it is written; `raw/camels_forcing/MANIFEST.json` keeps size and sha256 per file and a run history.
+First run: 77 s. Re-runs skip files on disk. Columns: `dayl` (s), `prcp` (mm/day), `srad` (W/m2, the mean over the
+daylight period), `swe` (mm; zero in every file checked), `tmax`, `tmin` (C), `vp` (Pa); no PET, no wind. **In the
+CAMELS NLDAS files `tmax` equals `tmin` on every day** (a daily mean in both columns). All 671 CAMELS-US basins have
+both files. `watersim.camels_forcing` maps them onto the contract columns (PET by Caravan's own FAO-56
+Penman-Monteith, wind and net longwave from ERA5-Land); `watersim.realdata` takes `forcing='daymet'` or `'nldas'`
+(default `'era5land'`, unchanged). Measured against ERA5-Land on the dev basins: `experiments/water-forcing/`.

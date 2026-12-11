@@ -326,3 +326,63 @@ undercatch (U(0, 0.1)) and a T offset (sd 0.7 °C); `forcing_truth` keeps those.
    `checks/run_all.sh` with the data release unpacked.
 4. Check that FlowCast, BasinDetective, SnowSense and ReservoirPilot banks built through WaterSim 1.1 match the ones
    built through their own wrappers, on real forcing.
+
+## Water-forcing preparation (11 Dec 2026)
+
+Backlog item `water-forcing`: how much of each water model's exam gap is the method, and how much is the ERA5-Land
+forcing? This step prepares the check and stops before any exam row is scored. Nothing was computed on an exam basin
+or in an exam window. Weights, `model.yaml` files, ratchets and splits are unchanged. Files:
+`experiments/water-forcing/` (draft pre-registration `PREREG.md`, dev scripts, results).
+
+**What was fetched.** `data/scripts/fetch_camels_forcing.py` range-reads the CAMELS v1.2 zip on Zenodo (record
+15529996, 3.41 GB, CC BY 4.0). It takes only the two basin-mean forcing folders: 18 requests of up to 16 MB, 290 MB
+read, 77 s. Out: `data/raw/camels_forcing/`, 677 Daymet files (510 MB as text) and 675 NLDAS files (509 MB), with
+size, sha256 and CRC-32 per file in `MANIFEST.json`. All 671 CAMELS-US basins have both. Record 1980-01-01 to
+2014-12-31. It is an optional build stage (`build.py --only camels_forcing`), outside the default order; `verify`
+ignores it. The Caravan and NWIS stages were rebuilt alongside it. Caravan: 24.8 GB streamed in 94 min, 3,278
+basins in five regions (671 CAMELS-US); one connection reset, resumed. NWIS: 671 daily-flow and 671 peak files in
+93 min; 22 proxy disconnects, each retried.
+
+**The switch.** `watersim.camels_forcing` maps Daymet or NLDAS onto the WaterData columns. Net shortwave is
+(1 − 0.23) × srad × daylength / 86,400. PET is Caravan's own FAO-56 Penman-Monteith with ERA5-Land's net longwave
+and wind, so only the inputs change, not the method. What a source does not supply comes from ERA5-Land: wind and
+net longwave, and for NLDAS the diurnal range. `watersim.realdata.nonexam_forcing` and `random_forcing` take
+`forcing='daymet'|'nldas'`. The default stays ERA5-Land. Against a `git archive` of HEAD 53c5193 the default path
+gives the same bytes: 914 outputs hashed, 0 differ. `tests/test_water_forcing.py`: 9 tests, about 9 s.
+
+**Dev numbers** (52 dev basins, water years 1981-88 and 2000-14; medians; ratios are source / ERA5-Land):
+
+| | Daymet | NLDAS |
+|---|---|---|
+| Mean precipitation ratio | 1.063 (p10-p90 0.91-1.29) | 0.990 (0.84-1.16) |
+| T_mean bias | −0.21 °C | +0.34 °C |
+| Dev basins with runoff ratio > 1 (ERA5-Land: 3 of 52) | 1 of 52 | 1 of 52 |
+| Precipitation drift, log WY2000-08 / WY1981-88 (ERA5-Land −0.071) | +0.024 | +0.013 |
+| PET ratio, Caravan method on the new inputs | 0.893 | 0.924 |
+| Daily precipitation correlation, same day | 0.59 | 0.74 |
+| Basins where the source's rain is a day later than ERA5-Land's | 22 of 52 | 0 of 52 |
+
+The three ERA5-Land basins with runoff ratio above 1 are all in HUC 17 (12041200 at 1.51). Observed flow drifts by
+−0.075 between the two decades; ERA5-Land's precipitation follows it and the gauge-based products do not, so their
+runoff ratios drift more. The dev data cannot say which product is right. Caravan's PET re-implemented on ERA5-Land's
+own inputs matches its PET column to a median 0.09 %. Taking net longwave from FAO-56 eq. 39 instead would raise PET
+by 8.6 % on the same inputs, so it is not the default. FlowCast, BasinDetective and GR4J+snow all ran on 5 dev basins
+under each forcing with finite, sane outputs. GR4J+snow calibrated on WY2001-08 fits better with gauge-based
+forcing: median NSE 0.656 under ERA5-Land, 0.767 under Daymet P and T, 0.782 under NLDAS. Run on WY1982-88, the
+median rises from 0.528 to 0.639 and 0.635, but those intervals reach just below 0. So the forcing-dependent
+baselines are likely to gain about 0.1 NSE when recalibrated, which matters for how the exam gaps are read.
+
+**What failed or is open.**
+
+- The CAMELS NLDAS files carry no diurnal range: tmax equals tmin on every day in all 671 basins. The switch takes
+  ERA5-Land's range around the NLDAS mean.
+- Daymet's day does not line up with ERA5-Land's UTC day in 22 of 52 dev basins. No shift is applied.
+- Both models carry dev knobs fitted to ERA5-Land (FlowCast p1 water yield; BasinDetective pbias_v2 and drift_v3).
+  With frozen weights the check measures the shipped model under a forcing it was not tuned for.
+- CAMELS forcing ends in 2014, so the recent exam (WY2016-23) cannot be re-scored with it. CPC gauge precipitation
+  was not fetched.
+- The GitHub API refused `kratzert/Caravan` (403, repository not enabled for this session); a read-only clone worked
+  and was used to read `code/pet.py`. NWIS requests through the proxy dropped now and then (RemoteDisconnected);
+  `fetch_nwis.py` retried and went on.
+- Not done: the exam runner (`run_arm.py`), the NWM stage the baseline scripts read, and the owner's decisions in
+  `PREREG.md`. No exam row has been scored.

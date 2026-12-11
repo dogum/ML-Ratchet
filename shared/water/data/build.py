@@ -38,6 +38,13 @@ Stages (in order), with their cost on 18 Nov 2026:
              run_baselines_reservoir.py, run_baselines_reservoir_recent.py, build_summary.py.
   verify     every shipped file vs data/MANIFEST.json (sha256), the frozen splits' two hashes, a loader smoke test.
 
+Optional stages (never in the default order; run them by name with --only; verify does not look at them):
+  camels_forcing  fetch_camels_forcing.py: CAMELS v1.2 basin-mean Daymet and NLDAS forcing 1980-2014 (Zenodo
+             15529996, CC BY 4.0), about 290 MB of HTTP range reads from the 3.41 GB zip (central directory first,
+             then about 18 blocks of members); keeps 1.0 GB of text in data/raw/camels_forcing/ with a MANIFEST.json
+             of sizes and sha256. About 2 minutes on 11 Dec 2026. For the water-forcing check
+             (experiments/water-forcing/); read through watersim.camels_forcing.
+
 The splits are frozen (seed 20261118) and tracked in git; make_splits.py is never run here (it refuses to rewrite a
 frozen section anyway). A rebuild from live hosts is not byte-identical (NWIS revises provisional data; SNOTEL and
 CDEC add days), so verify reports files that differ instead of failing on them; only the split file must match.
@@ -75,7 +82,8 @@ DATA_SUFFIX_CHECKS_REF = '.csv'                                     # only the C
 UA = 'mlratchet-data-rebuild/1.0 (research data rebuild)'
 PY = sys.executable
 STAGES = ['caravan', 'nwis', 'nwm', 'snotel', 'reservoirs', 'cdec', 'gr4j', 'baselines', 'verify']
-DOWNLOADS = ('caravan', 'nwis', 'nwm', 'snotel', 'reservoirs', 'cdec')
+OPTIONAL = ['camels_forcing']                                      # run only when named with --only
+DOWNLOADS = ('caravan', 'nwis', 'nwm', 'snotel', 'reservoirs', 'cdec', 'camels_forcing')
 
 LIST_531 = ('https://raw.githubusercontent.com/neuralhydrology/neuralhydrology/master/examples/06-Finetuning/'
             '531_basin_list.txt')
@@ -286,6 +294,10 @@ def stage_cdec():
     return steps(('fetch_cdec.py',))
 
 
+def stage_camels_forcing():
+    return steps(('fetch_camels_forcing.py',))
+
+
 def stage_gr4j():
     return steps(('run_gr4j.py',))
 
@@ -362,7 +374,7 @@ def write_manifest():
     log(f'MANIFEST.json: {len(files)} files, {old["bytes"] / 1e6:.1f} MB')
 
 
-FUNCS = {s: globals()[f'stage_{s}'] for s in STAGES}
+FUNCS = {s: globals()[f'stage_{s}'] for s in STAGES + OPTIONAL}
 
 
 def main(argv=None) -> int:
@@ -390,7 +402,7 @@ def main(argv=None) -> int:
         stages = [s.strip() for s in a.only.split(',')]
         bad = [s for s in stages if s not in FUNCS]
         if bad:
-            ap.error(f'unknown stage(s): {bad}; stages: {STAGES}')
+            ap.error(f'unknown stage(s): {bad}; stages: {STAGES}; optional: {OPTIONAL}')
     elif a.start:
         stages = STAGES[STAGES.index(a.start):]
     if a.offline:

@@ -3,6 +3,11 @@
 Rules (water/data/proc/splits.json, 'rules'): simulated training may use real FORCING of any basin from non-exam
 periods only (before 1989-10-01 and 1999-10-01..2015-09-30) and real ATTRIBUTES only from dev basins. Exam basins'
 streamflow is never touched here. Every helper below refuses an exam window.
+
+Forcing source (11 Dec 2026, opt-in, the water-forcing check): nonexam_forcing and random_forcing take
+forcing='era5land' (default: Caravan ERA5-Land through waterdata, exactly as before), 'daymet' or 'nldas' (CAMELS v1.2
+basin means, 1980-2014, mapped onto the same columns and units by watersim.camels_forcing; extra keywords go to
+camels_forcing.forcing). The exam-window guard is the same for every source.
 """
 import json
 import math
@@ -56,11 +61,26 @@ def check_window(start, end):
                                   f'training must come from non-exam windows {free_windows()}')
 
 
-def nonexam_forcing(basin_id, start, end):
-    """(forcing DataFrame, meta) for any basin, restricted to a non-exam window."""
+FORCINGS = ('era5land', 'daymet', 'nldas')
+
+
+def nonexam_forcing(basin_id, start, end, forcing='era5land', **forcing_kw):
+    """(forcing DataFrame, meta) for any basin, restricted to a non-exam window.
+    forcing: 'era5land' (default, unchanged), or 'daymet' / 'nldas' (watersim.camels_forcing; forcing_kw go there)."""
     check_window(start, end)
     wd = _wd()
-    return wd.forcing(basin_id, start, end), wd.forcing_meta(basin_id)
+    if forcing == 'era5land' and not forcing_kw:
+        return wd.forcing(basin_id, start, end), wd.forcing_meta(basin_id)
+    if forcing not in FORCINGS[1:]:
+        raise ValueError(f'unknown forcing {forcing!r}; known: {FORCINGS}' + ('' if forcing != 'era5land' else
+                         ' (era5land takes no extra keywords)'))
+    from . import camels_forcing as cf
+    era5 = wd.forcing(basin_id)                       # with extras: LRAD_net for the net longwave
+    df = cf.forcing(basin_id, start, end, source=forcing, era5=era5, **forcing_kw)
+    meta = dict(wd.forcing_meta(basin_id))
+    meta.update(cf.meta(basin_id, forcing, **{k: v for k, v in forcing_kw.items()
+                                              if k in ('swap', 'wind', 'albedo', 'dtr', 'lw')}))
+    return df, meta
 
 
 def dev_specs(region='camels'):
@@ -87,7 +107,8 @@ def donor_table(region='camels'):
     return pd.DataFrame.from_dict(rows, orient='index').astype(float)
 
 
-def random_forcing(rng, years=10, region='camels', basin_id=None, spinup_years=1, exact_years=False):
+def random_forcing(rng, years=10, region='camels', basin_id=None, spinup_years=1, exact_years=False,
+                   forcing='era5land', **forcing_kw):
     """A random non-exam forcing segment of `years` (+ spin-up) from any basin of the region.
     Returns (df, meta, info).
 
@@ -96,15 +117,28 @@ def random_forcing(rng, years=10, region='camels', basin_id=None, spinup_years=1
     can end a few days inside an exam period; check_window then raises PermissionError (no exam data is read).
     With exact_years=True the latest start is (window end + 1 day) - span years, windows are weighted by their number
     of valid start days, and every draw ends inside its free window. The draws differ from v1.0's, so the default
-    stays v1.0."""
+    stays v1.0.
+
+    forcing (opt-in): 'daymet' or 'nldas' draws from the CAMELS-US basins with that file on disk and the CAMELS record
+    1980-2014 (so the free windows are 1980-01-01..1989-09-30 and 1999-10-01..2014-12-31); forcing_kw go to
+    camels_forcing.forcing. The default 'era5land' path is unchanged."""
     wd = _wd()
     rng = np.random.default_rng(rng)
     ids = wd.basins(region)
+    if forcing != 'era5land':
+        from . import camels_forcing as cf
+        if region != 'camels':
+            raise ValueError(f"CAMELS {forcing} forcing exists for region 'camels' only, not {region!r}")
+        have = set(cf.available(forcing))
+        ids = [i for i in ids if i in have]
     b = basin_id or ids[int(rng.integers(len(ids)))]
     span = years + spinup_years
     # free windows clipped to this basin's forcing record (CAMELS-US from 1951; the other regions from 1981). For a
     # record that covers every free window (all CAMELS-US basins) the windows, and so the draws, are unchanged.
-    idx = wd.forcing(b, extras=False).index
+    if forcing == 'era5land':
+        idx = wd.forcing(b, extras=False).index
+    else:
+        idx = cf.read_raw(b, forcing)[0].index
     c0, c1 = str(idx[0].date()), str(idx[-1].date())
     wins = [(max(a, c0), min(e, c1)) for a, e in free_windows()]
     if exact_years:
@@ -131,7 +165,10 @@ def random_forcing(rng, years=10, region='camels', basin_id=None, spinup_years=1
         off = int(rng.integers(0, max((e - a).days - span * 365, 0) + 1))
         s0 = (a + pd.Timedelta(days=off)).normalize()
         s1 = s0 + pd.DateOffset(years=span) - pd.Timedelta(days=1)
-    df, meta = nonexam_forcing(b, str(s0.date()), str(s1.date()))
+    if forcing == 'era5land' and not forcing_kw:
+        df, meta = nonexam_forcing(b, str(s0.date()), str(s1.date()))
+    else:
+        df, meta = nonexam_forcing(b, str(s0.date()), str(s1.date()), forcing=forcing, **forcing_kw)
     if len(df) == 0 or str(df.index[0].date()) > str(s0.date()) or str(df.index[-1].date()) < str(s1.date()):
         raise ValueError(f'forcing of {b} does not cover {s0.date()}..{s1.date()}')
     return df, meta, {'basin_id': b, 'start': str(s0.date()), 'end': str(s1.date()),
