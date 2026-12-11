@@ -148,6 +148,11 @@ at round 2's settings: the largest case (PlantDetective, 172 columns, 10,000 con
 at 11.8 GiB, so the out-of-memory fallback in section 3 is not expected. Native Windows is not used: the same package
 there needed 36.5 GiB for 13 columns at 8,192 rows (`ROUND2_READINESS.md`).
 
+**7.4a (11 Dec 2026, before any round-2 fit, with the owner's approval).** Colab had no A100 free when the run
+started (it gave a T4, then an L4). The run uses one **NVIDIA L4, 22.5 GB**. The largest case peaked at 11.8 GiB on
+the A100, so it fits; section 3's out-of-memory fallback still applies and every fallback is logged. Both round 2 and
+its round-1-settings control (7.2) run on this same L4, so the GPU does not enter the comparison.
+
 **7.5 Code changes for the rebuild (no setting changes).**
 - GridPulse: round 1's torch checkpoint `r5.pt` is gone. `P_predict` uses the release's numpy weights
   (`gridpulse_weights.npz`, the same network) when `r5.pt` is absent. They give round 1's P on dev exactly (-17.7326).
