@@ -144,6 +144,7 @@ class Env:
 
     def reset(self):
         self.L.spx_reset(self.ptr)
+        self._recs = []   # replay exits belong to one episode (Codex review of PR 41)
         return self._om()
 
     def step(self, action: int):
