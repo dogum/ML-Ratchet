@@ -11,6 +11,11 @@ Written before the first run:
   3. The shield's maximum wait: 50 episodes with a policy that never asks for a change (always hold). TARGET: no
      called group waits longer than max_wait (120 s; trams 90 s) plus the longest transition the plan allows
      (minimum green 14 s + intergreen 17 s + red-amber 1 s + 1 s for the decision step = 33 s).
+     Widened on 10 Dec 2026, after a Codex review of PR 41 found 154 s under a uniformly random masked policy:
+     part 3 had run only always-hold, where no transition is ever the policy's. It now also runs three changing
+     masked policies (a change asked for in 3 %, 10 % and 100 % of steps), 50 episodes each. The bound did not
+     move. Before the shield fix, 100 episodes of each (seeds 1000-1099) reached 156-159 s; always-hold reached
+     138 s, before and after.
   4. Determinism: two runs with the same seed give the same sha256 over observations, masks and rewards; another
      seed gives a different one.
   5. Demand: generator g1 draws, per movement and second, Poisson arrivals at January's mean rate for that clock
@@ -34,6 +39,7 @@ sys.path.insert(0, str(HERE.parent / "puffer"))
 import spenv  # noqa: E402
 
 EPISODES, HOLD_EPISODES = 200, 50
+WAIT_POLICIES = ("hold", "masked_3pct", "masked_10pct", "masked_uniform")
 TRANSITION_S = 33.0
 
 
@@ -77,6 +83,16 @@ def p_hold(env, m, rng):
     return 0
 
 
+def p_masked(p):
+    def pol(env, m, rng):
+        return int(rng.choice(np.flatnonzero(m))) if rng.random() < p else 0
+    return pol
+
+
+WAIT_POLICY = {"hold": p_hold, "masked_3pct": p_masked(0.03), "masked_10pct": p_masked(0.10),
+               "masked_uniform": p_masked(1.0)}
+
+
 def p_cycle(env, m, rng):
     st = env.state()
     held = getattr(env, "_held", 0)
@@ -113,17 +129,22 @@ def main():
     ok1 = s1["conflicts"] == s1["ig_violations"] == s1["illegal"] == s1["obs"] == s1["mask_hold"] == s1["mask_rule"] == 0
     ok2 = s2["conflicts"] == s2["ig_violations"] == 0 and s2["illegal"] > 0
     # 3
-    worst = 0.0
+    by_policy = {}
     hold_delay, hold_n = 0.0, 0
-    for k in range(HOLD_EPISODES):
-        env, _ = episode(2000 + k, p_hold, rng, check_obs=False)
-        s = env.stats()
-        worst = max(worst, s["max_wait"])
-        hold_delay += s["delay_sum"]; hold_n += s["n_exit"]  # noqa: E702
+    for name in WAIT_POLICIES:
+        w = 0.0
+        for k in range(HOLD_EPISODES):
+            env, _ = episode(2000 + k, WAIT_POLICY[name], rng, check_obs=False)
+            s = env.stats()
+            w = max(w, s["max_wait"])
+            if name == "hold":
+                hold_delay += s["delay_sum"]; hold_n += s["n_exit"]  # noqa: E702
+        by_policy[name] = w
+    worst = max(by_policy.values())
     cfg = spenv.default_config()
     bound = max(cfg.max_wait_s, cfg.max_wait_tram_s) + TRANSITION_S
-    out["max_wait"] = {"worst_s": worst, "bound_s": bound, "episodes": HOLD_EPISODES,
-                       "mean_delay_s": round(hold_delay / max(1, hold_n), 2)}
+    out["max_wait"] = {"worst_s": worst, "bound_s": bound, "episodes_per_policy": HOLD_EPISODES,
+                       "worst_by_policy_s": by_policy, "mean_delay_s": round(hold_delay / max(1, hold_n), 2)}
     ok3 = worst <= bound
     # 4
     def trace(seed):

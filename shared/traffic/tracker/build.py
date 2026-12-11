@@ -82,7 +82,8 @@ PLAN = [
      "signalpilot.h + ini, link script (5.0 has no binding.c). Compiles into PufferLib's CPU eval and runs; "
      "the CUDA trainer is not built", "puffer/signalpilot/"),
     (5, "Env checks: safety, masks, max wait, determinism, demand", "Guardrails", "done",
-     "720,000 random steps: 0 conflicts; 538,778 masked actions refused; worst wait 138 s (bound 153 s)",
+     "720,000 random steps: 0 conflicts; 534,267 masked actions refused; worst wait 146 s under four policies "
+     "(bound 153 s)",
      "checks/env.json"),
     (5, "GPU ready: RTX 3080 via WSL Ubuntu 24.04", "Hardware", "partial",
      "Owner chose the local 3080 (6 Dec 2026); visible in WSL; no CUDA toolkit or clang (installing needs sudo)",

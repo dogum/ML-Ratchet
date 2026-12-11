@@ -101,6 +101,7 @@ def lib():
         L.spx_stats.argtypes = [C.c_void_p, C.POINTER(SPStats)]
         L.spx_signals.argtypes = [C.c_void_p, C.POINTER(C.c_int)]
         L.spx_loops.argtypes = [C.c_void_p, C.POINTER(C.c_ubyte)]
+        L.spx_waits.argtypes = [C.c_void_p, C.POINTER(C.c_double)]
         L.spx_vehicles.argtypes = [C.c_void_p, C.POINTER(C.c_float), C.c_int]
         _lib = L
     return _lib
@@ -149,6 +150,12 @@ class Env:
         s = SPStats()
         self.L.spx_stats(self.ptr, C.byref(s))
         return {k: getattr(s, k) for k, _ in SPStats._fields_}
+
+    def waits(self) -> list:
+        """Seconds each group has been called and not green; -1 when not called."""
+        w = (C.c_double * self.n_groups)()
+        self.L.spx_waits(self.ptr, w)
+        return list(w)
 
     def state(self) -> dict:
         sig = (C.c_int * self.n_groups)()

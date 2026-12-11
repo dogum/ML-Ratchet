@@ -135,7 +135,9 @@ puffer/link.sh        links the env into a PufferLib checkout at PUFFERLIB_COMMI
 - **One agent, one intersection, one step per second.** Six actions: hold, or request one of the five stages. The
   mask allows a request only once the last transition has settled, and never for the running stage. TrafficSim's
   stage control runs minimum greens and intergreens. The shield gives a stage to any called group that has waited
-  more than 120 s (trams 90 s) and counts how often it overrode the policy.
+  more than 120 s (trams 90 s). It also holds a requested change that skips a called group and would still be
+  running when that group reaches its limit: the shield cannot act mid-transition, so serving the group would
+  take a second transition. It counts how often it overrode the policy.
 - **What the policy reads (137 floats)**: only what the real controller has. Per loop: occupied now, time since it
   went on and off, onsets in the last 5, 15 and 60 s. Per signal group: its state and the time in it. The stage,
   the target stage, the time in the stage and a transition flag; two tram requests; the hour (sin, cos) and a
@@ -154,16 +156,24 @@ puffer/link.sh        links the env into a PufferLib checkout at PUFFERLIB_COMMI
 | Part | Result |
 |---|---|
 | Safety: 200 one-hour episodes under a random masked policy (720,000 steps) | 0 conflicting greens, 0 short intergreens, 0 illegal actions; every observation finite and within [-1, 1]; masks as specified; **pass** |
-| Masked actions refused: the same episodes, random actions masked or not | 538,778 masked actions taken, every one refused and held; 0 conflicts; **pass** |
-| The shield's maximum wait: 50 episodes that never ask for a change | worst wait 138 s, bound 153 s (120 s + the longest transition); **pass** |
+| Masked actions refused: the same episodes, random actions masked or not | 534,267 masked actions taken, every one refused and held; 0 conflicts; **pass** |
+| The shield's maximum wait: 50 episodes each under always-hold and three changing masked policies (a change asked for in 3 %, 10 % and 100 % of steps) | worst wait 146 s (hold 138, 3 % 142, 10 % 146, 100 % 145), bound 153 s (120 s + the longest transition); **pass** |
 | Determinism | the same seed twice gives the same sha256; another seed a different one; **pass** |
 | Demand: 24 weekday hours x 20 episodes | 181,201 arrivals vs 181,199.5 expected; every hour within 0.954-1.013; **pass** |
 
-For scale, not pass/fail: 21,800 steps a second through ctypes on one core. Mean control delay is 201 s under the
+The max-wait part first ran only always-hold, where the policy never starts a transition. A Codex review of this
+pull request found 154 s under a uniformly random masked policy. Before the fix, 100 episodes of each changing
+policy reached 156-159 s; after it, 900 more (seeds 5000-5299) reached at most 153 s, exactly the bound. That is
+its designed worst case: the shield acts at 121 s with a 14 s minimum green just begun, then 17 s of intergreen
+and 1 s of red-amber. Two conflicting groups that reach their limits within one transition of each other could
+still go past it, because one of them waits out the other's transition; it was not seen. The bound did not move.
+
+For scale, not pass/fail: 21,600 steps a second through ctypes on one core. Mean control delay is 192 s under the
 random masked policy, 62 s when holding (the shield alone changes stage) and 471 s cycling through the five stages
-at 20 s each. (Before a review fix these were 8-9 s higher: the free-flow baseline left out the flare's feeder,
-which charged every east-approach vehicle 19.5-22.5 s of delay it never had; `tests/test_traffic.py` now checks
-that a lone car on green has none on every road movement.) None of these is a SignalPilot baseline; the spec's baselines (the logged timing, the actuated
+at 20 s each. Two review fixes moved these. The free-flow baseline left out the flare's feeder, which charged every
+east-approach vehicle 19.5-22.5 s of delay it never had; all three fell 8-9 s, and `tests/test_traffic.py` now
+checks that a lone car on green has none on every road movement. The shield's new hold then took the random
+policy from 201 s to 192 s. None of these is a SignalPilot baseline; the spec's baselines (the logged timing, the actuated
 emulation, Webster fixed time, max-pressure) are not built in the env yet.
 
 **PufferLib.** `signalpilot.h` and `signalpilot.ini` follow PufferLib 5.0's env interface at the pinned commit

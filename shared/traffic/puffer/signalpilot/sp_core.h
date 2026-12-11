@@ -8,7 +8,8 @@
  *   1. the action: 0 holds the stage, k (1..SP_N_STAGES) requests stage k-1 (the mask allows a request only once
  *      the last transition has settled, and never for the stage already running);
  *   2. the shield: a group that has been called and not green for longer than its maximum wait gets a stage that
- *      serves it, whatever was asked; TrafficSim's stage control then runs minimum greens and intergreens;
+ *      serves it, whatever was asked, and a requested change that would strand a called group past its maximum
+ *      wait is held; TrafficSim's stage control then runs minimum greens and intergreens;
  *   3. arrivals for the coming second (generator g1: Poisson per movement at January's mean rate for that clock
  *      hour and day type, times one demand scale per episode);
  *   4. one TrafficSim decision step (10 substeps of 0.1 s) and the safety audit;
@@ -204,8 +205,36 @@ static void sp_arrivals(SPEnv *e) {
 
 /* ------------------------------------------------------------------ the shield's maximum wait */
 
+static double sp_settle_bound(const SPEnv *e, unsigned int want) {
+    /* At most how long a transition begun now to the groups in want takes to settle (ts_stage_control), s: the
+     * greens it ends run out their minimum green, then each group it starts waits out its intergreens. Rounded
+     * up: never shorter than the real transition. */
+    const TSSim *S = e->S;
+    const TSPlan *P = &e->P;
+    double end[SP_N_GROUPS], t = 0.0;
+    int g, h;
+    for (h = 0; h < SP_N_GROUPS; h++) {   /* when each group not in want leaves green, s from now (<= 0: already) */
+        end[h] = -S->since_green_end[h];
+        if ((want >> h) & 1u) continue;
+        if (S->sig[h] == TS_GREEN) end[h] = fmax(0.0, P->min_green[h] - S->sig_t[h] - 1.0);
+        else if (S->sig[h] == TS_RED_AMBER)   /* committed: it turns green and runs its minimum green */
+            end[h] = S->c.red_amber_s - S->sig_t[h] + P->min_green[h];
+        else continue;
+        t = fmax(t, end[h] + 1.0);
+    }
+    for (g = 0; g < SP_N_GROUPS; g++) {
+        if (!((want >> g) & 1u) || S->sig[g] == TS_GREEN || S->cmd[g]) continue;
+        for (h = 0; h < SP_N_GROUPS; h++)
+            if (h != g && P->ig[h][g] >= 0 && !((want >> h) & 1u)) t = fmax(t, end[h] + P->ig[h][g]);
+    }
+    return t + 1.0;
+}
+
 static int sp_shield_request(SPEnv *e, int request) {
-    /* the most overdue called group, if any is past its maximum wait and the request does not serve it */
+    /* 1. the most overdue called group, if any is past its maximum wait and the request does not serve it;
+     * 2. a requested transition that does not serve a called group and would still be running when that group
+     *    reaches its maximum wait is refused (held): the shield could not act until it settled, and serving the
+     *    group would then take a second transition (Codex review of PR 41: 159 s against a 153 s bound) */
     int g, k, worst = -1, best = -1, best_n = -1;
     double over = 0.0;
     if (e->Z.target != e->Z.stage) return request;          /* a transition is running: nothing to change yet */
@@ -213,7 +242,20 @@ static int sp_shield_request(SPEnv *e, int request) {
         double cap = sp_is_tram_group(e, g) ? e->cfg.max_wait_tram_s : e->cfg.max_wait_s;
         if (e->called[g] && e->wait[g] > cap && e->wait[g] - cap > over) { over = e->wait[g] - cap; worst = g; }
     }
-    if (worst < 0) return request;
+    if (worst < 0) {
+        unsigned int want;
+        double settle;
+        if (request < 0 || request == e->Z.stage) return request;
+        want = e->P.stage_groups[request] & (~e->P.on_call | e->calls);
+        settle = -1.0;
+        for (g = 0; g < SP_N_GROUPS; g++) {
+            double cap = sp_is_tram_group(e, g) ? e->cfg.max_wait_tram_s : e->cfg.max_wait_s;
+            if (!e->called[g] || ((want >> g) & 1u) || e->S->sig[g] == TS_GREEN) continue;
+            if (settle < 0.0) settle = sp_settle_bound(e, want);
+            if (e->wait[g] + settle > cap) { e->ep.shield_forced++; return -1; }
+        }
+        return request;
+    }
     k = request >= 0 ? request : e->Z.stage;
     if ((e->P.stage_groups[k] >> worst) & 1u) return request;
     for (k = 0; k < e->P.n_stages; k++) {                   /* the stage serving it and most other overdue groups */

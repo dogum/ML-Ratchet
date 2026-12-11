@@ -43,6 +43,7 @@ SP_API double spx_scale(const SPEnv *e) { return e->scale; }
 SP_API double spx_pushed(const SPEnv *e) { return (double)e->S->n_pushed; }
 SP_API void spx_signals(const SPEnv *e, int *sig) { int g; for (g = 0; g < SP_N_GROUPS; g++) sig[g] = e->S->sig[g]; }
 SP_API void spx_loops(const SPEnv *e, unsigned char *occ) { int d; for (d = 0; d < SP_N_DET; d++) occ[d] = e->occ[d]; }
+SP_API void spx_waits(const SPEnv *e, double *w) { int g; for (g = 0; g < SP_N_GROUPS; g++) w[g] = e->called[g] ? e->wait[g] : -1.0; }
 /* for drawing: lane, s (m), v (m/s), length (m), kind per vehicle; returns the count written */
 SP_API int spx_vehicles(const SPEnv *e, float *out, int max) {
     const TSSim *S = e->S;
