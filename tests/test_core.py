@@ -185,3 +185,17 @@ def test_split_by_unit_is_reproducible_and_disjoint():
     strata = [int(u[1:]) % 3 for u in units]
     dev, exam = splits.split_units(units, n_dev=2, seed=1, strata=strata)
     assert len(dev) == 6
+
+
+def test_unique_keys_refuses_repeats():
+    assert metrics.unique_keys(["a", "b", "c"]) == ["a", "b", "c"]
+    with pytest.raises(ValueError, match="1 duplicate trip keys"):
+        metrics.unique_keys(["t1", "t2", "t1"], what="trip")
+
+
+def test_paired_lines_up_and_refuses_mismatched_sets():
+    keys, (m, b) = metrics.paired({"x": 1, "y": 2}, {"y": 20, "x": 10})
+    assert keys == ["x", "y"]
+    assert dict(zip(keys, m)) == {"x": 1, "y": 2} and dict(zip(keys, b)) == {"x": 10, "y": 20}
+    with pytest.raises(ValueError, match="missing"):
+        metrics.paired({"x": 1, "y": 2}, {"x": 1})

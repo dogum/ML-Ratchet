@@ -40,9 +40,11 @@ Where the collection goes next, beyond each model's own next rungs (in its `mode
   events from today's catalogues (one v1.0 TransitNet exam planet now lands in dev), and SwellCast's dev storms had to
   be recovered from a results file. SwellCast's are now committed (`models/swellcast/training/dev_storms_v1.json`,
   15 Nov 2026). TransitNet and QuakeNet still need a frozen, committed list before their next rung can be judged.
-- **Unique case keys in every scorer.** HybridPilot's exam held two trips under one id and graded them against each
-  other's baselines (found and corrected 15 Nov 2026). HybridPilot's scorer now refuses duplicate keys
-  (`models/hybridpilot/training/evaluate.py`); a shared check in `mlratchet` is still to do (checked 11 Dec 2026).
+- ~~**Unique case keys in every scorer.**~~ Done 11 Dec 2026: `mlratchet.metrics.unique_keys` refuses a set whose case
+  ids repeat, and `metrics.paired` lines up model and baseline results by key and refuses mismatched sets. The exam
+  template and the agent brief use them. HybridPilot's exam held two trips under one id and graded them against each
+  other's baselines (found and corrected 15 Nov 2026); its scorer has its own guard. Released scorers were not
+  changed; each adopts the check at its next rung.
 
 ## The vehicle platform
 
@@ -83,9 +85,12 @@ v1.3.1 plans wear from temperatures known at issue. Status and the full list:
    itself (54 hours above $200 against 238 real; physics 1.2 covers only the real-time layer, needs a CAISO fit and
    year-to-year tightness, and under-rates the day-ahead optimiser on dev twins), low-net-load inertia and era-aware frequency response; one more region dispatched and
    calibrated like ERCOT. Then every grid model's frozen set rebuilt and every rung re-scored, each with a published
-   win/loss table.
-4. **Data:** sub-second frequency (FNET/GridEye has no public download), CAISO prices before 2023-08, the 17 missing
-   ERCOT monthly reports, CAMPD for more states than Texas.
+   win/loss table. GB inertia is done in GridSim as opt-in physics 1.3 (11 Dec 2026): each GB state is rescaled to a
+   NESO law fitted on dev 2019 and 2021, 1.003 of NESO on dev against 0.698 before. LawFinder's i2 ladder is the
+   first re-score waiting on it.
+4. **Data:** sub-second frequency (no open GB or ERCOT PMU archive; Fingrid's 10 Hz Nordic and Ireland's 0.1 s are
+   open but other grids), CAISO prices before 2023-08, the 17 missing ERCOT monthly reports, CAMPD for more states
+   than Texas.
 5. **DispatchNet,** a learned dispatcher graded on EIA-930 generation by fuel, real prices and speed, once the coal/gas
    gap is closed.
 6. **A control-room page:** one ERCOT day with the demand forecast, the dispatch, a trip and a battery's response
@@ -132,10 +137,14 @@ ReservoirPilot v1.0.1 made its causal task the default; no verdict changed. What
    Still open: NWIS for FlowCast's recent exam and flood peaks, and a SnowSense rung that beats the tuned physics
    above 1,500 m (it already does below).
 2. **Independent forcing** (Daymet or NLDAS, backlog `water-forcing`): re-run every exam to separate method skill
-   from ERA5-Land's bias. The single biggest gap.
-3. **WaterSim v1.1** (backlog `watersim-v11`): upstream the models' physics wrappers (water-yield prior, gauge noise,
-   forcing drift, point-snow defaults, the reservoir-task generator, the `random_forcing` window fix), version the
-   frozen sets and re-score every rung.
+   from ERA5-Land's bias. The single biggest gap. Source found 11 Dec 2026: the CAMELS v1.2 basin means on Zenodo
+   (about 290 MB by range reads, 1980-2014, which covers the main exam). A pre-registration comes first; the owner
+   reads it before anything is scored.
+3. **WaterSim v1.1** (backlog `watersim-v11`): the code half is done (11 Dec 2026). WaterSim 1.1.0 holds the seven
+   wrapper fixes behind off-by-default switches, and the defaults are byte-identical to v1.0. Left, with the data
+   release unpacked: one water-yield refit (FlowCast's and BasinDetective's fits disagree, dry plains 0.72 against
+   0.93), drift per region and era, then each model picks its switches, rebuilds its frozen set and is re-scored
+   once, together with item 2.
 4. **Model rungs named by the build:** FlowCast a snow rung driven by twins on the snowy dev basins, then
    out-of-domain exams on CAMELS-GB, CL, BR and AUS; SnowSense a wind- or exposure-dependent snowfall under-catch prior
    for its −9 % peak bias; BasinDetective realistic reservoirs fitted to the ResOpsUS dev dams, then a sequence
@@ -153,17 +162,19 @@ physics p2 fixed the diagonal line leak (U1) and four smaller bugs; the released
 re-scored under p2. FirePilot v1.1 (27 Nov 2026) is the only retrain so far, in p1. What is open, in order (section 7
 of `shared/fire/HANDOFF.md`):
 
-1. **Add fire persistence** (backlog `firesim-p2`). Simulated fires grow on 91 % of half-days against 50 % for real
-   ones, and p2 did not change that. Fold FireDetective's night recovery and wind-sensitive WAF and FireCast's
-   fire-age factor into one documented persistence module, then retrain on the new physics and re-take every ratchet
-   decision. This one change touches all four models.
-2. **Merge the FEDS emulator into `firesim.observe`** (FireCast and FireDetective each built one), and add agriculture
-   fuel (LANDFIRE 93 burns) with ignition relocation to the nearest burnable cell, FireSize's biggest gain.
+1. **Calibrate fire persistence** (backlog `firesim-p2`). Simulated fires grow on 91 % of half-days against 50 % for
+   real ones, and p2 did not change that. Since 11 Dec 2026 the module exists, off by default: `firesim.persistence`
+   holds stalls, burnout, night moisture and spread, fire age and the wind adjustment, with the models' values as
+   priors and the dev data each knob needs in `CALIBRATION_NEEDS`. Next: fit it on the 40 dev fires, adopt it as p3,
+   retrain and re-take every ratchet decision. This one change touches all four models.
+2. **Agriculture fuel** (LANDFIRE 93 burns) with ignition relocation to the nearest burnable cell, FireSize's biggest
+   gain. The FEDS emulator merge is done: `firesim.feds`, with presets that reproduce FireCast's and FireDetective's
+   own emulators exactly (11 Dec 2026).
 3. **FireCast's calibration rule:** a monotone (isotonic or beta) calibration fitted on dev, which needs a rule change
    from widen-only, logged as a method decision. Its probabilities above 0.35 are over-confident.
-4. **Data** (backlog `fire-data`): FEMS dead-fuel moisture (help wanted: no public download found), ICS-209
-   suppression records, the per-fire MTBS severity mosaics (an e-mail queue), and larger replay windows (45 of 48
-   replay fires hit the stored landscape edge).
+4. **Data** (backlog `fire-data`): FEMS 10-h stick samples and ICS-209-PLUS suppression records turned out to be
+   public downloads (11 Dec 2026); the per-fire MTBS severity bundles are still an e-mail queue; larger replay windows
+   are needed (45 of 48 replay fires hit the stored landscape edge).
 5. **Model rungs named by the build:** FireCast a 12 h product and lower thresholds; FireSize T = 1 for P(escape) and
    Southeast physics (agricultural and debris burning, a WUI suppression term); FireDetective a simulated dNBR-like
    severity label and conformal bands; FirePilot re-planning each morning (receding horizon) and a ranking loss

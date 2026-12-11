@@ -31,7 +31,8 @@ figures. Follow the recipe exactly.
    mismatch, build it into the simulator as the next rung. Run a twin test.
 6. **Final exam on real data never used for choosing anything.** Report it with a classical method and a dumb
    baseline; error bars with their coverage (one widen-only factor per output, fitted on dev); and where it fails.
-   Never cherry-pick examples (fixed random draw within strata).
+   Never cherry-pick examples (fixed random draw within strata). Give every case a unique key and pair results by
+   it (`mlratchet.metrics.unique_keys`, `metrics.paired`).
 7. **Ship** per [the model contract](model-contract.md): numpy-only inference (BatchNorm folded, numpy == torch to
    ~1e-5), weights `.npz`, `demo.py` on real exam examples that runs in seconds, `MODEL_CARD.md`, `model.yaml`,
    `ratchet.yaml`, `training/`. Run `mlratchet validate <id>`, `mlratchet readme --write <id>`, and

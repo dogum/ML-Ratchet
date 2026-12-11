@@ -7,6 +7,9 @@ Report, side by side:
   * a dumb baseline (``mlratchet.metrics.median_guess`` / ``majority_guess``, fitted on dev);
   * where it fails, by stratum.
 
+Key every case by a unique id: ``metrics.unique_keys`` on the set before scoring, and ``metrics.paired`` to line
+up the model's and each baseline's per-case results, so no case is graded against another case's baseline.
+
 Copy the headline rows into ../model.yaml (exam.results) with an honest verdict for each.
 """
 import json
