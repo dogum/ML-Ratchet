@@ -11,7 +11,9 @@ spec's tram priority. With it (shield v2), r1's trams pass and its south cars st
 under v2 fail too: r2 still starves the south cars; r3 nearly fixes them but slows northbound trams. Shield v3 adds
 northbound tram priority. Under it r3 and a new rung, r4, pass three of the gate's four tests and miss the fourth by
 0.3 and 0.2 s on the south cars. r5, with the wait penalty from 45 s, fixes the south cars but fails on two other
-groups and trams. February has not been read, and nothing here drives a real signal.
+groups and trams. **r6, with it from 52 s, passes all four tests**: 0.15 skill over actuated on January, no group
+more than 3.1 s worse than the logged timing, trams +6.2 %. It is the candidate. February has not been read, and
+nothing here drives a real signal.
 
 ```
 trafficdata/   the real data: fetch, loader, the data gate (GATE.md), site_zurich.json, splits.json, SOURCES.md
@@ -476,6 +478,42 @@ v3. It is also the first rung trained with the corrected queue count (+0.1 %). *
 Records: `puffer/rungs/r5.json`, `r5_numpy_val_checkin220_north20.json`, `devgate_r5.json`. The checkpoint stays in
 `work/`.
 
+### r6: the wait penalty from 52 s passes the dev gate (11 Dec 2026)
+
+The owner approved one last value of this setting. The rule was committed first (`puffer/rungs/r6_rule.md`): r5
+with the wait penalty starting at 52 s, roughly halfway between r4's 60 s and r5's 45 s. One run (331 s on the
+3080), the same gate under shield v3, and the rule said beforehand that it would be the last value tried.
+**r6 passes all four tests.**
+
+| Under shield v3 | Val: delay (s/veh) | Val: mean worst wait (s) | January: delay (s/veh) | January: skill vs actuated | January: trams vs logged | January: worst group p95 vs logged (s) | Dev gate |
+|---|---|---|---|---|---|---|---|
+| Logged January timing | - | - | 40.6 | - | 0 | 0 | - |
+| Actuated | 22.74 | 84.6 | 26.9 | 0 | +5.4 % | sg6 +13.6 | would fail 2 |
+| r4 (penalty from 60 s) | 18.94 | 64.9 | 21.4 | 0.20 | +5.3 % | sg6 +10.2 | fails 2 by 0.2 s |
+| r5 (penalty from 45 s) | 22.12 | 62.4 | 26.1 | 0.03 | +10.4 % | sg2 +19.1 | fails 2 and 3 |
+| **r6 (penalty from 52 s)** | **20.11** | **62.6** | **22.9** | **0.15** | **+6.2 %** | **sg6 +3.1** | **passes** |
+
+- **Test 1, delay:** 22.9 s a vehicle against 40.6 s for the logged timing and 26.9 s for actuated. Skill 0.44
+  (day-block interval 0.33-0.51) and 0.15 (0.13-0.16).
+- **Test 2, no group starved:** every group's 95th-percentile delay is below the logged timing's except the south
+  cars, sg6, at 51.1 s against 48.0 s (+3.1 s, limit 10 s). sg2 is 67.5 s (logged 87.0 s), sg3 40.1 s (44.2 s).
+- **Test 3, trams:** +6.2 % against the logged timing (interval 5.3-7.0 %, limit 10 %). Southbound 24.1 s,
+  northbound 38.9 s.
+- **Test 4:** 0.01 % of vehicles left inside at the end, as the logged timing. 0 conflicts, 0 illegal actions.
+- **What it costs:** some of r4's lead (0.15 over actuated on January, r4 0.20) to keep every group inside its limit.
+  On the val hours: skill 0.12 over v3 actuated, worst waits 62.6 s against 84.6 s, trams +2 %.
+- numpy and PufferLib agree (20.11 and 20.05 s, 0.4 standard errors). The training curve was flat at the end
+  (20.2-20.5 s).
+- **Read it with care.** 52 s is the third value of this one setting tried against January (60, 45, 52 s), so
+  January's pass is partly chosen on January. That is what the dev split is for, and the rule capped the tries,
+  but February is the honest test. It has not been read.
+
+By the rule, r6 is the candidate. Before any exam: the model folder, the clairvoyant tripwire under shield v3 and
+the remaining checks. Then the exam runs once on February, only with the owner's go-ahead.
+
+Records: `puffer/rungs/r6.json`, `r6_numpy_val_checkin220_north20.json`, `devgate_r6.json`. The checkpoint stays
+in `work/`.
+
 ## TrafficSim, physics p0.2
 
 Two code reviews on 6 Dec 2026 changed p0. Every check below was re-run on p0.2.
@@ -565,9 +603,8 @@ What it says, largest first:
 - A within-January holdout for p1; the merge braking, lockstep discharge and night d5 gap (`P1_PLAN.md`).
 - Full-intersection SUMO scenarios; macOS and browser determinism.
 - The env's other baselines (Webster, max-pressure), generators g2 and g3, the val1 bank.
-- A policy that passes the dev gate. r1-r5 fail it. The closest, r4 and r3 under shield v3, pass three tests and
-  miss the fourth on the south approach's cars by 0.2-0.3 s (p95 58.2-58.3 s against a 58.0 s limit). r5's lower
-  wait penalty overshoots. The next step is the owner's call.
+- The exam. r6 passes the dev gate and is the candidate (r1-r5 fail). Still to do before the one February exam,
+  which needs the owner's go-ahead: the model folder, and the clairvoyant tripwire under shield v3.
 - The browser build (emscripten is not installed) and the site instrument.
 - SignalPilot itself: no model folder, no banks, no MinGRU layer in `site/src/lib/nn` (numpy has one:
   `puffer/mingru_np.py`), no exam.
