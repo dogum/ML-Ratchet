@@ -1,0 +1,51 @@
+{
+ "grid": {
+  "raw@1024": {
+   "scores": {
+    "floor area": {
+     "mape": 30.6726433528532
+    },
+    "primary use": {
+     "acc": 60.5
+    },
+    "year built": {
+     "mae": 21.208730984691975
+    }
+   },
+   "headline": 14.9136783235734
+  },
+  "norm@1024": {
+   "scores": {
+    "floor area": {
+     "mape": 30.994784323613793
+    },
+    "primary use": {
+     "acc": 60.75000000000001
+    },
+    "year built": {
+     "mae": 21.11720345107952
+    }
+   },
+   "headline": 14.877607838193107
+  }
+ },
+ "n_pool": 12000,
+ "n_val_used": 400,
+ "rule": "prep chosen at ctx 1024 (raw unless norm wins by > 0.01); ctx 2048 kept only if it beats ctx 1024 by > 0.01 headline skill on the frozen simulated set",
+ "P_on_simval": {
+  "floor area": {
+   "mape": 28.759428594802806
+  },
+  "primary use": {
+   "acc": 65.5
+  },
+  "year built": {
+   "mae": 20.27045358431914
+  }
+ },
+ "P_on_simval_headline": 18.370285702598597,
+ "chosen_prep": "raw",
+ "r_max": 1600,
+ "ctx_note": "ctx 2048 not tried (Amendment A3: dropped for every model for CPU cost; R_max = 1600 rows for 112 features)",
+ "chosen_ctx": 1024
+}

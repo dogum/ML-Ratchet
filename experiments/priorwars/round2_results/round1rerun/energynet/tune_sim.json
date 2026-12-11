@@ -1,0 +1,81 @@
+{
+ "grid": {
+  "raw@1024": {
+   "scores": {
+    "ICE": {
+     "mape": 10.144926547228597
+    },
+    "HEV": {
+     "mape": 14.262484485306546
+    },
+    "PHEV": {
+     "mape": 23.59932338782388
+    },
+    "EV": {
+     "mape": 12.684857877891535
+    },
+    "all trips": {
+     "mape": 12.271227449364758
+    },
+    "log ratio": {
+     "rho": 0.7481227382671141,
+     "mdae": 0.11990232767336237
+    }
+   },
+   "headline": -16.00224480678634
+  },
+  "norm@1024": {
+   "scores": {
+    "ICE": {
+     "mape": 10.506493791510557
+    },
+    "HEV": {
+     "mape": 14.600687642077176
+    },
+    "PHEV": {
+     "mape": 20.725644627490063
+    },
+    "EV": {
+     "mape": 12.432349513923095
+    },
+    "all trips": {
+     "mape": 12.22951755403338
+    },
+    "log ratio": {
+     "rho": 0.752414077587985,
+     "mdae": 0.11934777226497692
+    }
+   },
+   "headline": -15.277608687025932
+  }
+ },
+ "n_pool": 28735,
+ "n_val_used": 400,
+ "rule": "prep chosen at ctx 1024 (raw unless norm wins by > 0.01); ctx 2048 kept only if it beats ctx 1024 by > 0.01 headline skill on the frozen simulated set",
+ "P_on_simval": {
+  "ICE": {
+   "mape": 7.204634976500894
+  },
+  "HEV": {
+   "mape": 11.959358575361339
+  },
+  "PHEV": {
+   "mape": 17.71440082307566
+  },
+  "EV": {
+   "mape": 8.221171666442574
+  },
+  "all trips": {
+   "mape": 9.013042787779842
+  },
+  "log ratio": {
+   "rho": 0.8112020700129374,
+   "mdae": 0.08824759901496237
+  }
+ },
+ "P_on_simval_headline": -12.2927981249793,
+ "chosen_prep": "norm",
+ "r_max": 1152,
+ "ctx_note": "ctx 2048 not tried (Amendment A3: dropped for every model for CPU cost; R_max = 1152 rows for 149 features)",
+ "chosen_ctx": 1024
+}

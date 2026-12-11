@@ -1,0 +1,29 @@
+16:12:55 P on dev headline -17.7326
+16:13:16 G-dev CV prep=raw headline -25.5102
+16:13:33 G-dev CV prep=norm headline -25.3291
+16:13:33 tune_dev chosen prep norm
+16:13:45   sim raw@1024 log_E 6s
+16:13:49   sim raw@1024 log_loss 4s
+16:13:49 G-sim raw@1024 headline -15.3771 (P on simval -14.0327)
+16:13:52   sim norm@1024 log_E 4s
+16:13:56   sim norm@1024 log_loss 4s
+16:13:56 G-sim norm@1024 headline -15.5083 (P on simval -14.0327)
+16:14:02   sim raw@2048 log_E 6s
+16:14:07   sim raw@2048 log_loss 6s
+16:14:07 G-sim raw@2048 headline -14.5733 (P on simval -14.0327)
+16:14:18   sim raw@4096 log_E 11s
+16:14:29   sim raw@4096 log_loss 11s
+16:14:29 G-sim raw@4096 headline -14.2335 (P on simval -14.0327)
+16:14:53   sim raw@8192 log_E 24s
+16:15:17   sim raw@8192 log_loss 24s
+16:15:17 G-sim raw@8192 headline -14.4521 (P on simval -14.0327)
+16:15:17 tune_sim chosen raw@4096
+16:15:27 contexts: G-dev 8 of 8 real rows; G-sim 4096 sim rows; G-sim+dev 4096 sim + 8 real (R_max 10000)
+16:15:31 exam_predict G-dev log_E 4s
+16:15:42 exam_predict G-sim log_E 12s
+16:15:55 exam_predict G-sim+dev log_E 13s
+16:15:57 exam_predict G-dev log_loss 2s
+16:16:08 exam_predict G-sim log_loss 12s
+16:16:21 exam_predict G-sim+dev log_loss 13s
+16:16:21 exam_predict done
+16:16:29 scored: P -18.965, G-dev -20.303, G-sim -20.208, G-sim+dev -18.964, constant 230 GW s / dev-median loss (dumb) -22.536, k x demand / RoCoF with 230 GW s (classical) -19.120

@@ -1,0 +1,88 @@
+{
+ "grid": {
+  "raw@1024": {
+   "scores": {
+    "min stable load": {
+     "mae_med": 0.4496805296694788
+    },
+    "ramp up p99": {
+     "mape": 1.1730330626465115
+    },
+    "starts per year": {
+     "mape": 0.30534390704374653
+    },
+    "full-load heat rate": {
+     "mape": 8.194138558886864
+    },
+    "technology": {
+     "acc": 99.22879177377892
+    }
+   },
+   "headline": 17.821319143106464
+  },
+  "norm@1024": {
+   "scores": {
+    "min stable load": {
+     "mae_med": 0.4352764281957775
+    },
+    "ramp up p99": {
+     "mape": 1.130918636866694
+    },
+    "starts per year": {
+     "mape": 0.27241850384188876
+    },
+    "full-load heat rate": {
+     "mape": 8.026775285660174
+    },
+    "technology": {
+     "acc": 99.22879177377892
+    }
+   },
+   "headline": 17.87268058384288
+  },
+  "norm@2048": {
+   "scores": {
+    "min stable load": {
+     "mae_med": 0.4096711719102082
+    },
+    "ramp up p99": {
+     "mape": 1.2105000580201946
+    },
+    "starts per year": {
+     "mape": 0.30804738223340905
+    },
+    "full-load heat rate": {
+     "mape": 8.350618381715382
+    },
+    "technology": {
+     "acc": 99.22879177377892
+    }
+   },
+   "headline": 17.789990955979945
+  }
+ },
+ "n_pool": 2421,
+ "n_val_used": 389,
+ "rule": "prep chosen at ctx 1024 (raw unless norm wins by > 0.01); then the context climbs [1024, 2048, 4096, 8192] while each step beats the last kept one by > 0.01 headline skill on the frozen simulated set, and stops at the first step that does not",
+ "P_on_simval": {
+  "min stable load": {
+   "mae_med": 1.9247389859054653
+  },
+  "ramp up p99": {
+   "mape": 7.390888534795856
+  },
+  "starts per year": {
+   "mape": 12.342186146510107
+  },
+  "full-load heat rate": {
+   "mape": 10.964381627123334
+  },
+  "technology": {
+   "acc": 99.22879177377892
+  }
+ },
+ "P_on_simval_headline": 13.321319295888832,
+ "chosen_prep": "norm",
+ "r_max": 10000,
+ "chosen_ctx": 1024
+}

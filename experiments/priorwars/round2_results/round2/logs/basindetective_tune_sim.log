@@ -1,0 +1,41 @@
+16:20:28   sim raw@1024 d_logq 8s
+16:20:34   sim raw@1024 d_rr 6s
+16:20:40   sim raw@1024 d_bfi 6s
+16:20:46   sim raw@1024 d_logq5 6s
+16:20:51   sim raw@1024 d_logq95 6s
+16:20:57   sim raw@1024 d_hfd 6s
+16:21:01   sim raw@1024 reg 4s
+16:21:01 G-sim raw@1024 headline 0.6307 (P on simval 0.7064)
+16:21:07   sim norm@1024 d_logq 6s
+16:21:13   sim norm@1024 d_rr 6s
+16:21:19   sim norm@1024 d_bfi 6s
+16:21:25   sim norm@1024 d_logq5 6s
+16:21:31   sim norm@1024 d_logq95 6s
+16:21:37   sim norm@1024 d_hfd 6s
+16:21:41   sim norm@1024 reg 4s
+16:21:41 G-sim norm@1024 headline 0.6331 (P on simval 0.7064)
+16:21:53   sim raw@2048 d_logq 12s
+16:22:04   sim raw@2048 d_rr 11s
+16:22:14   sim raw@2048 d_bfi 10s
+16:22:24   sim raw@2048 d_logq5 10s
+16:22:34   sim raw@2048 d_logq95 10s
+16:22:46   sim raw@2048 d_hfd 12s
+16:22:57   sim raw@2048 reg 11s
+16:22:57 G-sim raw@2048 headline 0.6550 (P on simval 0.7064)
+16:23:16   sim raw@4096 d_logq 19s
+16:23:36   sim raw@4096 d_rr 19s
+16:23:55   sim raw@4096 d_bfi 19s
+16:24:15   sim raw@4096 d_logq5 20s
+16:24:34   sim raw@4096 d_logq95 19s
+16:24:53   sim raw@4096 d_hfd 19s
+16:25:09   sim raw@4096 reg 16s
+16:25:09 G-sim raw@4096 headline 0.6703 (P on simval 0.7064)
+16:25:53   sim raw@8192 d_logq 44s
+16:26:36   sim raw@8192 d_rr 42s
+16:27:19   sim raw@8192 d_bfi 43s
+16:28:03   sim raw@8192 d_logq5 44s
+16:28:46   sim raw@8192 d_logq95 43s
+16:29:30   sim raw@8192 d_hfd 44s
+16:30:09   sim raw@8192 reg 39s
+16:30:09 G-sim raw@8192 headline 0.6919 (P on simval 0.7064)
+16:30:09 tune_sim chosen raw@8192

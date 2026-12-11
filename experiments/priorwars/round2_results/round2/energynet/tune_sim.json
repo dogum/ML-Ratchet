@@ -1,0 +1,128 @@
+{
+ "grid": {
+  "raw@1024": {
+   "scores": {
+    "ICE": {
+     "mape": 9.53822648172104
+    },
+    "HEV": {
+     "mape": 14.609097990672048
+    },
+    "PHEV": {
+     "mape": 22.478713081463972
+    },
+    "EV": {
+     "mape": 11.804126612365526
+    },
+    "all trips": {
+     "mape": 11.559991384531203
+    },
+    "log ratio": {
+     "rho": 0.7544940280876755,
+     "mdae": 0.11268496001715579
+    }
+   },
+   "headline": -15.542012517952353
+  },
+  "norm@1024": {
+   "scores": {
+    "ICE": {
+     "mape": 9.842012417337592
+    },
+    "HEV": {
+     "mape": 13.93939004370218
+    },
+    "PHEV": {
+     "mape": 20.555320513397778
+    },
+    "EV": {
+     "mape": 11.905830919498682
+    },
+    "all trips": {
+     "mape": 11.643309723520797
+    },
+    "log ratio": {
+     "rho": 0.7577272982956142,
+     "mdae": 0.11236926955465903
+    }
+   },
+   "headline": -14.77890765814585
+  },
+  "norm@2048": {
+   "scores": {
+    "ICE": {
+     "mape": 9.374039438537324
+    },
+    "HEV": {
+     "mape": 11.01712587383075
+    },
+    "PHEV": {
+     "mape": 20.640784928418515
+    },
+    "EV": {
+     "mape": 11.822922148917733
+    },
+    "all trips": {
+     "mape": 10.73950786404117
+    },
+    "log ratio": {
+     "rho": 0.7716406352539703,
+     "mdae": 0.10563472703919902
+    }
+   },
+   "headline": -13.677316746928861
+  },
+  "norm@4096": {
+   "scores": {
+    "ICE": {
+     "mape": 8.622561882674551
+    },
+    "HEV": {
+     "mape": 11.324253490446026
+    },
+    "PHEV": {
+     "mape": 21.819183936587923
+    },
+    "EV": {
+     "mape": 11.188110453647084
+    },
+    "all trips": {
+     "mape": 9.764296932880209
+    },
+    "log ratio": {
+     "rho": 0.7932745204657528,
+     "mdae": 0.09631247637740677
+    }
+   },
+   "headline": -13.921999769902834
+  }
+ },
+ "n_pool": 28735,
+ "n_val_used": 400,
+ "rule": "prep chosen at ctx 1024 (raw unless norm wins by > 0.01); then the context climbs [1024, 2048, 4096, 8192] while each step beats the last kept one by > 0.01 headline skill on the frozen simulated set, and stops at the first step that does not",
+ "P_on_simval": {
+  "ICE": {
+   "mape": 7.204634976500894
+  },
+  "HEV": {
+   "mape": 11.959358575361339
+  },
+  "PHEV": {
+   "mape": 17.71440082307566
+  },
+  "EV": {
+   "mape": 8.221171666442574
+  },
+  "all trips": {
+   "mape": 9.013042787779842
+  },
+  "log ratio": {
+   "rho": 0.8112020700129374,
+   "mdae": 0.08824759901496237
+  }
+ },
+ "P_on_simval_headline": -12.2927981249793,
+ "chosen_prep": "norm",
+ "r_max": 10000,
+ "chosen_ctx": 2048
+}

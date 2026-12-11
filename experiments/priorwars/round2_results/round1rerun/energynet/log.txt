@@ -1,0 +1,36 @@
+17:22:08 P on dev headline -13.1928
+17:22:19 G-dev CV prep=raw headline -13.9376
+17:22:28 G-dev CV prep=norm headline -14.4759
+17:22:28 tune_dev chosen prep raw
+17:22:38   sim raw@1024 lr 4s
+17:22:38 G-sim raw@1024 headline -16.0022 (P on simval -12.2928)
+17:22:40   sim norm@1024 lr 2s
+17:22:40 G-sim norm@1024 headline -15.2776 (P on simval -12.2928)
+17:22:40 tune_sim chosen norm@1024
+17:22:51 contexts: G-dev 1152 of 1496 real rows; G-sim 1024 sim rows; G-sim+dev 256 sim + 896 real (R_max 1152)
+17:22:57 exam_predict G-dev lr 6s
+17:23:00 exam_predict G-sim lr 3s
+17:23:04 exam_predict G-sim+dev lr 4s
+17:23:05 exam_predict LC_k5_r0 lr 1s
+17:23:06 exam_predict LC_k5_r1 lr 1s
+17:23:07 exam_predict LC_k5_r2 lr 1s
+17:23:09 exam_predict LC_k10_r0 lr 1s
+17:23:10 exam_predict LC_k10_r1 lr 1s
+17:23:11 exam_predict LC_k10_r2 lr 1s
+17:23:12 exam_predict LC_k20_r0 lr 1s
+17:23:14 exam_predict LC_k20_r1 lr 1s
+17:23:15 exam_predict LC_k20_r2 lr 1s
+17:23:16 exam_predict LC_k40_r0 lr 1s
+17:23:18 exam_predict LC_k40_r1 lr 1s
+17:23:19 exam_predict LC_k40_r2 lr 1s
+17:23:20 exam_predict LC_k80_r0 lr 1s
+17:23:22 exam_predict LC_k80_r1 lr 2s
+17:23:23 exam_predict LC_k80_r2 lr 1s
+17:23:25 exam_predict LC_k160_r0 lr 2s
+17:23:26 exam_predict LC_k160_r1 lr 2s
+17:23:28 exam_predict LC_k160_r2 lr 2s
+17:23:30 exam_predict LC_k320_r0 lr 2s
+17:23:32 exam_predict LC_k320_r1 lr 2s
+17:23:34 exam_predict LC_k320_r2 lr 2s
+17:23:34 exam_predict done
+17:23:55 scored: P -14.296, G-dev -12.859, G-sim -14.567, G-sim+dev -13.719, label fuel economy (classical) -25.801, VSP MOVES-like (classical) -24.345, class median (dumb) -29.238, physics estimate alone -25.669

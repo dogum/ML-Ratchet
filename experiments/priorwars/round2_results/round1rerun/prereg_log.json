@@ -1,0 +1,50 @@
+[
+ {
+  "models": [
+   "gridpulse"
+  ],
+  "n_chars": 16780,
+  "sha256": "ca7d27327a02b4b59e14dc8cd7bc6c95c3d7ae8cd28fb8f0177c5474f1c7f044",
+  "time": "2026-12-11 17:12:48 UTC"
+ },
+ {
+  "models": [
+   "basindetective"
+  ],
+  "n_chars": 18677,
+  "sha256": "cb7578cd0cde4917a1cc5bd93049bf935effd450a652b4e32c1b9e3b4fe164df",
+  "time": "2026-12-11 17:14:40 UTC"
+ },
+ {
+  "models": [
+   "bldg_recs"
+  ],
+  "n_chars": 20117,
+  "sha256": "1acf1fbfc77bc80f7e214ca6d9aa3b2a5240e1b1032a0d13ee1eed10dc8c1a57",
+  "time": "2026-12-11 17:17:16 UTC"
+ },
+ {
+  "models": [
+   "bldg_bdg2"
+  ],
+  "n_chars": 21496,
+  "sha256": "52451ee1ad72775667c958d95700dce21a084779c5dcf84be16742fc22e87209",
+  "time": "2026-12-11 17:18:56 UTC"
+ },
+ {
+  "models": [
+   "plantdetective"
+  ],
+  "n_chars": 24175,
+  "sha256": "f6bd855d74db5505ac5b03274171afd1050426632d162a6e2ef6dc310ce3cd97",
+  "time": "2026-12-11 17:20:55 UTC"
+ },
+ {
+  "models": [
+   "energynet"
+  ],
+  "n_chars": 26288,
+  "sha256": "28cec1bf0842ca4c63f88119e97259ef6af6752e2ae3572d3af59c3a12c29a25",
+  "time": "2026-12-11 17:22:45 UTC"
+ }
+]

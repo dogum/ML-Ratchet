@@ -1,0 +1,86 @@
+commit 3e85a20
+2026-12-11 16:12:25 start round2
+started /content/mlr/experiments/priorwars/work/round2/PREREG.md from ROUND2_PREREG.md
+16:12:52 gridpulse tune_dev
+16:13:34 gridpulse tune_sim
+16:15:18 gridpulse prereg
+16:15:22 gridpulse exam_predict
+16:16:22 gridpulse score
+16:16:30 basindetective tune_dev
+16:20:18 basindetective tune_sim
+16:30:10 basindetective prereg
+16:30:13 basindetective exam_predict
+16:43:54 basindetective score
+16:44:24 bldg_recs tune_dev
+16:45:14 bldg_recs tune_sim
+16:45:45 bldg_recs prereg
+16:45:47 bldg_recs exam_predict
+16:49:00 bldg_recs score
+16:49:09 bldg_bdg2 tune_dev
+16:50:18 bldg_bdg2 tune_sim
+16:53:27 bldg_bdg2 prereg
+16:53:29 bldg_bdg2 exam_predict
+16:58:27 bldg_bdg2 score
+16:58:32 plantdetective tune_dev
+17:00:46 plantdetective tune_sim
+17:02:47 plantdetective prereg
+17:02:50 plantdetective exam_predict
+17:06:06 plantdetective score
+17:06:11 energynet tune_dev
+17:07:13 energynet tune_sim
+17:08:01 energynet prereg
+17:08:06 energynet exam_predict
+17:11:25 energynet score
+| Model | Dev k | P | G-dev | G-sim | G-sim+dev | C1 (P vs G-dev) | C2 (P vs G-sim) | C3 (G-sim+dev vs G-dev) | k* |
+|---|---|---|---|---|---|---|---|---|---|
+| GridPulse | 8 | -18.965 | -20.303 | -20.208 | -18.964 | P tie | P tie | G-sim+dev tie | > 8 |
+| BasinDetective | 52 | 0.452 | 0.365 | 0.466 | 0.484 | P win | P tie | G-sim+dev win | > 52 |
+| BuildingDetective (RECS, annual) | 1848 | 26.830 | 32.024 | 26.065 | 31.929 | P loss | P win | G-sim+dev tie | 40 |
+| BuildingDetective (BDG2, monthly) | 52 | -17.601 | -4.586 | -18.891 | -11.353 | P loss | P tie | G-sim+dev loss | 20 |
+| PlantDetective | 60 | -1.843 | 4.440 | -4.739 | 2.754 | P loss | P win | G-sim+dev loss | 20 |
+| EnergyNet | 1152 | -14.296 | -13.271 | -15.328 | -12.909 | P tie | P tie | G-sim+dev tie | 640 |
+{'C1_P_wins': 1, 'C1_P_losses': 3, 'C1_ties': 2, 'n_models': 6, 'sentence': 'the generic prior beats the domain simulator', 'C2': {'win': 0, 'tie': 4, 'loss': 2}, 'C3': {'win': 1, 'tie': 3, 'loss': 2}, 'C4': {'win': 4, 'tie': 2, 'loss': 0}}
+results: /content/mlr/experiments/priorwars/work/round2/results.json, /content/mlr/experiments/priorwars/work/round2/results_tables.md
+2026-12-11 17:11:48 start round1rerun
+started /content/mlr/experiments/priorwars/work/round1rerun/PREREG.md from ROUND2_PREREG.md
+17:12:14 gridpulse tune_dev
+17:12:30 gridpulse tune_sim
+17:12:43 gridpulse prereg
+17:12:48 gridpulse exam_predict
+17:13:03 gridpulse score
+17:13:10 basindetective tune_dev
+17:14:07 basindetective tune_sim
+17:14:37 basindetective prereg
+17:14:40 basindetective exam_predict
+17:16:07 basindetective score
+17:16:37 bldg_recs tune_dev
+17:17:05 bldg_recs tune_sim
+17:17:13 bldg_recs prereg
+17:17:16 bldg_recs exam_predict
+17:18:07 bldg_recs score
+17:18:16 bldg_bdg2 tune_dev
+17:18:39 bldg_bdg2 tune_sim
+17:18:53 bldg_bdg2 prereg
+17:18:56 bldg_bdg2 exam_predict
+17:19:41 bldg_bdg2 score
+17:19:46 plantdetective tune_dev
+17:20:27 plantdetective tune_sim
+17:20:52 plantdetective prereg
+17:20:55 plantdetective exam_predict
+17:22:00 plantdetective score
+17:22:04 energynet tune_dev
+17:22:29 energynet tune_sim
+17:22:41 energynet prereg
+17:22:46 energynet exam_predict
+17:23:35 energynet score
+| Model | Dev k | P | G-dev | G-sim | G-sim+dev | C1 (P vs G-dev) | C2 (P vs G-sim) | C3 (G-sim+dev vs G-dev) | k* |
+|---|---|---|---|---|---|---|---|---|---|
+| GridPulse | 8 | -18.965 | -20.131 | -19.911 | -20.210 | P tie | P tie | G-sim+dev tie | > 8 |
+| BasinDetective | 52 | 0.452 | 0.370 | 0.444 | 0.445 | P win | P tie | G-sim+dev win | > 52 |
+| BuildingDetective (RECS, annual) | 1848 | 26.830 | 32.071 | 26.354 | 31.922 | P loss | P win | G-sim+dev tie | 40 |
+| BuildingDetective (BDG2, monthly) | 52 | -17.601 | -4.567 | -19.234 | -8.500 | P loss | P tie | G-sim+dev loss | 20 |
+| PlantDetective | 60 | -1.843 | 3.971 | -4.914 | 1.960 | P loss | P win | G-sim+dev loss | 20 |
+| EnergyNet | 1152 | -14.296 | -12.859 | -14.567 | -13.719 | P tie | P tie | G-sim+dev tie | 1152 |
+{'C1_P_wins': 1, 'C1_P_losses': 3, 'C1_ties': 2, 'n_models': 6, 'sentence': 'the generic prior beats the domain simulator', 'C2': {'win': 0, 'tie': 4, 'loss': 2}, 'C3': {'win': 1, 'tie': 3, 'loss': 2}, 'C4': {'win': 3, 'tie': 3, 'loss': 0}}
+results: /content/mlr/experiments/priorwars/work/round1rerun/results.json, /content/mlr/experiments/priorwars/work/round1rerun/results_tables.md
+2026-12-11 17:23:57 all done

@@ -1,0 +1,9 @@
+17:17:10   sim raw@1024 logA 3s
+17:17:11   sim raw@1024 year 0s
+17:17:11   sim raw@1024 heatgrp 0s
+17:17:11 G-sim raw@1024 headline 25.2262 (P on simval 27.5215)
+17:17:11   sim norm@1024 logA 0s
+17:17:12   sim norm@1024 year 0s
+17:17:12   sim norm@1024 heatgrp 0s
+17:17:12 G-sim norm@1024 headline 25.2895 (P on simval 27.5215)
+17:17:12 tune_sim chosen norm@1024

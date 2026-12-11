@@ -1,0 +1,14 @@
+17:22:08 P on dev headline -13.1928
+  context 1203 rows > R_max(149) = 1152: seeded subsample
+  context 1202 rows > R_max(149) = 1152: seeded subsample
+  context 1185 rows > R_max(149) = 1152: seeded subsample
+  context 1188 rows > R_max(149) = 1152: seeded subsample
+  context 1206 rows > R_max(149) = 1152: seeded subsample
+17:22:19 G-dev CV prep=raw headline -13.9376
+  context 1203 rows > R_max(149) = 1152: seeded subsample
+  context 1202 rows > R_max(149) = 1152: seeded subsample
+  context 1185 rows > R_max(149) = 1152: seeded subsample
+  context 1188 rows > R_max(149) = 1152: seeded subsample
+  context 1206 rows > R_max(149) = 1152: seeded subsample
+17:22:28 G-dev CV prep=norm headline -14.4759
+17:22:28 tune_dev chosen prep raw
