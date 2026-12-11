@@ -362,7 +362,7 @@ next:
   - "Real forecast-error noise in training: the 2022 Open-Meteo temperature library is now fetched and built (training/make_tfc.py; day-ahead error 1.3-2.0 K RMS per grid). A rung that trains on it would be judged on dev."
   - "Better bands (64% inside the 68% band): per-grid noise-scale variety in the simulator, or a dev-fitted conformal widening."
   - "Half-hour solar offsets (CAISO's dev reference sits at 0.46 h), and higher-resolution weather for wind in complex terrain (BPA, CAISO)."
-  - "Upstream to GridSim: the building-stock demand model (1.7-3.0% cross-year on dev, replacing GridSim's demand regression) and the tabulated farm curve with fleet grouping; to GridData: flags for EIA-930 solar timestamp changes and negative night solar, and an archived forecast-weather table."
+  - "Upstream to GridSim: the building-stock demand model (1.7-3.0% cross-year on dev, replacing GridSim's demand regression) and the tabulated farm curve with fleet grouping; to GridData: an archived forecast-weather table."
 help_wanted:
   - "Day-ahead forecast weather before 2024. Open-Meteo's Previous Runs API rate-limited the first build (HTTP 429 after 1-25 year-requests per half hour); on 14 Nov 2026 the shared build machine fetched all 220 year-requests with no refusal. The archive holds humidity, radiation and wind forecasts only from 2024 (temperature from 2022), so 2023 cannot be graded with forecast weather and the dev years 2019 and 2021 have no real forecast errors. An archive of day-ahead forecasts for 2019-2023 is wanted."
 

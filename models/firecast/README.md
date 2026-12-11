@@ -81,6 +81,7 @@ Every exam growth fire-day, scored like FireData's baselines: unburned cells wit
 - Only three trained rungs fit on 2 shared CPU cores; rung decisions within ±0.01 AP are at noise level, and no interval on a rung difference can be computed from the shipped files.
 - Dev fires fed the physics calibration (FEDS emulator, weather operator, the p1 age factor through the twin test) and also gate every rung and fit the calibration: the gate is partly in-sample. The exam was untouched.
 - CONUS 2012-24, MTBS-sized fires (≥ 1,000 acres in the West, 500 in the East), 90 m grid, daily step; the 12 h (morning overpass) product was not built.
+- Exam grids are cropped to the final perimeter (45-59 % of the 10 km window left out on two packaged days); padding outward moved AP by at most 0.005 there, and mode FL with real exterior fuels and issue-time grids is untested.
 
 ## The ratchet
 
@@ -124,11 +125,8 @@ FireSim, the shared fire platform's simulator (shared/fire/firesim): Rothermel 1
 
 ## Help wanted
 
-- The per-fire-day exam rows (FireCast's out/exam/firecast_r2.jsonl and FireData's spread_exam.jsonl, 89 MB, rebuildable with shared/fire/data/scripts) to put paired intervals on FireCast's margins over the baselines; the shipped summary carries each method's own fire-bootstrap interval only.
-- LANDFIRE landscapes and HRRR for more exam fires (only the 48 replay fires are packaged), to test mode L and the physics replay beyond 48 fires.
 - Dead-fuel moisture observations (the NFMD moved into FEMS, which has no public download) and ICS-209 suppression records: the twin tests point at persistence and suppression as the largest physics gaps.
 - Memory and cores: the p1 twin test stopped at 126 of 470 dev days (1.3-1.45 GB), the p1 bank at 35 of 72 shards, and a 12-member replay ensemble on crops over 500k cells needs more than 1.2 GB.
-- Exam grids (audit, 25 Nov 2026): the archived grids are cropped to the final perimeter and exclude 45-59 % of the nominal 10 km window on two packaged days. Padding 112 unburned cells outward put no exterior cell above 0.10 and moved AP by +0.005, -0.003 and 0.000 on the three packaged Mode-F days, so the network does not lean on the grid edge there. Mode FL with real exterior fuels and issue-time grids remain untested.
 
 ## Next rungs
 
@@ -136,7 +134,9 @@ FireSim, the shared fire platform's simulator (shared/fire/firesim): Rothermel 1
 - Finish twin p1 with lower memory (stream the dev cache), fit a p2 fire-age factor for days 1-10, then re-score r1 (the best rung on dev).
 - Wind-event nights and suppression: condition the night slow-down on gridMET night wind and RH, add a suppression-effort prior by region and size, and run the twin test by wind tercile.
 - A lower threshold grid (0.03-0.10) and a 12 h product (the morning overpass as target).
-- A bigger bank (finish p1: 35 of 72 shards) and the platform's physics p2 (the diagonal line-leak fix U1 and a persistence module), then re-score every rung.
+- A bigger bank (finish p1: 35 of 72 shards) and a FireSim persistence module, then retrain and re-score every rung. FireSim physics p2 (22 Nov 2026) fixed the U1 line leak but has no persistence; r2 scores AP 0.592 on a p2 frozen set against 0.587 on p1.
+- Paired intervals on FireCast's margins over the baselines from the per-fire-day exam rows (FireCast's out/exam/firecast_r2.jsonl from training/src/rescore_np.py and FireData's spread_exam.jsonl, both rebuilt on 22 Nov 2026); the shipped summary carries each method's own fire-bootstrap interval only.
+- LANDFIRE landscapes and HRRR for more exam fires (only the 48 replay fires are packaged), to test mode L and the physics replay beyond 48 fires.
 
 ## Files
 

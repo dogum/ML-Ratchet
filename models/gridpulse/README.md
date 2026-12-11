@@ -156,7 +156,7 @@ The shared GridSim frequency model (shared/grid/gridsim, Phase 1): an aggregated
 - A better 30-60 s model (secondary response as droop plus delayed reserve) before trusting the 60 s forecast.
 - Real MW-lost bars are too narrow (48 % inside 1 sigma): more GB dev events from 2021 if the splits are ever revisited.
 - Rung r6 (30 % of trips ramp out over 0.5-3 s) scored 0.589 on the frozen set but failed the dev gate on inertia; retry once more dev events exist.
-- Upstream to GridSim behind flags: _as_events with per-state loss lists, per-technology aggregation in generate_states (~40× faster), the Dynamic Containment two-segment droop, ERCOT effective damping ~1.0 %/% for generated states.
+- Upstream to GridSim behind flags: the Dynamic Containment two-segment droop, ERCOT effective damping ~1.0 %/% for generated states.
 
 ## Files
 

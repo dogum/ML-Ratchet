@@ -80,7 +80,7 @@ All seen: v1.0 took these sets once at release, and on 17 Nov 2026 v1.1 and v1.0
 ## Limits
 
 - Graded in simulation: there are no real thermostat logs (ecobee Donate Your Data needs an application; Pecan Street is paid). Every exam number is BuildingSim with real weather, real tariffs and twin buildings, and every exam set is seen.
-- The card's 12-number house map is fitted to the twin's own nominal BuildingSim maps over the month being controlled. In the simulator the true house is a perturbed copy, so there is model error, but a real thermostat would have to identify the map from its own logs; that was not built or tested.
+- The card's 12-number house map is fitted to the twin's own nominal BuildingSim maps over the month before the one being controlled (since the causal re-score of 27 Nov 2026; the 17 Nov exam used the controlled month itself). In the simulator the true house is a perturbed copy, so there is model error, but a real thermostat would have to identify the map from its own logs; that was not built or tested.
 - v1.1 was chosen on numbers seen as a reference row in R8's run (the same frozen val and dev sets); the rule was applied without changes, but the candidate was proposed after seeing them.
 - WPuQ reality check (37 real heat-pump homes, report only, v1.0): generic twins overstate the heating slope 2.7× (median; IQR 1.4–5.4) and peak at night while real heat pumps run flat (hourly-profile r = 0.21). Time-shifting savings are the least certain part.
 - The exam's classical MPC reads the true future wind for infiltration (with the wind at its monthly mean its dev skill dropped 0.815 → 0.787 on the old dev set) and the indoor humidity; the card MPC reads neither.
@@ -156,7 +156,6 @@ BuildingSim v1 (shared/building, BuildingData + BuildingSim): ISO 13790 5R1C zon
 - UK heat-pump field trials (RHPP, Electrification of Heat): UK Data Service registration; they would test the heat-pump load shape the WPuQ check found wrong.
 - Pecan Street Dataport (paid): US homes with circuit-level HVAC data.
 - EnergyPlus as a reference engine: no PyPI wheel with an engine and GitHub was blocked in the build sandbox; install it outside and compare BuildingSim's zone response.
-- Evaluation card (audit, 25 Nov 2026): the exam fitted each house's card on the episode's own weather, including realized wind beyond the 24 h forecast (+6 m/s from hour 48 changed 19 of 72 first commands, by up to 2 °C). On four 30-day BuildingSim episodes a prior-month card moved v1.1's monthly cost by -$1.02 to +$0.23 (<= 0.21 %), with no comfort violations and every ranking kept. BuildingSim's weather cache keyed only on temperature and could reuse another run's wind; fixed 27 Nov 2026 (all columns are hashed). Re-scored 27 Nov 2026 with cards fitted on the month before each episode (166 episodes): every exam row moved by at most 0.04 bill points or 0.009 skill, no verdict changed (RECS skill −0.009 [−0.016, −0.003] is the one difference whose interval excludes zero); per episode the monthly cost J moved by up to 1.2 % (RECS), 0.7 % (BDG2), 0.2 % (WPuQ), in both directions. The exam rows now carry these numbers.
 
 ## Next rungs
 

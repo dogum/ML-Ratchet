@@ -166,7 +166,7 @@ Two layers of unit physics on the shared grid platform (shared/grid). GridSim ge
 - Unit-specific prices (the ERCOT settlement point of the unit's node) and coal delivered prices from EIA-923 fuel receipts.
 - Widen the run-statistic error bars honestly: the dev truth covers 2 years, the exam truth 8; fit the factors on dev windows scored against a truth that spans more than the window (for example 2019 windows against 2019+2021).
 - Decide on the exam's price context: keep the 2023-2025 ERCOT prices as optional inputs, or restrict the context to pre-exam years and re-score.
-- Upstream to GridSim: soft history constraints so dispatch(outages='random') stays feasible when an outage starts while a unit is on; the self-commitment DP and CAMPD emulator as a 'unit behaviour' layer.
+- Upstream to GridSim: the self-commitment DP and CAMPD emulator as a 'unit behaviour' layer.
 
 ## Files
 

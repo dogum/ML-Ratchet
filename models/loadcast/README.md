@@ -195,10 +195,9 @@ The shared BuildingSim simulator (ML Ratchet building platform, Phase 1): an ISO
 
 - Twin anchor with a median-aimed loss: round 2 tried the twin anchor (r8) and a median-aimed magnitude head (r7) separately and kept neither; r8's CV²-weighted loss pulled the twin's level down again (dev no-history CV 78 % against 65 % for the twin alone), r7 fixed the level (dev 71 %) without the twin. The combination is the next rung; at inference it needs the twin as an input, not BuildingSim inside the numpy module.
 - Twin physics the residuals point at: a stronger weekday / weekend swing for campus electricity than the 24-7 calibration gives, and a sharper winter peak for heating meters.
-- A heating-meter physics rung: seasonal plant shutdowns, steam distribution losses, plants serving several buildings.
+- A heating-meter physics rung for plants that serve several buildings, which BuildingSim's district plant (physics 1.1) does not model. r6 (physics 1.1: seasonal loop shutdowns, distribution and standby losses) gained +0.011 on its frozen set but failed the dev gate (52.8 against 50.2).
 - Warm mode trained on 4-12 week histories from every season, falling back to cold when the history is out of season.
 - The dev gate compares 3-seed means with the released R3's single selected seed (49.2; its own recipe retrained averages 53.3), so no rung of round 2 could pass it without a 3-point real gain; rebase the gate on the control's mean before the next round (a rule change, to be logged as one).
-- Upstream to BuildingSim behind flags: the US/CA/UK/IE holiday calendars, the BDG2-style spec maker, campus defaults (24/7 in 22 of 52, outdoor air ×2.5, VAV minimum flow), a per-meter district scale and base load, and a bounded-memory mode for long bank runs.
 - A representation that can say 'no electricity meter' (simulated buildings whose meter list lacks one). Not run on 27 Nov 2026: the frozen set v2_val has no such building, so the ratchet cannot score the change, and a 3-seed rung costs about 4 hours; it needs a frozen set with such meter lists first (a rule change for the owner).
 
 ## Files
