@@ -242,7 +242,7 @@ run:
     writeup: docs/experiments/prior-wars.md
     exam: "Each model's own exam, scored once after a per-model hashed pre-registration; 95 % paired bootstrap over exam units"
     status: done
-    note: "Run 18-19 Nov 2026 (docs/experiments/prior-wars.md). Given the dev labels, TabPFN beat the released model on 3 of 6 exams (RECS, BDG2, PlantDetective), tied on 2 (GridPulse, EnergyNet) and lost on 1 (BasinDetective). With 0 real labels, P was the best arm on 5 of 6. Labels needed to reach P: ~20-40, or 1,152 on EnergyNet. Simulated rows added to dev helped only BasinDetective. Next: TabPFN-2.5+ if its licence allows, GPU-sized contexts, and the 8 skipped tabular models."
+    note: "Run 18-19 Nov 2026 (docs/experiments/prior-wars.md). Given the dev labels, TabPFN beat the released model on 3 of 6 exams (RECS, BDG2, PlantDetective), tied on 2 (GridPulse, EnergyNet) and lost on 1 (BasinDetective). With 0 real labels, P was the best arm on 5 of 6. Labels needed to reach P: ~20-40, or 1,152 on EnergyNet. Simulated rows added to dev helped only BasinDetective. Round 2 (11 Dec 2026, a GPU, experiments/priorwars/ROUND2_RESULTS.md): all 18 verdicts matched a rerun with round 1's settings, so round 1 was not limited by compute; but on rebuilt simulated banks P beat G-sim on 2 of 6, not 4 (RECS reversed), so that count depends on which simulated rows are drawn. Next: TabPFN-2.5+ if its licence allows, G-sim repeated over several draws, and the 8 skipped tabular models."
   - id: bakeoff-river
     name: River Bake-off (learner families on streamflow)
     kind: method
