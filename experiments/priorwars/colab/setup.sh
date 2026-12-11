@@ -4,6 +4,7 @@
 # Then:  source experiments/priorwars/colab/env.sh; cd experiments/priorwars; bash run_round2.sh
 set -eu
 REPO=$(pwd)
+pip install -q -r experiments/priorwars/colab/requirements.txt   # tabpfn 10.2.0 fails to import with newer scikit-learn; torch stays Colab's
 unzip -q -o "$1" -d "$REPO"
 python3 - "$REPO" <<'PY'
 import hashlib, json, sys
