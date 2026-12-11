@@ -37,8 +37,20 @@ NO_2048 = True               # Amendment A3: the 2,048-row G-sim step is dropped
 SIMDEV_SIM_MAX = 1024        # Amendment A3: G-sim+dev uses at most G-sim's 1,024 simulated rows
 MIN_BS = 128
 
+# Later rounds. PW_PROFILE names a settings module beside this file (round2.py; see ROUND2.md). Unset, every constant
+# above and every code path below is the 18-19 Nov 2026 run's, unchanged.
+PROFILE = _P.PROFILE
+FORK = True                  # one forked child per fit (the CPU run's fix for address-space creep)
+ROW_CAP = None               # a profile's fixed context cap, replacing the memory-derived R_max(F)
+CTX_LADDER = None            # a profile's G-sim context sizes, climbed while each step gains > 0.01
+LC_KS_ALL = (5, 10, 20, 40, 80, 160, 320)
+if PROFILE:
+    globals().update(importlib.import_module(PROFILE).SETTINGS)
+
 
 def r_max(F):
+    if ROW_CAP:
+        return int(ROW_CAP)
     return int(min(SIMDEV_MAX, (CELL_BUDGET // (F + 8) - MIN_BS) // 64 * 64))
 
 
@@ -101,6 +113,9 @@ def _release():
         ctypes.CDLL('libc.so.6').malloc_trim(0)
     except OSError:
         pass
+    if tc.DEVICE != 'cpu':
+        import torch
+        torch.cuda.empty_cache()
 
 
 def _is_oom(e):
@@ -114,6 +129,8 @@ def fit_predict(*args, **kw):
     identical (same inputs, same seeds); the parent stays the only TabPFN process at any time (it waits)."""
     import tempfile
     import traceback
+    if not FORK:                # a GPU profile: CUDA does not survive a fork, and the address-space cap is gone
+        return np.asarray(_fit_predict_inproc(*args, **kw))
     os.makedirs(ROOT, exist_ok=True)
     fd, fn = tempfile.mkstemp(suffix='.npy', dir=ROOT)
     os.close(fd)
@@ -170,7 +187,7 @@ def _fit_predict_once(kind, Xc, yc, Xt, seed, n_est):
     F = Xc.shape[1]
     # first test batch from a more conservative 180k-cell budget (the harness process carries more than the probe)
     # Amendment A3 (was a 180k budget in A2); rows of very narrow tables carry a fixed overhead, hence max(F + 8, 36)
-    bs = max(64, CELL_BUDGET // max(F + 8, 36) - len(Xc))
+    bs = PREDICT_BS if PROFILE else max(64, CELL_BUDGET // max(F + 8, 36) - len(Xc))
     if kind == 'clf' or kind == 'multi':
         cls = np.unique(yc)
         if len(cls) < 2:
@@ -305,6 +322,10 @@ def tune_sim(name):
     res.update({'n_pool': int(len(Xs)), 'n_val_used': int(len(Xv)),
                 'rule': f'prep chosen at ctx {CTX_GRID[0]} (raw unless norm wins by > 0.01); ctx {CTX_GRID[1]} kept '
                         f'only if it beats ctx {CTX_GRID[0]} by > 0.01 headline skill on the frozen simulated set'})
+    if CTX_LADDER:
+        res['rule'] = (f'prep chosen at ctx {CTX_LADDER[0]} (raw unless norm wins by > 0.01); then the context climbs '
+                       f'{CTX_LADDER} while each step beats the last kept one by > 0.01 headline skill on the frozen '
+                       f'simulated set, and stops at the first step that does not')
     P = a.P_predict(Xv)
     res['P_on_simval'] = target_scores(a, Yv, P)
     res['P_on_simval_headline'] = headline(a, res['P_on_simval'])
@@ -334,7 +355,18 @@ def tune_sim(name):
         best = modes[0]
     res['chosen_prep'] = best
     res['r_max'] = r_max(Xs.shape[1])
-    if CTX_GRID[1] <= res['r_max'] and not NO_2048:
+    if CTX_LADDER:
+        assert CTX_LADDER[0] == CTX_GRID[0], 'the ladder starts at the context the prep was chosen at'
+        res['chosen_ctx'], h_kept = CTX_LADDER[0], h[best]
+        for c in CTX_LADDER[1:]:
+            if c > min(res['r_max'], len(Xs)):
+                res['ctx_note'] = f'ladder stopped below {c}: R_max {res["r_max"]}, simulated pool {len(Xs)} rows'
+                break
+            hc = run(best, c)
+            if not hc > h_kept + 0.01:
+                break
+            res['chosen_ctx'], h_kept = c, hc
+    elif CTX_GRID[1] <= res['r_max'] and not NO_2048:
         hb = run(best, CTX_GRID[1])
         res['chosen_ctx'] = CTX_GRID[1] if hb > h[best] + 0.01 else CTX_GRID[0]
     else:
@@ -362,7 +394,7 @@ def prereg_ok(name):
 
 # ------------------------------------------------------------------ exam predictions (inputs only)
 def lc_ks(n):
-    ks = [k for k in (5, 10, 20, 40, 80, 160, 320) if k < n]
+    ks = [k for k in LC_KS_ALL if k < n]
     return ks
 
 

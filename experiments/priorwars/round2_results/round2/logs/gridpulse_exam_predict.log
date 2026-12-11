@@ -1,0 +1,8 @@
+16:15:27 contexts: G-dev 8 of 8 real rows; G-sim 4096 sim rows; G-sim+dev 4096 sim + 8 real (R_max 10000)
+16:15:31 exam_predict G-dev log_E 4s
+16:15:42 exam_predict G-sim log_E 12s
+16:15:55 exam_predict G-sim+dev log_E 13s
+16:15:57 exam_predict G-dev log_loss 2s
+16:16:08 exam_predict G-sim log_loss 12s
+16:16:21 exam_predict G-sim+dev log_loss 13s
+16:16:21 exam_predict done

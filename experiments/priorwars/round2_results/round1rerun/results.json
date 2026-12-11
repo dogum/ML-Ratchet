@@ -1,0 +1,6709 @@
+{
+ "experiment": "Prior Wars (ML Ratchet method experiment C1)",
+ "rows": [
+  {
+   "model": "gridpulse",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "inertia N=10",
+   "metric": "mape",
+   "value": 14.536783381629991,
+   "ci95": [
+    12.874106796645988,
+    16.55296938539473
+   ],
+   "higher_is_better": false
+  },
+  {
+   "model": "gridpulse",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "inertia N=60",
+   "metric": "mape",
+   "value": 16.44381556079506,
+   "ci95": [
+    14.142620913767297,
+    19.573923616521785
+   ],
+   "higher_is_better": false
+  },
+  {
+   "model": "gridpulse",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "MW lost medium N=60",
+   "metric": "mape",
+   "value": 25.914538158726863,
+   "ci95": [
+    23.801365078390102,
+    31.531357859929255
+   ],
+   "higher_is_better": false
+  },
+  {
+   "model": "gridpulse",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "MW lost medium N=10",
+   "metric": "mape",
+   "value": 30.848801882737142,
+   "ci95": [
+    25.27132826384111,
+    33.99495581892129
+   ],
+   "higher_is_better": false
+  },
+  {
+   "model": "gridpulse",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "MW lost low N=60",
+   "metric": "mape",
+   "value": 34.77745021300158,
+   "ci95": [
+    24.492530655280863,
+    50.34428756119047
+   ],
+   "higher_is_better": false
+  },
+  {
+   "model": "gridpulse",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "MW lost low N=10",
+   "metric": "mape",
+   "value": 38.3972084395553,
+   "ci95": [
+    29.674750304018747,
+    51.887395217197685
+   ],
+   "higher_is_better": false
+  },
+  {
+   "model": "gridpulse",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": -18.96504570038397,
+   "ci95": [
+    -21.83808872207557,
+    -17.373331629901575
+   ],
+   "higher_is_better": true
+  },
+  {
+   "model": "gridpulse",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 8,
+   "item": "inertia N=10",
+   "metric": "mape",
+   "value": 20.621250948767777,
+   "ci95": [
+    17.57642120231222,
+    23.26528046327205
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 6.084467567137786,
+   "diff_vs_P_ci95": [
+    3.5120633984405427,
+    8.414360847130535
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 8,
+   "item": "inertia N=60",
+   "metric": "mape",
+   "value": 20.35907496767414,
+   "ci95": [
+    18.203791223318888,
+    23.01655513494612
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 3.9152594068790805,
+   "diff_vs_P_ci95": [
+    0.7592029359739254,
+    6.96194387127651
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 8,
+   "item": "MW lost medium N=60",
+   "metric": "mape",
+   "value": 19.413559285182462,
+   "ci95": [
+    12.82098519751797,
+    29.6684395407377
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -6.500978873544401,
+   "diff_vs_P_ci95": [
+    -15.997074601442534,
+    3.7050941656318614
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 8,
+   "item": "MW lost medium N=10",
+   "metric": "mape",
+   "value": 19.361803185218758,
+   "ci95": [
+    12.610093024101102,
+    29.578242007501387
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -11.486998697518384,
+   "diff_vs_P_ci95": [
+    -18.79642141422601,
+    -0.8977995597783561
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 8,
+   "item": "MW lost low N=60",
+   "metric": "mape",
+   "value": 75.39720943533777,
+   "ci95": [
+    46.83117310539156,
+    117.46700205926864
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 40.61975922233619,
+   "diff_vs_P_ci95": [
+    12.399846096054294,
+    79.60244021872217
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 8,
+   "item": "MW lost low N=10",
+   "metric": "mape",
+   "value": 74.97455839448354,
+   "ci95": [
+    46.80246341084117,
+    117.98880474418038
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 36.57734995492824,
+   "diff_vs_P_ci95": [
+    8.894166577121862,
+    76.40682856670624
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 8,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": -20.131295067208125,
+   "ci95": [
+    -23.986911665129117,
+    -17.425876807461215
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -1.1662493668241538,
+   "diff_vs_P_ci95": [
+    -4.564068317599198,
+    2.390032212431521
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "inertia N=10",
+   "metric": "mape",
+   "value": 15.668241109944786,
+   "ci95": [
+    14.007570940989673,
+    18.138360504684325
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 1.1314577283147944,
+   "diff_vs_P_ci95": [
+    -0.3514369309660843,
+    3.422443033637915
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "inertia N=60",
+   "metric": "mape",
+   "value": 15.634497083320028,
+   "ci95": [
+    13.387829143385202,
+    17.67624448017403
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -0.8093184774750313,
+   "diff_vs_P_ci95": [
+    -3.553441087183172,
+    1.2136694724776635
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "MW lost medium N=60",
+   "metric": "mape",
+   "value": 28.431571487880397,
+   "ci95": [
+    25.992461988864036,
+    32.54480982526134
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 2.5170333291535343,
+   "diff_vs_P_ci95": [
+    -3.28272104429686,
+    5.863638327664497
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "MW lost medium N=10",
+   "metric": "mape",
+   "value": 29.043069162654543,
+   "ci95": [
+    27.104090935942114,
+    35.53848920442111
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -1.8057327200825988,
+   "diff_vs_P_ci95": [
+    -4.864102112910218,
+    3.6167457333507778
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "MW lost low N=60",
+   "metric": "mape",
+   "value": 34.52926795410395,
+   "ci95": [
+    25.705871502430195,
+    44.97496692615065
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -0.24818225889762857,
+   "diff_vs_P_ci95": [
+    -11.972711011068569,
+    6.703152231398432
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "MW lost low N=10",
+   "metric": "mape",
+   "value": 34.96073403452408,
+   "ci95": [
+    27.08392169503818,
+    46.45017970002593
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -3.4364744050312197,
+   "diff_vs_P_ci95": [
+    -10.95258913019919,
+    4.5725655492948185
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": -19.911436560381738,
+   "ci95": [
+    -22.14129987601344,
+    -18.281354734981182
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.9463908599977664,
+   "diff_vs_P_ci95": [
+    -2.5378414541498833,
+    1.3666512338849495
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 8,
+   "item": "inertia N=10",
+   "metric": "mape",
+   "value": 17.533872476423497,
+   "ci95": [
+    15.430470565720858,
+    20.363810991986615
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 2.9970890947935054,
+   "diff_vs_P_ci95": [
+    1.2407219128053815,
+    5.365251034482029
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 8,
+   "item": "inertia N=60",
+   "metric": "mape",
+   "value": 17.34496813792222,
+   "ci95": [
+    14.42739596067298,
+    19.399966705034792
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.90115257712716,
+   "diff_vs_P_ci95": [
+    -2.2308926094017325,
+    2.734801585123032
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 8,
+   "item": "MW lost medium N=60",
+   "metric": "mape",
+   "value": 25.75187317329745,
+   "ci95": [
+    22.142794053393878,
+    30.656377965658372
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -0.1626649854294122,
+   "diff_vs_P_ci95": [
+    -6.659173261116891,
+    3.8689950710795733
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 8,
+   "item": "MW lost medium N=10",
+   "metric": "mape",
+   "value": 26.24021721756596,
+   "ci95": [
+    22.835226821660033,
+    31.844531566338226
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -4.608584665171183,
+   "diff_vs_P_ci95": [
+    -8.075079702698005,
+    0.5376128494619385
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 8,
+   "item": "MW lost low N=60",
+   "metric": "mape",
+   "value": 28.477122177790115,
+   "ci95": [
+    23.229439689128068,
+    39.85202841936257
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -6.300328035211464,
+   "diff_vs_P_ci95": [
+    -14.689231513621486,
+    3.5517484266122565
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 8,
+   "item": "MW lost low N=10",
+   "metric": "mape",
+   "value": 29.7548770746607,
+   "ci95": [
+    22.89484974688649,
+    42.26776521015559
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -8.642331364894599,
+   "diff_vs_P_ci95": [
+    -13.942868436818856,
+    2.3140046837863695
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 8,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": -20.21023792921439,
+   "ci95": [
+    -22.32129784018913,
+    -17.968715182045337
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -1.245192228830419,
+   "diff_vs_P_ci95": [
+    -2.7911857140523395,
+    1.2955810357883617
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "constant 230 GW s / dev-median loss (dumb)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "inertia N=10",
+   "metric": "mape",
+   "value": 20.418848167539387,
+   "ci95": [
+    18.867422734285526,
+    22.818791946308718
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 5.882064785909396,
+   "diff_vs_P_ci95": [
+    3.928851197628367,
+    8.204198831582476
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "constant 230 GW s / dev-median loss (dumb)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "inertia N=60",
+   "metric": "mape",
+   "value": 20.418848167539387,
+   "ci95": [
+    18.867422734285526,
+    22.818791946308718
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 3.9750326067443282,
+   "diff_vs_P_ci95": [
+    0.8525750598366898,
+    6.578173736524469
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "constant 230 GW s / dev-median loss (dumb)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "MW lost medium N=60",
+   "metric": "mape",
+   "value": 26.770434821698856,
+   "ci95": [
+    18.101460415065322,
+    36.856977714983
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.8558966629719933,
+   "diff_vs_P_ci95": [
+    -11.567848938169426,
+    10.059790984283277
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "constant 230 GW s / dev-median loss (dumb)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "MW lost medium N=10",
+   "metric": "mape",
+   "value": 26.770434821698856,
+   "ci95": [
+    18.101460415065322,
+    36.856977714983
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -4.078367061038286,
+   "diff_vs_P_ci95": [
+    -13.884316124961797,
+    7.898865824388232
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "constant 230 GW s / dev-median loss (dumb)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "MW lost low N=60",
+   "metric": "mape",
+   "value": 97.77134429509667,
+   "ci95": [
+    66.67031657192547,
+    146.30143319463693
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 62.99389408209509,
+   "diff_vs_P_ci95": [
+    33.60692346579576,
+    109.82140519432019
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "constant 230 GW s / dev-median loss (dumb)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "MW lost low N=10",
+   "metric": "mape",
+   "value": 97.77134429509667,
+   "ci95": [
+    66.67031657192547,
+    146.30143319463693
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 59.37413585554137,
+   "diff_vs_P_ci95": [
+    29.545050715865575,
+    106.68174981034738
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "constant 230 GW s / dev-median loss (dumb)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": -22.536043718925878,
+   "ci95": [
+    -26.331064830463273,
+    -19.22770918526188
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -3.570998018541907,
+   "diff_vs_P_ci95": [
+    -7.070318763720851,
+    0.7545741892238376
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "k x demand / RoCoF with 230 GW s (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "inertia N=10",
+   "metric": "mape",
+   "value": 15.07061731514031,
+   "ci95": [
+    13.166454867416263,
+    17.476290662271833
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.5338339335103193,
+   "diff_vs_P_ci95": [
+    -1.0617368612453502,
+    2.8961010090682398
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "k x demand / RoCoF with 230 GW s (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "inertia N=60",
+   "metric": "mape",
+   "value": 15.07061731514031,
+   "ci95": [
+    13.166454867416263,
+    17.476290662271833
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -1.3731982456547485,
+   "diff_vs_P_ci95": [
+    -4.260496989855825,
+    1.1737630473773815
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "k x demand / RoCoF with 230 GW s (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "MW lost medium N=60",
+   "metric": "mape",
+   "value": 27.219265224084875,
+   "ci95": [
+    22.565130260518128,
+    34.6146146146165
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 1.304727065358012,
+   "diff_vs_P_ci95": [
+    -5.89364062037488,
+    7.971230750502038
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "k x demand / RoCoF with 230 GW s (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "MW lost medium N=10",
+   "metric": "mape",
+   "value": 27.219265224084875,
+   "ci95": [
+    22.565130260518128,
+    34.6146146146165
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -3.629536658652267,
+   "diff_vs_P_ci95": [
+    -8.74436456520234,
+    3.6193761192448903
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "k x demand / RoCoF with 230 GW s (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "MW lost low N=60",
+   "metric": "mape",
+   "value": 35.57161515763241,
+   "ci95": [
+    27.938983117234372,
+    38.2777669741768
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.794164944630829,
+   "diff_vs_P_ci95": [
+    -15.063092874368056,
+    10.822321982942467
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "k x demand / RoCoF with 230 GW s (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "MW lost low N=10",
+   "metric": "mape",
+   "value": 35.57161515763241,
+   "ci95": [
+    27.938983117234372,
+    38.2777669741768
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -2.8255932819228917,
+   "diff_vs_P_ci95": [
+    -15.0783512217372,
+    5.780647693869768
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "gridpulse",
+   "arm": "k x demand / RoCoF with 230 GW s (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": -19.120166618121832,
+   "ci95": [
+    -22.092102929864424,
+    -17.166772288988867
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.15512091773786096,
+   "diff_vs_P_ci95": [
+    -2.7813011019091958,
+    2.5802090612942314
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "d_logq",
+   "metric": "rho",
+   "value": 0.7568837223186626,
+   "ci95": [
+    0.7072038816139848,
+    0.7960231441825941
+   ],
+   "higher_is_better": true
+  },
+  {
+   "model": "basindetective",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "d_logq",
+   "metric": "mdae",
+   "value": 0.08281463054448729,
+   "ci95": [
+    0.0746569620995412,
+    0.08963201409542548
+   ],
+   "higher_is_better": false
+  },
+  {
+   "model": "basindetective",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "d_rr",
+   "metric": "rho",
+   "value": 0.4525392531218584,
+   "ci95": [
+    0.3773623183070705,
+    0.5127805998762826
+   ],
+   "higher_is_better": true
+  },
+  {
+   "model": "basindetective",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "d_rr",
+   "metric": "mdae",
+   "value": 0.029624902334032907,
+   "ci95": [
+    0.026308098068396603,
+    0.03268767738700563
+   ],
+   "higher_is_better": false
+  },
+  {
+   "model": "basindetective",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "d_bfi",
+   "metric": "rho",
+   "value": 0.20304062754399646,
+   "ci95": [
+    0.12893414379652512,
+    0.27516436497093766
+   ],
+   "higher_is_better": true
+  },
+  {
+   "model": "basindetective",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "d_bfi",
+   "metric": "mdae",
+   "value": 0.018460675581517975,
+   "ci95": [
+    0.016750723041033165,
+    0.01969376896877793
+   ],
+   "higher_is_better": false
+  },
+  {
+   "model": "basindetective",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "d_logq5",
+   "metric": "rho",
+   "value": 0.44017014374008145,
+   "ci95": [
+    0.35946812050853744,
+    0.510079263153587
+   ],
+   "higher_is_better": true
+  },
+  {
+   "model": "basindetective",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "d_logq5",
+   "metric": "mdae",
+   "value": 0.12634942124497364,
+   "ci95": [
+    0.1106030247544219,
+    0.14953682606757523
+   ],
+   "higher_is_better": false
+  },
+  {
+   "model": "basindetective",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "d_logq95",
+   "metric": "rho",
+   "value": 0.7093224816455987,
+   "ci95": [
+    0.6529280064798304,
+    0.7536035492749993
+   ],
+   "higher_is_better": true
+  },
+  {
+   "model": "basindetective",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "d_logq95",
+   "metric": "mdae",
+   "value": 0.10839541056351754,
+   "ci95": [
+    0.09972833477175003,
+    0.11857649679417631
+   ],
+   "higher_is_better": false
+  },
+  {
+   "model": "basindetective",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "d_hfd",
+   "metric": "rho",
+   "value": 0.6304200233369786,
+   "ci95": [
+    0.5732597358582066,
+    0.6819336801766689
+   ],
+   "higher_is_better": true
+  },
+  {
+   "model": "basindetective",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "d_hfd",
+   "metric": "mdae",
+   "value": 5.968295760787758,
+   "ci95": [
+    5.645173261028456,
+    6.5875996756970565
+   ],
+   "higher_is_better": false
+  },
+  {
+   "model": "basindetective",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "reg",
+   "metric": "auc",
+   "value": 0.48504690257267574,
+   "ci95": [
+    0.3936523071206756,
+    0.5740283125561049
+   ],
+   "higher_is_better": true
+  },
+  {
+   "model": "basindetective",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": 0.4517814366932183,
+   "ci95": [
+    0.4081391146106289,
+    0.4897236189333492
+   ],
+   "higher_is_better": true
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "d_logq",
+   "metric": "rho",
+   "value": 0.6918712025042665,
+   "ci95": [
+    0.6400554726747941,
+    0.7437312355718091
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.06501251981439615,
+   "diff_vs_P_ci95": [
+    -0.10253432991181806,
+    -0.024700669059102745
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "d_logq",
+   "metric": "mdae",
+   "value": 0.1219204127090138,
+   "ci95": [
+    0.11284480933980062,
+    0.13501769480180764
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.03910578216452651,
+   "diff_vs_P_ci95": [
+    0.028898280428014518,
+    0.05182618633784144
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "d_rr",
+   "metric": "rho",
+   "value": 0.4354876656174882,
+   "ci95": [
+    0.3659260925400381,
+    0.5000258984155928
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.01705158750437019,
+   "diff_vs_P_ci95": [
+    -0.09273735366025657,
+    0.06830866466483175
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "d_rr",
+   "metric": "mdae",
+   "value": 0.04060679645420832,
+   "ci95": [
+    0.03725152226265625,
+    0.044110372573437154
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.01098189412017541,
+   "diff_vs_P_ci95": [
+    0.007365191740201204,
+    0.015446982985668834
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "d_bfi",
+   "metric": "rho",
+   "value": 0.15169537361362473,
+   "ci95": [
+    0.07191170631450206,
+    0.23579819154707765
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.05134525393037173,
+   "diff_vs_P_ci95": [
+    -0.1433973786636709,
+    0.0411213166437585
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "d_bfi",
+   "metric": "mdae",
+   "value": 0.020160593956060784,
+   "ci95": [
+    0.018718905527608225,
+    0.022169723916932865
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.0016999183745428081,
+   "diff_vs_P_ci95": [
+    0.0004344397434135801,
+    0.003581775081953883
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "d_logq5",
+   "metric": "rho",
+   "value": 0.4248784760275942,
+   "ci95": [
+    0.34818937685638357,
+    0.4929308656888861
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.015291667712487245,
+   "diff_vs_P_ci95": [
+    -0.09118631760037708,
+    0.061755725156321814
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "d_logq5",
+   "metric": "mdae",
+   "value": 0.12726085505930004,
+   "ci95": [
+    0.11728939614544023,
+    0.13933916300934918
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.0009114338143264011,
+   "diff_vs_P_ci95": [
+    -0.01795550940109696,
+    0.01605124612874021
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "d_logq95",
+   "metric": "rho",
+   "value": 0.517740761386453,
+   "ci95": [
+    0.45373927211397747,
+    0.5849580516113048
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.19158172025914577,
+   "diff_vs_P_ci95": [
+    -0.24415880802839574,
+    -0.13119290491999958
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "d_logq95",
+   "metric": "mdae",
+   "value": 0.16098237023362247,
+   "ci95": [
+    0.14473669041641835,
+    0.17499806234614412
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.05258695967010493,
+   "diff_vs_P_ci95": [
+    0.035473390700341396,
+    0.06728797992275125
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "d_hfd",
+   "metric": "rho",
+   "value": 0.3761851378378373,
+   "ci95": [
+    0.2961290453207348,
+    0.44988606482107446
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.25423488549914125,
+   "diff_vs_P_ci95": [
+    -0.341742849330204,
+    -0.16592666703984943
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "d_hfd",
+   "metric": "mdae",
+   "value": 6.96029464806432,
+   "ci95": [
+    6.432369935075316,
+    7.883223307054042
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.9919988872765622,
+   "diff_vs_P_ci95": [
+    0.1841983739578802,
+    1.868166825407684
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "reg",
+   "metric": "auc",
+   "value": 0.49609919197548064,
+   "ci95": [
+    0.39212225305265347,
+    0.5995291805820884
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 0.011052289402804893,
+   "diff_vs_P_ci95": [
+    -0.0943751980047719,
+    0.11496093525407175
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": 0.37000814299117496,
+   "ci95": [
+    0.33035975268568935,
+    0.41487847682380696
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.08177329370204334,
+   "diff_vs_P_ci95": [
+    -0.12222761285141326,
+    -0.03760075140611844
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "d_logq",
+   "metric": "rho",
+   "value": 0.7166680243080203,
+   "ci95": [
+    0.6623921248452384,
+    0.7630312418472041
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.04021569801064229,
+   "diff_vs_P_ci95": [
+    -0.06973180028738239,
+    -0.012687586956557256
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "d_logq",
+   "metric": "mdae",
+   "value": 0.07362762597096625,
+   "ci95": [
+    0.06594859316414103,
+    0.08080774912312033
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -0.009187004573521035,
+   "diff_vs_P_ci95": [
+    -0.01571722137601589,
+    -0.0023093370648175726
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "d_rr",
+   "metric": "rho",
+   "value": 0.44771731579631735,
+   "ci95": [
+    0.37218722257586534,
+    0.5129233548698867
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.004821937325541037,
+   "diff_vs_P_ci95": [
+    -0.04665374617588207,
+    0.04139988155150011
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "d_rr",
+   "metric": "mdae",
+   "value": 0.026913210171318737,
+   "ci95": [
+    0.024630624464362552,
+    0.03014424662141256
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -0.00271169216271417,
+   "diff_vs_P_ci95": [
+    -0.004935826080420539,
+    8.151422557790833e-05
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "d_bfi",
+   "metric": "rho",
+   "value": 0.2383005129860504,
+   "ci95": [
+    0.16169534674622876,
+    0.3094258013809669
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 0.03525988544205394,
+   "diff_vs_P_ci95": [
+    -0.04630598287152594,
+    0.11366361592073719
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "d_bfi",
+   "metric": "mdae",
+   "value": 0.017162134332693764,
+   "ci95": [
+    0.015345014430414335,
+    0.018829426163695984
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -0.0012985412488242115,
+   "diff_vs_P_ci95": [
+    -0.002712655723096603,
+    0.0003681241311987266
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "d_logq5",
+   "metric": "rho",
+   "value": 0.4274492451291951,
+   "ci95": [
+    0.3448279069071639,
+    0.49587789385799047
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.012720898610886378,
+   "diff_vs_P_ci95": [
+    -0.05999884110585414,
+    0.03410769396986881
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "d_logq5",
+   "metric": "mdae",
+   "value": 0.12320095598313544,
+   "ci95": [
+    0.10232326410493489,
+    0.14738923513355148
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -0.003148465261838207,
+   "diff_vs_P_ci95": [
+    -0.02177358834253561,
+    0.013298405688738638
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "d_logq95",
+   "metric": "rho",
+   "value": 0.6868741910280104,
+   "ci95": [
+    0.6307908969089722,
+    0.7320636949737969
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.02244829061758835,
+   "diff_vs_P_ci95": [
+    -0.0636740686413313,
+    0.01475445952162823
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "d_logq95",
+   "metric": "mdae",
+   "value": 0.10007015679684025,
+   "ci95": [
+    0.092918431573622,
+    0.1084482536548748
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -0.008325253766677282,
+   "diff_vs_P_ci95": [
+    -0.0181769312218636,
+    0.000510103135234391
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "d_hfd",
+   "metric": "rho",
+   "value": 0.555899254061311,
+   "ci95": [
+    0.48742075874786617,
+    0.6199212894854529
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.07452076927566753,
+   "diff_vs_P_ci95": [
+    -0.11454913399562604,
+    -0.03270041780889982
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "d_hfd",
+   "metric": "mdae",
+   "value": 6.63099756644053,
+   "ci95": [
+    5.908065524128501,
+    7.333695965409413
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.6627018056527723,
+   "diff_vs_P_ci95": [
+    0.01840051540684865,
+    1.1884189907083405
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "reg",
+   "metric": "auc",
+   "value": 0.5183430853533947,
+   "ci95": [
+    0.4324832790537332,
+    0.604743926928322
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 0.03329618278071894,
+   "diff_vs_P_ci95": [
+    -0.023712642445545454,
+    0.10381012640532877
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": 0.4442278162879563,
+   "ci95": [
+    0.40313566060505135,
+    0.48063747512381827
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.007553620405261974,
+   "diff_vs_P_ci95": [
+    -0.032059337142483026,
+    0.01808297325742585
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "d_logq",
+   "metric": "rho",
+   "value": 0.7326045919309556,
+   "ci95": [
+    0.6796005065128429,
+    0.7776215911239955
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.024279130387707015,
+   "diff_vs_P_ci95": [
+    -0.05047570755001624,
+    -0.0006664596478997533
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "d_logq",
+   "metric": "mdae",
+   "value": 0.07687857801160447,
+   "ci95": [
+    0.06540817284802128,
+    0.08472310810938842
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -0.005936052532882818,
+   "diff_vs_P_ci95": [
+    -0.013843802789551437,
+    0.0016595905130638191
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "d_rr",
+   "metric": "rho",
+   "value": 0.4472646393792561,
+   "ci95": [
+    0.3727387337431737,
+    0.507272351231337
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.0052746137426022965,
+   "diff_vs_P_ci95": [
+    -0.04789802877395907,
+    0.03998966847898645
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "d_rr",
+   "metric": "mdae",
+   "value": 0.029081505511298993,
+   "ci95": [
+    0.026305507490551126,
+    0.03276947452873523
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -0.0005433968227339138,
+   "diff_vs_P_ci95": [
+    -0.002894818910169172,
+    0.0024645141514940704
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "d_bfi",
+   "metric": "rho",
+   "value": 0.2400220190875942,
+   "ci95": [
+    0.16398206677413488,
+    0.31266575970754173
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 0.03698139154359775,
+   "diff_vs_P_ci95": [
+    -0.048893056605789575,
+    0.11619394953525496
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "d_bfi",
+   "metric": "mdae",
+   "value": 0.01693907082655798,
+   "ci95": [
+    0.015109227001683493,
+    0.01841605434383978
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -0.0015216047549599966,
+   "diff_vs_P_ci95": [
+    -0.002878503026132552,
+    0.0001132953877274051
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "d_logq5",
+   "metric": "rho",
+   "value": 0.502164887504967,
+   "ci95": [
+    0.424611956912484,
+    0.5620833466043469
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 0.06199474376488556,
+   "diff_vs_P_ci95": [
+    0.013558975618352702,
+    0.11052610714809076
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "d_logq5",
+   "metric": "mdae",
+   "value": 0.1211984826984761,
+   "ci95": [
+    0.10738821194107266,
+    0.13690655588905218
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -0.0051509385464975355,
+   "diff_vs_P_ci95": [
+    -0.024915224318027323,
+    0.010060529069628357
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "d_logq95",
+   "metric": "rho",
+   "value": 0.6135415634996186,
+   "ci95": [
+    0.545317241431016,
+    0.6748987800706652
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.09578091814598011,
+   "diff_vs_P_ci95": [
+    -0.1510573318599797,
+    -0.04733308384824004
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "d_logq95",
+   "metric": "mdae",
+   "value": 0.10966481021847327,
+   "ci95": [
+    0.09947387383113454,
+    0.11817364081402165
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.001269399654955733,
+   "diff_vs_P_ci95": [
+    -0.008849959864875995,
+    0.009842529821869348
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "d_hfd",
+   "metric": "rho",
+   "value": 0.5872994436244277,
+   "ci95": [
+    0.523202633699476,
+    0.6449371227841777
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.0431205797125509,
+   "diff_vs_P_ci95": [
+    -0.08365042881352126,
+    -0.006572704437931393
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "d_hfd",
+   "metric": "mdae",
+   "value": 6.747351751049256,
+   "ci95": [
+    6.019722720595729,
+    7.273307517998205
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.7790559902614982,
+   "diff_vs_P_ci95": [
+    0.13863654068265113,
+    1.1702082990638507
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "reg",
+   "metric": "auc",
+   "value": 0.49749233769852325,
+   "ci95": [
+    0.39855494564751537,
+    0.5985895245983447
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 0.012445435125847504,
+   "diff_vs_P_ci95": [
+    -0.06675100051377732,
+    0.09467859453681046
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": 0.4454116886319808,
+   "ci95": [
+    0.40280529368934304,
+    0.4862409803711168
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.0063697480612375235,
+   "diff_vs_P_ci95": [
+    -0.036756592950758525,
+    0.023445824808741123
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "GR4J model-implied (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "d_logq",
+   "metric": "rho",
+   "value": 0.7928016000267144,
+   "ci95": [
+    0.7490817533576748,
+    0.830025152531547
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 0.03591787770805177,
+   "diff_vs_P_ci95": [
+    0.009903919229992304,
+    0.061339045371480085
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "basindetective",
+   "arm": "GR4J model-implied (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "d_logq",
+   "metric": "mdae",
+   "value": 0.08618314457677634,
+   "ci95": [
+    0.07678427671758548,
+    0.09277298734787814
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.0033685140322890494,
+   "diff_vs_P_ci95": [
+    -0.007169641305048969,
+    0.011998373254529132
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "GR4J model-implied (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "d_rr",
+   "metric": "rho",
+   "value": 0.49875854238902045,
+   "ci95": [
+    0.43346884400219443,
+    0.5554895853901406
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 0.04621928926716207,
+   "diff_vs_P_ci95": [
+    -0.0062033974342226746,
+    0.10164903203239438
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "GR4J model-implied (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "d_rr",
+   "metric": "mdae",
+   "value": 0.03309532394082232,
+   "ci95": [
+    0.02987106464713729,
+    0.03662688651950463
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.0034704216067894117,
+   "diff_vs_P_ci95": [
+    -0.0002903584030154032,
+    0.007499624573609857
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "GR4J model-implied (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "d_bfi",
+   "metric": "rho",
+   "value": 0.23244501426029376,
+   "ci95": [
+    0.15167017173368635,
+    0.30578448213631537
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 0.029404386716297304,
+   "diff_vs_P_ci95": [
+    -0.051279883017178195,
+    0.11118980308222083
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "GR4J model-implied (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "d_bfi",
+   "metric": "mdae",
+   "value": 0.02066509646748138,
+   "ci95": [
+    0.017969059352578753,
+    0.02305240879209955
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.0022044208859634054,
+   "diff_vs_P_ci95": [
+    -0.00042928061432898404,
+    0.004649786706502419
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "GR4J model-implied (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "d_logq5",
+   "metric": "rho",
+   "value": 0.42077523382321635,
+   "ci95": [
+    0.34911311059148475,
+    0.49098105741528075
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.0193949099168651,
+   "diff_vs_P_ci95": [
+    -0.08503623425580643,
+    0.05096627210141554
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "GR4J model-implied (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "d_logq5",
+   "metric": "mdae",
+   "value": 0.163434312064775,
+   "ci95": [
+    0.1504978442108426,
+    0.1939893729281572
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.03708489081980135,
+   "diff_vs_P_ci95": [
+    0.014736129970245372,
+    0.06317002326422208
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "basindetective",
+   "arm": "GR4J model-implied (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "d_logq95",
+   "metric": "rho",
+   "value": 0.7223180708706644,
+   "ci95": [
+    0.6737174584368132,
+    0.7638537996037423
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 0.012995589225065607,
+   "diff_vs_P_ci95": [
+    -0.01657558913023305,
+    0.04781559706465116
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "GR4J model-implied (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "d_logq95",
+   "metric": "mdae",
+   "value": 0.11056033402257603,
+   "ci95": [
+    0.10191013610564592,
+    0.12080549117247492
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.0021649234590584987,
+   "diff_vs_P_ci95": [
+    -0.008953788574573114,
+    0.01203217799269158
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "GR4J model-implied (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "d_hfd",
+   "metric": "rho",
+   "value": 0.5650226881714181,
+   "ci95": [
+    0.49258777193821834,
+    0.6230748576587443
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.06539733516556046,
+   "diff_vs_P_ci95": [
+    -0.13109249296890554,
+    -0.0005408444348396509
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "basindetective",
+   "arm": "GR4J model-implied (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "d_hfd",
+   "metric": "mdae",
+   "value": 5.7666666666666515,
+   "ci95": [
+    5.2222222222222285,
+    6.411111111111126
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -0.20162909412110608,
+   "diff_vs_P_ci95": [
+    -0.947949395006815,
+    0.4404778190780173
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "GR4J model-implied (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "reg",
+   "metric": "auc",
+   "value": 0.4334076344385623,
+   "ci95": [
+    0.33926618084703053,
+    0.5268920759911698
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.05163926813411346,
+   "diff_vs_P_ci95": [
+    -0.1739081385730846,
+    0.07274110737710238
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "GR4J model-implied (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": 0.44270520263120744,
+   "ci95": [
+    0.4039166942022712,
+    0.47838506813652887
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.009076234062010857,
+   "diff_vs_P_ci95": [
+    -0.049668517335942554,
+    0.032707435146574225
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "no change (dumb)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "d_logq",
+   "metric": "rho",
+   "value": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.7568837223186626,
+   "diff_vs_P_ci95": [
+    -0.7960231441825941,
+    -0.7072038816139848
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "basindetective",
+   "arm": "no change (dumb)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "d_logq",
+   "metric": "mdae",
+   "value": 0.1843705579729538,
+   "ci95": [
+    0.16752132575897788,
+    0.20037022229005386
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.1015559274284665,
+   "diff_vs_P_ci95": [
+    0.08464059130029063,
+    0.11581554195138956
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "basindetective",
+   "arm": "no change (dumb)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "d_rr",
+   "metric": "rho",
+   "value": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.4525392531218584,
+   "diff_vs_P_ci95": [
+    -0.5127805998762826,
+    -0.3773623183070705
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "basindetective",
+   "arm": "no change (dumb)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "d_rr",
+   "metric": "mdae",
+   "value": 0.038079221096613144,
+   "ci95": [
+    0.03318320217601484,
+    0.04082824489095202
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.008454318762580237,
+   "diff_vs_P_ci95": [
+    0.0036716171258131913,
+    0.011891778609958808
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "basindetective",
+   "arm": "no change (dumb)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "d_bfi",
+   "metric": "rho",
+   "value": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.20304062754399646,
+   "diff_vs_P_ci95": [
+    -0.2751643649709377,
+    -0.12893414379652515
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "basindetective",
+   "arm": "no change (dumb)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "d_bfi",
+   "metric": "mdae",
+   "value": 0.018058753375743558,
+   "ci95": [
+    0.0163453483601302,
+    0.020091537384379497
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -0.00040192220577441734,
+   "diff_vs_P_ci95": [
+    -0.0019514412634906162,
+    0.0014562686670160493
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "no change (dumb)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "d_logq5",
+   "metric": "rho",
+   "value": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.44017014374008145,
+   "diff_vs_P_ci95": [
+    -0.510079263153587,
+    -0.35946812050853744
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "basindetective",
+   "arm": "no change (dumb)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "d_logq5",
+   "metric": "mdae",
+   "value": 0.12921170569492446,
+   "ci95": [
+    0.10008343510352624,
+    0.15415064825098757
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.0028622844499508193,
+   "diff_vs_P_ci95": [
+    -0.02213543800079055,
+    0.01989251469331921
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "no change (dumb)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "d_logq95",
+   "metric": "rho",
+   "value": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.7093224816455987,
+   "diff_vs_P_ci95": [
+    -0.7536035492749993,
+    -0.6529280064798304
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "basindetective",
+   "arm": "no change (dumb)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "d_logq95",
+   "metric": "mdae",
+   "value": 0.20365519046032654,
+   "ci95": [
+    0.18548814917750428,
+    0.22778395171436816
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.095259779896809,
+   "diff_vs_P_ci95": [
+    0.07306646479950879,
+    0.118206685274192
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "basindetective",
+   "arm": "no change (dumb)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "d_hfd",
+   "metric": "rho",
+   "value": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.6304200233369786,
+   "diff_vs_P_ci95": [
+    -0.6819336801766689,
+    -0.5732597358582066
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "basindetective",
+   "arm": "no change (dumb)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "d_hfd",
+   "metric": "mdae",
+   "value": 8.277777777777771,
+   "ci95": [
+    7.544444444444451,
+    8.90277777777778
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 2.309482016990014,
+   "diff_vs_P_ci95": [
+    1.564993594798016,
+    2.816780504324741
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "basindetective",
+   "arm": "no change (dumb)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "reg",
+   "metric": "auc",
+   "value": 0.5,
+   "ci95": [
+    0.5,
+    0.5
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 0.014953097427324258,
+   "diff_vs_P_ci95": [
+    -0.07402831255610491,
+    0.10634769287932437
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "basindetective",
+   "arm": "no change (dumb)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.4517814366932183,
+   "diff_vs_P_ci95": [
+    -0.4897236189333492,
+    -0.4081391146106289
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "bldg_recs",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "floor area",
+   "metric": "mape",
+   "value": 33.621575884107735,
+   "ci95": [
+    33.051675750269375,
+    34.36166188730159
+   ],
+   "higher_is_better": false
+  },
+  {
+   "model": "bldg_recs",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "heating fuel vs electric",
+   "metric": "acc",
+   "value": 87.2810675562969,
+   "ci95": [
+    86.51351489872744,
+    87.99784175926398
+   ],
+   "higher_is_better": true
+  },
+  {
+   "model": "bldg_recs",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "vintage",
+   "metric": "mae",
+   "value": 22.125418132197115,
+   "ci95": [
+    21.73332565806006,
+    22.479886049205703
+   ],
+   "higher_is_better": false
+  },
+  {
+   "model": "bldg_recs",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": 26.829745836094585,
+   "ci95": [
+    26.234879917672615,
+    27.300721276276906
+   ],
+   "higher_is_better": true
+  },
+  {
+   "model": "bldg_recs",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 1848,
+   "item": "floor area",
+   "metric": "mape",
+   "value": 27.933886836862136,
+   "ci95": [
+    27.18197984295364,
+    28.63014185956923
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -5.687689047245598,
+   "diff_vs_P_ci95": [
+    -6.404304242004635,
+    -5.1129296994391344
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "bldg_recs",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 1848,
+   "item": "heating fuel vs electric",
+   "metric": "acc",
+   "value": 92.07673060884069,
+   "ci95": [
+    91.44160982230802,
+    92.64835862534873
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 4.795663052543787,
+   "diff_vs_P_ci95": [
+    4.190922912925862,
+    5.414523509465885
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "bldg_recs",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 1848,
+   "item": "vintage",
+   "metric": "mae",
+   "value": 21.329322911337723,
+   "ci95": [
+    20.977593784282362,
+    21.680455856926447
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -0.7960952208593923,
+   "diff_vs_P_ci95": [
+    -1.0096134450599514,
+    -0.5936278299811443
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "bldg_recs",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 1848,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": 32.07142188598928,
+   "ci95": [
+    31.614018224292053,
+    32.52438992023522
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 5.241676049894696,
+   "diff_vs_P_ci95": [
+    4.821843436376629,
+    5.766508495644071
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "bldg_recs",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "floor area",
+   "metric": "mape",
+   "value": 35.35130875971141,
+   "ci95": [
+    34.4872457252582,
+    36.33974132332949
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 1.7297328756036734,
+   "diff_vs_P_ci95": [
+    1.1934202754183896,
+    2.2122286393492754
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "bldg_recs",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "heating fuel vs electric",
+   "metric": "acc",
+   "value": 88.05949402279678,
+   "ci95": [
+    87.30550054526893,
+    88.78858821856326
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 0.7784264664998801,
+   "diff_vs_P_ci95": [
+    0.26259659091894394,
+    1.3169616021122748
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "bldg_recs",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "vintage",
+   "metric": "mae",
+   "value": 22.53062531381368,
+   "ci95": [
+    22.12201830688328,
+    22.91382272343108
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.4052071816165643,
+   "diff_vs_P_ci95": [
+    0.2643421113738387,
+    0.5585520888470726
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "bldg_recs",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": 26.354092631542688,
+   "ci95": [
+    25.76744011568148,
+    26.950625263020317
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.47565320455189664,
+   "diff_vs_P_ci95": [
+    -0.7912910933161198,
+    -0.08070752585187393
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "bldg_recs",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 1848,
+   "item": "floor area",
+   "metric": "mape",
+   "value": 27.96785403889217,
+   "ci95": [
+    27.27361385541675,
+    28.641374002628854
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -5.653721845215564,
+   "diff_vs_P_ci95": [
+    -6.376148740532306,
+    -5.05356968511525
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "bldg_recs",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 1848,
+   "item": "heating fuel vs electric",
+   "metric": "acc",
+   "value": 91.81262162913539,
+   "ci95": [
+    91.18420989009442,
+    92.43268385966336
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 4.531554072838489,
+   "diff_vs_P_ci95": [
+    3.9256501311049443,
+    5.139274952909707
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "bldg_recs",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 1848,
+   "item": "vintage",
+   "metric": "mae",
+   "value": 21.503447737513905,
+   "ci95": [
+    21.155645831606282,
+    21.848208015322403
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -0.6219703946832098,
+   "diff_vs_P_ci95": [
+    -0.832335322116936,
+    -0.4088515151702345
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "bldg_recs",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 1848,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": 31.92238379512161,
+   "ci95": [
+    31.45317427796127,
+    32.39299771717582
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 5.0926379590270265,
+   "diff_vs_P_ci95": [
+    4.650740215758478,
+    5.59984876863503
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "bldg_recs",
+   "arm": "C-dev",
+   "kind": "arm",
+   "real_labels": 1848,
+   "item": "floor area",
+   "metric": "mape",
+   "value": 29.690694545977326,
+   "ci95": [
+    28.973014101250588,
+    30.40539742965304
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -3.9308813381304084,
+   "diff_vs_P_ci95": [
+    -4.655747344658692,
+    -3.3426597176888664
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "bldg_recs",
+   "arm": "C-dev",
+   "kind": "arm",
+   "real_labels": 1848,
+   "item": "heating fuel vs electric",
+   "metric": "acc",
+   "value": 91.93772588268001,
+   "ci95": [
+    91.31206876678833,
+    92.54036144968602
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 4.656658326383109,
+   "diff_vs_P_ci95": [
+    4.004324266543752,
+    5.266119685611422
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "bldg_recs",
+   "arm": "C-dev",
+   "kind": "arm",
+   "real_labels": 1848,
+   "item": "vintage",
+   "metric": "mae",
+   "value": 21.765361276151836,
+   "ci95": [
+    21.40954475583373,
+    22.133262261585923
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -0.36005685604527926,
+   "diff_vs_P_ci95": [
+    -0.5906218781428523,
+    -0.15383751292510559
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "bldg_recs",
+   "arm": "C-dev",
+   "kind": "arm",
+   "real_labels": 1848,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": 31.123515668351345,
+   "ci95": [
+    30.646174644888816,
+    31.601575072229505
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 4.293769832256761,
+   "diff_vs_P_ci95": [
+    3.873456494449807,
+    4.843205428429751
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "bldg_bdg2",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "floor area",
+   "metric": "mape",
+   "value": 49.62826154695718,
+   "ci95": [
+    46.63651230276669,
+    52.94005082458742
+   ],
+   "higher_is_better": false
+  },
+  {
+   "model": "bldg_bdg2",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "primary use",
+   "metric": "acc",
+   "value": 14.425770308123248,
+   "ci95": [
+    12.745098039215685,
+    16.316526610644257
+   ],
+   "higher_is_better": true
+  },
+  {
+   "model": "bldg_bdg2",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "year built",
+   "metric": "mae",
+   "value": 25.25581822754552,
+   "ci95": [
+    23.931609194803766,
+    26.635695971190177
+   ],
+   "higher_is_better": false
+  },
+  {
+   "model": "bldg_bdg2",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": -17.601245619416964,
+   "ci95": [
+    -19.5923587188418,
+    -15.76934494894215
+   ],
+   "higher_is_better": true
+  },
+  {
+   "model": "bldg_bdg2",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "floor area",
+   "metric": "mape",
+   "value": 39.24573839092266,
+   "ci95": [
+    37.813616866930545,
+    41.147894669149196
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -10.382523156034516,
+   "diff_vs_P_ci95": [
+    -13.627261247466357,
+    -7.171936824749949
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "bldg_bdg2",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "primary use",
+   "metric": "acc",
+   "value": 30.11204481792717,
+   "ci95": [
+    27.72934173669468,
+    32.49299719887955
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 15.686274509803923,
+   "diff_vs_P_ci95": [
+    12.675070028011204,
+    18.697478991596633
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "bldg_bdg2",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "year built",
+   "metric": "mae",
+   "value": 26.437152993273827,
+   "ci95": [
+    25.116391893176527,
+    27.73861805825484
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 1.1813347657283053,
+   "diff_vs_P_ci95": [
+    0.2073760373079919,
+    2.08274428283387
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "bldg_bdg2",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": -4.566846786497745,
+   "ci95": [
+    -6.11350005570624,
+    -3.2052859365088615
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 13.03439883291922,
+   "diff_vs_P_ci95": [
+    10.668428360109555,
+    15.19279932602176
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "bldg_bdg2",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "floor area",
+   "metric": "mape",
+   "value": 49.32136241209061,
+   "ci95": [
+    46.537502487938326,
+    51.939085644381024
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -0.30689913486656906,
+   "diff_vs_P_ci95": [
+    -3.6286184026408383,
+    2.488836218665631
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "bldg_bdg2",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "primary use",
+   "metric": "acc",
+   "value": 10.854341736694678,
+   "ci95": [
+    9.243697478991598,
+    12.46498599439776
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -3.5714285714285694,
+   "diff_vs_P_ci95": [
+    -5.53221288515406,
+    -1.6806722689075642
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "bldg_bdg2",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "year built",
+   "metric": "mae",
+   "value": 26.257798216780948,
+   "ci95": [
+    24.825753110438725,
+    27.765192044340534
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 1.0019799892354264,
+   "diff_vs_P_ci95": [
+    0.2641680292914444,
+    1.7267836942652492
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "bldg_bdg2",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": -19.233510337697965,
+   "ci95": [
+    -20.801969133514582,
+    -17.568854434540913
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -1.6322647182810002,
+   "diff_vs_P_ci95": [
+    -3.30826083350256,
+    0.22350072984138122
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "bldg_bdg2",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "floor area",
+   "metric": "mape",
+   "value": 44.10061805901576,
+   "ci95": [
+    41.867520035413655,
+    47.28958242783464
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -5.527643487941418,
+   "diff_vs_P_ci95": [
+    -8.67730753611876,
+    -2.285185751707503
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "bldg_bdg2",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "primary use",
+   "metric": "acc",
+   "value": 27.100840336134453,
+   "ci95": [
+    24.789915966386555,
+    29.413515406162464
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 12.675070028011206,
+   "diff_vs_P_ci95": [
+    10.152310924369747,
+    15.266106442577028
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "bldg_bdg2",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "year built",
+   "metric": "mae",
+   "value": 26.293936835911857,
+   "ci95": [
+    24.882051111586257,
+    27.813987765663278
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 1.0381186083663358,
+   "diff_vs_P_ci95": [
+    0.32631685279373207,
+    1.7393186872607216
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "bldg_bdg2",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": -8.499888861440652,
+   "ci95": [
+    -10.555907029267157,
+    -6.701536883194891
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 9.101356757976312,
+   "diff_vs_P_ci95": [
+    7.061590983361405,
+    11.095123404242072
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "bldg_bdg2",
+   "arm": "C-dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "floor area",
+   "metric": "mape",
+   "value": 56.264535934707716,
+   "ci95": [
+    52.73527354302886,
+    60.40547582463316
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 6.6362743877505395,
+   "diff_vs_P_ci95": [
+    1.9876969054878018,
+    11.269308175220413
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "bldg_bdg2",
+   "arm": "C-dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "primary use",
+   "metric": "acc",
+   "value": 27.941176470588236,
+   "ci95": [
+    25.49019607843137,
+    30.253851540616242
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 13.515406162464988,
+   "diff_vs_P_ci95": [
+    10.434173669467791,
+    16.176470588235293
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "bldg_bdg2",
+   "arm": "C-dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "year built",
+   "metric": "mae",
+   "value": 36.38731685315945,
+   "ci95": [
+    34.28751903262266,
+    38.52412711687956
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 11.131498625613926,
+   "diff_vs_P_ci95": [
+    9.261456941264846,
+    13.057991134839586
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "bldg_bdg2",
+   "arm": "C-dev",
+   "kind": "arm",
+   "real_labels": 52,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": -14.16167973205974,
+   "ci95": [
+    -16.65147488067914,
+    -11.975749084538542
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 3.439565887357224,
+   "diff_vs_P_ci95": [
+    0.8774359295724289,
+    6.301489744196662
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "plantdetective",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "min stable load",
+   "metric": "mae_med",
+   "value": 6.856699650765499,
+   "ci95": [
+    6.016214504379093,
+    7.506325392036384
+   ],
+   "higher_is_better": false
+  },
+  {
+   "model": "plantdetective",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "ramp up p99",
+   "metric": "mape",
+   "value": 20.753533791550318,
+   "ci95": [
+    19.341427148179953,
+    22.13340971098905
+   ],
+   "higher_is_better": false
+  },
+  {
+   "model": "plantdetective",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "starts per year",
+   "metric": "mape",
+   "value": 28.946785171084326,
+   "ci95": [
+    26.84387237923623,
+    32.16310110710142
+   ],
+   "higher_is_better": false
+  },
+  {
+   "model": "plantdetective",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "full-load heat rate",
+   "metric": "mape",
+   "value": 21.290168481173893,
+   "ci95": [
+    19.307600331437836,
+    23.91141326652278
+   ],
+   "higher_is_better": false
+  },
+  {
+   "model": "plantdetective",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "technology",
+   "metric": "acc",
+   "value": 68.62996158770807,
+   "ci95": [
+    64.44991447491537,
+    72.4143457117595
+   ],
+   "higher_is_better": true
+  },
+  {
+   "model": "plantdetective",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": -1.8434451013731945,
+   "ci95": [
+    -2.991039008654744,
+    -0.8779726243347707
+   ],
+   "higher_is_better": true
+  },
+  {
+   "model": "plantdetective",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 60,
+   "item": "min stable load",
+   "metric": "mae_med",
+   "value": 4.191259929379818,
+   "ci95": [
+    3.745976071418962,
+    4.866884446975288
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -2.665439721385681,
+   "diff_vs_P_ci95": [
+    -3.3636143244338528,
+    -1.637450944112339
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "plantdetective",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 60,
+   "item": "ramp up p99",
+   "metric": "mape",
+   "value": 16.08810520712342,
+   "ci95": [
+    14.258727524867476,
+    17.334200326478435
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -4.665428584426898,
+   "diff_vs_P_ci95": [
+    -6.517228516328485,
+    -2.981467017803752
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "plantdetective",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 60,
+   "item": "starts per year",
+   "metric": "mape",
+   "value": 26.45772794086853,
+   "ci95": [
+    24.28659551120774,
+    28.599698984715882
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -2.4890572302157956,
+   "diff_vs_P_ci95": [
+    -5.878360920808308,
+    0.10820903007994237
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "plantdetective",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 60,
+   "item": "full-load heat rate",
+   "metric": "mape",
+   "value": 9.71785905057447,
+   "ci95": [
+    8.034623770120339,
+    11.284245080523222
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -11.572309430599423,
+   "diff_vs_P_ci95": [
+    -14.25751823645494,
+    -9.314353122646143
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "plantdetective",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 60,
+   "item": "technology",
+   "metric": "acc",
+   "value": 76.31241997439182,
+   "ci95": [
+    72.69173052362707,
+    80.1555477344587
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 7.682458386683749,
+   "diff_vs_P_ci95": [
+    4.241237915927448,
+    11.508951406649615
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "plantdetective",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 60,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": 3.971493569289116,
+   "ci95": [
+    2.9741000655595347,
+    5.0345505233926
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 5.81493867066231,
+   "diff_vs_P_ci95": [
+    4.858464393173947,
+    7.1156635701585
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "plantdetective",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "min stable load",
+   "metric": "mae_med",
+   "value": 3.775725381195599,
+   "ci95": [
+    3.2196328895273165,
+    4.306654109862965
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -3.0809742695699,
+   "diff_vs_P_ci95": [
+    -3.7698116898641283,
+    -2.3324677031034002
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "plantdetective",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "ramp up p99",
+   "metric": "mape",
+   "value": 15.35187120959803,
+   "ci95": [
+    14.143012343427058,
+    17.433700400008316
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -5.401662581952287,
+   "diff_vs_P_ci95": [
+    -6.700620313271701,
+    -3.4188898047309495
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "plantdetective",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "starts per year",
+   "metric": "mape",
+   "value": 29.18940627871291,
+   "ci95": [
+    26.385859894140705,
+    31.324292976402585
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.24262110762858313,
+   "diff_vs_P_ci95": [
+    -3.0100050605350535,
+    2.25841551194066
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "plantdetective",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "full-load heat rate",
+   "metric": "mape",
+   "value": 24.140578814254393,
+   "ci95": [
+    21.635701805142507,
+    26.028066556145614
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 2.8504103330805,
+   "diff_vs_P_ci95": [
+    0.8972585074224396,
+    3.9685637906387776
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "plantdetective",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "technology",
+   "metric": "acc",
+   "value": 47.88732394366197,
+   "ci95": [
+    43.48373071528752,
+    52.23542508025267
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -20.7426376440461,
+   "diff_vs_P_ci95": [
+    -25.031928480204336,
+    -16.025
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "plantdetective",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": -4.914051548019794,
+   "ci95": [
+    -6.181758608838233,
+    -3.604238978501301
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -3.0706064466465994,
+   "diff_vs_P_ci95": [
+    -4.01073954610803,
+    -1.8904476498940173
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "plantdetective",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 60,
+   "item": "min stable load",
+   "metric": "mae_med",
+   "value": 4.288444058121968,
+   "ci95": [
+    3.7609853940055387,
+    5.055240172705567
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -2.5682555926435313,
+   "diff_vs_P_ci95": [
+    -3.3024443756011057,
+    -1.61802549474968
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "plantdetective",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 60,
+   "item": "ramp up p99",
+   "metric": "mape",
+   "value": 15.57532422835521,
+   "ci95": [
+    13.804958203560188,
+    17.384022019820783
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -5.178209563195107,
+   "diff_vs_P_ci95": [
+    -6.997299800658237,
+    -3.189278776115864
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "plantdetective",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 60,
+   "item": "starts per year",
+   "metric": "mape",
+   "value": 26.094372959526524,
+   "ci95": [
+    23.728948995838994,
+    28.59088197863305
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -2.8524122115578017,
+   "diff_vs_P_ci95": [
+    -6.043081986350613,
+    -0.33550949878890224
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "plantdetective",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 60,
+   "item": "full-load heat rate",
+   "metric": "mape",
+   "value": 13.513163588545323,
+   "ci95": [
+    12.096464693964325,
+    15.438185000669685
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -7.77700489262857,
+   "diff_vs_P_ci95": [
+    -9.776654644039686,
+    -6.289060695063746
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "plantdetective",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 60,
+   "item": "technology",
+   "metric": "acc",
+   "value": 69.27016645326505,
+   "ci95": [
+    65.46767752351262,
+    73.14726375500032
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 0.6402048655569814,
+   "diff_vs_P_ci95": [
+    -2.6855941373204884,
+    4.092995627423472
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "plantdetective",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 60,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": 1.9597723237432034,
+   "ci95": [
+    0.8383978165053337,
+    3.0286740711426545
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 3.803217425116398,
+   "diff_vs_P_ci95": [
+    2.9262776727440594,
+    4.920404007470859
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "energynet",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "ICE",
+   "metric": "mape",
+   "value": 9.362530924373976,
+   "ci95": [
+    8.72005712527368,
+    9.990627608735364
+   ],
+   "higher_is_better": false
+  },
+  {
+   "model": "energynet",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "HEV",
+   "metric": "mape",
+   "value": 15.711179500991978,
+   "ci95": [
+    13.998488910046545,
+    17.37933933599079
+   ],
+   "higher_is_better": false
+  },
+  {
+   "model": "energynet",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "PHEV",
+   "metric": "mape",
+   "value": 17.81559859203377,
+   "ci95": [
+    10.113274171632732,
+    23.931092141060205
+   ],
+   "higher_is_better": false
+  },
+  {
+   "model": "energynet",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "EV",
+   "metric": "mape",
+   "value": 24.750404670711156,
+   "ci95": [
+    21.65736900188732,
+    24.750404670711156
+   ],
+   "higher_is_better": false
+  },
+  {
+   "model": "energynet",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "all trips",
+   "metric": "mape",
+   "value": 10.541617179523096,
+   "ci95": [
+    9.910667598586624,
+    11.465269290328779
+   ],
+   "higher_is_better": false
+  },
+  {
+   "model": "energynet",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "log ratio",
+   "metric": "rho",
+   "value": 0.629489258116863,
+   "ci95": [
+    0.587806684190901,
+    0.6670248426434899
+   ],
+   "higher_is_better": true
+  },
+  {
+   "model": "energynet",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "log ratio",
+   "metric": "mdae",
+   "value": 0.10784261719021676,
+   "ci95": [
+    0.10037912997417242,
+    0.11554817584050173
+   ],
+   "higher_is_better": false
+  },
+  {
+   "model": "energynet",
+   "arm": "P",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": -14.296436339133242,
+   "ci95": [
+    -16.343499074827157,
+    -11.839139031591579
+   ],
+   "higher_is_better": true
+  },
+  {
+   "model": "energynet",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 1152,
+   "item": "ICE",
+   "metric": "mape",
+   "value": 10.174512192594738,
+   "ci95": [
+    9.232801572682428,
+    11.298336045070942
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.8119812682207623,
+   "diff_vs_P_ci95": [
+    -0.10773660824758312,
+    1.853973877494272
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "energynet",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 1152,
+   "item": "HEV",
+   "metric": "mape",
+   "value": 12.160332067625347,
+   "ci95": [
+    11.023722439075852,
+    13.40500492933582
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -3.5508474333666307,
+   "diff_vs_P_ci95": [
+    -5.024835049275854,
+    -1.9865396879130204
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "energynet",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 1152,
+   "item": "PHEV",
+   "metric": "mape",
+   "value": 16.24249855849616,
+   "ci95": [
+    12.314992142513484,
+    24.303625604419103
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -1.5731000335376102,
+   "diff_vs_P_ci95": [
+    -3.7944290525251563,
+    4.015160608821288
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "energynet",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 1152,
+   "item": "EV",
+   "metric": "mape",
+   "value": 17.062242088054084,
+   "ci95": [
+    15.792338670103106,
+    18.759749584418177
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -7.688162582657071,
+   "diff_vs_P_ci95": [
+    -8.258798845879337,
+    -5.865030331784215
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "energynet",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 1152,
+   "item": "all trips",
+   "metric": "mape",
+   "value": 11.032311279602233,
+   "ci95": [
+    10.234930529353813,
+    11.76715629563755
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.4906941000791374,
+   "diff_vs_P_ci95": [
+    -0.433748325864716,
+    1.2223172189791909
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "energynet",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 1152,
+   "item": "log ratio",
+   "metric": "rho",
+   "value": 0.6327597810407021,
+   "ci95": [
+    0.594026584379135,
+    0.6686569645842682
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 0.0032705229238391142,
+   "diff_vs_P_ci95": [
+    -0.030629316628935872,
+    0.04453996023262236
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "energynet",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 1152,
+   "item": "log ratio",
+   "metric": "mdae",
+   "value": 0.11012729514241834,
+   "ci95": [
+    0.1031986545167708,
+    0.11777179152237355
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.0022846779522015803,
+   "diff_vs_P_ci95": [
+    -0.0051166395571539515,
+    0.010081687554918806
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "energynet",
+   "arm": "G-dev",
+   "kind": "arm",
+   "real_labels": 1152,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": -12.859114272905416,
+   "ci95": [
+    -15.510677890004093,
+    -11.460830593814547
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 1.4373220662278268,
+   "diff_vs_P_ci95": [
+    -0.47694993811813124,
+    2.285725918980416
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "energynet",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "ICE",
+   "metric": "mape",
+   "value": 9.77676152674302,
+   "ci95": [
+    9.084667595077175,
+    10.564916597966418
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.4142306023690434,
+   "diff_vs_P_ci95": [
+    -0.10199666020432682,
+    1.0267050094487484
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "energynet",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "HEV",
+   "metric": "mape",
+   "value": 14.122175462357747,
+   "ci95": [
+    12.727088012276406,
+    15.78975798752411
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -1.589004038634231,
+   "diff_vs_P_ci95": [
+    -2.9462315416863096,
+    0.09664094711236608
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "energynet",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "PHEV",
+   "metric": "mape",
+   "value": 19.80294023757425,
+   "ci95": [
+    13.419790251405855,
+    27.67861199942964
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 1.9873416455404822,
+   "diff_vs_P_ci95": [
+    -2.7835290492249363,
+    6.713497776049715
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "energynet",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "EV",
+   "metric": "mape",
+   "value": 18.728293116584044,
+   "ci95": [
+    15.919169956477857,
+    22.680992963117745
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -6.022111554127111,
+   "diff_vs_P_ci95": [
+    -8.831234714233299,
+    1.0236239612304239
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "energynet",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "all trips",
+   "metric": "mape",
+   "value": 11.067853203365788,
+   "ci95": [
+    10.396398396576142,
+    11.920859632799354
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.5262360238426922,
+   "diff_vs_P_ci95": [
+    -0.10480814047303226,
+    1.1014565747171872
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "energynet",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "log ratio",
+   "metric": "rho",
+   "value": 0.6379297594645186,
+   "ci95": [
+    0.59626978645402,
+    0.674418456945038
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 0.008440501347655616,
+   "diff_vs_P_ci95": [
+    -0.016659221537022963,
+    0.03591311030527399
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "energynet",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "log ratio",
+   "metric": "mdae",
+   "value": 0.11230441887267636,
+   "ci95": [
+    0.10508316865746531,
+    0.11833458935565822
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.004461801682459604,
+   "diff_vs_P_ci95": [
+    -0.001239056807894942,
+    0.009806542234571003
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "energynet",
+   "arm": "G-sim",
+   "kind": "arm",
+   "real_labels": 0,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": -14.567292408891674,
+   "ci95": [
+    -17.23288280929078,
+    -12.396809834426447
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.2708560697584321,
+   "diff_vs_P_ci95": [
+    -2.0855462577879513,
+    1.3825868699149564
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "energynet",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 1152,
+   "item": "ICE",
+   "metric": "mape",
+   "value": 10.067898020525035,
+   "ci95": [
+    9.157850139177345,
+    10.984743221504138
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.7053670961510594,
+   "diff_vs_P_ci95": [
+    -0.15920226062099602,
+    1.5192847353983587
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "energynet",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 1152,
+   "item": "HEV",
+   "metric": "mape",
+   "value": 12.799323785245262,
+   "ci95": [
+    11.63280957547707,
+    14.204475155520681
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -2.911855715746716,
+   "diff_vs_P_ci95": [
+    -4.199106786082781,
+    -1.4779030001778548
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "energynet",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 1152,
+   "item": "PHEV",
+   "metric": "mape",
+   "value": 18.28918050803528,
+   "ci95": [
+    15.594407381073152,
+    25.135852213795175
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.47358191600151045,
+   "diff_vs_P_ci95": [
+    -2.0017018608099173,
+    5.957635273600824
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "energynet",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 1152,
+   "item": "EV",
+   "metric": "mape",
+   "value": 17.351709804311888,
+   "ci95": [
+    17.351709804311888,
+    18.14425551858138
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -7.398694866399268,
+   "diff_vs_P_ci95": [
+    -7.398694866399268,
+    -3.51311348330594
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "energynet",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 1152,
+   "item": "all trips",
+   "metric": "mape",
+   "value": 11.09004484666141,
+   "ci95": [
+    10.354107815319594,
+    11.903236456634438
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.5484276671383146,
+   "diff_vs_P_ci95": [
+    -0.30565436427451165,
+    1.2657087051984552
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "energynet",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 1152,
+   "item": "log ratio",
+   "metric": "rho",
+   "value": 0.6539737307241454,
+   "ci95": [
+    0.6131321828519273,
+    0.6910320857886401
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 0.02448447260728248,
+   "diff_vs_P_ci95": [
+    -0.009185998441619048,
+    0.06030449075186116
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "energynet",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 1152,
+   "item": "log ratio",
+   "metric": "mdae",
+   "value": 0.11102537759993569,
+   "ci95": [
+    0.10428071585076834,
+    0.11874434509688225
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.003182760409718932,
+   "diff_vs_P_ci95": [
+    -0.0038192112705513668,
+    0.011279162334670884
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "energynet",
+   "arm": "G-sim+dev",
+   "kind": "arm",
+   "real_labels": 1152,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": -13.718800771268526,
+   "ci95": [
+    -16.085589336622082,
+    -12.471270308955054
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": 0.577635567864716,
+   "diff_vs_P_ci95": [
+    -1.3213156941864856,
+    1.4747153322267712
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "energynet",
+   "arm": "label fuel economy (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "ICE",
+   "metric": "mape",
+   "value": 12.423810042444291,
+   "ci95": [
+    11.425053555296891,
+    13.40347504917639
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 3.061279118070315,
+   "diff_vs_P_ci95": [
+    2.082309436014865,
+    3.936379620364194
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "energynet",
+   "arm": "label fuel economy (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "HEV",
+   "metric": "mape",
+   "value": 17.5438671274001,
+   "ci95": [
+    15.990777457673955,
+    18.877762405467912
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 1.8326876264081235,
+   "diff_vs_P_ci95": [
+    -0.034062541766971495,
+    3.7477932883006257
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "energynet",
+   "arm": "label fuel economy (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "PHEV",
+   "metric": "mape",
+   "value": 47.434372135210424,
+   "ci95": [
+    40.37299820669396,
+    56.470656618467075
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 29.618773543176655,
+   "diff_vs_P_ci95": [
+    20.291492751461057,
+    42.510472995569174
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "energynet",
+   "arm": "label fuel economy (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "EV",
+   "metric": "mape",
+   "value": 14.04638473754774,
+   "ci95": [
+    14.04638473754774,
+    18.70594215624951
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -10.704019933163416,
+   "diff_vs_P_ci95": [
+    -10.704019933163416,
+    -2.951426845637812
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "energynet",
+   "arm": "label fuel economy (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "all trips",
+   "metric": "mape",
+   "value": 14.619546631796338,
+   "ci95": [
+    13.721087741100806,
+    15.668095882932928
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 4.077929452273242,
+   "diff_vs_P_ci95": [
+    2.9913079026911733,
+    5.074298848249293
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "energynet",
+   "arm": "label fuel economy (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "log ratio",
+   "metric": "rho",
+   "value": 0.4802306288759606,
+   "ci95": [
+    0.43569628493863566,
+    0.5222845008527452
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.14925862924090239,
+   "diff_vs_P_ci95": [
+    -0.19040294145143233,
+    -0.1045473545659101
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "energynet",
+   "arm": "label fuel economy (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "log ratio",
+   "metric": "mdae",
+   "value": 0.1474737524339005,
+   "ci95": [
+    0.13744209594889753,
+    0.15685985145460762
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.03963113524368375,
+   "diff_vs_P_ci95": [
+    0.028488051729686405,
+    0.04915945311034467
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "energynet",
+   "arm": "label fuel economy (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": -25.80068310168494,
+   "ci95": [
+    -28.646329358820612,
+    -23.29759293847113
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -11.504246762551697,
+   "diff_vs_P_ci95": [
+    -15.832873644530522,
+    -8.381936815982653
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "energynet",
+   "arm": "VSP MOVES-like (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "ICE",
+   "metric": "mape",
+   "value": 10.604606850137339,
+   "ci95": [
+    9.69706385532838,
+    11.50344481010892
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 1.2420759257633627,
+   "diff_vs_P_ci95": [
+    0.5036615978836495,
+    1.9379753854736306
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "energynet",
+   "arm": "VSP MOVES-like (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "HEV",
+   "metric": "mape",
+   "value": 16.182050725840224,
+   "ci95": [
+    14.538293158210902,
+    17.54307489369603
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.4708712248482456,
+   "diff_vs_P_ci95": [
+    -1.1624419336633216,
+    2.175597651204688
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "energynet",
+   "arm": "VSP MOVES-like (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "PHEV",
+   "metric": "mape",
+   "value": 46.24924875187687,
+   "ci95": [
+    40.11416361086973,
+    49.7772556179016
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 28.4336501598431,
+   "diff_vs_P_ci95": [
+    22.432450145317862,
+    33.91526995735255
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "energynet",
+   "arm": "VSP MOVES-like (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "EV",
+   "metric": "mape",
+   "value": 12.934159812244856,
+   "ci95": [
+    7.278566698526388,
+    16.998670419581284
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -11.8162448584663,
+   "diff_vs_P_ci95": [
+    -17.471837972184765,
+    -4.658698582306037
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "energynet",
+   "arm": "VSP MOVES-like (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "all trips",
+   "metric": "mape",
+   "value": 12.766230261356846,
+   "ci95": [
+    11.664027620246596,
+    13.736233762490402
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 2.22461308183375,
+   "diff_vs_P_ci95": [
+    1.1785069826887593,
+    2.9703213417709677
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "energynet",
+   "arm": "VSP MOVES-like (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "log ratio",
+   "metric": "rho",
+   "value": 0.5604079770544788,
+   "ci95": [
+    0.5117337310418367,
+    0.6053700030489335
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.0690812810623842,
+   "diff_vs_P_ci95": [
+    -0.10593752495204616,
+    -0.03216295170823069
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "energynet",
+   "arm": "VSP MOVES-like (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "log ratio",
+   "metric": "mdae",
+   "value": 0.1269885104868564,
+   "ci95": [
+    0.11657226660764915,
+    0.138085582701519
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.019145893296639627,
+   "diff_vs_P_ci95": [
+    0.010742790296903318,
+    0.028405413272266228
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "energynet",
+   "arm": "VSP MOVES-like (classical)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": -24.345302109284813,
+   "ci95": [
+    -25.69777417521412,
+    -22.165820438560548
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -10.04886577015157,
+   "diff_vs_P_ci95": [
+    -11.96300738290641,
+    -7.844142360801717
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "energynet",
+   "arm": "class median (dumb)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "ICE",
+   "metric": "mape",
+   "value": 23.873718196593657,
+   "ci95": [
+    21.405170087239572,
+    25.87456124719698
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 14.511187272219681,
+   "diff_vs_P_ci95": [
+    11.998488145636424,
+    16.49609081202305
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "energynet",
+   "arm": "class median (dumb)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "HEV",
+   "metric": "mape",
+   "value": 18.231641322248894,
+   "ci95": [
+    16.48565491373603,
+    19.873485886313514
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 2.520461821256916,
+   "diff_vs_P_ci95": [
+    0.25385841196925263,
+    4.868218130124628
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "energynet",
+   "arm": "class median (dumb)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "PHEV",
+   "metric": "mape",
+   "value": 45.6090203645469,
+   "ci95": [
+    36.16422379323321,
+    54.131397452975705
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 27.79342177251313,
+   "diff_vs_P_ci95": [
+    18.004929475129593,
+    36.36230455151657
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "energynet",
+   "arm": "class median (dumb)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "EV",
+   "metric": "mape",
+   "value": 16.495237651325105,
+   "ci95": [
+    13.987026081332818,
+    17.582799291101498
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -8.25516701938605,
+   "diff_vs_P_ci95": [
+    -10.763378589378338,
+    -4.074569710785823
+   ],
+   "verdict_vs_P": "win"
+  },
+  {
+   "model": "energynet",
+   "arm": "class median (dumb)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "all trips",
+   "metric": "mape",
+   "value": 22.755103906619293,
+   "ci95": [
+    21.09344438704497,
+    24.623620523381092
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 12.213486727096198,
+   "diff_vs_P_ci95": [
+    10.38282599948873,
+    14.090497143922198
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "energynet",
+   "arm": "class median (dumb)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "log ratio",
+   "metric": "rho",
+   "value": 0.16779511997936758,
+   "ci95": [
+    0.10592903305037908,
+    0.2249386392807545
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.4616941381374954,
+   "diff_vs_P_ci95": [
+    -0.5193194062826361,
+    -0.399475922716709
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "energynet",
+   "arm": "class median (dumb)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "log ratio",
+   "metric": "mdae",
+   "value": 0.2407691494738936,
+   "ci95": [
+    0.22168855435091514,
+    0.2656514231728443
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.13292653228367685,
+   "diff_vs_P_ci95": [
+    0.11345254810342914,
+    0.1579751622679414
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "energynet",
+   "arm": "class median (dumb)",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": -29.238126627796486,
+   "ci95": [
+    -32.03414745246057,
+    -25.709547935470486
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -14.941690288663244,
+   "diff_vs_P_ci95": [
+    -17.955276016300324,
+    -11.424274723639808
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "energynet",
+   "arm": "physics estimate alone",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "ICE",
+   "metric": "mape",
+   "value": 33.94977204736123,
+   "ci95": [
+    32.13672901717441,
+    35.22701238997147
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 24.58724112298725,
+   "diff_vs_P_ci95": [
+    22.770895499204485,
+    25.874273802013747
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "energynet",
+   "arm": "physics estimate alone",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "HEV",
+   "metric": "mape",
+   "value": 18.618872781578972,
+   "ci95": [
+    16.46923788269317,
+    21.17150639475644
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 2.9076932805869937,
+   "diff_vs_P_ci95": [
+    -0.01458591911074708,
+    6.545763266272228
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "energynet",
+   "arm": "physics estimate alone",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "PHEV",
+   "metric": "mape",
+   "value": 24.437615327887002,
+   "ci95": [
+    17.678731498241046,
+    29.898002165860575
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 6.622016735853233,
+   "diff_vs_P_ci95": [
+    1.145103341609007,
+    12.225624982840191
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "energynet",
+   "arm": "physics estimate alone",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "EV",
+   "metric": "mape",
+   "value": 16.573486370249213,
+   "ci95": [
+    12.44918389608403,
+    28.722036036946708
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": -8.176918300461942,
+   "diff_vs_P_ci95": [
+    -12.301220774627126,
+    7.0646670350593865
+   ],
+   "verdict_vs_P": "tie"
+  },
+  {
+   "model": "energynet",
+   "arm": "physics estimate alone",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "all trips",
+   "metric": "mape",
+   "value": 30.190780948099228,
+   "ci95": [
+    28.46572598242758,
+    31.619553723103373
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 19.64916376857613,
+   "diff_vs_P_ci95": [
+    17.639018306878505,
+    21.145508752412663
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "energynet",
+   "arm": "physics estimate alone",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "log ratio",
+   "metric": "rho",
+   "value": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -0.629489258116863,
+   "diff_vs_P_ci95": [
+    -0.6670248426434899,
+    -0.587806684190901
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "energynet",
+   "arm": "physics estimate alone",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "log ratio",
+   "metric": "mdae",
+   "value": 0.3560754483880906,
+   "ci95": [
+    0.3317597409319936,
+    0.3764892668766039
+   ],
+   "higher_is_better": false,
+   "diff_vs_P": 0.24823283119787382,
+   "diff_vs_P_ci95": [
+    0.2225021809882999,
+    0.2696512703533584
+   ],
+   "verdict_vs_P": "loss"
+  },
+  {
+   "model": "energynet",
+   "arm": "physics estimate alone",
+   "kind": "card baseline",
+   "real_labels": null,
+   "item": "_headline",
+   "metric": "headline (higher is better)",
+   "value": -25.66875338560907,
+   "ci95": [
+    -27.508735996684013,
+    -23.187725602336553
+   ],
+   "higher_is_better": true,
+   "diff_vs_P": -11.372317046475827,
+   "diff_vs_P_ci95": [
+    -13.51061883989084,
+    -9.214393076071827
+   ],
+   "verdict_vs_P": "loss"
+  }
+ ],
+ "contrasts": [
+  {
+   "model": "gridpulse",
+   "contrast": "C1",
+   "arm": "G-dev",
+   "vs": "P",
+   "desc": "P vs G-dev (simulator, 0 labels, vs generic prior + k dev labels)",
+   "headline_diff": -1.1662493668241538,
+   "ci95": [
+    -4.564068317599198,
+    2.390032212431521
+   ],
+   "verdict_for_arm": "tie",
+   "per_item": {
+    "inertia N=10": {
+     "metric": "mape",
+     "diff_skill": -6.084467567137786,
+     "ci95": [
+      -8.414360847130537,
+      -3.5120633984405436
+     ],
+     "verdict": "loss"
+    },
+    "inertia N=60": {
+     "metric": "mape",
+     "diff_skill": -3.9152594068790805,
+     "ci95": [
+      -6.961943871276511,
+      -0.7592029359739264
+     ],
+     "verdict": "loss"
+    },
+    "MW lost medium N=60": {
+     "metric": "mape",
+     "diff_skill": 6.500978873544401,
+     "ci95": [
+      -3.705094165631862,
+      15.997074601442534
+     ],
+     "verdict": "tie"
+    },
+    "MW lost medium N=10": {
+     "metric": "mape",
+     "diff_skill": 11.486998697518384,
+     "ci95": [
+      0.8977995597783561,
+      18.79642141422601
+     ],
+     "verdict": "win"
+    },
+    "MW lost low N=60": {
+     "metric": "mape",
+     "diff_skill": -40.61975922233619,
+     "ci95": [
+      -79.60244021872217,
+      -12.399846096054295
+     ],
+     "verdict": "loss"
+    },
+    "MW lost low N=10": {
+     "metric": "mape",
+     "diff_skill": -36.57734995492824,
+     "ci95": [
+      -76.40682856670624,
+      -8.894166577121863
+     ],
+     "verdict": "loss"
+    }
+   }
+  },
+  {
+   "model": "gridpulse",
+   "contrast": "C2",
+   "arm": "G-sim",
+   "vs": "P",
+   "desc": "P vs G-sim (same simulated data: purpose-built net vs generic in-context learner)",
+   "headline_diff": -0.9463908599977664,
+   "ci95": [
+    -2.5378414541498833,
+    1.3666512338849495
+   ],
+   "verdict_for_arm": "tie",
+   "per_item": {
+    "inertia N=10": {
+     "metric": "mape",
+     "diff_skill": -1.1314577283147944,
+     "ci95": [
+      -3.4224430336379155,
+      0.3514369309660843
+     ],
+     "verdict": "tie"
+    },
+    "inertia N=60": {
+     "metric": "mape",
+     "diff_skill": 0.8093184774750313,
+     "ci95": [
+      -1.2136694724776635,
+      3.5534410871831716
+     ],
+     "verdict": "tie"
+    },
+    "MW lost medium N=60": {
+     "metric": "mape",
+     "diff_skill": -2.5170333291535343,
+     "ci95": [
+      -5.863638327664497,
+      3.28272104429686
+     ],
+     "verdict": "tie"
+    },
+    "MW lost medium N=10": {
+     "metric": "mape",
+     "diff_skill": 1.8057327200825988,
+     "ci95": [
+      -3.6167457333507778,
+      4.864102112910218
+     ],
+     "verdict": "tie"
+    },
+    "MW lost low N=60": {
+     "metric": "mape",
+     "diff_skill": 0.24818225889762857,
+     "ci95": [
+      -6.703152231398432,
+      11.972711011068569
+     ],
+     "verdict": "tie"
+    },
+    "MW lost low N=10": {
+     "metric": "mape",
+     "diff_skill": 3.4364744050312197,
+     "ci95": [
+      -4.5725655492948265,
+      10.952589130199188
+     ],
+     "verdict": "tie"
+    }
+   }
+  },
+  {
+   "model": "gridpulse",
+   "contrast": "C3",
+   "arm": "G-sim+dev",
+   "vs": "G-dev",
+   "desc": "G-sim+dev vs G-dev (does the simulator, as data, add to the real labels?)",
+   "headline_diff": -0.0789428620062651,
+   "ci95": [
+    -3.0215872940471624,
+    3.4070759312242322
+   ],
+   "verdict_for_arm": "tie",
+   "per_item": {
+    "inertia N=10": {
+     "metric": "mape",
+     "diff_skill": 3.0873784723442803,
+     "ci95": [
+      0.30530287416061336,
+      5.072543688943939
+     ],
+     "verdict": "win"
+    },
+    "inertia N=60": {
+     "metric": "mape",
+     "diff_skill": 3.0141068297519205,
+     "ci95": [
+      1.1381610132786417,
+      6.216511720832542
+     ],
+     "verdict": "win"
+    },
+    "MW lost medium N=60": {
+     "metric": "mape",
+     "diff_skill": -6.338313888114989,
+     "ci95": [
+      -13.666026991442045,
+      3.616018239351844
+     ],
+     "verdict": "tie"
+    },
+    "MW lost medium N=10": {
+     "metric": "mape",
+     "diff_skill": -6.878414032347202,
+     "ci95": [
+      -14.605150518636188,
+      2.7135078986672077
+     ],
+     "verdict": "tie"
+    },
+    "MW lost low N=60": {
+     "metric": "mape",
+     "diff_skill": 46.92008725754766,
+     "ci95": [
+      17.047592961684696,
+      84.31693599414258
+     ],
+     "verdict": "win"
+    },
+    "MW lost low N=10": {
+     "metric": "mape",
+     "diff_skill": 45.21968131982284,
+     "ci95": [
+      16.044073673319886,
+      83.18331509112578
+     ],
+     "verdict": "win"
+    }
+   }
+  },
+  {
+   "model": "gridpulse",
+   "contrast": "C4",
+   "arm": "G-sim+dev",
+   "vs": "P",
+   "desc": "G-sim+dev vs P",
+   "headline_diff": -1.245192228830419,
+   "ci95": [
+    -2.7911857140523395,
+    1.2955810357883617
+   ],
+   "verdict_for_arm": "tie",
+   "per_item": {
+    "inertia N=10": {
+     "metric": "mape",
+     "diff_skill": -2.9970890947935054,
+     "ci95": [
+      -5.365251034482029,
+      -1.2407219128053815
+     ],
+     "verdict": "loss"
+    },
+    "inertia N=60": {
+     "metric": "mape",
+     "diff_skill": -0.90115257712716,
+     "ci95": [
+      -2.7348015851230323,
+      2.2308926094017325
+     ],
+     "verdict": "tie"
+    },
+    "MW lost medium N=60": {
+     "metric": "mape",
+     "diff_skill": 0.1626649854294122,
+     "ci95": [
+      -3.868995071079576,
+      6.65917326111689
+     ],
+     "verdict": "tie"
+    },
+    "MW lost medium N=10": {
+     "metric": "mape",
+     "diff_skill": 4.608584665171183,
+     "ci95": [
+      -0.5376128494619395,
+      8.075079702698005
+     ],
+     "verdict": "tie"
+    },
+    "MW lost low N=60": {
+     "metric": "mape",
+     "diff_skill": 6.300328035211464,
+     "ci95": [
+      -3.5517484266122583,
+      14.689231513621486
+     ],
+     "verdict": "tie"
+    },
+    "MW lost low N=10": {
+     "metric": "mape",
+     "diff_skill": 8.642331364894599,
+     "ci95": [
+      -2.31400468378637,
+      13.942868436818856
+     ],
+     "verdict": "tie"
+    }
+   }
+  },
+  {
+   "model": "basindetective",
+   "contrast": "C1",
+   "arm": "G-dev",
+   "vs": "P",
+   "desc": "P vs G-dev (simulator, 0 labels, vs generic prior + k dev labels)",
+   "headline_diff": -0.08177329370204334,
+   "ci95": [
+    -0.12222761285141326,
+    -0.03760075140611844
+   ],
+   "verdict_for_arm": "loss",
+   "per_item": {
+    "d_logq": {
+     "metric": "rho",
+     "diff_skill": -0.06501251981439615,
+     "ci95": [
+      -0.10253432991181806,
+      -0.024700669059102745
+     ],
+     "verdict": "loss"
+    },
+    "d_rr": {
+     "metric": "rho",
+     "diff_skill": -0.01705158750437019,
+     "ci95": [
+      -0.09273735366025657,
+      0.06830866466483175
+     ],
+     "verdict": "tie"
+    },
+    "d_bfi": {
+     "metric": "rho",
+     "diff_skill": -0.05134525393037173,
+     "ci95": [
+      -0.1433973786636709,
+      0.0411213166437585
+     ],
+     "verdict": "tie"
+    },
+    "d_logq5": {
+     "metric": "rho",
+     "diff_skill": -0.015291667712487245,
+     "ci95": [
+      -0.09118631760037708,
+      0.061755725156321814
+     ],
+     "verdict": "tie"
+    },
+    "d_logq95": {
+     "metric": "rho",
+     "diff_skill": -0.19158172025914577,
+     "ci95": [
+      -0.24415880802839574,
+      -0.13119290491999958
+     ],
+     "verdict": "loss"
+    },
+    "d_hfd": {
+     "metric": "rho",
+     "diff_skill": -0.25423488549914125,
+     "ci95": [
+      -0.341742849330204,
+      -0.16592666703984943
+     ],
+     "verdict": "loss"
+    },
+    "reg": {
+     "metric": "auc",
+     "diff_skill": 0.011052289402804893,
+     "ci95": [
+      -0.0943751980047719,
+      0.11496093525407175
+     ],
+     "verdict": "tie"
+    }
+   }
+  },
+  {
+   "model": "basindetective",
+   "contrast": "C2",
+   "arm": "G-sim",
+   "vs": "P",
+   "desc": "P vs G-sim (same simulated data: purpose-built net vs generic in-context learner)",
+   "headline_diff": -0.007553620405261974,
+   "ci95": [
+    -0.032059337142483026,
+    0.01808297325742585
+   ],
+   "verdict_for_arm": "tie",
+   "per_item": {
+    "d_logq": {
+     "metric": "rho",
+     "diff_skill": -0.04021569801064229,
+     "ci95": [
+      -0.06973180028738239,
+      -0.012687586956557256
+     ],
+     "verdict": "loss"
+    },
+    "d_rr": {
+     "metric": "rho",
+     "diff_skill": -0.004821937325541037,
+     "ci95": [
+      -0.04665374617588207,
+      0.04139988155150011
+     ],
+     "verdict": "tie"
+    },
+    "d_bfi": {
+     "metric": "rho",
+     "diff_skill": 0.03525988544205394,
+     "ci95": [
+      -0.04630598287152594,
+      0.11366361592073719
+     ],
+     "verdict": "tie"
+    },
+    "d_logq5": {
+     "metric": "rho",
+     "diff_skill": -0.012720898610886378,
+     "ci95": [
+      -0.05999884110585414,
+      0.03410769396986881
+     ],
+     "verdict": "tie"
+    },
+    "d_logq95": {
+     "metric": "rho",
+     "diff_skill": -0.02244829061758835,
+     "ci95": [
+      -0.0636740686413313,
+      0.01475445952162823
+     ],
+     "verdict": "tie"
+    },
+    "d_hfd": {
+     "metric": "rho",
+     "diff_skill": -0.07452076927566753,
+     "ci95": [
+      -0.11454913399562604,
+      -0.03270041780889982
+     ],
+     "verdict": "loss"
+    },
+    "reg": {
+     "metric": "auc",
+     "diff_skill": 0.03329618278071894,
+     "ci95": [
+      -0.023712642445545454,
+      0.10381012640532877
+     ],
+     "verdict": "tie"
+    }
+   }
+  },
+  {
+   "model": "basindetective",
+   "contrast": "C3",
+   "arm": "G-sim+dev",
+   "vs": "G-dev",
+   "desc": "G-sim+dev vs G-dev (does the simulator, as data, add to the real labels?)",
+   "headline_diff": 0.07540354564080581,
+   "ci95": [
+    0.03811922288681438,
+    0.10964094540666301
+   ],
+   "verdict_for_arm": "win",
+   "per_item": {
+    "d_logq": {
+     "metric": "rho",
+     "diff_skill": 0.04073338942668914,
+     "ci95": [
+      0.004283532994396206,
+      0.07493368893068113
+     ],
+     "verdict": "win"
+    },
+    "d_rr": {
+     "metric": "rho",
+     "diff_skill": 0.011776973761767895,
+     "ci95": [
+      -0.06747693762273196,
+      0.08139983508821522
+     ],
+     "verdict": "tie"
+    },
+    "d_bfi": {
+     "metric": "rho",
+     "diff_skill": 0.08832664547396948,
+     "ci95": [
+      0.00665673155065486,
+      0.17275190423975606
+     ],
+     "verdict": "win"
+    },
+    "d_logq5": {
+     "metric": "rho",
+     "diff_skill": 0.07728641147737281,
+     "ci95": [
+      0.0027255725423800566,
+      0.14221120648080834
+     ],
+     "verdict": "win"
+    },
+    "d_logq95": {
+     "metric": "rho",
+     "diff_skill": 0.09580080211316566,
+     "ci95": [
+      0.03651599286894617,
+      0.14870819285788475
+     ],
+     "verdict": "win"
+    },
+    "d_hfd": {
+     "metric": "rho",
+     "diff_skill": 0.21111430578659035,
+     "ci95": [
+      0.12720476745810366,
+      0.2961689052663634
+     ],
+     "verdict": "win"
+    },
+    "reg": {
+     "metric": "auc",
+     "diff_skill": 0.0013931457230426103,
+     "ci95": [
+      -0.09043775040207372,
+      0.09117992687902414
+     ],
+     "verdict": "tie"
+    }
+   }
+  },
+  {
+   "model": "basindetective",
+   "contrast": "C4",
+   "arm": "G-sim+dev",
+   "vs": "P",
+   "desc": "G-sim+dev vs P",
+   "headline_diff": -0.0063697480612375235,
+   "ci95": [
+    -0.036756592950758525,
+    0.023445824808741123
+   ],
+   "verdict_for_arm": "tie",
+   "per_item": {
+    "d_logq": {
+     "metric": "rho",
+     "diff_skill": -0.024279130387707015,
+     "ci95": [
+      -0.05047570755001624,
+      -0.0006664596478997533
+     ],
+     "verdict": "loss"
+    },
+    "d_rr": {
+     "metric": "rho",
+     "diff_skill": -0.0052746137426022965,
+     "ci95": [
+      -0.04789802877395907,
+      0.03998966847898645
+     ],
+     "verdict": "tie"
+    },
+    "d_bfi": {
+     "metric": "rho",
+     "diff_skill": 0.03698139154359775,
+     "ci95": [
+      -0.048893056605789575,
+      0.11619394953525496
+     ],
+     "verdict": "tie"
+    },
+    "d_logq5": {
+     "metric": "rho",
+     "diff_skill": 0.06199474376488556,
+     "ci95": [
+      0.013558975618352702,
+      0.11052610714809076
+     ],
+     "verdict": "win"
+    },
+    "d_logq95": {
+     "metric": "rho",
+     "diff_skill": -0.09578091814598011,
+     "ci95": [
+      -0.1510573318599797,
+      -0.04733308384824004
+     ],
+     "verdict": "loss"
+    },
+    "d_hfd": {
+     "metric": "rho",
+     "diff_skill": -0.0431205797125509,
+     "ci95": [
+      -0.08365042881352126,
+      -0.006572704437931393
+     ],
+     "verdict": "loss"
+    },
+    "reg": {
+     "metric": "auc",
+     "diff_skill": 0.012445435125847504,
+     "ci95": [
+      -0.06675100051377732,
+      0.09467859453681046
+     ],
+     "verdict": "tie"
+    }
+   }
+  },
+  {
+   "model": "bldg_recs",
+   "contrast": "C1",
+   "arm": "G-dev",
+   "vs": "P",
+   "desc": "P vs G-dev (simulator, 0 labels, vs generic prior + k dev labels)",
+   "headline_diff": 5.241676049894696,
+   "ci95": [
+    4.821843436376629,
+    5.766508495644071
+   ],
+   "verdict_for_arm": "win",
+   "per_item": {
+    "floor area": {
+     "metric": "mape",
+     "diff_skill": 5.687689047245598,
+     "ci95": [
+      5.1129296994391344,
+      6.404304242004635
+     ],
+     "verdict": "win"
+    },
+    "heating fuel vs electric": {
+     "metric": "acc",
+     "diff_skill": 4.795663052543787,
+     "ci95": [
+      4.190922912925862,
+      5.414523509465885
+     ],
+     "verdict": "win"
+    },
+    "vintage": {
+     "metric": "mae",
+     "diff_skill": 0.7960952208593923,
+     "ci95": [
+      0.5936278299811443,
+      1.0096134450599514
+     ],
+     "verdict": "win"
+    }
+   }
+  },
+  {
+   "model": "bldg_recs",
+   "contrast": "C2",
+   "arm": "G-sim",
+   "vs": "P",
+   "desc": "P vs G-sim (same simulated data: purpose-built net vs generic in-context learner)",
+   "headline_diff": -0.47565320455189664,
+   "ci95": [
+    -0.7912910933161198,
+    -0.08070752585187393
+   ],
+   "verdict_for_arm": "loss",
+   "per_item": {
+    "floor area": {
+     "metric": "mape",
+     "diff_skill": -1.7297328756036734,
+     "ci95": [
+      -2.2122286393492754,
+      -1.1934202754183898
+     ],
+     "verdict": "loss"
+    },
+    "heating fuel vs electric": {
+     "metric": "acc",
+     "diff_skill": 0.7784264664998801,
+     "ci95": [
+      0.26259659091894394,
+      1.3169616021122748
+     ],
+     "verdict": "win"
+    },
+    "vintage": {
+     "metric": "mae",
+     "diff_skill": -0.4052071816165643,
+     "ci95": [
+      -0.5585520888470727,
+      -0.26434211137383873
+     ],
+     "verdict": "loss"
+    }
+   }
+  },
+  {
+   "model": "bldg_recs",
+   "contrast": "C3",
+   "arm": "G-sim+dev",
+   "vs": "G-dev",
+   "desc": "G-sim+dev vs G-dev (does the simulator, as data, add to the real labels?)",
+   "headline_diff": -0.14903809086766984,
+   "ci95": [
+    -0.31815427904633137,
+    0.003094064275557937
+   ],
+   "verdict_for_arm": "tie",
+   "per_item": {
+    "floor area": {
+     "metric": "mape",
+     "diff_skill": -0.033967202030034116,
+     "ci95": [
+      -0.32691553360860465,
+      0.20681048240660205
+     ],
+     "verdict": "tie"
+    },
+    "heating fuel vs electric": {
+     "metric": "acc",
+     "diff_skill": -0.26410897970529845,
+     "ci95": [
+      -0.47322456045914374,
+      -0.05561715931027926
+     ],
+     "verdict": "loss"
+    },
+    "vintage": {
+     "metric": "mae",
+     "diff_skill": -0.17412482617618252,
+     "ci95": [
+      -0.25038263841739267,
+      -0.09768812554798326
+     ],
+     "verdict": "loss"
+    }
+   }
+  },
+  {
+   "model": "bldg_recs",
+   "contrast": "C4",
+   "arm": "G-sim+dev",
+   "vs": "P",
+   "desc": "G-sim+dev vs P",
+   "headline_diff": 5.0926379590270265,
+   "ci95": [
+    4.650740215758478,
+    5.59984876863503
+   ],
+   "verdict_for_arm": "win",
+   "per_item": {
+    "floor area": {
+     "metric": "mape",
+     "diff_skill": 5.653721845215564,
+     "ci95": [
+      5.05356968511525,
+      6.376148740532306
+     ],
+     "verdict": "win"
+    },
+    "heating fuel vs electric": {
+     "metric": "acc",
+     "diff_skill": 4.531554072838489,
+     "ci95": [
+      3.9256501311049443,
+      5.139274952909707
+     ],
+     "verdict": "win"
+    },
+    "vintage": {
+     "metric": "mae",
+     "diff_skill": 0.6219703946832098,
+     "ci95": [
+      0.4088515151702345,
+      0.8323353221169358
+     ],
+     "verdict": "win"
+    }
+   }
+  },
+  {
+   "model": "bldg_bdg2",
+   "contrast": "C1",
+   "arm": "G-dev",
+   "vs": "P",
+   "desc": "P vs G-dev (simulator, 0 labels, vs generic prior + k dev labels)",
+   "headline_diff": 13.03439883291922,
+   "ci95": [
+    10.668428360109555,
+    15.19279932602176
+   ],
+   "verdict_for_arm": "win",
+   "per_item": {
+    "floor area": {
+     "metric": "mape",
+     "diff_skill": 10.382523156034516,
+     "ci95": [
+      7.171936824749948,
+      13.627261247466357
+     ],
+     "verdict": "win"
+    },
+    "primary use": {
+     "metric": "acc",
+     "diff_skill": 15.686274509803923,
+     "ci95": [
+      12.675070028011204,
+      18.697478991596633
+     ],
+     "verdict": "win"
+    },
+    "year built": {
+     "metric": "mae",
+     "diff_skill": -1.1813347657283053,
+     "ci95": [
+      -2.0827442828338705,
+      -0.20737603730799192
+     ],
+     "verdict": "loss"
+    }
+   }
+  },
+  {
+   "model": "bldg_bdg2",
+   "contrast": "C2",
+   "arm": "G-sim",
+   "vs": "P",
+   "desc": "P vs G-sim (same simulated data: purpose-built net vs generic in-context learner)",
+   "headline_diff": -1.6322647182810002,
+   "ci95": [
+    -3.30826083350256,
+    0.22350072984138122
+   ],
+   "verdict_for_arm": "tie",
+   "per_item": {
+    "floor area": {
+     "metric": "mape",
+     "diff_skill": 0.30689913486656906,
+     "ci95": [
+      -2.488836218665632,
+      3.6286184026408383
+     ],
+     "verdict": "tie"
+    },
+    "primary use": {
+     "metric": "acc",
+     "diff_skill": -3.5714285714285694,
+     "ci95": [
+      -5.53221288515406,
+      -1.6806722689075642
+     ],
+     "verdict": "loss"
+    },
+    "year built": {
+     "metric": "mae",
+     "diff_skill": -1.0019799892354264,
+     "ci95": [
+      -1.7267836942652492,
+      -0.2641680292914444
+     ],
+     "verdict": "loss"
+    }
+   }
+  },
+  {
+   "model": "bldg_bdg2",
+   "contrast": "C3",
+   "arm": "G-sim+dev",
+   "vs": "G-dev",
+   "desc": "G-sim+dev vs G-dev (does the simulator, as data, add to the real labels?)",
+   "headline_diff": -3.9330420749429074,
+   "ci95": [
+    -5.833824736918232,
+    -2.1330903530410934
+   ],
+   "verdict_for_arm": "loss",
+   "per_item": {
+    "floor area": {
+     "metric": "mape",
+     "diff_skill": -4.854879668093098,
+     "ci95": [
+      -7.484117891111313,
+      -2.612643280322916
+     ],
+     "verdict": "loss"
+    },
+    "primary use": {
+     "metric": "acc",
+     "diff_skill": -3.011204481792717,
+     "ci95": [
+      -5.533963585434175,
+      -0.41841736694678594
+     ],
+     "verdict": "loss"
+    },
+    "year built": {
+     "metric": "mae",
+     "diff_skill": 0.14321615736196947,
+     "ci95": [
+      -0.8162828946678271,
+      1.122485662566532
+     ],
+     "verdict": "tie"
+    }
+   }
+  },
+  {
+   "model": "bldg_bdg2",
+   "contrast": "C4",
+   "arm": "G-sim+dev",
+   "vs": "P",
+   "desc": "G-sim+dev vs P",
+   "headline_diff": 9.101356757976312,
+   "ci95": [
+    7.061590983361405,
+    11.095123404242072
+   ],
+   "verdict_for_arm": "win",
+   "per_item": {
+    "floor area": {
+     "metric": "mape",
+     "diff_skill": 5.527643487941418,
+     "ci95": [
+      2.2851857517075027,
+      8.67730753611876
+     ],
+     "verdict": "win"
+    },
+    "primary use": {
+     "metric": "acc",
+     "diff_skill": 12.675070028011206,
+     "ci95": [
+      10.152310924369747,
+      15.266106442577028
+     ],
+     "verdict": "win"
+    },
+    "year built": {
+     "metric": "mae",
+     "diff_skill": -1.0381186083663358,
+     "ci95": [
+      -1.7393186872607218,
+      -0.32631685279373207
+     ],
+     "verdict": "loss"
+    }
+   }
+  },
+  {
+   "model": "plantdetective",
+   "contrast": "C1",
+   "arm": "G-dev",
+   "vs": "P",
+   "desc": "P vs G-dev (simulator, 0 labels, vs generic prior + k dev labels)",
+   "headline_diff": 5.81493867066231,
+   "ci95": [
+    4.858464393173947,
+    7.1156635701585
+   ],
+   "verdict_for_arm": "win",
+   "per_item": {
+    "min stable load": {
+     "metric": "mae_med",
+     "diff_skill": 2.665439721385681,
+     "ci95": [
+      1.637450944112339,
+      3.3636143244338528
+     ],
+     "verdict": "win"
+    },
+    "ramp up p99": {
+     "metric": "mape",
+     "diff_skill": 4.665428584426898,
+     "ci95": [
+      2.981467017803752,
+      6.517228516328485
+     ],
+     "verdict": "win"
+    },
+    "starts per year": {
+     "metric": "mape",
+     "diff_skill": 2.4890572302157956,
+     "ci95": [
+      -0.1082090300799426,
+      5.878360920808308
+     ],
+     "verdict": "tie"
+    },
+    "full-load heat rate": {
+     "metric": "mape",
+     "diff_skill": 11.572309430599423,
+     "ci95": [
+      9.314353122646143,
+      14.25751823645494
+     ],
+     "verdict": "win"
+    },
+    "technology": {
+     "metric": "acc",
+     "diff_skill": 7.682458386683749,
+     "ci95": [
+      4.241237915927448,
+      11.508951406649615
+     ],
+     "verdict": "win"
+    }
+   }
+  },
+  {
+   "model": "plantdetective",
+   "contrast": "C2",
+   "arm": "G-sim",
+   "vs": "P",
+   "desc": "P vs G-sim (same simulated data: purpose-built net vs generic in-context learner)",
+   "headline_diff": -3.0706064466465994,
+   "ci95": [
+    -4.01073954610803,
+    -1.8904476498940173
+   ],
+   "verdict_for_arm": "loss",
+   "per_item": {
+    "min stable load": {
+     "metric": "mae_med",
+     "diff_skill": 3.0809742695699,
+     "ci95": [
+      2.3324677031034002,
+      3.7698116898641283
+     ],
+     "verdict": "win"
+    },
+    "ramp up p99": {
+     "metric": "mape",
+     "diff_skill": 5.401662581952287,
+     "ci95": [
+      3.4188898047309495,
+      6.700620313271701
+     ],
+     "verdict": "win"
+    },
+    "starts per year": {
+     "metric": "mape",
+     "diff_skill": -0.24262110762858313,
+     "ci95": [
+      -2.258415511940661,
+      3.0100050605350526
+     ],
+     "verdict": "tie"
+    },
+    "full-load heat rate": {
+     "metric": "mape",
+     "diff_skill": -2.8504103330805,
+     "ci95": [
+      -3.9685637906387776,
+      -0.8972585074224397
+     ],
+     "verdict": "loss"
+    },
+    "technology": {
+     "metric": "acc",
+     "diff_skill": -20.7426376440461,
+     "ci95": [
+      -25.031928480204336,
+      -16.025
+     ],
+     "verdict": "loss"
+    }
+   }
+  },
+  {
+   "model": "plantdetective",
+   "contrast": "C3",
+   "arm": "G-sim+dev",
+   "vs": "G-dev",
+   "desc": "G-sim+dev vs G-dev (does the simulator, as data, add to the real labels?)",
+   "headline_diff": -2.0117212455459126,
+   "ci95": [
+    -3.0233123320688504,
+    -1.0074559693864407
+   ],
+   "verdict_for_arm": "loss",
+   "per_item": {
+    "min stable load": {
+     "metric": "mae_med",
+     "diff_skill": -0.09718412874214977,
+     "ci95": [
+      -0.7252947925461641,
+      0.5317234804388113
+     ],
+     "verdict": "tie"
+    },
+    "ramp up p99": {
+     "metric": "mape",
+     "diff_skill": 0.5127809787682089,
+     "ci95": [
+      -1.2324651125337902,
+      2.19687178868485
+     ],
+     "verdict": "tie"
+    },
+    "starts per year": {
+     "metric": "mape",
+     "diff_skill": 0.36335498134200606,
+     "ci95": [
+      -1.7565044417109008,
+      2.2149661994181122
+     ],
+     "verdict": "tie"
+    },
+    "full-load heat rate": {
+     "metric": "mape",
+     "diff_skill": -3.7953045379708534,
+     "ci95": [
+      -5.726528350242327,
+      -2.1779324140522305
+     ],
+     "verdict": "loss"
+    },
+    "technology": {
+     "metric": "acc",
+     "diff_skill": -7.042253521126767,
+     "ci95": [
+      -10.12977707006369,
+      -3.836194647774142
+     ],
+     "verdict": "loss"
+    }
+   }
+  },
+  {
+   "model": "plantdetective",
+   "contrast": "C4",
+   "arm": "G-sim+dev",
+   "vs": "P",
+   "desc": "G-sim+dev vs P",
+   "headline_diff": 3.803217425116398,
+   "ci95": [
+    2.9262776727440594,
+    4.920404007470859
+   ],
+   "verdict_for_arm": "win",
+   "per_item": {
+    "min stable load": {
+     "metric": "mae_med",
+     "diff_skill": 2.5682555926435313,
+     "ci95": [
+      1.6180254947496797,
+      3.3024443756011057
+     ],
+     "verdict": "win"
+    },
+    "ramp up p99": {
+     "metric": "mape",
+     "diff_skill": 5.178209563195107,
+     "ci95": [
+      3.189278776115863,
+      6.997299800658237
+     ],
+     "verdict": "win"
+    },
+    "starts per year": {
+     "metric": "mape",
+     "diff_skill": 2.8524122115578017,
+     "ci95": [
+      0.3355094987889021,
+      6.043081986350613
+     ],
+     "verdict": "win"
+    },
+    "full-load heat rate": {
+     "metric": "mape",
+     "diff_skill": 7.77700489262857,
+     "ci95": [
+      6.289060695063746,
+      9.776654644039686
+     ],
+     "verdict": "win"
+    },
+    "technology": {
+     "metric": "acc",
+     "diff_skill": 0.6402048655569814,
+     "ci95": [
+      -2.6855941373204884,
+      4.092995627423472
+     ],
+     "verdict": "tie"
+    }
+   }
+  },
+  {
+   "model": "energynet",
+   "contrast": "C1",
+   "arm": "G-dev",
+   "vs": "P",
+   "desc": "P vs G-dev (simulator, 0 labels, vs generic prior + k dev labels)",
+   "headline_diff": 1.4373220662278268,
+   "ci95": [
+    -0.47694993811813124,
+    2.285725918980416
+   ],
+   "verdict_for_arm": "tie",
+   "per_item": {
+    "ICE": {
+     "metric": "mape",
+     "diff_skill": -0.8119812682207623,
+     "ci95": [
+      -1.853973877494272,
+      0.1077366082475826
+     ],
+     "verdict": "tie"
+    },
+    "HEV": {
+     "metric": "mape",
+     "diff_skill": 3.5508474333666307,
+     "ci95": [
+      1.9865396879130202,
+      5.024835049275854
+     ],
+     "verdict": "win"
+    },
+    "PHEV": {
+     "metric": "mape",
+     "diff_skill": 1.5731000335376102,
+     "ci95": [
+      -4.015160608821289,
+      3.794429052525156
+     ],
+     "verdict": "tie"
+    },
+    "EV": {
+     "metric": "mape",
+     "diff_skill": 7.688162582657071,
+     "ci95": [
+      5.865030331784215,
+      8.258798845879337
+     ],
+     "verdict": "win"
+    },
+    "all trips": {
+     "metric": "mape",
+     "diff_skill": -0.4906941000791374,
+     "ci95": [
+      -1.2223172189791909,
+      0.43374832586471596
+     ],
+     "verdict": "tie"
+    },
+    "log ratio": {
+     "metric": "rho",
+     "diff_skill": 0.0032705229238391142,
+     "ci95": [
+      -0.030629316628935872,
+      0.04453996023262236
+     ],
+     "verdict": "tie"
+    }
+   }
+  },
+  {
+   "model": "energynet",
+   "contrast": "C2",
+   "arm": "G-sim",
+   "vs": "P",
+   "desc": "P vs G-sim (same simulated data: purpose-built net vs generic in-context learner)",
+   "headline_diff": -0.2708560697584321,
+   "ci95": [
+    -2.0855462577879513,
+    1.3825868699149564
+   ],
+   "verdict_for_arm": "tie",
+   "per_item": {
+    "ICE": {
+     "metric": "mape",
+     "diff_skill": -0.4142306023690434,
+     "ci95": [
+      -1.0267050094487484,
+      0.10199666020432675
+     ],
+     "verdict": "tie"
+    },
+    "HEV": {
+     "metric": "mape",
+     "diff_skill": 1.589004038634231,
+     "ci95": [
+      -0.09664094711236648,
+      2.946231541686309
+     ],
+     "verdict": "tie"
+    },
+    "PHEV": {
+     "metric": "mape",
+     "diff_skill": -1.9873416455404822,
+     "ci95": [
+      -6.713497776049715,
+      2.7835290492249363
+     ],
+     "verdict": "tie"
+    },
+    "EV": {
+     "metric": "mape",
+     "diff_skill": 6.022111554127111,
+     "ci95": [
+      -1.0236239612304239,
+      8.831234714233299
+     ],
+     "verdict": "tie"
+    },
+    "all trips": {
+     "metric": "mape",
+     "diff_skill": -0.5262360238426922,
+     "ci95": [
+      -1.1014565747171874,
+      0.10480814047303193
+     ],
+     "verdict": "tie"
+    },
+    "log ratio": {
+     "metric": "rho",
+     "diff_skill": 0.008440501347655616,
+     "ci95": [
+      -0.016659221537022963,
+      0.03591311030527399
+     ],
+     "verdict": "tie"
+    }
+   }
+  },
+  {
+   "model": "energynet",
+   "contrast": "C3",
+   "arm": "G-sim+dev",
+   "vs": "G-dev",
+   "desc": "G-sim+dev vs G-dev (does the simulator, as data, add to the real labels?)",
+   "headline_diff": -0.8596864983631107,
+   "ci95": [
+    -2.0041562011309066,
+    0.38174894533767134
+   ],
+   "verdict_for_arm": "tie",
+   "per_item": {
+    "ICE": {
+     "metric": "mape",
+     "diff_skill": 0.10661417206970292,
+     "ci95": [
+      -0.34893377075708243,
+      0.5917338444492902
+     ],
+     "verdict": "tie"
+    },
+    "HEV": {
+     "metric": "mape",
+     "diff_skill": -0.6389917176199145,
+     "ci95": [
+      -1.4955500352181264,
+      0.1112820646872863
+     ],
+     "verdict": "tie"
+    },
+    "PHEV": {
+     "metric": "mape",
+     "diff_skill": -2.0466819495391206,
+     "ci95": [
+      -5.346282385891729,
+      1.7151383620768248
+     ],
+     "verdict": "tie"
+    },
+    "EV": {
+     "metric": "mape",
+     "diff_skill": -0.28946771625780343,
+     "ci95": [
+      -2.3519168484782753,
+      1.4080397801062894
+     ],
+     "verdict": "tie"
+    },
+    "all trips": {
+     "metric": "mape",
+     "diff_skill": -0.057733567059177204,
+     "ci95": [
+      -0.4806932352248213,
+      0.303694873798972
+     ],
+     "verdict": "tie"
+    },
+    "log ratio": {
+     "metric": "rho",
+     "diff_skill": 0.021213949683443367,
+     "ci95": [
+      0.0029733240617622948,
+      0.03916819222709034
+     ],
+     "verdict": "win"
+    }
+   }
+  },
+  {
+   "model": "energynet",
+   "contrast": "C4",
+   "arm": "G-sim+dev",
+   "vs": "P",
+   "desc": "G-sim+dev vs P",
+   "headline_diff": 0.577635567864716,
+   "ci95": [
+    -1.3213156941864856,
+    1.4747153322267712
+   ],
+   "verdict_for_arm": "tie",
+   "per_item": {
+    "ICE": {
+     "metric": "mape",
+     "diff_skill": -0.7053670961510594,
+     "ci95": [
+      -1.519284735398359,
+      0.159202260620996
+     ],
+     "verdict": "tie"
+    },
+    "HEV": {
+     "metric": "mape",
+     "diff_skill": 2.911855715746716,
+     "ci95": [
+      1.4779030001778541,
+      4.199106786082781
+     ],
+     "verdict": "win"
+    },
+    "PHEV": {
+     "metric": "mape",
+     "diff_skill": -0.47358191600151045,
+     "ci95": [
+      -5.957635273600825,
+      2.0017018608099173
+     ],
+     "verdict": "tie"
+    },
+    "EV": {
+     "metric": "mape",
+     "diff_skill": 7.398694866399268,
+     "ci95": [
+      3.51311348330594,
+      7.398694866399268
+     ],
+     "verdict": "win"
+    },
+    "all trips": {
+     "metric": "mape",
+     "diff_skill": -0.5484276671383146,
+     "ci95": [
+      -1.2657087051984552,
+      0.3056543642745116
+     ],
+     "verdict": "tie"
+    },
+    "log ratio": {
+     "metric": "rho",
+     "diff_skill": 0.02448447260728248,
+     "ci95": [
+      -0.009185998441619048,
+      0.06030449075186116
+     ],
+     "verdict": "tie"
+    }
+   }
+  }
+ ],
+ "lc": [
+  {
+   "model": "gridpulse",
+   "k": 8,
+   "headline_mean": -20.131295067208125,
+   "headline_sd_over_3_subsets": 0.0,
+   "is_full_dev": true,
+   "P_headline": -18.96504570038397
+  },
+  {
+   "model": "basindetective",
+   "k": 5,
+   "headline_mean": 0.10800246666844816,
+   "headline_sd_over_3_subsets": 0.07374729426619706,
+   "is_full_dev": false,
+   "P_headline": 0.4517814366932183
+  },
+  {
+   "model": "basindetective",
+   "k": 10,
+   "headline_mean": 0.18410567351978324,
+   "headline_sd_over_3_subsets": 0.0709253361647468,
+   "is_full_dev": false,
+   "P_headline": 0.4517814366932183
+  },
+  {
+   "model": "basindetective",
+   "k": 20,
+   "headline_mean": 0.268981693108781,
+   "headline_sd_over_3_subsets": 0.019964752204636494,
+   "is_full_dev": false,
+   "P_headline": 0.4517814366932183
+  },
+  {
+   "model": "basindetective",
+   "k": 40,
+   "headline_mean": 0.33931225129613374,
+   "headline_sd_over_3_subsets": 0.01021877316361062,
+   "is_full_dev": false,
+   "P_headline": 0.4517814366932183
+  },
+  {
+   "model": "basindetective",
+   "k": 52,
+   "headline_mean": 0.37000814299117496,
+   "headline_sd_over_3_subsets": 0.0,
+   "is_full_dev": true,
+   "P_headline": 0.4517814366932183
+  },
+  {
+   "model": "bldg_recs",
+   "k": 5,
+   "headline_mean": 18.91844715200301,
+   "headline_sd_over_3_subsets": 5.449852151250808,
+   "is_full_dev": false,
+   "P_headline": 26.829745836094585
+  },
+  {
+   "model": "bldg_recs",
+   "k": 10,
+   "headline_mean": 19.88819154222635,
+   "headline_sd_over_3_subsets": 4.581593274465684,
+   "is_full_dev": false,
+   "P_headline": 26.829745836094585
+  },
+  {
+   "model": "bldg_recs",
+   "k": 20,
+   "headline_mean": 26.388165685231893,
+   "headline_sd_over_3_subsets": 1.5708542116258777,
+   "is_full_dev": false,
+   "P_headline": 26.829745836094585
+  },
+  {
+   "model": "bldg_recs",
+   "k": 40,
+   "headline_mean": 28.226809039515945,
+   "headline_sd_over_3_subsets": 0.8331055800209952,
+   "is_full_dev": false,
+   "P_headline": 26.829745836094585
+  },
+  {
+   "model": "bldg_recs",
+   "k": 80,
+   "headline_mean": 28.916677817877382,
+   "headline_sd_over_3_subsets": 0.4222491251322141,
+   "is_full_dev": false,
+   "P_headline": 26.829745836094585
+  },
+  {
+   "model": "bldg_recs",
+   "k": 160,
+   "headline_mean": 30.034845010895836,
+   "headline_sd_over_3_subsets": 0.10944082511693182,
+   "is_full_dev": false,
+   "P_headline": 26.829745836094585
+  },
+  {
+   "model": "bldg_recs",
+   "k": 320,
+   "headline_mean": 31.196023890780722,
+   "headline_sd_over_3_subsets": 0.157708452566204,
+   "is_full_dev": false,
+   "P_headline": 26.829745836094585
+  },
+  {
+   "model": "bldg_recs",
+   "k": 1848,
+   "headline_mean": 32.07142188598928,
+   "headline_sd_over_3_subsets": 0.0,
+   "is_full_dev": true,
+   "P_headline": 26.829745836094585
+  },
+  {
+   "model": "bldg_bdg2",
+   "k": 5,
+   "headline_mean": -32.98532534456939,
+   "headline_sd_over_3_subsets": 15.087695581794192,
+   "is_full_dev": false,
+   "P_headline": -17.601245619416964
+  },
+  {
+   "model": "bldg_bdg2",
+   "k": 10,
+   "headline_mean": -22.118356664323425,
+   "headline_sd_over_3_subsets": 9.871764883103252,
+   "is_full_dev": false,
+   "P_headline": -17.601245619416964
+  },
+  {
+   "model": "bldg_bdg2",
+   "k": 20,
+   "headline_mean": -3.6719952494892714,
+   "headline_sd_over_3_subsets": 2.763851521953574,
+   "is_full_dev": false,
+   "P_headline": -17.601245619416964
+  },
+  {
+   "model": "bldg_bdg2",
+   "k": 40,
+   "headline_mean": -9.082020999396688,
+   "headline_sd_over_3_subsets": 2.3983100768395,
+   "is_full_dev": false,
+   "P_headline": -17.601245619416964
+  },
+  {
+   "model": "bldg_bdg2",
+   "k": 52,
+   "headline_mean": -4.566846786497745,
+   "headline_sd_over_3_subsets": 0.0,
+   "is_full_dev": true,
+   "P_headline": -17.601245619416964
+  },
+  {
+   "model": "plantdetective",
+   "k": 5,
+   "headline_mean": -16.553031934112997,
+   "headline_sd_over_3_subsets": 8.379179996315406,
+   "is_full_dev": false,
+   "P_headline": -1.8434451013731945
+  },
+  {
+   "model": "plantdetective",
+   "k": 10,
+   "headline_mean": -5.375940806636803,
+   "headline_sd_over_3_subsets": 2.7485456672589015,
+   "is_full_dev": false,
+   "P_headline": -1.8434451013731945
+  },
+  {
+   "model": "plantdetective",
+   "k": 20,
+   "headline_mean": -1.3562384022633343,
+   "headline_sd_over_3_subsets": 1.0494584230454786,
+   "is_full_dev": false,
+   "P_headline": -1.8434451013731945
+  },
+  {
+   "model": "plantdetective",
+   "k": 40,
+   "headline_mean": 4.011695210693901,
+   "headline_sd_over_3_subsets": 0.15495832376267474,
+   "is_full_dev": false,
+   "P_headline": -1.8434451013731945
+  },
+  {
+   "model": "plantdetective",
+   "k": 60,
+   "headline_mean": 3.971493569289116,
+   "headline_sd_over_3_subsets": 0.0,
+   "is_full_dev": true,
+   "P_headline": -1.8434451013731945
+  },
+  {
+   "model": "energynet",
+   "k": 5,
+   "headline_mean": -20.439638511396694,
+   "headline_sd_over_3_subsets": 1.6074457191666254,
+   "is_full_dev": false,
+   "P_headline": -14.296436339133242
+  },
+  {
+   "model": "energynet",
+   "k": 10,
+   "headline_mean": -21.26909565028806,
+   "headline_sd_over_3_subsets": 4.435113529042045,
+   "is_full_dev": false,
+   "P_headline": -14.296436339133242
+  },
+  {
+   "model": "energynet",
+   "k": 20,
+   "headline_mean": -19.25282244638943,
+   "headline_sd_over_3_subsets": 0.9871777734146546,
+   "is_full_dev": false,
+   "P_headline": -14.296436339133242
+  },
+  {
+   "model": "energynet",
+   "k": 40,
+   "headline_mean": -17.74344571879853,
+   "headline_sd_over_3_subsets": 1.979683523821972,
+   "is_full_dev": false,
+   "P_headline": -14.296436339133242
+  },
+  {
+   "model": "energynet",
+   "k": 80,
+   "headline_mean": -15.849069083980917,
+   "headline_sd_over_3_subsets": 1.0044178318645562,
+   "is_full_dev": false,
+   "P_headline": -14.296436339133242
+  },
+  {
+   "model": "energynet",
+   "k": 160,
+   "headline_mean": -15.579637591944888,
+   "headline_sd_over_3_subsets": 0.2837769575345549,
+   "is_full_dev": false,
+   "P_headline": -14.296436339133242
+  },
+  {
+   "model": "energynet",
+   "k": 320,
+   "headline_mean": -14.662802301441198,
+   "headline_sd_over_3_subsets": 1.209707696716263,
+   "is_full_dev": false,
+   "P_headline": -14.296436339133242
+  },
+  {
+   "model": "energynet",
+   "k": 1152,
+   "headline_mean": -12.859114272905416,
+   "headline_sd_over_3_subsets": 0.0,
+   "is_full_dev": true,
+   "P_headline": -14.296436339133242
+  }
+ ],
+ "models": {
+  "gridpulse": {
+   "title": "GridPulse",
+   "headline": "mean of MdAPE (%) over GB inertia at N=60 s, inertia at N=10 s and MW lost (medium-confidence labels, N=60) (negated)",
+   "n_exam_rows": 824,
+   "n_units": 412,
+   "unit": "exam unit",
+   "n_dev": 8,
+   "k_in_g_dev_context": 8,
+   "n_features": 86,
+   "g_dev_prep": "raw",
+   "g_sim_prep": "raw",
+   "g_sim_ctx": 1024,
+   "scored": "2026-12-11 17:13:07",
+   "k_star": "> 8"
+  },
+  "basindetective": {
+   "title": "BasinDetective",
+   "headline": "mean over the 6 change targets of Spearman rho and (2 AUC - 1) for regulated (= the model's dev composite)",
+   "n_exam_rows": 619,
+   "n_units": 619,
+   "unit": "basin",
+   "n_dev": 52,
+   "k_in_g_dev_context": 52,
+   "n_features": 150,
+   "g_dev_prep": "raw",
+   "g_sim_prep": "raw",
+   "g_sim_ctx": 1024,
+   "scored": "2026-12-11 17:16:10",
+   "k_star": "> 52"
+  },
+  "bldg_recs": {
+   "title": "BuildingDetective (RECS, annual)",
+   "headline": "mean of floor-area MdAPE (%, negated) and heating-group accuracy (%); vintage MAE reported, not in the headline",
+   "n_exam_rows": 7401,
+   "n_units": 7401,
+   "unit": "exam unit",
+   "n_dev": 1848,
+   "k_in_g_dev_context": 1848,
+   "n_features": 12,
+   "g_dev_prep": "norm",
+   "g_sim_prep": "norm",
+   "g_sim_ctx": 1024,
+   "scored": "2026-12-11 17:18:10",
+   "k_star": "40"
+  },
+  "bldg_bdg2": {
+   "title": "BuildingDetective (BDG2, monthly)",
+   "headline": "mean of floor-area MdAPE (%, negated) and primary-use accuracy (%); year built reported, not in the headline",
+   "n_exam_rows": 1428,
+   "n_units": 1428,
+   "unit": "exam unit",
+   "n_dev": 52,
+   "k_in_g_dev_context": 52,
+   "n_features": 112,
+   "g_dev_prep": "raw",
+   "g_sim_prep": "raw",
+   "g_sim_ctx": 1024,
+   "scored": "2026-12-11 17:19:44",
+   "k_star": "20"
+  },
+  "plantdetective": {
+   "title": "PlantDetective",
+   "headline": "mean over min stable load (median abs error, points of pmax), ramp-up p99, starts per year and full-load heat rate (median relative error, %; starts as |(p+1)/(t+1) - 1|, as the card) - all negated - and technology accuracy (%)",
+   "n_exam_rows": 781,
+   "n_units": 395,
+   "unit": "unit",
+   "n_dev": 60,
+   "k_in_g_dev_context": 60,
+   "n_features": 171,
+   "g_dev_prep": "norm",
+   "g_sim_prep": "raw",
+   "g_sim_ctx": 1024,
+   "scored": "2026-12-11 17:22:02",
+   "k_star": "20"
+  },
+  "energynet": {
+   "title": "EnergyNet",
+   "headline": "mean of the per-trip MdAPE (%) over the ICE, HEV and PHEV exam groups (negated: higher is better); EV (2 Leafs) reported, not in the headline",
+   "n_exam_rows": 2549,
+   "n_units": 350,
+   "unit": "exam unit",
+   "n_dev": 1496,
+   "k_in_g_dev_context": 1152,
+   "n_features": 149,
+   "g_dev_prep": "raw",
+   "g_sim_prep": "norm",
+   "g_sim_ctx": 1024,
+   "scored": "2026-12-11 17:23:40",
+   "k_star": "1152"
+  }
+ },
+ "verdict": {
+  "C1_P_wins": 1,
+  "C1_P_losses": 3,
+  "C1_ties": 2,
+  "n_models": 6,
+  "sentence": "the generic prior beats the domain simulator",
+  "C2": {
+   "win": 0,
+   "tie": 4,
+   "loss": 2
+  },
+  "C3": {
+   "win": 1,
+   "tie": 3,
+   "loss": 2
+  },
+  "C4": {
+   "win": 3,
+   "tie": 3,
+   "loss": 0
+  }
+ },
+ "where_wins": {
+  "gridpulse": {
+   "best": "P",
+   "best_0_labels": "P",
+   "best_k_labels": "G-dev",
+   "items_best": {
+    "P": 1,
+    "G-dev": 2,
+    "G-sim": 1,
+    "G-sim+dev": 2
+   }
+  },
+  "basindetective": {
+   "best": "P",
+   "best_0_labels": "P",
+   "best_k_labels": "G-sim+dev",
+   "items_best": {
+    "P": 4,
+    "G-dev": 0,
+    "G-sim": 1,
+    "G-sim+dev": 2
+   }
+  },
+  "bldg_recs": {
+   "best": "G-dev",
+   "best_0_labels": "P",
+   "best_k_labels": "G-dev",
+   "items_best": {
+    "P": 0,
+    "G-dev": 3,
+    "G-sim": 0,
+    "G-sim+dev": 0
+   }
+  },
+  "bldg_bdg2": {
+   "best": "G-dev",
+   "best_0_labels": "P",
+   "best_k_labels": "G-dev",
+   "items_best": {
+    "P": 1,
+    "G-dev": 2,
+    "G-sim": 0,
+    "G-sim+dev": 0
+   }
+  },
+  "plantdetective": {
+   "best": "G-dev",
+   "best_0_labels": "P",
+   "best_k_labels": "G-dev",
+   "items_best": {
+    "P": 0,
+    "G-dev": 2,
+    "G-sim": 2,
+    "G-sim+dev": 1
+   }
+  },
+  "energynet": {
+   "best": "G-dev",
+   "best_0_labels": "P",
+   "best_k_labels": "G-dev",
+   "items_best": {
+    "P": 2,
+    "G-dev": 3,
+    "G-sim": 0,
+    "G-sim+dev": 1
+   }
+  }
+ }
+}

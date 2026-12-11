@@ -1,0 +1,92 @@
+{
+ "grid": {
+  "raw@1024": {
+   "scores": {
+    "floor area": {
+     "mape": 30.638139760668725
+    },
+    "primary use": {
+     "acc": 62.74999999999999
+    },
+    "year built": {
+     "mae": 21.027455113871465
+    }
+   },
+   "headline": 16.055930119665632
+  },
+  "norm@1024": {
+   "scores": {
+    "floor area": {
+     "mape": 30.559040020381754
+    },
+    "primary use": {
+     "acc": 62.74999999999999
+    },
+    "year built": {
+     "mae": 21.011568683400757
+    }
+   },
+   "headline": 16.09547998980912
+  },
+  "norm@2048": {
+   "scores": {
+    "floor area": {
+     "mape": 30.718976769077393
+    },
+    "primary use": {
+     "acc": 65.5
+    },
+    "year built": {
+     "mae": 20.740978127780036
+    }
+   },
+   "headline": 17.390511615461303
+  },
+  "norm@4096": {
+   "scores": {
+    "floor area": {
+     "mape": 28.084156545566184
+    },
+    "primary use": {
+     "acc": 68.75
+    },
+    "year built": {
+     "mae": 20.4827837460273
+    }
+   },
+   "headline": 20.332921727216906
+  },
+  "norm@8192": {
+   "scores": {
+    "floor area": {
+     "mape": 27.399581885020584
+    },
+    "primary use": {
+     "acc": 69.75
+    },
+    "year built": {
+     "mae": 20.224017682416125
+    }
+   },
+   "headline": 21.17520905748971
+  }
+ },
+ "n_pool": 12000,
+ "n_val_used": 400,
+ "rule": "prep chosen at ctx 1024 (raw unless norm wins by > 0.01); then the context climbs [1024, 2048, 4096, 8192] while each step beats the last kept one by > 0.01 headline skill on the frozen simulated set, and stops at the first step that does not",
+ "P_on_simval": {
+  "floor area": {
+   "mape": 28.759428594802806
+  },
+  "primary use": {
+   "acc": 65.5
+  },
+  "year built": {
+   "mae": 20.27045358431914
+  }
+ },
+ "P_on_simval_headline": 18.370285702598597,
+ "chosen_prep": "norm",
+ "r_max": 10000,
+ "chosen_ctx": 8192
+}

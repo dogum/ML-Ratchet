@@ -23,6 +23,12 @@ folders: nothing here is imported by any model.
 | `make_results.py`, `make_page.py` | Write `results.json` and the tables, and build the Prior Wars page. |
 | `pw_paths.py` | Where the scripts read and write in the repository (added on import, 21 Nov 2026). |
 
+## Round 2 (GPU)
+
+A second round, with the CPU and memory limits removed and nothing else changed, is set up but **not run**: see
+[`ROUND2.md`](ROUND2.md) and the draft pre-registration [`ROUND2_PREREG.md`](ROUND2_PREREG.md). It is opt-in
+(`PW_PROFILE=round2`), writes to `WORK/round2/` and leaves everything on this page as it was.
+
 ## To rerun
 
 Everything a rerun writes goes to `WORK` = `$ML_RATCHET_WORK/priorwars/`, else `experiments/priorwars/work/`

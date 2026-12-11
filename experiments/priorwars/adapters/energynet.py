@@ -14,8 +14,13 @@ training/ratchet.json.
 """
 import sys
 sys.dont_write_bytecode = True
+import os
 import pw_paths as _P
-_P.use_training('energynet')
+if os.path.isdir(f"{os.environ.get('PW_WORK_ENERGYNET', '')}/src"):
+    # round 2: v1.0's own release code, as round 1 ran it (ROUND2_PREREG.md 7.3); its common.py sets the paths
+    sys.path.insert(0, f"{os.environ['PW_WORK_ENERGYNET']}/src")
+else:
+    _P.use_training('energynet')
 import functools
 import numpy as np
 import pandas as pd

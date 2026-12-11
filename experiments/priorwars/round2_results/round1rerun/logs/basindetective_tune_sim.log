@@ -1,0 +1,17 @@
+17:14:14   sim raw@1024 d_logq 4s
+17:14:16   sim raw@1024 d_rr 2s
+17:14:18   sim raw@1024 d_bfi 2s
+17:14:19   sim raw@1024 d_logq5 2s
+17:14:21   sim raw@1024 d_logq95 2s
+17:14:23   sim raw@1024 d_hfd 2s
+17:14:24   sim raw@1024 reg 1s
+17:14:24 G-sim raw@1024 headline 0.6245 (P on simval 0.7064)
+17:14:26   sim norm@1024 d_logq 2s
+17:14:28   sim norm@1024 d_rr 2s
+17:14:30   sim norm@1024 d_bfi 2s
+17:14:32   sim norm@1024 d_logq5 2s
+17:14:33   sim norm@1024 d_logq95 2s
+17:14:35   sim norm@1024 d_hfd 2s
+17:14:36   sim norm@1024 reg 1s
+17:14:36 G-sim norm@1024 headline 0.6266 (P on simval 0.7064)
+17:14:36 tune_sim chosen raw@1024

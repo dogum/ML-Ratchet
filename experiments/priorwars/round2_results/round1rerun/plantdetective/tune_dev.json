@@ -1,0 +1,115 @@
+{
+ "n_dev": 60,
+ "grid": {
+  "raw": {
+   "headline": 13.083785349836182,
+   "reps": [
+    {
+     "scores": {
+      "min stable load": {
+       "mae_med": 3.2630798195272526
+      },
+      "ramp up p99": {
+       "mape": 10.562049444126812
+      },
+      "starts per year": {
+       "mape": 11.84705746156715
+      },
+      "full-load heat rate": {
+       "mape": 2.7337121416651073
+      },
+      "technology": {
+       "acc": 95.0
+      }
+     },
+     "headline": 13.318820226622734
+    },
+    {
+     "scores": {
+      "min stable load": {
+       "mae_med": 3.314420015280427
+      },
+      "ramp up p99": {
+       "mape": 9.980918808554708
+      },
+      "starts per year": {
+       "mape": 12.48307252878192
+      },
+      "full-load heat rate": {
+       "mape": 3.3111696154681103
+      },
+      "technology": {
+       "acc": 93.33333333333333
+      }
+     },
+     "headline": 12.84875047304963
+    }
+   ]
+  },
+  "norm": {
+   "headline": 13.261322761386268,
+   "reps": [
+    {
+     "scores": {
+      "min stable load": {
+       "mae_med": 3.2224242637788274
+      },
+      "ramp up p99": {
+       "mape": 10.568178866979128
+      },
+      "starts per year": {
+       "mape": 11.793340538921674
+      },
+      "full-load heat rate": {
+       "mape": 2.8006340051671255
+      },
+      "technology": {
+       "acc": 96.66666666666667
+      }
+     },
+     "headline": 13.656417798363984
+    },
+    {
+     "scores": {
+      "min stable load": {
+       "mae_med": 3.3959792491881453
+      },
+      "ramp up p99": {
+       "mape": 9.84198340411323
+      },
+      "starts per year": {
+       "mape": 12.298201433759049
+      },
+      "full-load heat rate": {
+       "mape": 3.4660306242301506
+      },
+      "technology": {
+       "acc": 93.33333333333333
+      }
+     },
+     "headline": 12.86622772440855
+    }
+   ]
+  }
+ },
+ "rule": "choose prep with the higher dev-CV headline; raw (TabPFN default) unless norm wins by > 0.01",
+ "P_on_dev": {
+  "min stable load": {
+   "mae_med": 3.2899058480357555
+  },
+  "ramp up p99": {
+   "mape": 14.159058220257952
+  },
+  "starts per year": {
+   "mape": 32.93212564060389
+  },
+  "full-load heat rate": {
+   "mape": 8.109579788644117
+  },
+  "technology": {
+   "acc": 86.66666666666667
+  }
+ },
+ "P_on_dev_headline": 5.635199433824989,
+ "chosen_prep": "norm"
+}

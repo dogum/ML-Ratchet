@@ -1,0 +1,9 @@
+17:07:25   sim raw@1024 lr 8s
+17:07:25 G-sim raw@1024 headline -15.5420 (P on simval -12.2928)
+17:07:31   sim norm@1024 lr 6s
+17:07:31 G-sim norm@1024 headline -14.7789 (P on simval -12.2928)
+17:07:41   sim norm@2048 lr 10s
+17:07:41 G-sim norm@2048 headline -13.6773 (P on simval -12.2928)
+17:08:00   sim norm@4096 lr 19s
+17:08:00 G-sim norm@4096 headline -13.9220 (P on simval -12.2928)
+17:08:00 tune_sim chosen norm@2048

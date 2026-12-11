@@ -1,0 +1,5 @@
+/usr/local/lib/python3.13/dist-packages/numpy/_core/fromnumeric.py:3824: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/usr/local/lib/python3.13/dist-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+17:23:55 scored: P -14.296, G-dev -12.859, G-sim -14.567, G-sim+dev -13.719, label fuel economy (classical) -25.801, VSP MOVES-like (classical) -24.345, class median (dumb) -29.238, physics estimate alone -25.669

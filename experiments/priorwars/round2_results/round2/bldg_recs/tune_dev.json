@@ -1,0 +1,99 @@
+{
+ "n_dev": 1848,
+ "grid": {
+  "raw": {
+   "headline": 31.35211749411658,
+   "reps": [
+    {
+     "scores": {
+      "floor area": {
+       "mape": 28.66794628873724
+      },
+      "heating fuel vs electric": {
+       "acc": 91.36490250696379
+      },
+      "vintage": {
+       "mae": 20.586849739610308
+      }
+     },
+     "headline": 31.348478109113273
+    },
+    {
+     "scores": {
+      "floor area": {
+       "mape": 28.653388748724012
+      },
+      "heating fuel vs electric": {
+       "acc": 91.36490250696379
+      },
+      "vintage": {
+       "mae": 20.664227718163072
+      }
+     },
+     "headline": 31.355756879119888
+    }
+   ]
+  },
+  "norm": {
+   "headline": 31.364495803030053,
+   "reps": [
+    {
+     "scores": {
+      "floor area": {
+       "mape": 28.508189564393323
+      },
+      "heating fuel vs electric": {
+       "acc": 91.36490250696379
+      },
+      "vintage": {
+       "mae": 20.6090786581156
+      }
+     },
+     "headline": 31.428356471285234
+    },
+    {
+     "scores": {
+      "floor area": {
+       "mape": 28.76363223741405
+      },
+      "heating fuel vs electric": {
+       "acc": 91.36490250696379
+      },
+      "vintage": {
+       "mae": 20.670411012270115
+      }
+     },
+     "headline": 31.30063513477487
+    }
+   ]
+  }
+ },
+ "rule": "choose prep with the higher dev-CV headline; raw (TabPFN default) unless norm wins by > 0.01",
+ "P_on_dev": {
+  "floor area": {
+   "mape": 32.91174445675002
+  },
+  "heating fuel vs electric": {
+   "acc": 86.90807799442896
+  },
+  "vintage": {
+   "mae": 21.714642161200302
+  }
+ },
+ "P_on_dev_headline": 26.99816676883947,
+ "C_dev_cv": {
+  "scores": {
+   "floor area": {
+    "mape": 29.21619069911786
+   },
+   "heating fuel vs electric": {
+    "acc": 91.03064066852367
+   },
+   "vintage": {
+    "mae": 21.098184113437966
+   }
+  },
+  "headline": 30.907224984702907
+ },
+ "chosen_prep": "norm"
+}

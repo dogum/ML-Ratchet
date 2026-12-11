@@ -39,10 +39,16 @@ def _mods():
 
 @functools.lru_cache(maxsize=1)
 def _net():
-    import torch
-    DS, EV, BK, gd = _mods()
-    net, s = EV.load('r5')
-    return net, s
+    """Round 1: the torch rung r5 from the training workspace. Round 2 (10 Dec 2026): that checkpoint is gone with the
+    sandbox, so the release's numpy weights are used instead. They are r5 itself (README; the twin read is
+    checks/twin_read_r5.json). ROUND2_PREREG.md 7.5 records the check that they give round 1's P numbers."""
+    import os, common
+    if os.path.exists(f'{common.CKPT}/r5.pt'):
+        DS, EV, BK, gd = _mods()
+        return EV.load('r5')
+    from _paths import MODEL
+    W = dict(np.load(f'{MODEL}/gridpulse_weights.npz'))
+    return None, W
 
 
 def norm(X):
@@ -51,11 +57,19 @@ def norm(X):
 
 
 def P_predict(X):
-    import torch
     net, s = _net()
-    with torch.no_grad():
-        mu, ls = net(torch.tensor(norm(X), dtype=torch.float32))
-    mu = mu.numpy() * s['ys'] + s['ym']
+    if net is None:                    # numpy release weights, the same layers as net.py (GELU, erf form)
+        from scipy.special import erf
+        h = norm(X).astype(np.float64); i = 0
+        while f'b{i}_w' in s:
+            h = h @ s[f'b{i}_w'].T.astype(np.float64) + s[f'b{i}_b']
+            h = 0.5 * h * (1 + erf(h / np.sqrt(2))); i += 1
+        mu = (h @ s['mu_w'].T + s['mu_b']) * s['ys'] + s['ym']
+    else:
+        import torch
+        with torch.no_grad():
+            mu, ls = net(torch.tensor(norm(X), dtype=torch.float32))
+        mu = mu.numpy() * s['ys'] + s['ym']
     return {'log_loss': mu[:, 0].astype(float), 'log_E': mu[:, 1].astype(float)}
 
 

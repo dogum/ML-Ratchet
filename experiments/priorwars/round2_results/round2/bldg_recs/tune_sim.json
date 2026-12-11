@@ -1,0 +1,92 @@
+{
+ "grid": {
+  "raw@1024": {
+   "scores": {
+    "floor area": {
+     "mape": 34.81164869043549
+    },
+    "heating fuel vs electric": {
+     "acc": 86.0
+    },
+    "vintage": {
+     "mae": 21.86577829661623
+    }
+   },
+   "headline": 25.594175654782255
+  },
+  "norm@1024": {
+   "scores": {
+    "floor area": {
+     "mape": 34.93606880717655
+    },
+    "heating fuel vs electric": {
+     "acc": 86.5
+    },
+    "vintage": {
+     "mae": 21.89862811757299
+    }
+   },
+   "headline": 25.781965596411727
+  },
+  "norm@2048": {
+   "scores": {
+    "floor area": {
+     "mape": 33.08376886974168
+    },
+    "heating fuel vs electric": {
+     "acc": 86.0
+    },
+    "vintage": {
+     "mae": 21.62176912108046
+    }
+   },
+   "headline": 26.45811556512916
+  },
+  "norm@4096": {
+   "scores": {
+    "floor area": {
+     "mape": 33.475553320158284
+    },
+    "heating fuel vs electric": {
+     "acc": 86.75
+    },
+    "vintage": {
+     "mae": 21.302999763944218
+    }
+   },
+   "headline": 26.637223339920858
+  },
+  "norm@8192": {
+   "scores": {
+    "floor area": {
+     "mape": 32.79762425560385
+    },
+    "heating fuel vs electric": {
+     "acc": 86.5
+    },
+    "vintage": {
+     "mae": 21.05482426793112
+    }
+   },
+   "headline": 26.851187872198075
+  }
+ },
+ "n_pool": 24000,
+ "n_val_used": 400,
+ "rule": "prep chosen at ctx 1024 (raw unless norm wins by > 0.01); then the context climbs [1024, 2048, 4096, 8192] while each step beats the last kept one by > 0.01 headline skill on the frozen simulated set, and stops at the first step that does not",
+ "P_on_simval": {
+  "floor area": {
+   "mape": 31.456990386698248
+  },
+  "heating fuel vs electric": {
+   "acc": 86.5
+  },
+  "vintage": {
+   "mae": 20.98330899975604
+  }
+ },
+ "P_on_simval_headline": 27.521504806650874,
+ "chosen_prep": "norm",
+ "r_max": 10000,
+ "chosen_ctx": 8192
+}
