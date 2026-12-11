@@ -1,0 +1,152 @@
+{
+ "what": "first go/no-go: controllers on held-out simulated one-hour episodes (generator g1, physics p1)",
+ "physics": "trafficsim-physics-p1",
+ "train_seeds": "1000 * 1000003 + i, i < 128 (tuning)",
+ "val_seeds": "9000 * 1000003 + i, i < 1024",
+ "january_timings_s": {
+  "min_green": {
+   "1": 14.0,
+   "0": 6.0
+  },
+  "max_green": {
+   "1": 16.0,
+   "0": 17.0
+  },
+  "median_green": {
+   "1": 14.0,
+   "0": 10.0
+  },
+  "tram_max": 33.0
+ },
+ "actuated_tuning_train_delay_s": {
+  "gap 1.0 s, max x1.0": 20.797,
+  "gap 1.0 s, max x1.25": 20.797,
+  "gap 1.0 s, max x1.5": 20.797,
+  "gap 1.0 s, max x2.0": 20.797,
+  "gap 1.0 s, max x3.0": 20.797,
+  "gap 2.0 s, max x1.0": 20.526,
+  "gap 2.0 s, max x1.25": 20.499,
+  "gap 2.0 s, max x1.5": 20.494,
+  "gap 2.0 s, max x2.0": 20.494,
+  "gap 2.0 s, max x3.0": 20.494,
+  "gap 3.0 s, max x1.0": 20.336,
+  "gap 3.0 s, max x1.25": 20.265,
+  "gap 3.0 s, max x1.5": 20.262,
+  "gap 3.0 s, max x2.0": 20.262,
+  "gap 3.0 s, max x3.0": 20.262,
+  "gap 4.0 s, max x1.0": 20.274,
+  "gap 4.0 s, max x1.25": 20.045,
+  "gap 4.0 s, max x1.5": 20.039,
+  "gap 4.0 s, max x2.0": 20.019,
+  "gap 4.0 s, max x3.0": 20.019,
+  "gap 6.0 s, max x1.0": 20.132,
+  "gap 6.0 s, max x1.25": 19.963,
+  "gap 6.0 s, max x1.5": 19.837,
+  "gap 6.0 s, max x2.0": 19.818,
+  "gap 6.0 s, max x3.0": 19.815,
+  "gap 8.0 s, max x1.0": 20.341,
+  "gap 8.0 s, max x1.25": 20.125,
+  "gap 8.0 s, max x1.5": 20.058,
+  "gap 8.0 s, max x2.0": 20.025,
+  "gap 8.0 s, max x3.0": 20.06,
+  "gap 10.0 s, max x1.0": 20.475,
+  "gap 10.0 s, max x1.25": 20.302,
+  "gap 10.0 s, max x1.5": 20.106,
+  "gap 10.0 s, max x2.0": 20.108,
+  "gap 10.0 s, max x3.0": 20.116,
+  "gap 15.0 s, max x1.0": 20.658,
+  "gap 15.0 s, max x1.25": 20.483,
+  "gap 15.0 s, max x1.5": 20.23,
+  "gap 15.0 s, max x2.0": 20.243,
+  "gap 15.0 s, max x3.0": 20.186,
+  "gap 30.0 s, max x1.0": 21.244,
+  "gap 30.0 s, max x1.25": 21.355,
+  "gap 30.0 s, max x1.5": 21.508,
+  "gap 30.0 s, max x2.0": 21.59,
+  "gap 30.0 s, max x3.0": 22.521
+ },
+ "actuated_gap_s": 6.0,
+ "actuated_max_scale": 3.0,
+ "val": {
+  "actuated": {
+   "episodes": 1024,
+   "delay_s_episode_mean": 20.494,
+   "delay_s_se": 0.148,
+   "delay_s_vehicle_weighted": 23.399,
+   "tram_delay_s": 23.688,
+   "stops_per_veh": 0.616,
+   "max_wait_s_mean": 79.16,
+   "max_wait_s_p95": 108.0,
+   "shield_share": 0.0,
+   "override_share": 0.0517,
+   "throughput_veh_h": 315.564,
+   "conflicts": 0,
+   "illegal": 0
+  },
+  "january_fixed": {
+   "episodes": 1024,
+   "delay_s_episode_mean": 22.967,
+   "delay_s_se": 0.212,
+   "delay_s_vehicle_weighted": 26.924,
+   "tram_delay_s": 23.289,
+   "stops_per_veh": 0.663,
+   "max_wait_s_mean": 78.09,
+   "max_wait_s_p95": 108.0,
+   "shield_share": 0.0,
+   "override_share": 0.0088,
+   "throughput_veh_h": 315.185,
+   "conflicts": 0,
+   "illegal": 0
+  },
+  "hold": {
+   "episodes": 1024,
+   "delay_s_episode_mean": 53.357,
+   "delay_s_se": 0.396,
+   "delay_s_vehicle_weighted": 60.741,
+   "tram_delay_s": 49.154,
+   "stops_per_veh": 0.656,
+   "max_wait_s_mean": 136.79,
+   "max_wait_s_p95": 138.0,
+   "shield_share": 0.0114,
+   "override_share": 0.0137,
+   "throughput_veh_h": 312.38,
+   "conflicts": 0,
+   "illegal": 0
+  },
+  "r1": {
+   "delay_s": 14.34,
+   "tram_delay_s": 25.672,
+   "stops_per_veh": 0.495,
+   "max_wait_s": 85.225,
+   "shield_share": 0.0,
+   "override_share": 0.092,
+   "conflicts": 0.0,
+   "illegal": 0.0,
+   "throughput": 316.269,
+   "score": -14.34,
+   "perf": 0.679,
+   "games": 1024,
+   "params": 116736
+  }
+ },
+ "delay_skill_vs_actuated": 0.3003,
+ "go_nogo": {
+  "1_delay_skill_ge_0.05": true,
+  "2_worst_wait_within_10s": true,
+  "3_tram_delay_within_10pct": true,
+  "worst_wait_s_policy_vs_actuated": [
+   85.225,
+   79.16
+  ],
+  "tram_delay_s_policy_vs_actuated": [
+   25.672,
+   23.688
+  ],
+  "go": true
+ },
+ "same_episodes_check_throughput_veh_h": [
+  316.269,
+  315.564
+ ],
+ "seconds": 138
+}

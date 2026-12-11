@@ -18,7 +18,7 @@ HERE = Path(__file__).resolve().parent
 TRAFFIC = HERE.parent
 CHECKS = TRAFFIC / "checks"
 OUT = TRAFFIC / "work" / "tracker"
-AS_OF = "2026-12-10"
+AS_OF = "2026-12-11"
 TWIN = "twin_january__trafficsim-physics-p1.json"   # the current physics
 # the p1 rungs, in order (checks/rungs/twin_january__<label>.json; P1_PLAN.md says what each changed)
 RUNGS = ["p1a-south-split", "p1b-tram-stop", "p1c-tram-det-len", "p1d-tram-stop-south", "p1e-east-swap",
@@ -76,7 +76,10 @@ PLAN = [
     (4, "Banks: train1, sel1, val1", "The ratchet", "not started", "Seeds 1000+, 7000+, 9000+ reserved",
      "trafficdata/splits.json"),
     (4, "Baselines: actuated (tuned on January), fixed time, max-pressure, equal splits, logged replay",
-     "The exam", "not started", "", ""),
+     "The exam", "partial",
+     "Built: actuated (January greens; gap 6 s and max x3 tuned on train seeds) 20.5 s delay, January fixed 23.0 s, "
+     "hold 53.4 s on 1,024 validation hours. Not built: logged replay, Webster, max-pressure",
+     "puffer/baselines.py"),
     (4, "Clairvoyant tripwire (rolling-horizon search)", "The ratchet", "not started", "", ""),
     (5, "PufferLib env, pinned commit", "TrafficSim v1", "done",
      "signalpilot.h + ini, link script (5.0 has no binding.c); pinned at 64e4570. The CUDA trainer builds and "
@@ -89,7 +92,10 @@ PLAN = [
     (5, "GPU ready: RTX 3080 via WSL Ubuntu 24.04", "Hardware", "done",
      "Owner chose the local 3080 (6 Dec 2026). Toolchain: the micromamba env `puffer` (nvcc 12.9, clang 19)",
      "puffer/link.sh"),
-    (5, "Rungs: r1 defaults, observation and reward rungs, one Protein sweep", "The ratchet", "not started", "", ""),
+    (5, "Rungs: r1 defaults, observation and reward rungs, one Protein sweep", "The ratchet", "partial",
+     "r1 (PufferLib defaults, 50M steps, 324 s): 14.3 s delay against actuated 20.5 s, skill 0.30 on 1,024 "
+     "held-out simulated hours. Passed the go/no-go; trams 8 % slower, worst wait 6 s longer",
+     "puffer/rungs/r1.json"),
     (5, "Dev gate on January: beat logged timing and actuated; p95 wait margin", "The ratchet", "not started",
      "", ""),
     (6, "Scaffold models/signalpilot, model.yaml, ratchet.yaml ladder", "SignalPilot v1", "not started", "", ""),
@@ -114,8 +120,10 @@ STAGES = {1: "Data gate", 2: "Simulator and checks", 3: "Twin test and p1", 4: "
 
 DECISIONS = [
     ("GPU for training", "decided", "This PC's RTX 3080, through WSL Ubuntu 24.04", "2026-12-06"),
-    ("Download Hamburg (31.5 GB) to look for an out-of-site exam", "open",
-     "Must be decided before the first training run; 343 GB free on C:", ""),
+    ("Download Hamburg (31.5 GB) to look for an out-of-site exam", "decided",
+     "The data gate chose no out-of-site exam (GATE.md item 5, 6 Dec). The spec closes this at the first training "
+     "run, which r1 was (10 Dec), and Claude did not flag that beforehand. Choosing Hamburg now would be logged as "
+     "chosen after training", "2026-12-10"),
     ("Brockton (near Boston): ask for its phase/detector assignments?", "open",
      "Without them it cannot be a site. The spec's later SignalDetective could recover them", ""),
     ("Zurich licence and the site instrument", "open",
@@ -128,9 +136,12 @@ DECISIONS = [
      "Same speed here (about 166k steps/s on both: the env on the CPU sets the pace), 0.1 GB less VRAM. Chosen for "
      "its custom-encoder interface, which the spec's MLP needs. The owner left it to Claude's recommendation",
      "2026-12-10"),
-    ("Network for r1: MLP of at most 50 k weights, or PufferLib's MinGRU default", "open",
-     "The spec asks for the MLP so the site can run it; PufferLib 5.0's default has 116,736 weights and is "
-     "recurrent", ""),
+    ("Go/no-go after one short training round", "decided",
+     "Owner approved one round (10 Dec). r1 passed the rule written before its numbers were read: 30 % less delay "
+     "than actuated, worst wait +6 s (limit 10), trams +8 % (limit 10 %). Simulated hours only", "2026-12-11"),
+    ("Network for the shipped model: MLP of at most 50 k weights, or PufferLib's MinGRU default", "open",
+     "r1 used the default (116,736 weights, recurrent), as the spec's rung list says. The site cannot run it; "
+     "the spec's MLP needs a custom encoder", ""),
     ("Install emscripten (emsdk, a user-local download) for the browser build", "open",
      "CUDA and clang were already there, in the micromamba env `puffer`; only the browser build waits on this", ""),
     ("February exam go-ahead", "later", "Only after the release choice is committed", ""),
@@ -246,6 +257,26 @@ def main():
     files["greens"] = ([{"group": g, "mode": site["groups"][g]["mode"], "where": site["groups"][g]["where"],
                          "min_green_s": v["min_green_s"], "median_green_s": v["median_s"], "p95_green_s": v["p95_s"]}
                         for g, v in site["greens"].items()], meta("trafficdata/site_zurich.json"))
+
+    # the first go/no-go: every controller on the same 1,024 held-out simulated hours (puffer/rungs/)
+    rungs = TRAFFIC / "puffer" / "rungs"
+    val = json.loads((rungs / "val_go_nogo.json").read_text(encoding="utf-8"))
+    r1 = json.loads((rungs / "r1.json").read_text(encoding="utf-8"))
+    act = val["val"]["actuated"]["delay_s_episode_mean"]
+    ctl = [("hold", "Hold (only the shield changes stage)"), ("january_fixed", "January fixed timing"),
+           ("actuated", f"Actuated (gap {val['actuated_gap_s']:g} s, max x{val['actuated_max_scale']:g})")]
+    rows = [{"controller": label, "kind": "baseline", "delay_s": v["delay_s_episode_mean"],
+             "tram_delay_s": v["tram_delay_s"], "worst_wait_s": v["max_wait_s_mean"], "stops_per_veh": v["stops_per_veh"],
+             "delay_skill": round(1 - v["delay_s_episode_mean"] / act, 3)}
+            for key, label in ctl for v in [val["val"][key]]]
+    p = val["val"]["r1"]
+    rows.append({"controller": "r1 (PufferLib defaults, 50M steps)", "kind": "policy", "delay_s": p["delay_s"],
+                 "tram_delay_s": p["tram_delay_s"], "worst_wait_s": p["max_wait_s"], "stops_per_veh": p["stops_per_veh"],
+                 "delay_skill": round(1 - p["delay_s"] / act, 3)})
+    files["controllers"] = (rows, meta("puffer/rungs/val_go_nogo.json"))
+    n = len(r1["train_curve_delay_s"])
+    files["r1_curve"] = ([{"batch": i + 1, "steps_m": round(r1["steps"] * (i + 1) / n / 1e6, 1), "delay_s": d}
+                          for i, d in enumerate(r1["train_curve_delay_s"])], meta("puffer/rungs/r1.json"))
 
     for name, (rows, m) in files.items():
         (OUT / f"{name}.json").write_text(json.dumps({"rows": rows, "meta": m}, indent=0) + "\n",

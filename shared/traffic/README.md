@@ -1,17 +1,19 @@
 # The traffic platform: TrafficSim + TrafficData
 
 The sixth shared platform, built for SignalPilot (spec: [`docs/signalpilot-spec.md`](../../docs/signalpilot-spec.md)).
-Status on 10 Dec 2026: the data gate passed. TrafficSim physics p1, calibrated on January only, passes the January
-twin test (p0.2 failed it) and every check. The SignalPilot env runs on it and passes its own checks, and PufferLib
-5.0's CUDA trainer builds and runs with it on this PC's RTX 3080. No policy has been trained, February has not been
-read, and nothing here drives a real signal.
+Status on 11 Dec 2026: the data gate passed. TrafficSim physics p1, calibrated on January only, passes the January
+twin test (p0.2 failed it) and every check. The SignalPilot env runs on it and passes its own checks. One short
+training round (r1, PufferLib defaults, 5 minutes on this PC's RTX 3080) cut mean delay by 30 % against an actuated
+controller on 1,024 held-out simulated hours, and passed the go/no-go below. February has not been read, and
+nothing here drives a real signal.
 
 ```
 trafficdata/   the real data: fetch, loader, the data gate (GATE.md), site_zurich.json, splits.json, SOURCES.md
 trafficsim/    trafficsim.h (the only stepping code), ts_lib.c (ctypes exports), ts_trace.c (determinism driver),
                the Python harness (__init__.py), sites.py (geometry), build.py
 checks/        one script + one committed JSON per check; twin_january.py is the twin test; rungs/ the p1 rung log
-puffer/        the SignalPilot env: signalpilot/ (C, PufferLib 5.0 interface), export_site.py, spenv.py (ctypes)
+puffer/        the SignalPilot env: signalpilot/ (C, PufferLib 5.0 interface), export_site.py, spenv.py (ctypes),
+               baselines.py + score_val.py (comparison controllers and the go/no-go), rungs/ the policy rung log
 data/, work/   git-ignored: raw Zurich CSVs, caches, the SUMO venv, determinism builds, sweep candidates
 ```
 
@@ -216,7 +218,45 @@ installed.
 **Open before training: which network.** The spec asks for an MLP of at most about 50 k weights that runs in numpy
 and in `site/src/lib/nn`, and names r1 "PufferLib defaults". PufferLib 5.0's default is recurrent: a linear encoder,
 two MinGRU layers of 128 and a linear decoder, 116,736 weights for this env. An MLP needs its own encoder in
-PufferLib. The owner decides.
+PufferLib. The owner decides. r1 below used the default, as the spec's rung list says; it cannot run on the site
+as it is.
+
+### First go/no-go: r1 (10-11 Dec 2026)
+
+The owner approved one short training round to decide whether SignalPilot is worth continuing. The rule was written
+down before r1's validation numbers were read (`puffer/rungs/go_nogo_rule.md`): go only if r1 cuts delay by at least
+5 % against the actuated controller, its mean worst wait is no more than 10 s longer, and its tram delay no more
+than 10 % longer.
+
+The test is 1,024 one-hour simulated episodes on validation seeds, the same for every controller. None of them was
+trained or tuned on these. PufferLib numbers its envs before seeding them, so its eval at `--env.seed=9000` plays
+exactly the episodes that `score_val.py` replays in Python.
+
+| Controller (`puffer/baselines.py`) | Mean delay (s/veh) | Tram delay (s) | Mean worst wait (s) | Stops/veh |
+|---|---|---|---|---|
+| Hold: only the shield changes stage | 53.4 | 49.2 | 136.8 | 0.66 |
+| January fixed: each main stage gets its January median green | 23.0 | 23.3 | 78.1 | 0.66 |
+| Actuated: gap-out 6 s, max-out at 3 x January's 95th-percentile green, tram priority | 20.5 | 23.7 | 79.2 | 0.62 |
+| **r1** (PufferLib defaults, 50 M steps, 324 s) | **14.3** | 25.7 | 85.2 | 0.50 |
+
+- Delay skill against actuated: 1 − 14.34 / 20.49 = **0.30**. The actuated delay's standard error is 0.15 s.
+- Worst wait: 6.1 s longer than actuated (limit 10 s). Trams: 8 % slower (limit 10 %). Both pass, but both point the
+  wrong way: the reward counts a tram like a car, and a reward rung should weight trams by passengers.
+- The actuated controller's gap and a scale on its maximum greens were tuned on 128 train-seed episodes. The first
+  tuning stopped at the edge of its range (gap 6 s); a wider range kept 6 s and raised the maxima, which took its
+  delay from 21.0 to 20.5 s. r1's lead fell from 32 % to 30 %.
+- 0 conflicting greens, 0 illegal actions. The shield never had to step in for r1; in 9 % of its steps stage
+  control held back a request (minimum greens and transitions), against 5 % for actuated.
+- Training curve (per-episode delay of each batch of 1,024 training episodes): 139, 68, 29, 19, 16, 15, 15, 15, 15,
+  15, 14, 14, 14 s. It levelled off after about 20 M steps.
+- What went wrong: the first validation eval ran without `--headless`. PufferLib's eval then draws a window and runs
+  until it is closed. It sat on the owner's desktop for about 14.5 hours and gave nothing. The headless run took 25 s.
+
+What this does not show. These are simulated hours from generator g1 (independent arrivals, no platoons, no
+detector faults), scored against baselines I wrote. The spec's real tests are not built: the frozen `val1` bank, the
+dev gate on January's real demand against the logged timing, max-pressure, and the clairvoyant tripwire, which is
+there to catch a policy that wins by exploiting the simulator. A 30 % lead is large enough that the tripwire should
+come before any claim. The record is `puffer/rungs/r1.json`; the checkpoint stays in `work/`.
 
 ## TrafficSim, physics p0.2
 
@@ -306,10 +346,10 @@ What it says, largest first:
 
 - A within-January holdout for p1; the merge braking, lockstep discharge and night d5 gap (`P1_PLAN.md`).
 - Full-intersection SUMO scenarios; macOS and browser determinism.
-- The env's baselines (logged timing, actuated emulation, Webster, max-pressure), generators g2 and g3, the
-  clairvoyant tripwire.
+- The env's other baselines (logged timing, Webster, max-pressure), generators g2 and g3, the clairvoyant tripwire.
 - The browser build (emscripten is not installed) and the site instrument.
-- SignalPilot itself: no scaffold, no banks, no training (the owner chose this PC's RTX 3080, through WSL), no exam.
+- SignalPilot itself: no model folder, no banks, no network the site can run (r1 is PufferLib's recurrent default),
+  no exam.
 
 Credit: Genser, Makridis, Yang, Ambühl, Menendez and Kouvelas (ETH Zurich) for the data; Treiber, Hennecke and
 Helbing for the IDM; Eclipse SUMO for the external reference.
