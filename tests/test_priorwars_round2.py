@@ -52,6 +52,22 @@ def test_round1_settings_are_unchanged(tmp_path):
     assert s["root"].endswith("/priorwars")
 
 
+def test_round1rerun_keeps_round1_settings(tmp_path):
+    """The control of ROUND2_PREREG.md 7.2: round 1's constants, only the fork and the test batch changed."""
+    out = run("""
+        import json, harness as h
+        print(json.dumps(dict(n_est=h.N_EST, fork=h.FORK, cap=h.ROW_CAP, ladder=h.CTX_LADDER, bs=h.PREDICT_BS, a3=h.NO_2048,
+                              simdev=h.SIMDEV_SIM_MAX, rmax={F: h.r_max(F) for F in (150, 86, 12, 112, 171, 149)},
+                              lc=h.lc_ks(2000), work=h._P.WORK)))
+    """, tmp_path, profile="round1rerun")
+    s = json.loads(out.strip().splitlines()[-1])
+    assert s["n_est"] == 2 and s["fork"] is False and s["cap"] is None and s["ladder"] is None
+    assert s["bs"] == 4096 and s["a3"] is True and s["simdev"] == 1024
+    assert s["rmax"] == {"150": 1152, "86": 2048, "12": 2560, "112": 1600, "171": 1024, "149": 1152}
+    assert s["lc"] == [5, 10, 20, 40, 80, 160, 320]
+    assert s["work"].endswith("/priorwars/round1rerun")
+
+
 def test_round2_prereg_is_lf_and_names_every_changed_setting():
     txt = (PW / "ROUND2_PREREG.md").read_bytes().decode("utf-8")
     assert "\r" not in txt, "ROUND2_PREREG.md is hashed when a run freezes it: keep LF line endings"

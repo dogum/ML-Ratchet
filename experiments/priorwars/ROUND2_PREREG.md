@@ -125,6 +125,9 @@ A model whose inputs pass all three is "same rows". Otherwise its affected arms 
 round 1's settings (`n_estimators` 2, round 1's contexts) on the same inputs as round 2, and scored in the same run.
 The headline contrast for "was round 1 limited by compute?" is round 2 against this rerun, not against round 1's
 published number. This cancels any bank difference left after 7.1. Round 1's published number is still shown.
+It runs as `PW_PROFILE=round1rerun bash run_round2.sh` (`round1rerun.py`): every harness constant is round 1's; only
+the fork (off, for CUDA) and the test batch (4,096 rows) change, and neither changes a prediction. Same GPU, same
+inputs, its own work folder, PREREG copy and freezes. Its tuning is redone on the rebuilt inputs by round 1's rules.
 
 **7.3 EnergyNet's P is v1.0's own ensemble.** `r6_ens` = `r5_phev` + `r6_s1` to `r6_s4`, taken from the v1.0
 release zip (`energynet-v1.0/training/rungs.json`). sha256:

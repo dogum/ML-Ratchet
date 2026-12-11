@@ -6,7 +6,7 @@
 # Writes only under pw_paths.WORK (.../priorwars/round2). The shipped round-1 record is never touched.
 set -u
 cd "$(dirname "$0")"
-export PW_PROFILE=round2 PW_DEVICE=${PW_DEVICE:-cuda} TABPFN_DISABLE_TELEMETRY=1 PYTHONDONTWRITEBYTECODE=1
+export PW_PROFILE=${PW_PROFILE:-round2} PW_DEVICE=${PW_DEVICE:-cuda} TABPFN_DISABLE_TELEMETRY=1 PYTHONDONTWRITEBYTECODE=1
 PY=${PW_PYTHON:-python3}
 W=$($PY -c 'import pw_paths; print(pw_paths.WORK)')
 mkdir -p "$W/logs"
