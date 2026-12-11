@@ -93,6 +93,10 @@ typedef struct {
     int queued;                    /* vehicles stopped or crawling on the approaches or held outside, last step */
     SPStats ep;                    /* this episode so far */
     TSArrival nbuf[SP_MAX_NEW];
+    /* replay (Python only, puffer/devgate_january.py): the harness pushes the arrivals (generator g1 is off) and
+     * drains the exit records itself; sp_step counts each record once. 0 in training and in the browser */
+    int ext_demand;
+    int rec_seen;
 } SPEnv;
 
 /* ------------------------------------------------------------------ random numbers (splitmix64, portable) */
@@ -168,6 +172,7 @@ static void sp_reset(SPEnv *e) {
     e->calls = 0;
     memset(&e->ep, 0, sizeof(e->ep));
     e->reward = 0.0f; e->done = 0; e->queued = 0;
+    e->rec_seen = 0;
     sp_write_obs(e);
     sp_write_mask(e);
 }
@@ -368,7 +373,7 @@ static void sp_step(SPEnv *e, int action) {
     request = sp_shield_request(e, request);
     ts_stage_control(S, &e->P, &e->Z, request, e->calls);
     e->ep.overrides += e->Z.overrides - ov0;
-    sp_arrivals(e);
+    if (!e->ext_demand) sp_arrivals(e);
     ts_step(S);
     {
         long c0 = e->Z.conflicts, v0 = e->Z.ig_violations;
@@ -376,13 +381,14 @@ static void sp_step(SPEnv *e, int action) {
         e->ep.conflicts += e->Z.conflicts - c0;
         e->ep.ig_violations += e->Z.ig_violations - v0;
     }
-    for (i = 0; i < S->rec_n; i++) {                       /* vehicles that left the network this second */
+    for (i = e->rec_seen; i < S->rec_n; i++) {             /* vehicles that left the network this second */
         const TSRecord *r = &S->rec[i];
         double dly = r->t_exit - r->t_arr - e->ff[r->move];
         if (r->kind == 2) { e->ep.tram_delay_sum += dly; e->ep.n_tram_exit++; }
         else { e->ep.delay_sum += dly; e->ep.n_exit++; e->ep.stops += r->stops; }
     }
-    S->rec_n = 0;
+    if (e->ext_demand) e->rec_seen = S->rec_n;              /* the harness drains them (spx_drain_records) */
+    else S->rec_n = 0;
     sp_read_loops(e);
     sp_update_calls(e);
     if (e->Z.stage != e->prev_stage || e->Z.target != e->prev_target) e->stage_t = 0.0;

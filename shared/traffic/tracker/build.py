@@ -78,9 +78,12 @@ PLAN = [
     (4, "Baselines: actuated (tuned on January), fixed time, max-pressure, equal splits, logged replay",
      "The exam", "partial",
      "Built: actuated (January greens; gap 6 s and max x3 tuned on train seeds) 20.5 s delay, January fixed 23.0 s, "
-     "hold 53.4 s on 1,024 validation hours. Not built: logged replay, Webster, max-pressure",
+     "hold 53.4 s on 1,024 validation hours; the logged timing, replayed on January's demand (dev gate). Not built: "
+     "Webster, max-pressure",
      "puffer/baselines.py"),
-    (4, "Clairvoyant tripwire (rolling-horizon search)", "The ratchet", "not started", "", ""),
+    (4, "Clairvoyant tripwire (rolling-horizon search)", "The ratchet", "done",
+     "Searches from actuated knowing the future arrivals (horizon 90 s, chosen on train seeds): 11.3 s on the 1,024 "
+     "validation hours. r1's 14.3 s is 27 % above it: no alarm (it fires at 5 % below)", "puffer/rungs/tripwire.json"),
     (5, "PufferLib env, pinned commit", "TrafficSim v1", "done",
      "signalpilot.h + ini, link script (5.0 has no binding.c); pinned at 64e4570. The CUDA trainer builds and "
      "runs: about 166k steps/s on both 64e4570 and ea7f989 (A/B, 20M steps x 2 each), env-bound",
@@ -96,10 +99,14 @@ PLAN = [
      "r1 (PufferLib defaults, 50M steps, 324 s): 14.3 s delay against actuated 20.5 s, skill 0.30 on 1,024 "
      "held-out simulated hours. Passed the go/no-go; trams 8 % slower, worst wait 6 s longer",
      "puffer/rungs/r1.json"),
-    (5, "Dev gate on January: beat logged timing and actuated; p95 wait margin", "The ratchet", "not started",
-     "", ""),
+    (5, "Dev gate on January: beat logged timing and actuated; p95 wait margin", "The ratchet", "failing",
+     "Built and run on 616 h of January's real demand (rule written first). r1 fails 2 of 4: southbound trams wait "
+     "(+18.5 % tram delay vs the logged timing, limit 10 %) and south cars are starved (p95 +29.6 s, limit 10 s), "
+     "though mean delay is 31 % below actuated", "puffer/rungs/devgate_r1.json"),
     (6, "Scaffold models/signalpilot, model.yaml, ratchet.yaml ladder", "SignalPilot v1", "not started", "", ""),
-    (6, "numpy export (at most 50 k weights) and checkpoint parity", "Guardrails", "not started", "", ""),
+    (6, "numpy export and checkpoint parity", "Guardrails", "partial",
+     "r1 in numpy (mingru_np.py, 116,736 weights; the 50 k budget was lifted): 14.44 +/- 0.08 s vs PufferLib's 14.34 s "
+     "on the same 1,024 hours. site/src/lib/nn has no MinGRU layer yet", "puffer/rungs/r1_numpy_val.json"),
     (6, "Card and lab page", "Done when", "not started", "", ""),
     (6, "ml-audit information-boundary check", "Guardrails", "not started", "", ""),
     (7, "Browser build (emscripten, at most 300 KB gzipped) and parity", "TrafficSim v1", "not started",
@@ -139,9 +146,10 @@ DECISIONS = [
     ("Go/no-go after one short training round", "decided",
      "Owner approved one round (10 Dec). r1 passed the rule written before its numbers were read: 30 % less delay "
      "than actuated, worst wait +6 s (limit 10), trams +8 % (limit 10 %). Simulated hours only", "2026-12-11"),
-    ("Network for the shipped model: MLP of at most 50 k weights, or PufferLib's MinGRU default", "open",
-     "r1 used the default (116,736 weights, recurrent), as the spec's rung list says. The site cannot run it; "
-     "the spec's MLP needs a custom encoder", ""),
+    ("Network for the shipped model: MLP of at most 50 k weights, or PufferLib's MinGRU default", "decided",
+     "Budget lifted by the owner: 'i feel like the spec was arbitrary... allow for a bigger ai brain'. The spec's only "
+     "reason was the runtimes; numpy and site/src/lib/nn gain a MinGRU layer, and r1's network (116,736 weights) "
+     "stays", "2026-12-11"),
     ("Install emscripten (emsdk, a user-local download) for the browser build", "open",
      "CUDA and clang were already there, in the micromamba env `puffer`; only the browser build waits on this", ""),
     ("February exam go-ahead", "later", "Only after the release choice is committed", ""),
@@ -277,6 +285,29 @@ def main():
     n = len(r1["train_curve_delay_s"])
     files["r1_curve"] = ([{"batch": i + 1, "steps_m": round(r1["steps"] * (i + 1) / n / 1e6, 1), "delay_s": d}
                           for i, d in enumerate(r1["train_curve_delay_s"])], meta("puffer/rungs/r1.json"))
+
+    # the reality checks on r1: the clairvoyant tripwire (simulated hours) and the dev gate (January's real demand)
+    tw, tt = (json.loads((rungs / f).read_text(encoding="utf-8")) for f in ("tripwire.json", "tripwire_tune.json"))
+    files["tripwire"] = ([{"horizon_s": int(h), "delay_s": v["delay_s"], "seconds_per_episode": v["s_per_episode"],
+                           "chosen": int(h) == tt["chosen_horizon_s"], "seeds": "32 train"}
+                          for h, v in tt["by_horizon_s"].items()] +
+                         [{"horizon_s": tw["horizon_s"], "delay_s": tw["oracle"]["delay_s_episode_mean"],
+                           "seconds_per_episode": tw["oracle_seconds_per_episode"], "chosen": True,
+                           "seeds": "1,024 validation"}],
+                         meta("puffer/rungs/tripwire_tune.json", "puffer/rungs/tripwire.json"))
+    dg = json.loads((rungs / "devgate_r1.json").read_text(encoding="utf-8"))
+    label = {"logged": "Logged January timing (replayed)", "actuated": "Actuated", "january_fixed": "January fixed",
+             "r1_sample": "r1 (sampled, as PufferLib plays it)", "r1_argmax": "r1 (argmax)"}
+    lg = dg["results"]["logged"]
+    worst = {k: max((r["groups"][g]["p95_s"] - lg["groups"][g]["p95_s"], g) for g in lg["groups"])
+             for k, r in dg["results"].items()}
+    files["devgate"] = ([{"controller": label[k], "delay_s": r["mean_delay_s"], "tram_delay_s": r["tram_delay_s"],
+                          "tram_north_s": r["trams_by_direction"]["S-N tram"]["mean_s"],
+                          "tram_south_s": r["trams_by_direction"]["N-S tram"]["mean_s"],
+                          "south_cars_p95_s": r["groups"]["sg6"]["p95_s"],
+                          "worst_p95_vs_logged_s": round(worst[k][0], 1), "worst_group": worst[k][1],
+                          "inside_at_end": r["inside_at_end_share"]} for k, r in dg["results"].items()],
+                        meta("puffer/rungs/devgate_r1.json", "puffer/rungs/devgate_rule.md"))
 
     for name, (rows, m) in files.items():
         (OUT / f"{name}.json").write_text(json.dumps({"rows": rows, "meta": m}, indent=0) + "\n",

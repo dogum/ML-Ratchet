@@ -102,6 +102,10 @@ def lib():
         L.spx_signals.argtypes = [C.c_void_p, C.POINTER(C.c_int)]
         L.spx_loops.argtypes = [C.c_void_p, C.POINTER(C.c_ubyte)]
         L.spx_waits.argtypes = [C.c_void_p, C.POINTER(C.c_double)]
+        L.spx_set_external.argtypes = [C.c_void_p, C.c_int]
+        L.spx_push_arrivals.argtypes = [C.c_void_p, C.c_void_p, C.c_int]
+        L.spx_drain_records.argtypes = [C.c_void_p, C.c_void_p, C.c_int]
+        L.spx_waiting.argtypes = [C.c_void_p]
         L.spx_vehicles.argtypes = [C.c_void_p, C.POINTER(C.c_float), C.c_int]
         _lib = L
     return _lib
@@ -150,6 +154,32 @@ class Env:
         s = SPStats()
         self.L.spx_stats(self.ptr, C.byref(s))
         return {k: getattr(s, k) for k, _ in SPStats._fields_}
+
+    # replay mode (devgate_january.py) ------------------------------------------------------------------------
+    def set_external(self, on: bool = True) -> None:
+        """Arrivals come from push(), not generator g1; exit records are kept for records(). Set before reset()."""
+        self.L.spx_set_external(self.ptr, int(on))
+        self._recs = []
+
+    def push(self, arr) -> int:
+        """Push arrivals (trafficsim ARR_DTYPE, in time order) into the simulator's buffer."""
+        a = np.ascontiguousarray(arr)
+        return self.L.spx_push_arrivals(self.ptr, a.ctypes.data_as(C.c_void_p), len(a)) if len(a) else 0
+
+    def waiting(self) -> int:
+        """Arrivals in the simulator's buffer (due or not yet due); it holds 1,024."""
+        return self.L.spx_waiting(self.ptr)
+
+    def drain(self) -> None:
+        from trafficsim import REC_DTYPE
+        out = np.zeros(1024, REC_DTYPE)
+        n = self.L.spx_drain_records(self.ptr, out.ctypes.data_as(C.c_void_p), 1024)
+        if n:
+            self._recs.append(out[:n].copy())
+
+    def records(self):
+        from trafficsim import REC_DTYPE
+        return np.concatenate(self._recs) if self._recs else np.zeros(0, REC_DTYPE)
 
     def waits(self) -> list:
         """Seconds each group has been called and not green; -1 when not called."""

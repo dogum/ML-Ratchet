@@ -43,6 +43,20 @@ SP_API double spx_scale(const SPEnv *e) { return e->scale; }
 SP_API double spx_pushed(const SPEnv *e) { return (double)e->S->n_pushed; }
 SP_API void spx_signals(const SPEnv *e, int *sig) { int g; for (g = 0; g < SP_N_GROUPS; g++) sig[g] = e->S->sig[g]; }
 SP_API void spx_loops(const SPEnv *e, unsigned char *occ) { int d; for (d = 0; d < SP_N_DET; d++) occ[d] = e->occ[d]; }
+/* replay mode (devgate_january.py): arrivals come from the harness, which also drains the exit records */
+SP_API void spx_set_external(SPEnv *e, int on) { e->ext_demand = on; }
+SP_API int spx_push_arrivals(SPEnv *e, const TSArrival *a, int n) {
+    int i, k = 0;
+    for (i = 0; i < n; i++) if (ts_push_arrival(e->S, &a[i])) k++; else e->ep.refused++;
+    return k;
+}
+SP_API int spx_waiting(const SPEnv *e) { return e->S->arr_n; }
+SP_API int spx_drain_records(SPEnv *e, TSRecord *out, int max) {
+    int n = e->S->rec_n < max ? e->S->rec_n : max;
+    memcpy(out, e->S->rec, (size_t)n * sizeof(TSRecord));
+    e->S->rec_n = 0; e->rec_seen = 0;
+    return n;
+}
 SP_API void spx_waits(const SPEnv *e, double *w) { int g; for (g = 0; g < SP_N_GROUPS; g++) w[g] = e->called[g] ? e->wait[g] : -1.0; }
 /* for drawing: lane, s (m), v (m/s), length (m), kind per vehicle; returns the count written */
 SP_API int spx_vehicles(const SPEnv *e, float *out, int max) {

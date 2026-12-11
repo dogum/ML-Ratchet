@@ -4,8 +4,10 @@ The sixth shared platform, built for SignalPilot (spec: [`docs/signalpilot-spec.
 Status on 11 Dec 2026: the data gate passed. TrafficSim physics p1, calibrated on January only, passes the January
 twin test (p0.2 failed it) and every check. The SignalPilot env runs on it and passes its own checks. One short
 training round (r1, PufferLib defaults, 5 minutes on this PC's RTX 3080) cut mean delay by 30 % against an actuated
-controller on 1,024 held-out simulated hours, and passed the go/no-go below. February has not been read, and
-nothing here drives a real signal.
+controller on 1,024 held-out simulated hours, and passed the go/no-go below. Then the reality checks: the clairvoyant
+tripwire does not fire, but r1 **fails the dev gate on January's real demand**. It makes southbound trams and the
+south approach's cars wait to cut everyone else's delay. February has not been read, and nothing here drives a real
+signal.
 
 ```
 trafficdata/   the real data: fetch, loader, the data gate (GATE.md), site_zurich.json, splits.json, SOURCES.md
@@ -13,7 +15,8 @@ trafficsim/    trafficsim.h (the only stepping code), ts_lib.c (ctypes exports),
                the Python harness (__init__.py), sites.py (geometry), build.py
 checks/        one script + one committed JSON per check; twin_january.py is the twin test; rungs/ the p1 rung log
 puffer/        the SignalPilot env: signalpilot/ (C, PufferLib 5.0 interface), export_site.py, spenv.py (ctypes),
-               baselines.py + score_val.py (comparison controllers and the go/no-go), rungs/ the policy rung log
+               baselines.py + score_val.py (comparison controllers and the go/no-go), oracle.py (the tripwire),
+               mingru_np.py + score_policy.py (r1 in numpy), devgate_january.py (the dev gate), rungs/ the rung log
 data/, work/   git-ignored: raw Zurich CSVs, caches, the SUMO venv, determinism builds, sweep candidates
 ```
 
@@ -218,8 +221,12 @@ installed.
 **Open before training: which network.** The spec asks for an MLP of at most about 50 k weights that runs in numpy
 and in `site/src/lib/nn`, and names r1 "PufferLib defaults". PufferLib 5.0's default is recurrent: a linear encoder,
 two MinGRU layers of 128 and a linear decoder, 116,736 weights for this env. An MLP needs its own encoder in
-PufferLib. The owner decides. r1 below used the default, as the spec's rung list says; it cannot run on the site
-as it is.
+PufferLib. r1 below used the default, as the spec's rung list says.
+
+**Decided 11 Dec 2026: the 50 k budget is lifted.** The owner: "i feel like the spec was arbitrary? i cant seem to
+understand why we couldnt expand it or allow for a bigger ai brain". The spec's only stated reason for the budget was
+that the network must run in numpy and in `site/src/lib/nn`, which has no recurrent layer. A MinGRU layer is a few
+lines in each, so the recurrent default (116,736 weights, 467 KB as float32) stays, and both runtimes gain the layer.
 
 ### First go/no-go: r1 (10-11 Dec 2026)
 
@@ -256,7 +263,77 @@ What this does not show. These are simulated hours from generator g1 (independen
 detector faults), scored against baselines I wrote. The spec's real tests are not built: the frozen `val1` bank, the
 dev gate on January's real demand against the logged timing, max-pressure, and the clairvoyant tripwire, which is
 there to catch a policy that wins by exploiting the simulator. A 30 % lead is large enough that the tripwire should
-come before any claim. The record is `puffer/rungs/r1.json`; the checkpoint stays in `work/`.
+come before any claim; the next section runs it and the dev gate. The record is `puffer/rungs/r1.json`; the
+checkpoint stays in `work/`.
+
+### Reality checks on r1 (11 Dec 2026)
+
+Three checks the spec asks for before any claim. Each rule was written before its check was built or run
+(`puffer/rungs/tripwire_rule.md`, `devgate_rule.md`).
+
+**The clairvoyant tripwire: does not fire.** The reference (`puffer/oracle.py`, `signalpilot/sp_oracle.c`) cheats on
+purpose. Every second the stage can change, it copies the whole simulator with its random stream, so the copy sees
+exactly the arrivals to come. It tries holding and each allowed stage, runs each copy 90 s ahead under the tuned
+actuated controller, and keeps the option with the fewest vehicles stopped. The 90 s horizon was chosen on 32
+train-seed episodes (`rungs/tripwire_tune.json`: 30 s 13.5, 60 s 12.6, 90 s 12.2, 120 s 12.7, 180 s 13.4 s delay).
+
+| Same 1,024 validation hours | Mean delay (s/veh) | Tram delay (s) | Mean worst wait (s) |
+|---|---|---|---|
+| Actuated (the C port matches the Python one exactly: 20.494 s) | 20.49 | 23.7 | 79.2 |
+| r1 | 14.34 | 25.7 | 85.2 |
+| Clairvoyant reference (10.3 s of search per simulated hour) | 11.30 | 21.2 | 75.7 |
+
+The tripwire fires if r1 is more than 5 % below the reference. It is 27 % above it: r1 has taken two thirds of the
+way from actuated to a controller that knows the future. Nothing here suggests a leak or a simulator exploit. The
+reference is a search, not the optimum, so this bounds r1 from above only loosely.
+
+**r1 in numpy: matches PufferLib.** `puffer/mingru_np.py` runs r1's 116,736 weights in numpy (no PufferLib, no
+torch). On the same 1,024 hours, sampling its actions as PufferLib's eval does: 14.43 ± 0.08 s against PufferLib's
+14.34 s, 1.1 standard errors apart with independent random draws; tram delay, worst wait, stops and throughput agree
+within 0.5 %. Taking the most likely action instead (argmax) gives 13.83 s; which of the two ships is chosen on train
+seeds, not here.
+
+**The dev gate on January's real demand: r1 fails.** The demand is January's own: every stretch of active control (32
+of them, 616 hours, 239,384 arrivals), cut to start on a whole hour, its arrivals rebuilt from that day's loops with
+the twin test's rules. The same arrivals meet each controller in the same simulator (`puffer/devgate_january.py`; the
+env gained a replay mode that takes them in place of generator g1). Delay counts every car and bicycle that arrives
+after a stretch's first 15 minutes.
+
+| January, 616 h | Mean delay (s/veh) | Trams north / south (s) | South cars (sg6) p95 (s) | Worst p95 vs logged (s) |
+|---|---|---|---|---|
+| Logged timing, replayed second by second | 40.6 | 34.8 / 24.5 | 48.0 | 0 |
+| Actuated | 23.9 | 45.6 / 23.9 | 62.0 | +14.0 (sg6) |
+| January fixed | 27.2 | 45.0 / 23.9 | 56.9 | +11.9 (sg3) |
+| **r1**, sampled as PufferLib plays it | **16.4** | 36.4 / **33.9** | **77.7** | **+29.7 (sg6)** |
+| r1, argmax | 16.0 | 36.6 / 36.0 | 81.3 | +33.3 (sg6) |
+
+The rule's four tests: (1) delay skill at least 0.01 against the logged timing and actuated: **0.60 and 0.31, pass**
+(day-block 95 % intervals 0.52-0.65 and 0.29-0.33); (2) no group's 95th-percentile delay more than 10 s above the
+logged timing's: **sg6 +29.7 s, fail**; (3) tram delay at most 10 % above the logged timing's: **+18.5 % (16-21 %),
+fail**; (4) no more vehicles left inside at the end than the logged timing plus 1 %: pass. 0 conflicts, 0 illegal
+actions; the shield stepped in 74 times in 616 hours. The bar is high: actuated would fail tests 2 and 3 too (south
+cars +14.0 s, trams +17 %), and January fixed test 2 (sg3 +11.9 s).
+
+What the two failures are:
+- **Southbound trams.** r1 holds them: 33.9 s against 24.5 s for the logged timing and 23.9 s for actuated, with a
+  95th percentile of 60 s against 26 s. The real controller pre-empts for them. In January a southbound tram reaching
+  d2, 50 m before the line, found sg12 already green 87 % of the time, and 95 % waited at most 5 s. The spec puts
+  that in the shield ("the shield enforces tram priority as the real controller does"), but the env's shield only
+  capped a tram's wait at 90 s. That is my gap, not r1's.
+- **South cars.** sg6 has no working loop, so r1 cannot see them; it learned to cut the north-south stage short when
+  d4 is quiet, and the south approach pays. Their mean delay rises from 24 to 33 s while every other group's falls.
+  The spec names exactly this: "A rung that cuts mean delay by starving a side movement fails."
+
+What the replay favours, and what it does not show:
+- The logged timing's 40.6 s is inflated. The west approach (sg1) has no loop, so its demand is a prior (Poisson at
+  d5's rate), and the logged greens don't fit it: sg1's 95th percentile is 266 s under the logged timing. Skill
+  against the logged timing (0.60) overstates r1; against actuated (0.31) it matches the simulated hours (0.30).
+- Northbound trams leave their platform when the logged pulse ended, so they are timed to the logged greens: every
+  other controller is 31 % worse than the logged timing for them, r1 only 4 %.
+- The demand was shaped by the real controller's queues, as the rule says. This is the spec's gate, not proof for
+  the street.
+
+Records: `puffer/rungs/tripwire.json`, `tripwire_tune.json`, `r1_numpy_val.json`, `devgate_r1.json`.
 
 ## TrafficSim, physics p0.2
 
@@ -346,10 +423,11 @@ What it says, largest first:
 
 - A within-January holdout for p1; the merge braking, lockstep discharge and night d5 gap (`P1_PLAN.md`).
 - Full-intersection SUMO scenarios; macOS and browser determinism.
-- The env's other baselines (logged timing, Webster, max-pressure), generators g2 and g3, the clairvoyant tripwire.
+- The env's other baselines (Webster, max-pressure), generators g2 and g3, the val1 bank.
+- A policy that passes the dev gate: r1 fails it (trams and south cars).
 - The browser build (emscripten is not installed) and the site instrument.
-- SignalPilot itself: no model folder, no banks, no network the site can run (r1 is PufferLib's recurrent default),
-  no exam.
+- SignalPilot itself: no model folder, no banks, no MinGRU layer in `site/src/lib/nn` (numpy has one:
+  `puffer/mingru_np.py`), no exam.
 
 Credit: Genser, Makridis, Yang, Ambühl, Menendez and Kouvelas (ETH Zurich) for the data; Treiber, Hennecke and
 Helbing for the IDM; Eclipse SUMO for the external reference.
