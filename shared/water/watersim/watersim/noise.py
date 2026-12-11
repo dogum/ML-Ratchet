@@ -8,6 +8,14 @@ forcing_error: precipitation multiplicative error (day-to-day lognormal + a pers
     of snow), temperature bias + AR(1) noise. Apply it to the forcing given to the NETWORK, not to the simulator,
     to mimic forcing that differs from what the basin really got.
 The defaults are moderate; prefer measuring the real error structure on dev data (e.g. simulated twin vs gauge).
+
+WaterSim 1.1 adds the dev-measured versions as opt-ins (the defaults above are unchanged, the v1.0 models):
+gauge_obs: USGS-like gauge records, fitted on the 52 dev basins' twins by BasinDetective (calib_gauge.py, its rung
+    v2): AR(1) rho 0.999, cv 0.02, no reporting resolution, then rounding to 3 significant figures in cfs (at least
+    0.01 cfs). Real records have more flat days than the default gauge gives. simulate(obs_noise='dev') uses it.
+FORCING_ERROR_DEV + jitter_p: the larger ERA5-Land error FlowCast measured on dev (calib_noise.py, its physics p3):
+    daily P cv 0.4, basin P bias sd 0.10, and up to 30 % of each wet day's P moved to the day before or after.
+    forcing_error_dev() applies both in FlowCast's order.
 """
 import numpy as np
 import pandas as pd
@@ -68,3 +76,64 @@ def forcing_error(df, rng=None, p_bias_sd=0.08, p_day_cv=0.25, snow_undercatch=0
     out.attrs['forcing_error'] = {'p_bias': float(pb), 'p_day_cv': p_day_cv, 'snow_undercatch': snow_undercatch,
                                   't_bias_sd': t_bias_sd, 't_sd': t_sd}
     return out
+
+
+# ---------------------------------------------------------------------------------------------- WaterSim 1.1 opt-ins
+CFS = 0.028316846592            # m3/s per cfs
+GAUGE_DEV = {'rho': 0.999, 'cv': 0.02, 'sig': 3}   # BasinDetective gauge_v2.json (dev fit, 52 basins)
+FORCING_ERROR_DEV = {'p_day_cv': 0.4, 'p_bias_sd': 0.1}   # FlowCast phys/p3.json (dev, 52 basins)
+P_JITTER_DEV = 0.3                                         # FlowCast phys/p3.json 'p_jitter'
+
+
+def round_sig(q_mm, area_km2, sig=3):
+    """Round mm/day flows as USGS publishes cfs: `sig` significant figures, at least 0.01 cfs resolution.
+    sig=None returns q_mm unchanged. Port of BasinDetective calib_gauge.round_sig."""
+    if sig is None:
+        return q_mm
+    k = area_km2 / 86.4 / CFS          # mm/day -> cfs
+    c = np.asarray(q_mm, float) * k
+    out = np.zeros_like(c)
+    pos = c > 0
+    e = np.floor(np.log10(c[pos]))
+    step = np.maximum(10.0 ** (e - sig + 1), 0.01)
+    out[pos] = np.round(c[pos] / step) * step
+    return out / k
+
+
+def gauge_obs(q, rng=None, area_km2=500.0, rho=GAUGE_DEV['rho'], cv=GAUGE_DEV['cv'], sig=GAUGE_DEV['sig'],
+              gap_frac=0.0):
+    """Dev-fitted gauge record from a simulated daily series q (mm/day over area_km2): streamflow_obs with
+    (rho, cv), no reporting resolution, then round_sig in cfs; gaps stay NaN. Port of BasinDetective
+    calib_gauge.gauge with the dev fit (rho 0.999, cv 0.02, 3 significant figures) as the default."""
+    rng = np.random.default_rng(rng)
+    o = streamflow_obs(q, rng, cv=cv, rho=rho, resolution=0, gap_frac=gap_frac)
+    nan = np.isnan(o)
+    o = round_sig(np.nan_to_num(o), area_km2, sig)
+    o[nan] = np.nan
+    return o
+
+
+def jitter_p(df, rng, jit):
+    """Move a random share (0..jit) of each day's precipitation to the previous or next day (timing error).
+    Mass-conserving. Port of FlowCast calib_noise.jitter_p; jit <= 0 returns df itself."""
+    if jit <= 0:
+        return df
+    rng = np.random.default_rng(rng)
+    P = df['P'].values.copy()
+    a = rng.uniform(0, jit, len(P)) * (P > 0)
+    d = rng.choice([-1, 1], len(P))
+    mv = a * P
+    out = P - mv
+    j = np.clip(np.arange(len(P)) + d, 0, len(P) - 1)
+    np.add.at(out, j, mv)
+    df = df.copy()
+    df['P'] = out
+    return df
+
+
+def forcing_error_dev(df, rng=None, p_jitter=P_JITTER_DEV, **kw):
+    """FlowCast's dev-sized forcing error in its order: forcing_error(FORCING_ERROR_DEV, seeded from rng), then
+    jitter_p(rng, 0.3). kw override FORCING_ERROR_DEV."""
+    rng = np.random.default_rng(rng)
+    out = forcing_error(df, rng=int(rng.integers(2 ** 31)), **{**FORCING_ERROR_DEV, **kw})
+    return jitter_p(out, rng, p_jitter)

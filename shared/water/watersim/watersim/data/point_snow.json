@@ -1,0 +1,209 @@
+{
+ "what": "Point-snow (SNOTEL) parameter priors and defaults for WaterSim snow-only runs (model=\"none\"), WaterSim 1.1 opt-in (watersim.phase2.point_snow_params, draw_point_snow_params). With WaterSim's basin defaults the energy balance puts SNOTEL peaks about 20 % low and degree-day TT sits about 1 C too low at points.",
+ "source": "SnowSense (models/snowsense/training): \"prior\" = results/prior_p4.json as shipped (calib_prior.py: per-station DE calibrations of the 39 dev stations, water years <= 2010, multivariate normal in transformed space over the 36 fits with NSE > 0.5, used as fitted: inflate 1.0; SnowSense physics p3 used inflate 1.3, otherwise identical). \"station_median\" = devtuned_params.json (frozen 18 Nov 2026): energy balance = per-parameter medians of the dev stations' own calibrations; degree day = the prior means back-transformed, because the per-station degree-day fits (calib_dev.json) were not shipped. Copied 11 Dec 2026.",
+ "prior": {
+  "degree_day": {
+   "names": [
+    "TT",
+    "TTI",
+    "CFMAX",
+    "SFCF"
+   ],
+   "transform": [
+    "lin",
+    "lin",
+    "log",
+    "log"
+   ],
+   "lo": [
+    -3.0,
+    0.0,
+    0.5,
+    0.5
+   ],
+   "hi": [
+    4.0,
+    4.0,
+    12.0,
+    2.0
+   ],
+   "mean": [
+    0.9928226123847332,
+    0.8246633805676595,
+    1.2735663316004635,
+    0.011691235218611783
+   ],
+   "cov": [
+    [
+     2.2755916759130366,
+     -0.4907093454271218,
+     0.8247574550358012,
+     0.03298875900148118
+    ],
+    [
+     -0.4907093454271218,
+     1.9100432873873403,
+     -0.1067037740219335,
+     -0.027115401158288362
+    ],
+    [
+     0.8247574550358012,
+     -0.1067037740219335,
+     0.3952372314088161,
+     0.01348283135255877
+    ],
+    [
+     0.03298875900148118,
+     -0.027115401158288362,
+     0.01348283135255877,
+     0.021803457755350517
+    ]
+   ],
+   "inflate": 1.0,
+   "uniform": {
+    "CFR": [
+     0.0,
+     0.1
+    ],
+    "CWH": [
+     0.0,
+     0.2
+    ]
+   },
+   "n_stations": 36
+  },
+  "energy_balance": {
+   "names": [
+    "TT",
+    "SFCF",
+    "ALB_MIN",
+    "ALB_DECAY",
+    "TURB",
+    "GHEAT"
+   ],
+   "transform": [
+    "lin",
+    "log",
+    "lin",
+    "log",
+    "log",
+    "lin"
+   ],
+   "lo": [
+    -3.0,
+    0.5,
+    0.2,
+    1.0,
+    0.05,
+    0.0
+   ],
+   "hi": [
+    4.0,
+    2.0,
+    0.7,
+    40.0,
+    5.0,
+    1.0
+   ],
+   "mean": [
+    0.9060094145766355,
+    0.043356616348124426,
+    0.502685288868931,
+    0.8956780878492842,
+    -1.7612831604013421,
+    0.32294154959805055
+   ],
+   "cov": [
+    [
+     3.582372846526473,
+     -0.01365766351770956,
+     0.012805011988125179,
+     -0.9664099437032009,
+     -0.007866331861289832,
+     0.20496788384165054
+    ],
+    [
+     -0.01365766351770956,
+     0.02284495063856029,
+     -0.0015383125357024022,
+     -0.034126531158009114,
+     -0.0013083809652901326,
+     -0.03160973318555058
+    ],
+    [
+     0.012805011988125179,
+     -0.0015383125357024022,
+     0.01711761626421211,
+     -0.08772147053233485,
+     -0.04242494932018191,
+     0.02011629642794137
+    ],
+    [
+     -0.9664099437032009,
+     -0.034126531158009114,
+     -0.08772147053233485,
+     1.3415370081047904,
+     0.1661944013703382,
+     -0.03028995977842301
+    ],
+    [
+     -0.007866331861289832,
+     -0.0013083809652901326,
+     -0.04242494932018191,
+     0.1661944013703382,
+     1.0823881556423613,
+     -0.03613855974258865
+    ],
+    [
+     0.20496788384165054,
+     -0.03160973318555058,
+     0.02011629642794137,
+     -0.03028995977842301,
+     -0.03613855974258865,
+     0.1501311451289033
+    ]
+   ],
+   "inflate": 1.0,
+   "uniform": {
+    "TTI": [
+     0.0,
+     4.0
+    ],
+    "CWH": [
+     0.0,
+     0.2
+    ],
+    "ALB_MAX": [
+     0.75,
+     0.92
+    ],
+    "CANOPY": [
+     0.7,
+     1.0
+    ]
+   },
+   "n_stations": 36
+  }
+ },
+ "prior_inflate_p3": 1.3,
+ "station_median": {
+  "energy_balance": {
+   "TT": 1.0614604996881019,
+   "SFCF": 1.0485472404386902,
+   "ALB_MIN": 0.5155480496521225,
+   "ALB_DECAY": 1.3969946378306701,
+   "TURB": 0.1986390265521227,
+   "GHEAT": 0.060245900028670946
+  },
+  "degree_day": {
+   "TT": 0.9928226123847332,
+   "TTI": 0.8246633805676595,
+   "CFMAX": 3.5735744150620974,
+   "SFCF": 1.0117598448253973
+  }
+ },
+ "station_median_note": {
+  "energy_balance": "Per-parameter medians over the dev stations' own SnowSense calibrations (calib_prior.py, WY<=2010 SWE, DE fits), as shipped in twin_r6.json 'median' (eb_TT .. eb_GHEAT; 38-station twin table). These are the calibrated parameters of the twins the released network was checked against.",
+  "degree_day": "Per-station degree-day medians were not shipped (calib_dev.json is missing), so these are the dev-fitted prior's means back-transformed (prior_p4.json: TT, TTI arithmetic means; CFMAX, SFCF geometric means, i.e. exp of the log-space mean) over the 36 dev calibrations with NSE > 0.5. For a roughly symmetric (log-)distribution they approximate the medians."
+ }
+}

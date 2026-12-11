@@ -102,27 +102,57 @@ From `checks/*.json`; re-run `checks/run_all.sh` after any change.
 
 Each was found by a twin test or a dev calibration. Fold them into `watersim` and re-run the checks.
 
+**Status 11 Dec 2026:** items 1–7 are upstreamed into WaterSim 1.1.0 behind opt-in switches. `PHYSICS_VERSION` stays
+'1.0': with no switch used, 180 default outputs match v1.0 byte for byte. `watersim.phase2.FLAGS` lists each switch and
+the wrapper it reproduces; `tests/test_watersim_v11.py` (28 tests) runs each model's own wrapper code against the switch.
+No frozen set was rebuilt and no rung was re-scored. Details: `docs/water-platform.md`, section "WaterSim 1.1".
+
 1. **ERA5-Land water-yield multiplier** (FlowCast `src/calib_water.py`, `simbank.p_multiplier`):
    - FlowCast fit: `log m = −0.088 + 0.058·elev_km + 0.153·frac_snow + 0.397·log(P/3)`, σ 0.146.
    - BasinDetective fit (simpler): `log m ~ N(−0.076 + 0.30·frac_snow, 0.12)`.
 
    Reconcile the two into one documented prior.
+   - *Status 11 Dec 2026: upstreamed, not reconciled.* `phase2.water_yield_multiplier(prior='v1.1')` is FlowCast's
+     regression (the one documented prior); `prior='basindetective'` keeps BasinDetective's form. A joint refit needs
+     the dev time series, which are not in this checkout. The two fits differ most in dry plains (P 1.5 mm/d:
+     m 0.72 against 0.93) and on wet coasts (P 6 mm/d: 1.26 against 0.95); they agree within 0.01 in log m on wet
+     lowland.
 2. **Gauge-noise model:**
    - BasinDetective `calib_gauge.round_sig`: ρ 0.999, cv 0.02, rounding to 3 significant figures in cfs (real records have more flat days than twins).
    - FlowCast found the default forcing error too small: a calibrated twin scores 0.88 against its clean run, while reality allows about 0.56.
+   - *Status 11 Dec 2026: upstreamed.* Gauge: `simulate(obs_noise='dev')`, `noise.gauge_obs`, `noise.round_sig`,
+     `noise.GAUGE_DEV`. Forcing error: `noise.forcing_error_dev` (FlowCast p3: day cv 0.4, bias sd 0.1, P jitter 0.3),
+     `noise.jitter_p`. The default `obs_noise=True` and `forcing_error()` are unchanged.
 3. **Forcing drift between decades:** about 6 % between 1980–89 and 1999–2008, plus about 10 % year-to-year precipitation error (BasinDetective v3/v4). Measure it per region and era.
+   - *Status 11 Dec 2026: upstreamed, not re-measured.* `phase2.forcing_truth(annual_sd=phase2.ANNUAL_SD_DEV,
+     drift=phase2.drift_params())` reproduces BasinDetective's TRUE-forcing draws for v1 to v4s. The per-region and
+     per-era measurement needs the dev time series and was not done.
 4. **Snow at points (SnowSense):**
    - EB defaults: TURB 0.17 (default 1.0), ALB_DECAY 2.4 d (default 12), GHEAT 0.32. With the defaults, peaks are about 20 % low.
    - Degree-day TT is about +1.0 °C at points.
    - Add a perennial-snow guard: drop or flag windows with SWE > 5 mm on 1 Aug.
+   - *Status 11 Dec 2026: upstreamed as opt-in defaults.* `phase2.point_snow_params(snow, which='station_median' |
+     'prior_mean')`, `phase2.draw_point_snow_params` (SnowSense prior p3/p4) and `data/point_snow.json`. The guard is
+     `phase2.keep_snow_windows` (SnowSense's filter) and `phase2.perennial_snow` (a flag per water year). The global
+     snow defaults are unchanged: SNOTEL points are not basins.
 5. **Prior shift for flashiness:** the full dev shift (not half) matches flashiness 1.00×, but FlowCast networks trained on it lose NSE (rung r2). Keep both priors available.
+   - *Status 11 Dec 2026: upstreamed.* `generate_basins(shrink=1.0)` and `params_from_attributes(shrink=1.0)` give
+     the full dev shift; `shrink=0.5` (the default) is the half shift of v1.0. `generator.shift_params`,
+     `data/prior_shift.json`.
 6. **Reservoir task generator** (ReservoirPilot `gen.py`):
    - demand and Qmax derived from the operator
    - back-calculated inflow noise (negative inflow on about 2 % of days)
    - upstream regulation and data spikes
    - a non-stationary decade factor, exp(N(0, 0.3))
+   - *Status 11 Dec 2026: upstreamed.* `watersim.reservoir_task.make_task(rng, gen='g1'..'g4')`, a port of
+     `gen.py` (the aux-dam ranges are constants copied from it, not refitted).
 7. **Bug:** `realdata.random_forcing` window arithmetic. `span*365` days is shorter than `DateOffset(years=span)`, so a window can end a few days inside an exam period. The guard catches it with a `PermissionError`, so no exam data leaked, but fix the arithmetic.
+   - *Status 11 Dec 2026: fixed behind a flag.* `realdata.random_forcing(..., exact_years=True)` draws the start
+     only where a whole `DateOffset(years=span)` window fits in one free window. The default keeps the v1.0 arithmetic
+     so old seeds give old windows. `reservoir_task.make_inflow(window_fix=True)` uses it.
 8. **Doc note:** NSE* loss weighted by target std biases simulation-trained *ungauged* models low. The std depends on hidden parameters. Scale by an input-derived quantity instead, e.g. the Fu runoff ratio (FlowCast r0b).
+   - *Status 11 Dec 2026: not code.* A training note for the models, recorded in `docs/water-platform.md`; nothing
+     to upstream into WaterSim.
 
 ## 5. Per-model state and next rungs
 

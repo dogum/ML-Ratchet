@@ -87,9 +87,16 @@ def donor_table(region='camels'):
     return pd.DataFrame.from_dict(rows, orient='index').astype(float)
 
 
-def random_forcing(rng, years=10, region='camels', basin_id=None, spinup_years=1):
+def random_forcing(rng, years=10, region='camels', basin_id=None, spinup_years=1, exact_years=False):
     """A random non-exam forcing segment of `years` (+ spin-up) from any basin of the region.
-    Returns (df, meta, info)."""
+    Returns (df, meta, info).
+
+    exact_years (WaterSim 1.1 opt-in, the window fix): the v1.0 default sizes windows and start offsets with
+    span x 365 days, which is shorter than span calendar years (leap days), so a draw near the end of a free window
+    can end a few days inside an exam period; check_window then raises PermissionError (no exam data is read).
+    With exact_years=True the latest start is (window end + 1 day) - span years, windows are weighted by their number
+    of valid start days, and every draw ends inside its free window. The draws differ from v1.0's, so the default
+    stays v1.0."""
     wd = _wd()
     rng = np.random.default_rng(rng)
     ids = wd.basins(region)
@@ -100,15 +107,30 @@ def random_forcing(rng, years=10, region='camels', basin_id=None, spinup_years=1
     idx = wd.forcing(b, extras=False).index
     c0, c1 = str(idx[0].date()), str(idx[-1].date())
     wins = [(max(a, c0), min(e, c1)) for a, e in free_windows()]
-    wins = [(a, e) for a, e in wins if a <= e and (pd.Timestamp(e) - pd.Timestamp(a)).days >= span * 365]
-    if not wins:
-        raise ValueError(f'no non-exam window of {span} years in the forcing record of {b} ({c0}..{c1})')
-    w = [(pd.Timestamp(e) - pd.Timestamp(a)).days - span * 365 for a, e in wins]
-    k = int(rng.choice(len(wins), p=np.array(w) / max(sum(w), 1) if sum(w) > 0 else None))
-    a, e = pd.Timestamp(wins[k][0]), pd.Timestamp(wins[k][1])
-    off = int(rng.integers(0, max((e - a).days - span * 365, 0) + 1))
-    s0 = (a + pd.Timedelta(days=off)).normalize()
-    s1 = s0 + pd.DateOffset(years=span) - pd.Timedelta(days=1)
+    if exact_years:
+        # number of start days per window so that start + span years - 1 day <= window end
+        n0 = [((pd.Timestamp(e) + pd.Timedelta(days=1) - pd.DateOffset(years=span)) - pd.Timestamp(a)).days + 1
+              if a <= e else 0 for a, e in wins]
+        wins, n0 = [w_ for w_, n in zip(wins, n0) if n > 0], [n for n in n0 if n > 0]
+        if not wins:
+            raise ValueError(f'no non-exam window of {span} years in the forcing record of {b} ({c0}..{c1})')
+        k = int(rng.choice(len(wins), p=np.array(n0, float) / sum(n0)))
+        a, e = pd.Timestamp(wins[k][0]), pd.Timestamp(wins[k][1])
+        off = int(rng.integers(0, n0[k]))
+        s0 = (a + pd.Timedelta(days=off)).normalize()
+        s1 = s0 + pd.DateOffset(years=span) - pd.Timedelta(days=1)
+        if s1 > e:     # cannot happen; kept as a guard on the arithmetic
+            raise AssertionError(f'window {s0.date()}..{s1.date()} ends after the free window end {e.date()}')
+    else:              # v1.0 arithmetic (span x 365 days), unchanged
+        wins = [(a, e) for a, e in wins if a <= e and (pd.Timestamp(e) - pd.Timestamp(a)).days >= span * 365]
+        if not wins:
+            raise ValueError(f'no non-exam window of {span} years in the forcing record of {b} ({c0}..{c1})')
+        w = [(pd.Timestamp(e) - pd.Timestamp(a)).days - span * 365 for a, e in wins]
+        k = int(rng.choice(len(wins), p=np.array(w) / max(sum(w), 1) if sum(w) > 0 else None))
+        a, e = pd.Timestamp(wins[k][0]), pd.Timestamp(wins[k][1])
+        off = int(rng.integers(0, max((e - a).days - span * 365, 0) + 1))
+        s0 = (a + pd.Timedelta(days=off)).normalize()
+        s1 = s0 + pd.DateOffset(years=span) - pd.Timedelta(days=1)
     df, meta = nonexam_forcing(b, str(s0.date()), str(s1.date()))
     if len(df) == 0 or str(df.index[0].date()) > str(s0.date()) or str(df.index[-1].date()) < str(s1.date()):
         raise ValueError(f'forcing of {b} does not cover {s0.date()}..{s1.date()}')

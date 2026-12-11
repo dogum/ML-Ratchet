@@ -244,3 +244,85 @@ ladder and card:
   of the Water Data APIs (`api.waterdata.usgs.gov`). A rebuild may need that script ported.
 - **Not shipped, rebuildable:** the time series (about 2.9 GB), the R reference environment (`watersim/.refenv`,
   1.3 GB) and the training banks.
+
+## WaterSim 1.1 (11 Dec 2026): Phase 2 physics behind switches
+
+WaterSim 1.1.0 folds in the physics the four water models built as wrappers (handoff section 4). Every piece is
+opt-in. `PHYSICS_VERSION` stays '1.0', as BuildingSim 1.0.1 did: with no switch used, WaterSim gives the v1.0
+numbers. No frozen set was rebuilt, no network was re-trained and no rung was re-scored. `watersim.phase2.FLAGS`
+lists the switches in code.
+
+| Piece | Switch (WaterSim 1.1.0) | Model wrapper it reproduces |
+| --- | --- | --- |
+| ERA5-Land water-yield prior | `phase2.water_yield_multiplier(prior='v1.1')`; `prior='basindetective'` | FlowCast `simbank.p_multiplier` (p1); BasinDetective `pbias_v2.json` draw |
+| Gauge noise | `simulate(obs_noise='dev')`, `noise.gauge_obs`, `noise.round_sig` | BasinDetective `calib_gauge` (ρ 0.999, cv 0.02, 3 sig. fig. in cfs) |
+| Forcing error | `noise.forcing_error_dev`, `noise.jitter_p` | FlowCast p3 (day cv 0.4, bias sd 0.1, P jitter 0.3) |
+| Decadal and year-to-year drift | `phase2.forcing_truth(annual_sd=..., drift=phase2.drift_params())` | BasinDetective TRUE forcing, physics v1–v4s |
+| Point-snow defaults and prior | `phase2.point_snow_params`, `phase2.draw_point_snow_params` | SnowSense `devtuned_params.json`, `draw_params_fitted` (p3, p4) |
+| Perennial-snow guard | `phase2.keep_snow_windows`, `phase2.perennial_snow` | SnowSense `simbank.build` filter (SWE > 5 mm on 1 Aug) |
+| Flashiness priors | `generate_basins(shrink=1.0)`, `params_from_attributes(shrink=1.0)` | FlowCast `calib_flash.extra_correction` (p2 half shift, p4 full) |
+| Reservoir-task generator | `watersim.reservoir_task.make_task(rng, gen='g1'..'g4')` | ReservoirPilot `training/gen.py` |
+| `random_forcing` window fix | `realdata.random_forcing(..., exact_years=True)` | removes ReservoirPilot's `PermissionError` redraw loop |
+
+New data files: `watersim/data/prior_shift.json` (FlowCast's dev `median_diff` for 39 parameters of the four runoff
+models) and `watersim/data/point_snow.json` (SnowSense's p4 prior and dev station medians).
+
+**Point-snow numbers.** Energy balance, prior mean and station median: TURB 0.17 and 0.20 (default 1.0), ALB_DECAY
+2.4 d and 1.4 d (default 12 d), GHEAT 0.32 and 0.06 MJ m-2 d-1 (default 0.173). Degree-day TT is 0.99 °C (+1 °C on
+the default 0 °C). These are point (SNOTEL) values. The basin defaults are unchanged. TURB and ALB_DECAY sit below the
+ranges listed in `snow.py` (TURB 0.2–3.0, ALB_DECAY 3–30 d). `simulate` does not clip them, so they run as given.
+
+**Water yield: two fits, one documented prior, not reconciled.** The two fits use different estimators. FlowCast
+matched the mean flow of the attribute-prior simulator, WY2001–2014, 52 dev basins, with a wetness term. BasinDetective
+used a Budyko (Fu, w 2.6) multiplier against its own v1 bank, WY2000–2008, 33 rain and 19 snow basins, with no
+wetness term. A joint refit needs the dev time series; this checkout has only `splits.json`, so it was not done. The
+v1.1 prior is FlowCast's regression: it matches flow volume through WaterSim's own physics, and its predictors include
+BasinDetective's one (frac_snow). Median m from each:
+
+| Basin | P (mm/d) | elevation (m) | frac_snow | FlowCast (v1.1) | BasinDetective |
+| --- | --- | --- | --- | --- | --- |
+| dry plains | 1.5 | 500 | 0.0 | 0.72 | 0.93 |
+| wet lowland | 3.0 | 300 | 0.05 | 0.94 | 0.94 |
+| snowy mountain | 3.0 | 2,500 | 0.5 | 1.14 | 1.08 |
+| wet coast | 6.0 | 500 | 0.1 | 1.26 | 0.95 |
+
+Scatter: sd 0.146 against 0.116 in log m. BasinDetective's truth model also adds daily P error (cv 0.25), snowfall
+undercatch (U(0, 0.1)) and a T offset (sd 0.7 °C); `forcing_truth` keeps those.
+
+**Checks.**
+
+- Default path against the v1.0 code (a `git archive` of HEAD): 180 outputs hashed, 0 differ. They cover
+  `generate_basins`, `params_from_attributes` (4 basins × 5 models × 3 snow settings), `generate_weather`, `simulate`
+  (4 basins × 4 models × 3 snow and routing pairs, `obs_noise` None, True and a dict), `streamflow_obs`,
+  `forcing_error`, `simulate_batch` and `random_forcing` (450 draws on a synthetic split).
+- `checks/check_analytic.py` reproduces the shipped `analytic.json` exactly; only the timestamp differs.
+  `checks/check_balance.py` gives the same `balance.json` as the v1.0 code (89 of 89 runs close; worst daily residual
+  6.1e-12 mm). The shipped file has 121 runs because it also ran real basins; those need the data release.
+- `tests/test_watersim_v11.py`: 28 tests, about 6 s, all pass. Each runs the model's own wrapper code, read from
+  `models/*/` as source and never imported, against the switch on synthetic inputs. Draws match exactly with the same
+  seed. Two pinned v1.0 tests check the defaults.
+- Physics sanity: point-snow parameters raise the energy-balance peak by 7–16 % on 9 synthetic cases. The full
+  flashiness shift raises the Richards-Baker index in every test basin (log ratio 0.03–0.93).
+- StreamHeat (`shared/water/streamheat`, dial-wtemp) calls only default paths. Its tests pass. Its own checks need
+  dev data and were not run.
+
+**What failed or was not done.**
+
+- The water-yield fits were not reconciled (no dev data here). Both are kept and the difference is above.
+- Drift was not measured per region and era (no dev data here). The switch uses BasinDetective's one dev number
+  (5.7 % over 19 years, sd 7.6 %; 10.1 % year to year).
+- ReservoirPilot's aux-dam ranges are copied as constants, not refitted.
+- The window fix is a flag, not the default, so old seeds still give old windows.
+- `watersim/README.md` and the StreamHeat `VENDOR.json` pins were not updated: the pins name the v1.0 files.
+- Handoff item 8 is a training note, not WaterSim code: an NSE* loss weighted by the target's std biases
+  simulation-trained ungauged models low, because the std depends on hidden parameters. Scale the loss by an
+  input-derived quantity instead, such as the Fu runoff ratio (FlowCast rung r0b).
+
+**What the re-score step needs.**
+
+1. Choose the v1.1 presets: which switches each model's frozen simulated set uses.
+2. Rebuild every frozen set with them and bump `PHYSICS_VERSION` to '1.1' when a switch becomes a default.
+3. Re-take each model's ratchet decisions in order on the new sets, and re-run the dev calibrations and
+   `checks/run_all.sh` with the data release unpacked.
+4. Check that FlowCast, BasinDetective, SnowSense and ReservoirPilot banks built through WaterSim 1.1 match the ones
+   built through their own wrappers, on real forcing.

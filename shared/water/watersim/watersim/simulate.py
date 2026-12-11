@@ -221,7 +221,9 @@ def simulate(spec, forcing, start=None, end=None, model='hbv', params=None, snow
               exists, otherwise the first part of the window is run once as a warm-up
     irrigation None (use spec['irrigation_frac']), False, or a dict of irrigation settings
     infiltration_excess None/'auto' (on for sub-daily steps), True, False, or a capacity in mm/h
-    obs_noise None, True or a dict of noise.streamflow_obs settings: adds ts['Q_obs'] (gauge-like, uses rng)
+    obs_noise None, True or a dict of noise.streamflow_obs settings: adds ts['Q_obs'] (gauge-like, uses rng);
+              'dev' (WaterSim 1.1 opt-in) uses noise.gauge_obs, the dev-fitted gauge (AR(1) rho 0.999, cv 0.02,
+              3 significant figures in cfs)
     The step is taken from the forcing index (daily, or e.g. hourly for hbv/sacsma/vic_lite; amounts per step).
     """
     t0 = time.time()
@@ -379,7 +381,12 @@ def simulate(spec, forcing, start=None, end=None, model='hbv', params=None, snow
     ts['res_withdrawal_mm'] = res_withdraw_mm
     ts['Q'] = q
     ts['Q_m3s'] = mm_day_to_m3s(q / dt, area)
-    if obs_noise:
+    if isinstance(obs_noise, str) and obs_noise == 'dev':      # WaterSim 1.1 opt-in: the dev-fitted gauge
+        from .noise import gauge_obs
+        if abs(dt - 1.0) > 1e-6:
+            raise NotImplementedError("obs_noise='dev' is fitted on daily records; use a daily step")
+        ts['Q_obs'] = gauge_obs(q, rng, area)
+    elif obs_noise:
         from .noise import streamflow_obs
         ts['Q_obs'] = streamflow_obs(q, rng, **(obs_noise if isinstance(obs_noise, dict) else {}))
     ts['ET'] = ts['ET_soil'] + ts['sublimation'] + res_evap_mm

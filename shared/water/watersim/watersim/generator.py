@@ -11,6 +11,12 @@ of the parameter variance, as in regionalisation studies, e.g. Merz & Bloeschl 2
   forest                                                     -> CFMAX lower, canopy transmissivity lower
   aridity                                                    -> BETA, LP higher in dry basins
 Ranges are clipped into each model's documented bounds.
+
+Flashiness priors (WaterSim 1.1 opt-in, `shrink`): the dev correction in data/prior_adjust.json applies HALF of the
+dev basins' median calibrated-minus-prior shift (shrink 0.5, the v1.0 default, chosen in Phase 1 on single-run NSE).
+FlowCast (calib_flash.py, its physics p2) found that half leaves simulated Richards-Baker flashiness at 0.62x the
+observed on dev, and the full shift gives 1.00x, but networks trained on it lost NSE. Both stay available:
+shrink=0.5 (default, v1.0) and shrink=1.0 (full dev shift, data/prior_shift.json), runoff-model parameters only.
 """
 import math
 
@@ -46,6 +52,35 @@ def _bounds(model):
 
 
 _ADJ = {}
+_SHIFT = {}
+
+
+def prior_shift(reload=False):
+    """Full dev median shift per runoff model and parameter (data/prior_shift.json, from checks/prior_fit.json):
+    {model: {param: {'mode': 'mult'|'add', 'median_diff': x}}}. Used when shrink != 0.5."""
+    import json
+    import os
+    if reload or 'table' not in _SHIFT:
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'prior_shift.json')
+        _SHIFT['table'] = json.load(open(path))['median_diff']
+    return _SHIFT['table']
+
+
+def shift_params(prm, model, shrink):
+    """Move runoff parameters from the shipped half correction to a total correction `shrink`: add (shrink - 0.5) x
+    the dev median shift (log space for 'mult'), then clip to the model's bounds. Port of FlowCast
+    calib_flash.extra_correction. shrink 0.5 returns an unchanged copy."""
+    rep = prior_shift().get(model, {})
+    b = _bounds(model) if model in MODULES else {}
+    out = dict(prm)
+    for k, r in rep.items():
+        if k not in out:
+            continue
+        d = (shrink - 0.5) * r['median_diff']
+        out[k] = out[k] * math.exp(d) if r['mode'] == 'mult' else out[k] + d
+        if k in b:
+            out[k] = min(max(out[k], b[k][0]), b[k][1])
+    return out
 
 
 def prior_adjustments(reload=False):
@@ -60,10 +95,13 @@ def prior_adjustments(reload=False):
     return _ADJ['table']
 
 
-def params_from_attributes(spec, model='hbv', snow='degree_day', latent=None, rng=None, scatter=1.0, adjust=True):
+def params_from_attributes(spec, model='hbv', snow='degree_day', latent=None, rng=None, scatter=1.0, adjust=True,
+                           shrink=0.5):
     """Parameters for `model` (+ snow) from basin attributes. latent: dict of standard-normal factors
     {'storage','perm','quick','snow'} (0 = median); rng adds independent per-parameter scatter.
     adjust: apply the dev-calibrated corrections (prior_adjustments()).
+    shrink: total share of the dev median shift on the runoff parameters (WaterSim 1.1 opt-in): 0.5 (default,
+    v1.0, the half correction), 1.0 the full shift (FlowCast p2, flashier). Needs adjust=True; snow unchanged.
     Returns a flat dict of model and snow parameters (within bounds)."""
     s = {k: (spec.get(k) if spec.get(k) is not None else SPEC_DEFAULTS[k][0]) for k in SPEC_DEFAULTS
          if k not in ('elev_bands', 'channel', 'params', 'id')}
@@ -155,6 +193,8 @@ def params_from_attributes(spec, model='hbv', snow='degree_day', latent=None, rn
     for k, (lo, hi) in b.items():
         if k in out:
             out[k] = _clip(out[k], lo, hi)
+    if shrink != 0.5 and adjust and model in MODULES:
+        out = shift_params(out, model, shrink)
     # snow
     zs = z['snow'] * scatter
     if snow == 'degree_day':
@@ -270,7 +310,7 @@ def _num(x):
 
 
 def generate_basins(n, rng=None, prior='default', models=('hbv', 'gr4j', 'sacsma', 'vic_lite'), regulation=True,
-                    attributes=None, jitter=0.15, scatter=1.0):
+                    attributes=None, jitter=0.15, scatter=1.0, shrink=0.5):
     """Draw n random basin specs with parameters for every model.
 
     prior: 'default' (parametric, CAMELS-US-like, PRIOR_NOTES), 'global', or 'camels' with `attributes` = a pandas
@@ -278,6 +318,8 @@ def generate_basins(n, rng=None, prior='default', models=('hbv', 'gr4j', 'sacsma
            With 'camels', each draw copies a donor basin's attributes, multiplies positive fields by
            exp(N(0, jitter)) and records spec['donor_id'] so its (non-exam-period) forcing can be reused.
     regulation: add reservoirs (and irrigation) where the attributes say so.
+    shrink: flashiness prior for the runoff parameters, 0.5 (default, v1.0) or 1.0 (full dev shift; see
+            params_from_attributes). The random draws are the same for every shrink.
     Returns a list of spec dicts; spec['params'] = {model: {...}, 'snow_dd': {...}, 'snow_eb': {...}},
     spec['latent'] = the four shared latent factors, spec['climate'] = weather-generator parameters."""
     rng = np.random.default_rng(rng)
@@ -313,7 +355,8 @@ def generate_basins(n, rng=None, prior='default', models=('hbv', 'gr4j', 'sacsma
         spec = {'id': f'sim{i:06d}', **a, 'latent': latent, 'prior': prior}
         params = {}
         for m in models:
-            params[m] = {k: v for k, v in params_from_attributes(spec, m, 'none', latent, rng, scatter).items()}
+            params[m] = {k: v for k, v in params_from_attributes(spec, m, 'none', latent, rng, scatter,
+                                                                 shrink=shrink).items()}
         params['snow_dd'] = params_from_attributes(spec, 'none', 'degree_day', latent, rng, scatter)
         params['snow_eb'] = params_from_attributes(spec, 'none', 'energy_balance', latent, rng, scatter)
         params['routing'] = {'CH_VEL': _clip(1.0 * math.exp(rng.normal(0, 0.35)), 0.3, 3.0),
