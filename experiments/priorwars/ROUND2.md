@@ -6,6 +6,10 @@
 7). Round 2 runs on a Colab A100 80 GB, where every arm fits in under 12 GiB; native Windows cannot run it. See
 [`ROUND2_READINESS.md`](ROUND2_READINESS.md).
 
+**11 Dec 2026: run and scored** on a Colab L4 (no A100 was free). Results: [`ROUND2_RESULTS.md`](ROUND2_RESULTS.md).
+All 18 verdicts match the round-1-settings control, so round 1 was not limited by compute. Round 1's C2 count did not
+replicate on rebuilt simulated banks.
+
 Round 1's write-up says to read every TabPFN arm as a lower bound: TabPFN-v2 ran with `n_estimators = 2`, on one CPU
 core, under a 2 GiB cap, with contexts cut to 1,024 to 2,560 rows. Round 2 reruns the six exams with those limits
 removed and nothing else changed. What changes, what does not and why are in

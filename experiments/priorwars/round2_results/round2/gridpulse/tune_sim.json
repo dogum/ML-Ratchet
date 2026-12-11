@@ -1,0 +1,146 @@
+{
+ "grid": {
+  "raw@1024": {
+   "scores": {
+    "inertia N=10": {
+     "mape": 14.199152782494467
+    },
+    "inertia N=60": {
+     "mape": 15.41416384044892
+    },
+    "MW lost medium N=60": {
+     "mape": 16.51794910881793
+    },
+    "MW lost medium N=10": {
+     "mape": 19.65751100309315
+    },
+    "MW lost low N=60": {
+     "mape": NaN
+    },
+    "MW lost low N=10": {
+     "mape": NaN
+    }
+   },
+   "headline": -15.377088577253772
+  },
+  "norm@1024": {
+   "scores": {
+    "inertia N=10": {
+     "mape": 14.16197938869273
+    },
+    "inertia N=60": {
+     "mape": 15.498190893871572
+    },
+    "MW lost medium N=60": {
+     "mape": 16.86467644041895
+    },
+    "MW lost medium N=10": {
+     "mape": 19.3125030901295
+    },
+    "MW lost low N=60": {
+     "mape": NaN
+    },
+    "MW lost low N=10": {
+     "mape": NaN
+    }
+   },
+   "headline": -15.508282240994419
+  },
+  "raw@2048": {
+   "scores": {
+    "inertia N=10": {
+     "mape": 13.531631906795043
+    },
+    "inertia N=60": {
+     "mape": 13.8071553513995
+    },
+    "MW lost medium N=60": {
+     "mape": 16.381156769785605
+    },
+    "MW lost medium N=10": {
+     "mape": 18.508854482936787
+    },
+    "MW lost low N=60": {
+     "mape": NaN
+    },
+    "MW lost low N=10": {
+     "mape": NaN
+    }
+   },
+   "headline": -14.573314675993382
+  },
+  "raw@4096": {
+   "scores": {
+    "inertia N=10": {
+     "mape": 13.664135065503057
+    },
+    "inertia N=60": {
+     "mape": 12.83076453886035
+    },
+    "MW lost medium N=60": {
+     "mape": 16.20558262859169
+    },
+    "MW lost medium N=10": {
+     "mape": 17.035884886347837
+    },
+    "MW lost low N=60": {
+     "mape": NaN
+    },
+    "MW lost low N=10": {
+     "mape": NaN
+    }
+   },
+   "headline": -14.233494077651699
+  },
+  "raw@8192": {
+   "scores": {
+    "inertia N=10": {
+     "mape": 13.964140395494631
+    },
+    "inertia N=60": {
+     "mape": 13.080984646994084
+    },
+    "MW lost medium N=60": {
+     "mape": 16.311201156955068
+    },
+    "MW lost medium N=10": {
+     "mape": 17.38560828182737
+    },
+    "MW lost low N=60": {
+     "mape": NaN
+    },
+    "MW lost low N=10": {
+     "mape": NaN
+    }
+   },
+   "headline": -14.452108733147929
+  }
+ },
+ "n_pool": 11103,
+ "n_val_used": 400,
+ "rule": "prep chosen at ctx 1024 (raw unless norm wins by > 0.01); then the context climbs [1024, 2048, 4096, 8192] while each step beats the last kept one by > 0.01 headline skill on the frozen simulated set, and stops at the first step that does not",
+ "P_on_simval": {
+  "inertia N=10": {
+   "mape": 15.034432931192542
+  },
+  "inertia N=60": {
+   "mape": 12.66299020931385
+  },
+  "MW lost medium N=60": {
+   "mape": 14.400741215103064
+  },
+  "MW lost medium N=10": {
+   "mape": 17.12155430351947
+  },
+  "MW lost low N=60": {
+   "mape": NaN
+  },
+  "MW lost low N=10": {
+   "mape": NaN
+  }
+ },
+ "P_on_simval_headline": -14.032721451869818,
+ "chosen_prep": "raw",
+ "r_max": 10000,
+ "chosen_ctx": 4096
+}

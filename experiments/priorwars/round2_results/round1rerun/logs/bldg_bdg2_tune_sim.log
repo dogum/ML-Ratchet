@@ -1,0 +1,9 @@
+17:18:46   sim raw@1024 logA 4s
+17:18:47   sim raw@1024 year 2s
+17:18:48   sim raw@1024 use 1s
+17:18:48 G-sim raw@1024 headline 14.9137 (P on simval 18.3703)
+17:18:50   sim norm@1024 logA 2s
+17:18:51   sim norm@1024 year 2s
+17:18:52   sim norm@1024 use 1s
+17:18:52 G-sim norm@1024 headline 14.8776 (P on simval 18.3703)
+17:18:52 tune_sim chosen raw@1024

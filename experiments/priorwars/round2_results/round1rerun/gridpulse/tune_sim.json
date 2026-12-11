@@ -1,0 +1,78 @@
+{
+ "grid": {
+  "raw@1024": {
+   "scores": {
+    "inertia N=10": {
+     "mape": 14.016772758626805
+    },
+    "inertia N=60": {
+     "mape": 15.271244986440397
+    },
+    "MW lost medium N=60": {
+     "mape": 15.561847824081426
+    },
+    "MW lost medium N=10": {
+     "mape": 19.64342823278138
+    },
+    "MW lost low N=60": {
+     "mape": NaN
+    },
+    "MW lost low N=10": {
+     "mape": NaN
+    }
+   },
+   "headline": -14.949955189716208
+  },
+  "norm@1024": {
+   "scores": {
+    "inertia N=10": {
+     "mape": 14.235712336765316
+    },
+    "inertia N=60": {
+     "mape": 15.04459531557616
+    },
+    "MW lost medium N=60": {
+     "mape": 15.908693135270541
+    },
+    "MW lost medium N=10": {
+     "mape": 20.134886634108028
+    },
+    "MW lost low N=60": {
+     "mape": NaN
+    },
+    "MW lost low N=10": {
+     "mape": NaN
+    }
+   },
+   "headline": -15.063000262537338
+  }
+ },
+ "n_pool": 11103,
+ "n_val_used": 400,
+ "rule": "prep chosen at ctx 1024 (raw unless norm wins by > 0.01); ctx 2048 kept only if it beats ctx 1024 by > 0.01 headline skill on the frozen simulated set",
+ "P_on_simval": {
+  "inertia N=10": {
+   "mape": 15.034432931192542
+  },
+  "inertia N=60": {
+   "mape": 12.66299020931385
+  },
+  "MW lost medium N=60": {
+   "mape": 14.400741215103064
+  },
+  "MW lost medium N=10": {
+   "mape": 17.12155430351947
+  },
+  "MW lost low N=60": {
+   "mape": NaN
+  },
+  "MW lost low N=10": {
+   "mape": NaN
+  }
+ },
+ "P_on_simval_headline": -14.032721451869818,
+ "chosen_prep": "raw",
+ "r_max": 2048,
+ "ctx_note": "ctx 2048 not tried (Amendment A3: dropped for every model for CPU cost; R_max = 2048 rows for 86 features)",
+ "chosen_ctx": 1024
+}

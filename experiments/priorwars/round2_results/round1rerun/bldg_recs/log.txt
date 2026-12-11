@@ -1,0 +1,90 @@
+17:16:39 P on dev headline 26.9982
+17:16:53 G-dev CV prep=raw headline 31.3044
+17:17:03 G-dev CV prep=norm headline 31.3786
+17:17:04 C-dev CV 30.907224984702907
+17:17:04 tune_dev chosen prep norm
+17:17:10   sim raw@1024 logA 3s
+17:17:11   sim raw@1024 year 0s
+17:17:11   sim raw@1024 heatgrp 0s
+17:17:11 G-sim raw@1024 headline 25.2262 (P on simval 27.5215)
+17:17:11   sim norm@1024 logA 0s
+17:17:12   sim norm@1024 year 0s
+17:17:12   sim norm@1024 heatgrp 0s
+17:17:12 G-sim norm@1024 headline 25.2895 (P on simval 27.5215)
+17:17:12 tune_sim chosen norm@1024
+17:17:18 contexts: G-dev 1848 of 1848 real rows; G-sim 1024 sim rows; G-sim+dev 712 sim + 1848 real (R_max 2560)
+17:17:22 exam_predict G-dev logA 4s
+17:17:23 exam_predict G-sim logA 1s
+17:17:24 exam_predict G-sim+dev logA 1s
+17:17:25 exam_predict G-dev year 1s
+17:17:26 exam_predict G-sim year 1s
+17:17:27 exam_predict G-sim+dev year 1s
+17:17:28 exam_predict G-dev heatgrp 1s
+17:17:29 exam_predict G-sim heatgrp 1s
+17:17:30 exam_predict G-sim+dev heatgrp 1s
+17:17:31 exam_predict LC_k5_r0 logA 1s
+17:17:31 exam_predict LC_k5_r0 year 1s
+17:17:32 exam_predict LC_k5_r0 heatgrp 0s
+17:17:32 exam_predict LC_k5_r1 logA 1s
+17:17:33 exam_predict LC_k5_r1 year 1s
+17:17:33 exam_predict LC_k5_r1 heatgrp 0s
+17:17:34 exam_predict LC_k5_r2 logA 1s
+17:17:34 exam_predict LC_k5_r2 year 1s
+17:17:35 exam_predict LC_k5_r2 heatgrp 0s
+17:17:35 exam_predict LC_k10_r0 logA 1s
+17:17:36 exam_predict LC_k10_r0 year 1s
+17:17:36 exam_predict LC_k10_r0 heatgrp 0s
+17:17:37 exam_predict LC_k10_r1 logA 1s
+17:17:38 exam_predict LC_k10_r1 year 1s
+17:17:38 exam_predict LC_k10_r1 heatgrp 0s
+17:17:39 exam_predict LC_k10_r2 logA 1s
+17:17:39 exam_predict LC_k10_r2 year 1s
+17:17:40 exam_predict LC_k10_r2 heatgrp 0s
+17:17:40 exam_predict LC_k20_r0 logA 1s
+17:17:41 exam_predict LC_k20_r0 year 1s
+17:17:41 exam_predict LC_k20_r0 heatgrp 0s
+17:17:42 exam_predict LC_k20_r1 logA 1s
+17:17:42 exam_predict LC_k20_r1 year 1s
+17:17:43 exam_predict LC_k20_r1 heatgrp 0s
+17:17:44 exam_predict LC_k20_r2 logA 1s
+17:17:44 exam_predict LC_k20_r2 year 1s
+17:17:45 exam_predict LC_k20_r2 heatgrp 0s
+17:17:45 exam_predict LC_k40_r0 logA 1s
+17:17:46 exam_predict LC_k40_r0 year 1s
+17:17:46 exam_predict LC_k40_r0 heatgrp 0s
+17:17:47 exam_predict LC_k40_r1 logA 1s
+17:17:48 exam_predict LC_k40_r1 year 1s
+17:17:48 exam_predict LC_k40_r1 heatgrp 0s
+17:17:49 exam_predict LC_k40_r2 logA 1s
+17:17:49 exam_predict LC_k40_r2 year 1s
+17:17:50 exam_predict LC_k40_r2 heatgrp 1s
+17:17:50 exam_predict LC_k80_r0 logA 1s
+17:17:51 exam_predict LC_k80_r0 year 1s
+17:17:52 exam_predict LC_k80_r0 heatgrp 1s
+17:17:52 exam_predict LC_k80_r1 logA 1s
+17:17:53 exam_predict LC_k80_r1 year 1s
+17:17:53 exam_predict LC_k80_r1 heatgrp 1s
+17:17:54 exam_predict LC_k80_r2 logA 1s
+17:17:55 exam_predict LC_k80_r2 year 1s
+17:17:55 exam_predict LC_k80_r2 heatgrp 1s
+17:17:56 exam_predict LC_k160_r0 logA 1s
+17:17:56 exam_predict LC_k160_r0 year 1s
+17:17:57 exam_predict LC_k160_r0 heatgrp 1s
+17:17:58 exam_predict LC_k160_r1 logA 1s
+17:17:58 exam_predict LC_k160_r1 year 1s
+17:17:59 exam_predict LC_k160_r1 heatgrp 1s
+17:17:59 exam_predict LC_k160_r2 logA 1s
+17:18:00 exam_predict LC_k160_r2 year 1s
+17:18:01 exam_predict LC_k160_r2 heatgrp 1s
+17:18:01 exam_predict LC_k320_r0 logA 1s
+17:18:02 exam_predict LC_k320_r0 year 1s
+17:18:03 exam_predict LC_k320_r0 heatgrp 1s
+17:18:03 exam_predict LC_k320_r1 logA 1s
+17:18:04 exam_predict LC_k320_r1 year 1s
+17:18:04 exam_predict LC_k320_r1 heatgrp 1s
+17:18:05 exam_predict LC_k320_r2 logA 1s
+17:18:06 exam_predict LC_k320_r2 year 1s
+17:18:06 exam_predict LC_k320_r2 heatgrp 1s
+17:18:06 exam_predict C-dev _all 0s
+17:18:06 exam_predict done
+17:18:15 scored: P 26.830, G-dev 32.071, G-sim 26.354, G-sim+dev 31.922, C-dev 31.124

@@ -1,0 +1,40 @@
+/usr/local/lib/python3.13/dist-packages/numpy/_core/fromnumeric.py:3824: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/usr/local/lib/python3.13/dist-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+16:13:45   sim raw@1024 log_E 6s
+16:13:49   sim raw@1024 log_loss 4s
+/usr/local/lib/python3.13/dist-packages/numpy/_core/fromnumeric.py:3824: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/usr/local/lib/python3.13/dist-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+16:13:49 G-sim raw@1024 headline -15.3771 (P on simval -14.0327)
+16:13:52   sim norm@1024 log_E 4s
+16:13:56   sim norm@1024 log_loss 4s
+/usr/local/lib/python3.13/dist-packages/numpy/_core/fromnumeric.py:3824: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/usr/local/lib/python3.13/dist-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+16:13:56 G-sim norm@1024 headline -15.5083 (P on simval -14.0327)
+16:14:02   sim raw@2048 log_E 6s
+16:14:07   sim raw@2048 log_loss 6s
+/usr/local/lib/python3.13/dist-packages/numpy/_core/fromnumeric.py:3824: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/usr/local/lib/python3.13/dist-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+16:14:07 G-sim raw@2048 headline -14.5733 (P on simval -14.0327)
+16:14:18   sim raw@4096 log_E 11s
+16:14:29   sim raw@4096 log_loss 11s
+/usr/local/lib/python3.13/dist-packages/numpy/_core/fromnumeric.py:3824: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/usr/local/lib/python3.13/dist-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+16:14:29 G-sim raw@4096 headline -14.2335 (P on simval -14.0327)
+16:14:53   sim raw@8192 log_E 24s
+16:15:17   sim raw@8192 log_loss 24s
+/usr/local/lib/python3.13/dist-packages/numpy/_core/fromnumeric.py:3824: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/usr/local/lib/python3.13/dist-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+16:15:17 G-sim raw@8192 headline -14.4521 (P on simval -14.0327)
+16:15:17 tune_sim chosen raw@4096

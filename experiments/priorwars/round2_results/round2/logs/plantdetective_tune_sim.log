@@ -1,0 +1,19 @@
+17:00:57   sim raw@1024 pmin_frac 9s
+17:01:03   sim raw@1024 ramp_up 6s
+17:01:09   sim raw@1024 starts_yr 6s
+17:01:16   sim raw@1024 hr_full 6s
+17:01:20   sim raw@1024 tech 5s
+17:01:20 G-sim raw@1024 headline 17.8213 (P on simval 13.3213)
+17:01:27   sim norm@1024 pmin_frac 7s
+17:01:33   sim norm@1024 ramp_up 6s
+17:01:40   sim norm@1024 starts_yr 7s
+17:01:46   sim norm@1024 hr_full 7s
+17:01:51   sim norm@1024 tech 5s
+17:01:51 G-sim norm@1024 headline 17.8727 (P on simval 13.3213)
+17:02:02   sim norm@2048 pmin_frac 12s
+17:02:14   sim norm@2048 ramp_up 12s
+17:02:26   sim norm@2048 starts_yr 12s
+17:02:37   sim norm@2048 hr_full 12s
+17:02:46   sim norm@2048 tech 9s
+17:02:46 G-sim norm@2048 headline 17.7900 (P on simval 13.3213)
+17:02:46 tune_sim chosen norm@1024

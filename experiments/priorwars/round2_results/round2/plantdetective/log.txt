@@ -1,0 +1,101 @@
+16:58:34 P on dev headline 5.6352
+16:59:40 G-dev CV prep=raw headline 13.4846
+17:00:45 G-dev CV prep=norm headline 13.5734
+17:00:45 tune_dev chosen prep norm
+17:00:57   sim raw@1024 pmin_frac 9s
+17:01:03   sim raw@1024 ramp_up 6s
+17:01:09   sim raw@1024 starts_yr 6s
+17:01:16   sim raw@1024 hr_full 6s
+17:01:20   sim raw@1024 tech 5s
+17:01:20 G-sim raw@1024 headline 17.8213 (P on simval 13.3213)
+17:01:27   sim norm@1024 pmin_frac 7s
+17:01:33   sim norm@1024 ramp_up 6s
+17:01:40   sim norm@1024 starts_yr 7s
+17:01:46   sim norm@1024 hr_full 7s
+17:01:51   sim norm@1024 tech 5s
+17:01:51 G-sim norm@1024 headline 17.8727 (P on simval 13.3213)
+17:02:02   sim norm@2048 pmin_frac 12s
+17:02:14   sim norm@2048 ramp_up 12s
+17:02:26   sim norm@2048 starts_yr 12s
+17:02:37   sim norm@2048 hr_full 12s
+17:02:46   sim norm@2048 tech 9s
+17:02:46 G-sim norm@2048 headline 17.7900 (P on simval 13.3213)
+17:02:46 tune_sim chosen norm@1024
+17:02:52 contexts: G-dev 60 of 60 real rows; G-sim 1024 sim rows; G-sim+dev 1024 sim + 60 real (R_max 10000)
+17:02:57 exam_predict G-dev pmin_frac 5s
+17:03:04 exam_predict G-sim pmin_frac 7s
+17:03:12 exam_predict G-sim+dev pmin_frac 8s
+17:03:14 exam_predict G-dev ramp_up 2s
+17:03:22 exam_predict G-sim ramp_up 7s
+17:03:29 exam_predict G-sim+dev ramp_up 8s
+17:03:31 exam_predict G-dev starts_yr 2s
+17:03:39 exam_predict G-sim starts_yr 7s
+17:03:47 exam_predict G-sim+dev starts_yr 8s
+17:03:49 exam_predict G-dev hr_full 2s
+17:03:56 exam_predict G-sim hr_full 7s
+17:04:04 exam_predict G-sim+dev hr_full 8s
+17:04:05 exam_predict G-dev tech 1s
+17:04:10 exam_predict G-sim tech 5s
+17:04:16 exam_predict G-sim+dev tech 6s
+17:04:18 exam_predict LC_k5_r0 pmin_frac 2s
+17:04:20 exam_predict LC_k5_r0 ramp_up 2s
+17:04:21 exam_predict LC_k5_r0 starts_yr 2s
+17:04:23 exam_predict LC_k5_r0 hr_full 2s
+17:04:24 exam_predict LC_k5_r0 tech 1s
+17:04:26 exam_predict LC_k5_r1 pmin_frac 2s
+17:04:28 exam_predict LC_k5_r1 ramp_up 2s
+17:04:30 exam_predict LC_k5_r1 starts_yr 2s
+17:04:32 exam_predict LC_k5_r1 hr_full 2s
+17:04:33 exam_predict LC_k5_r1 tech 1s
+17:04:35 exam_predict LC_k5_r2 pmin_frac 2s
+17:04:36 exam_predict LC_k5_r2 ramp_up 2s
+17:04:38 exam_predict LC_k5_r2 starts_yr 2s
+17:04:40 exam_predict LC_k5_r2 hr_full 2s
+17:04:41 exam_predict LC_k5_r2 tech 1s
+17:04:43 exam_predict LC_k10_r0 pmin_frac 2s
+17:04:45 exam_predict LC_k10_r0 ramp_up 2s
+17:04:47 exam_predict LC_k10_r0 starts_yr 2s
+17:04:49 exam_predict LC_k10_r0 hr_full 2s
+17:04:50 exam_predict LC_k10_r0 tech 1s
+17:04:52 exam_predict LC_k10_r1 pmin_frac 2s
+17:04:54 exam_predict LC_k10_r1 ramp_up 2s
+17:04:56 exam_predict LC_k10_r1 starts_yr 2s
+17:04:58 exam_predict LC_k10_r1 hr_full 2s
+17:04:59 exam_predict LC_k10_r1 tech 1s
+17:05:01 exam_predict LC_k10_r2 pmin_frac 2s
+17:05:03 exam_predict LC_k10_r2 ramp_up 2s
+17:05:05 exam_predict LC_k10_r2 starts_yr 2s
+17:05:07 exam_predict LC_k10_r2 hr_full 2s
+17:05:09 exam_predict LC_k10_r2 tech 1s
+17:05:11 exam_predict LC_k20_r0 pmin_frac 2s
+17:05:13 exam_predict LC_k20_r0 ramp_up 2s
+17:05:15 exam_predict LC_k20_r0 starts_yr 2s
+17:05:17 exam_predict LC_k20_r0 hr_full 2s
+17:05:18 exam_predict LC_k20_r0 tech 1s
+17:05:20 exam_predict LC_k20_r1 pmin_frac 2s
+17:05:22 exam_predict LC_k20_r1 ramp_up 2s
+17:05:24 exam_predict LC_k20_r1 starts_yr 2s
+17:05:26 exam_predict LC_k20_r1 hr_full 2s
+17:05:27 exam_predict LC_k20_r1 tech 1s
+17:05:29 exam_predict LC_k20_r2 pmin_frac 2s
+17:05:31 exam_predict LC_k20_r2 ramp_up 2s
+17:05:33 exam_predict LC_k20_r2 starts_yr 2s
+17:05:35 exam_predict LC_k20_r2 hr_full 2s
+17:05:36 exam_predict LC_k20_r2 tech 1s
+17:05:39 exam_predict LC_k40_r0 pmin_frac 2s
+17:05:41 exam_predict LC_k40_r0 ramp_up 2s
+17:05:43 exam_predict LC_k40_r0 starts_yr 2s
+17:05:45 exam_predict LC_k40_r0 hr_full 2s
+17:05:46 exam_predict LC_k40_r0 tech 1s
+17:05:48 exam_predict LC_k40_r1 pmin_frac 2s
+17:05:50 exam_predict LC_k40_r1 ramp_up 2s
+17:05:52 exam_predict LC_k40_r1 starts_yr 2s
+17:05:54 exam_predict LC_k40_r1 hr_full 2s
+17:05:55 exam_predict LC_k40_r1 tech 1s
+17:05:58 exam_predict LC_k40_r2 pmin_frac 2s
+17:06:00 exam_predict LC_k40_r2 ramp_up 2s
+17:06:02 exam_predict LC_k40_r2 starts_yr 2s
+17:06:04 exam_predict LC_k40_r2 hr_full 2s
+17:06:05 exam_predict LC_k40_r2 tech 1s
+17:06:05 exam_predict done
+17:06:10 scored: P -1.843, G-dev 4.440, G-sim -4.739, G-sim+dev 2.754

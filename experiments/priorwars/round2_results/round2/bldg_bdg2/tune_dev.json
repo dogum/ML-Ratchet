@@ -1,0 +1,99 @@
+{
+ "n_dev": 52,
+ "grid": {
+  "raw": {
+   "headline": -7.459048921775414,
+   "reps": [
+    {
+     "scores": {
+      "floor area": {
+       "mape": 37.18012818615567
+      },
+      "primary use": {
+       "acc": 25.0
+      },
+      "year built": {
+       "mae": 27.908711902644505
+      }
+     },
+     "headline": -6.090064093077835
+    },
+    {
+     "scores": {
+      "floor area": {
+       "mape": 38.80991365479214
+      },
+      "primary use": {
+       "acc": 21.153846153846153
+      },
+      "year built": {
+       "mae": 27.06725056587702
+      }
+     },
+     "headline": -8.828033750472994
+    }
+   ]
+  },
+  "norm": {
+   "headline": -6.814974416585896,
+   "reps": [
+    {
+     "scores": {
+      "floor area": {
+       "mape": 37.053379654045436
+      },
+      "primary use": {
+       "acc": 25.0
+      },
+      "year built": {
+       "mae": 28.133723756106654
+      }
+     },
+     "headline": -6.026689827022718
+    },
+    {
+     "scores": {
+      "floor area": {
+       "mape": 36.3603641661443
+      },
+      "primary use": {
+       "acc": 21.153846153846153
+      },
+      "year built": {
+       "mae": 27.16475448306618
+      }
+     },
+     "headline": -7.603259006149074
+    }
+   ]
+  }
+ },
+ "rule": "choose prep with the higher dev-CV headline; raw (TabPFN default) unless norm wins by > 0.01",
+ "P_on_dev": {
+  "floor area": {
+   "mape": 48.452953311854685
+  },
+  "primary use": {
+   "acc": 15.384615384615385
+  },
+  "year built": {
+   "mae": 26.22353142659339
+  }
+ },
+ "P_on_dev_headline": -16.53416896361965,
+ "C_dev_cv": {
+  "scores": {
+   "floor area": {
+    "mape": 61.12303442411605
+   },
+   "primary use": {
+    "acc": 28.846153846153843
+   },
+   "year built": {
+    "mae": 28.299489659447318
+   }
+  },
+  "headline": -16.1384402889811
+ },
+ "chosen_prep": "norm"
+}

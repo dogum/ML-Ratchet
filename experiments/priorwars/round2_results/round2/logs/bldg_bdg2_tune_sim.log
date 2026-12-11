@@ -1,0 +1,21 @@
+16:50:27   sim raw@1024 logA 7s
+16:50:32   sim raw@1024 year 4s
+16:50:35   sim raw@1024 use 3s
+16:50:35 G-sim raw@1024 headline 16.0559 (P on simval 18.3703)
+16:50:40   sim norm@1024 logA 5s
+16:50:44   sim norm@1024 year 5s
+16:50:48   sim norm@1024 use 3s
+16:50:48 G-sim norm@1024 headline 16.0955 (P on simval 18.3703)
+16:50:56   sim norm@2048 logA 8s
+16:51:04   sim norm@2048 year 8s
+16:51:10   sim norm@2048 use 6s
+16:51:10 G-sim norm@2048 headline 17.3905 (P on simval 18.3703)
+16:51:26   sim norm@4096 logA 17s
+16:51:41   sim norm@4096 year 15s
+16:51:53   sim norm@4096 use 12s
+16:51:53 G-sim norm@4096 headline 20.3329 (P on simval 18.3703)
+16:52:25   sim norm@8192 logA 32s
+16:52:58   sim norm@8192 year 33s
+16:53:26   sim norm@8192 use 28s
+16:53:26 G-sim norm@8192 headline 21.1752 (P on simval 18.3703)
+16:53:26 tune_sim chosen norm@8192

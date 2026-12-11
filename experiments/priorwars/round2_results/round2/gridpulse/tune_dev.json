@@ -1,0 +1,130 @@
+{
+ "n_dev": 8,
+ "grid": {
+  "raw": {
+   "headline": -25.510229146548326,
+   "reps": [
+    {
+     "scores": {
+      "inertia N=10": {
+       "mape": 33.30827607424601
+      },
+      "inertia N=60": {
+       "mape": 33.304830745488324
+      },
+      "MW lost medium N=60": {
+       "mape": 8.83383941500813
+      },
+      "MW lost medium N=10": {
+       "mape": 7.5711424893207395
+      },
+      "MW lost low N=60": {
+       "mape": NaN
+      },
+      "MW lost low N=10": {
+       "mape": NaN
+      }
+     },
+     "headline": -25.148982078247485
+    },
+    {
+     "scores": {
+      "inertia N=10": {
+       "mape": 34.19970360478175
+      },
+      "inertia N=60": {
+       "mape": 35.30358368795131
+      },
+      "MW lost medium N=60": {
+       "mape": 8.111141351814435
+      },
+      "MW lost medium N=10": {
+       "mape": 7.056060965259875
+      },
+      "MW lost low N=60": {
+       "mape": NaN
+      },
+      "MW lost low N=10": {
+       "mape": NaN
+      }
+     },
+     "headline": -25.871476214849167
+    }
+   ]
+  },
+  "norm": {
+   "headline": -25.32913534704585,
+   "reps": [
+    {
+     "scores": {
+      "inertia N=10": {
+       "mape": 32.45394248956806
+      },
+      "inertia N=60": {
+       "mape": 33.47320707736581
+      },
+      "MW lost medium N=60": {
+       "mape": 9.310527633386915
+      },
+      "MW lost medium N=10": {
+       "mape": 7.975820199637851
+      },
+      "MW lost low N=60": {
+       "mape": NaN
+      },
+      "MW lost low N=10": {
+       "mape": NaN
+      }
+     },
+     "headline": -25.079225733440257
+    },
+    {
+     "scores": {
+      "inertia N=10": {
+       "mape": 33.4225909691888
+      },
+      "inertia N=60": {
+       "mape": 35.092003949492046
+      },
+      "MW lost medium N=60": {
+       "mape": 8.222539963273476
+      },
+      "MW lost medium N=10": {
+       "mape": 7.053933989199981
+      },
+      "MW lost low N=60": {
+       "mape": NaN
+      },
+      "MW lost low N=10": {
+       "mape": NaN
+      }
+     },
+     "headline": -25.57904496065144
+    }
+   ]
+  }
+ },
+ "rule": "choose prep with the higher dev-CV headline; raw (TabPFN default) unless norm wins by > 0.01",
+ "P_on_dev": {
+  "inertia N=10": {
+   "mape": 13.564656556095017
+  },
+  "inertia N=60": {
+   "mape": 15.027961283422625
+  },
+  "MW lost medium N=60": {
+   "mape": 24.60530545325574
+  },
+  "MW lost medium N=10": {
+   "mape": 21.463806868381308
+  },
+  "MW lost low N=60": {
+   "mape": NaN
+  },
+  "MW lost low N=10": {
+   "mape": NaN
+  }
+ },
+ "P_on_dev_headline": -17.732641097591127,
+ "chosen_prep": "norm"
+}

@@ -1,0 +1,27 @@
+17:22:51 contexts: G-dev 1152 of 1496 real rows; G-sim 1024 sim rows; G-sim+dev 256 sim + 896 real (R_max 1152)
+  context 1496 rows > R_max(149) = 1152: seeded subsample
+17:22:57 exam_predict G-dev lr 6s
+17:23:00 exam_predict G-sim lr 3s
+17:23:04 exam_predict G-sim+dev lr 4s
+17:23:05 exam_predict LC_k5_r0 lr 1s
+17:23:06 exam_predict LC_k5_r1 lr 1s
+17:23:07 exam_predict LC_k5_r2 lr 1s
+17:23:09 exam_predict LC_k10_r0 lr 1s
+17:23:10 exam_predict LC_k10_r1 lr 1s
+17:23:11 exam_predict LC_k10_r2 lr 1s
+17:23:12 exam_predict LC_k20_r0 lr 1s
+17:23:14 exam_predict LC_k20_r1 lr 1s
+17:23:15 exam_predict LC_k20_r2 lr 1s
+17:23:16 exam_predict LC_k40_r0 lr 1s
+17:23:18 exam_predict LC_k40_r1 lr 1s
+17:23:19 exam_predict LC_k40_r2 lr 1s
+17:23:20 exam_predict LC_k80_r0 lr 1s
+17:23:22 exam_predict LC_k80_r1 lr 2s
+17:23:23 exam_predict LC_k80_r2 lr 1s
+17:23:25 exam_predict LC_k160_r0 lr 2s
+17:23:26 exam_predict LC_k160_r1 lr 2s
+17:23:28 exam_predict LC_k160_r2 lr 2s
+17:23:30 exam_predict LC_k320_r0 lr 2s
+17:23:32 exam_predict LC_k320_r1 lr 2s
+17:23:34 exam_predict LC_k320_r2 lr 2s
+17:23:34 exam_predict done

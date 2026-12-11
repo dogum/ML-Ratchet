@@ -36,6 +36,20 @@ In one line: **a simulator is worth tens of real labels, not hundreds.** With 0 
 best 0-label arm on 5 of 6 exams. But on 3 of the 6, TabPFN with the few dozen dev labels already used for each
 model's dev gate beats them clearly.
 
+## Round 2 (11 Dec 2026)
+
+Round 2 reran all six exams with TabPFN-v2 at its intended size on a GPU: 8 estimators instead of 2, contexts up to
+10,000 rows. As a control, round 1's settings ran again on the same rebuilt inputs and the same GPU
+([`ROUND2_RESULTS.md`](../../experiments/priorwars/ROUND2_RESULTS.md)).
+
+- **Round 1 was not limited by compute.** All 18 verdicts (C1 to C3) are the same in round 2 as in the control. The C1
+  count above stands.
+- **The C2 count above did not replicate.** Round 1's simulated banks were gone and had to be rebuilt. On the rebuilt
+  banks, with round 1's own settings, P beats G-sim on 2 of 6 (RECS and PlantDetective) and ties on 4, instead of
+  winning on 4. RECS reversed. The bootstrap intervals cover exam units, not the draw of simulated rows, and that draw
+  moved these verdicts. Read the C2 bullet above as "P wins C2 on 2 to 4 of 6, depending on the simulated draw".
+- P is still the best zero-label arm on 5 of 6 exams (point estimates).
+
 ## What this does and does not show
 
 - **It shows** that on these six exams, a generic in-context learner given the dev set beats or matches the released

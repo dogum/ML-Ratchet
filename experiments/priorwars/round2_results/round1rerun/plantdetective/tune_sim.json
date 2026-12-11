@@ -1,0 +1,69 @@
+{
+ "grid": {
+  "raw@1024": {
+   "scores": {
+    "min stable load": {
+     "mae_med": 0.4244986610444208
+    },
+    "ramp up p99": {
+     "mape": 1.1892904243188414
+    },
+    "starts per year": {
+     "mape": 0.36119030764514787
+    },
+    "full-load heat rate": {
+     "mape": 8.009005843085362
+    },
+    "technology": {
+     "acc": 98.97172236503856
+    }
+   },
+   "headline": 17.797547425788956
+  },
+  "norm@1024": {
+   "scores": {
+    "min stable load": {
+     "mae_med": 0.44617103946201553
+    },
+    "ramp up p99": {
+     "mape": 1.151722682219528
+    },
+    "starts per year": {
+     "mape": 0.36114765262262893
+    },
+    "full-load heat rate": {
+     "mape": 8.091009203852915
+    },
+    "technology": {
+     "acc": 98.97172236503856
+    }
+   },
+   "headline": 17.784334357376295
+  }
+ },
+ "n_pool": 2421,
+ "n_val_used": 389,
+ "rule": "prep chosen at ctx 1024 (raw unless norm wins by > 0.01); ctx 2048 kept only if it beats ctx 1024 by > 0.01 headline skill on the frozen simulated set",
+ "P_on_simval": {
+  "min stable load": {
+   "mae_med": 1.9247389859054653
+  },
+  "ramp up p99": {
+   "mape": 7.390888534795856
+  },
+  "starts per year": {
+   "mape": 12.342186146510107
+  },
+  "full-load heat rate": {
+   "mape": 10.964381627123334
+  },
+  "technology": {
+   "acc": 99.22879177377892
+  }
+ },
+ "P_on_simval_headline": 13.321319295888832,
+ "chosen_prep": "raw",
+ "r_max": 1024,
+ "ctx_note": "ctx 2048 not tried (Amendment A3: dropped for every model for CPU cost; R_max = 1024 rows for 171 features)",
+ "chosen_ctx": 1024
+}
