@@ -134,9 +134,9 @@ ideas:
     physics: Kinematic powder diffraction from crystal structures
     data: Crystallography Open Database (500k+ structures)
     data_url: https://www.crystallography.net/cod/
-    exam: Measured diffraction patterns
-    status: blocked
-    note: RRUFF (measured patterns) returned 403; another source of measured patterns is needed.
+    exam: "Measured powder patterns with refined labels: opXRD (Zenodo 15298026, CC BY 4.0), 2,179 labelled of 92,552, including 1,052 raw patterns from COD entries (CC0)"
+    status: checked
+    note: "Unblocked 11 Dec 2026. rruff.info now redirects to rruff.net, which shows scripts a human check (HTTP 403); not routed around. opXRD answered (HEAD 200, one 1.40 GB zip; Zenodo serves range requests). Its patterns are mostly single-phase with phases in COD, so the exam is easier than open-world phase ID. The IUCr quantitative phase-analysis round robin (weighed mixtures, ideal truth) is behind a challenge page (403)."
   - id: frbnet
     name: FRBNet
     domain: Astrophysics
@@ -154,8 +154,8 @@ ideas:
     data: Baseball Savant pitch tracking
     data_url: https://baseballsavant.mlb.com/
     exam: Measured Hawk-Eye spin
-    status: checked
-    note: Check the terms of use before redistributing anything.
+    status: blocked
+    note: "Blocked by terms, 11 Dec 2026: MLB's terms of use (updated 11 Mar 2025) forbid automated scripts and any reproduction or derivative work without written permission, so Baseball Savant cannot feed a public repository. The one open alternative (Pifer 2024, Mendeley 10.17632/xfnz6mkdzm.3, CC BY 4.0, 3,344 college TrackMan pitches) has radar spin rate, but its file sits behind a bot check (403), and its spin axis is inferred from movement, so only total spin rate could be graded. Flight sees only the transverse spin."
   - id: spinrock
     name: SpinRock
     domain: Planetary science
@@ -170,10 +170,11 @@ ideas:
     domain: Chemistry
     question: Which gases, and how much of each, are in this infrared spectrum?
     physics: HITRAN line-by-line absorption
-    data: HITRAN; NIST Chemistry WebBook
+    data: "HITRAN line lists (free account and API key) as physics; measured single-gas spectra from certified standards for the exam: NIST Quantitative IR Database (40 species, fetch only: NIST Standard Reference Data, all rights reserved) and the EPA EMC FTIR reference library (385 spectra of 104 compounds, free for non-commercial scientific use)"
     data_url: https://hitran.org/
-    exam: Measured gas spectra
+    exam: "Measured single-gas spectra with certified concentration, path and temperature (EPA EMC: known ppm, 2.25-11.25 m, 25 or 100 °C; NIST: 101.3 kPa, 23 °C, about 2 % uncertainty), for the 14 species that also have HITRAN line lists"
     status: checked
+    note: "Scope narrowed 11 Dec 2026: no open measured mixture spectra with known amounts were found, so multi-gas quantification cannot be graded on real data; single gases can. HITRAN cross-sections are themselves measured spectra and must not be used as physics. PNNL's quantitative IR database did not answer from the build machine (502)."
   - id: jetnet
     name: JetNet
     domain: Particle physics
@@ -182,8 +183,8 @@ ideas:
     data: CERN Open Data
     data_url: https://opendata.cern.ch/
     exam: Real-data control regions
-    status: candidate
-    note: Harder to grade on real data than the others.
+    status: blocked
+    note: "Blocked on truth, 11 Dec 2026: CMS open data (CC0) gives only quark- or gluon-enriched samples (Z+jet is 64-76 % quark), whose fractions come from simulation or from topic-model fits on the same data, not per-jet labels. Per-jet truth would need exclusive B or D reconstruction inside jets: too few events to grade."
   - id: diffusionnet
     name: DiffusionNet
     domain: Biophysics
@@ -193,7 +194,7 @@ ideas:
     data_url: https://zenodo.org/
     exam: "Experimental trajectories with independent labels; AnDi benchmark scores as context"
     status: checked
-    note: "Brainstorm 18 Nov 2026, as a learner-family project: attention / sequence models. Find which experimental sets carry independent truth before building."
+    note: "Brainstorm 18 Nov 2026, as a learner-family project: attention / sequence models. Checked 11 Dec 2026: no AnDi set has independent truth on real data (AnDi 2 is graded on simulations; AnDi 1's experimental tracks carry only literature labels). Build only with a narrower exam: beads of known size in water (Zenodo 11191581, CC BY 4.0, 40-200 nm: Brownian, D from Stokes-Einstein) plus lysosomes with and without nocodazole as a population-level directed-vs-confined check. No open real set grades an exponent other than 1."
   - id: realtrain
     name: Real-train ladder
     kind: method
