@@ -8,8 +8,9 @@ controller on 1,024 held-out simulated hours, and passed the go/no-go below. The
 tripwire does not fire, but r1 **fails the dev gate on January's real demand**. It makes southbound trams and the
 south approach's cars wait to cut everyone else's delay. The tram half was the env's fault: its shield lacked the
 spec's tram priority. With it (shield v2), r1's trams pass and its south cars still fail. Two more rungs trained
-under v2 fail too: r2 still starves the south cars; r3 nearly fixes them but slows northbound trams. February has
-not been read, and nothing here drives a real signal.
+under v2 fail too: r2 still starves the south cars; r3 nearly fixes them but slows northbound trams. Shield v3 adds
+northbound tram priority. Under it r3 and a new rung, r4, pass three of the gate's four tests and miss the fourth by
+0.3 and 0.2 s on the south cars. February has not been read, and nothing here drives a real signal.
 
 ```
 trafficdata/   the real data: fetch, loader, the data gate (GATE.md), site_zurich.json, splits.json, SOURCES.md
@@ -158,8 +159,10 @@ puffer/link.sh        links the env into a PufferLib checkout at PUFFERLIB_COMMI
   take a second transition. Then southbound trams get priority (shield v2, 11 Dec 2026): once one is within 220 m of
   the line (loop d1, where the real controller sees it), the shield keeps or asks for a stage that serves sg12 until
   it has crossed, its request passing the same transition check. Northbound trams stand at a platform over their
-  loop while they call, so they keep only the 90 s cap. `tram_checkin_m = 0` turns priority off; r1 trained and was
-  scored that way. The shield counts how often it overrode the policy.
+  loop while they call, so their call says nothing about when they leave. Shield v3 (11 Dec 2026) checks one in once
+  it is released from the platform and within 20 m of the line, and serves it the same way. `tram_checkin_m = 0`
+  and `tram_north_m = 0` turn priority off: r1 trained and was scored that way, and r2 and r3 trained with the
+  southbound half only. The shield counts how often it overrode the policy.
 - **What the policy reads (137 floats)**: only what the real controller has. Per loop: occupied now, time since it
   went on and off, onsets in the last 5, 15 and 60 s. Per signal group: its state and the time in it. The stage,
   the target stage, the time in the stage and a transition flag; two tram requests; the hour (sin, cos) and a
@@ -174,7 +177,7 @@ puffer/link.sh        links the env into a PufferLib checkout at PUFFERLIB_COMMI
   outside and not trams at a platform; -0.1 per called group past a 90 s soft cap, per second. A tram is exempt
   only while its own platform holds it. Until a Codex review (11 Dec 2026), a northbound tram queued behind another
   at the platform was exempt too. On the 1,024 val hours under actuated, the fix adds 0.1 % to the queue count, in
-  368 of the hours. r1-r3 trained with the old count; no score changes, since the reward is not scored.
+  368 of the hours. r1-r4 trained with the old count; no score changes, since the reward is not scored.
 
 `checks/check_env.py` (record `checks/env.json`; targets written before the first run):
 
@@ -182,7 +185,7 @@ puffer/link.sh        links the env into a PufferLib checkout at PUFFERLIB_COMMI
 |---|---|
 | Safety: 200 one-hour episodes under a random masked policy (720,000 steps) | 0 conflicting greens, 0 short intergreens, 0 illegal actions; every observation finite and within [-1, 1]; masks as specified; **pass** |
 | Masked actions refused: the same episodes, random actions masked or not | 534,267 masked actions taken, every one refused and held; 0 conflicts; **pass** |
-| The shield's maximum wait: 50 episodes each under always-hold and three changing masked policies (a change asked for in 3 %, 10 % and 100 % of steps) | worst wait 150 s (hold 138, 3 % 150, 10 % 147, 100 % 144), bound 153 s (120 s + the longest transition); **pass**. Before tram priority: 146 s |
+| The shield's maximum wait: 50 episodes each under always-hold and three changing masked policies (a change asked for in 3 %, 10 % and 100 % of steps) | worst wait 149 s (hold 138, 3 % 144, 10 % 149, 100 % 144), bound 153 s (120 s + the longest transition); **pass**. Shield v2: 150 s; before tram priority: 146 s |
 | Determinism | the same seed twice gives the same sha256; another seed a different one; **pass** |
 | Demand: 24 weekday hours x 20 episodes | 181,201 arrivals vs 181,199.5 expected; every hour within 0.954-1.013; **pass** |
 
@@ -193,9 +196,9 @@ its designed worst case: the shield acts at 121 s with a 14 s minimum green just
 and 1 s of red-amber. Two conflicting groups that reach their limits within one transition of each other could
 still go past it, because one of them waits out the other's transition; it was not seen. The bound did not move.
 
-For scale, not pass/fail: 18,700 steps a second through ctypes on one core. Mean control delay is 255 s under the
-random masked policy, 88 s when holding (the shield alone changes stage) and 459 s cycling through the five stages
-at 20 s each. Before tram priority they were 192, 62 and 471 s, at 21,600 steps a second. Two review fixes moved these. The free-flow baseline left out the flare's feeder, which charged every
+For scale, not pass/fail: 21,400 steps a second through ctypes on one core. Mean control delay is 272 s under the
+random masked policy, 112 s when holding (the shield alone changes stage) and 446 s cycling through the five stages
+at 20 s each. Under shield v2 they were 255, 88 and 459 s; before any tram priority 192, 62 and 471 s. Two review fixes moved these. The free-flow baseline left out the flare's feeder, which charged every
 east-approach vehicle 19.5-22.5 s of delay it never had; all three fell 8-9 s, and `tests/test_traffic.py` now
 checks that a lone car on green has none on every road movement. The shield's new hold then took the random
 policy from 201 s to 192 s. None of these is a SignalPilot baseline; the spec's baselines (the logged timing, the actuated
@@ -413,6 +416,40 @@ errors away), r3 18.30 s (0.2).
 Records: `puffer/rungs/r2.json`, `r3.json`, `r2_numpy_val_checkin220.json`, `r3_numpy_val_checkin220.json`,
 `devgate_r2.json`, `devgate_r3.json`. The checkpoints stay in `work/`.
 
+### Shield v3 and r4: northbound tram priority (11 Dec 2026)
+
+r3 failed on northbound trams, which the shield served only at its 90 s cap. The real controller serves them as
+they leave the platform, so shield v3 does too. The rule was committed before anything ran (`puffer/rungs/
+r4_rule.md`):
+- A northbound tram checks in once released from its platform and within 20 m of the line. The shield then keeps
+  or asks for a stage that serves it, as v2 does for southbound trams. With this off, v1 and v2 actuated reproduce
+  their records exactly (20.494 and 21.884 s on the val hours).
+- `checks/check_env.py` passes under v3 (worst wait 149 s, bound 153 s).
+- Actuated is re-tuned under v3 on train seeds: gap-out 8 s, max-out x 3.
+- r3 is scored as it is under v3, and counts as a candidate: the controller is the policy and its shield together.
+- r4 is r3's recipe trained once under v3 (328 s on the 3080). PufferLib's eval and the numpy port agree (18.94 s
+  both).
+
+**Neither passes the dev gate, by 0.2-0.3 s.**
+
+| Under shield v3 | Val: delay (s/veh) | Val: mean worst wait (s) | January: delay (s/veh) | January: skill vs actuated | January: trams vs logged | January: south cars p95 vs logged (s) | Dev gate |
+|---|---|---|---|---|---|---|---|
+| Actuated | 22.74 | 84.6 | 26.9 | 0 | +5.4 % | +13.6 | would fail 2 |
+| r3 (trained under v2) | 18.87 | 66.5 | 21.5 | 0.20 | +4.1 % | +10.3 | **fails 2 by 0.3 s** |
+| r4 | 18.94 | 64.9 | 21.4 | 0.20 | +5.3 % | +10.2 | **fails 2 by 0.2 s** |
+
+- **Trams now pass.** Northbound trams take 37.7 s with r3 (42.7 s under v2) and 38.4 s with r4; the logged timing
+  gives 34.8 s and actuated 39.1 s.
+- **The south cars miss by a hair.** sg6's 95th-percentile delay is 58.3 s (r3) and 58.2 s (r4), against a limit of
+  58.0 s (the logged 48.0 s plus 10 s). Every other group is inside its limit. Actuated misses by more (61.6 s).
+- **Training under v3 changed nothing measurable.** r4 and r3 are within one standard error on the val hours and
+  0.05 s apart on January. The shield does the work. r4's training curve was flat over its last 15 M steps (19.1-19.5
+  s), so a longer run of the same recipe is unlikely to find 0.2 s.
+- The rule says what happens now: both are logged as failures, and nothing more trains without the owner.
+
+Records: `puffer/rungs/r4.json`, `r4_numpy_val_checkin220_north20.json`, `r3_numpy_val_checkin220_north20.json`,
+`devgate_r4.json`, `devgate_r3_shield3.json`, `val_shield3.json`. The checkpoint stays in `work/`.
+
 ## TrafficSim, physics p0.2
 
 Two code reviews on 6 Dec 2026 changed p0. Every check below was re-run on p0.2.
@@ -502,9 +539,9 @@ What it says, largest first:
 - A within-January holdout for p1; the merge braking, lockstep discharge and night d5 gap (`P1_PLAN.md`).
 - Full-intersection SUMO scenarios; macOS and browser determinism.
 - The env's other baselines (Webster, max-pressure), generators g2 and g3, the val1 bank.
-- A policy that passes the dev gate. r1, r2 and r3 fail it: r2 on south cars, r3 on northbound trams, with its
-  south cars 0.6 s short. Next, with the owner's go-ahead: northbound tram priority in the shield, as the real
-  controller gives it, then a rung trained under it.
+- A policy that passes the dev gate. r1-r4 fail it. The closest, r4 and r3 under shield v3, pass three tests and
+  miss the fourth on the south approach's cars by 0.2-0.3 s (p95 58.2-58.3 s against a 58.0 s limit). The next
+  step is the owner's call.
 - The browser build (emscripten is not installed) and the site instrument.
 - SignalPilot itself: no model folder, no banks, no MinGRU layer in `site/src/lib/nn` (numpy has one:
   `puffer/mingru_np.py`), no exam.
