@@ -317,3 +317,25 @@ def test_merge_from_two_approaches_keeps_gaps(ts):
     c = sim.counters()
     assert c["ledger_ok"] == 1 and c["exited"] > 700
     assert c["min_gap"] >= 0.5 and c["forced"] == 0 and c["emergency"] < 200
+
+
+def test_free_flow_baseline_starts_where_arrivals_do(ts):
+    """A lone car on green has no control delay: its exit time equals the free-flow baseline on every road movement.
+    Codex review of PR 41: the baseline started on the approach lane, but ts_admit puts a flare's traffic on its
+    feeder first, so the east movements showed 19.5-22.5 s of delay with nothing in the way."""
+    from trafficsim import sites
+    site = sites.zurich()
+    car = ts.P0_CLASSES[ts.CAR]
+    for m, mo in enumerate(site.moves):
+        if "tram" in mo["name"]:
+            continue
+        sim = ts.Sim(site)
+        g = mo["group"]
+        sim.force_signal(g, ts.GREEN)
+        sim.add_arrivals(ts.arrivals(np.array([0.0]), m, car))
+        cmd = np.zeros((150, len(site.groups)), int)
+        cmd[:, g] = 1
+        sim.run(cmd, record_det=False)
+        rec = sim.records()
+        assert len(rec) == 1, mo["name"]
+        assert abs(rec["t_exit"][0] - sim.free_flow_time(m, 1.0, car)) < 0.15, mo["name"]

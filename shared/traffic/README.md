@@ -159,9 +159,11 @@ puffer/link.sh        links the env into a PufferLib checkout at PUFFERLIB_COMMI
 | Determinism | the same seed twice gives the same sha256; another seed a different one; **pass** |
 | Demand: 24 weekday hours x 20 episodes | 181,201 arrivals vs 181,199.5 expected; every hour within 0.954-1.013; **pass** |
 
-For scale, not pass/fail: 21,800 steps a second through ctypes on one core. Mean control delay is 210 s under the
-random masked policy, 70 s when holding (the shield alone changes stage) and 480 s cycling through the five stages
-at 20 s each. None of these is a SignalPilot baseline; the spec's baselines (the logged timing, the actuated
+For scale, not pass/fail: 21,800 steps a second through ctypes on one core. Mean control delay is 201 s under the
+random masked policy, 62 s when holding (the shield alone changes stage) and 471 s cycling through the five stages
+at 20 s each. (Before a review fix these were 8-9 s higher: the free-flow baseline left out the flare's feeder,
+which charged every east-approach vehicle 19.5-22.5 s of delay it never had; `tests/test_traffic.py` now checks
+that a lone car on green has none on every road movement.) None of these is a SignalPilot baseline; the spec's baselines (the logged timing, the actuated
 emulation, Webster fixed time, max-pressure) are not built in the env yet.
 
 **PufferLib.** `signalpilot.h` and `signalpilot.ini` follow PufferLib 5.0's env interface at the pinned commit

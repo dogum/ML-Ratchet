@@ -711,23 +711,28 @@ static long ts_present(const TSSim *S) {
     return n;
 }
 
-/* Free-flow travel time of a lone vehicle on a movement (signals ignored), s. */
+/* Free-flow travel time of a lone vehicle on a movement (signals ignored), s. It starts where ts_admit puts an
+ * arrival: on the feeder when the approach lane has one (p1), else on the approach lane. */
 static double ts_free_flow_time(const TSConfig *c, int move, double v0f, double a, double b, double len) {
     TSVeh v;
     double t = 0.0, dt = 1.0 / TS_SUBSTEPS;
-    int lane = c->move_from[move], it;
+    int lane = c->move_from[move], to = c->move_to[move], it;
     memset(&v, 0, sizeof(v));
-    v.move = move; v.lane = lane; v.v0f = v0f; v.a = a; v.b = b; v.len = len; v.T = 1.0; v.s0 = 2.0;
-    v.v = v0f * c->lane_vmax[lane];
+    v.move = move; v.lane = c->lane_up[lane] >= 0 ? c->lane_up[lane] : lane;
+    v.v0f = v0f; v.a = a; v.b = b; v.len = len; v.T = 1.0; v.s0 = 2.0;
+    v.v = v0f * c->lane_vmax[v.lane];
     for (it = 0; it < 2000000; it++) {
         double acc = ts_idm(&v, ts_desired_speed(c, &v), 1e9, 0.0), vn;
         vn = v.v + acc * dt;
         if (vn < 0.0) vn = 0.0;
         v.s += v.v * dt + 0.5 * acc * dt * dt; v.v = vn; t += dt;
-        if (v.lane == lane && v.s >= c->lane_len[lane]) {
+        if (c->lane_kind[v.lane] == TS_FEED && v.s >= c->lane_len[v.lane]) {   /* the feeder's end, as ts_substep */
+            v.s -= c->lane_len[v.lane];
+            v.lane = lane;
+        } else if (v.lane == lane && v.s >= c->lane_len[lane]) {
             v.s = -c->move_box[move] + (v.s - c->lane_len[lane]);
-            v.lane = c->move_to[move];
-        } else if (v.lane != lane && v.s - v.len >= c->lane_len[v.lane]) {
+            v.lane = to;
+        } else if (v.lane == to && v.s - v.len >= c->lane_len[to]) {
             return t;
         }
     }
