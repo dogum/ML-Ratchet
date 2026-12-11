@@ -16,7 +16,7 @@ ideas:
     data_url: https://www.eia.gov/electricity/gridmonitor/
     exam: "No real 'optimal dispatch' exists: grade on EIA-930 generation by fuel and real prices in 2023-2025, and on speed against the MILP"
     status: candidate
-    note: "Wait for GridSim's coal/gas commitment fix (coal -43 % to +28 % by year today); otherwise the exam grades the simulator's gap, not the dispatcher."
+    note: "The blocker is cleared on dev: GridSim's coal/gas gap (coal -43 % to +28 % by year) is closed as opt-in physics 1.4 (11 Dec 2026), annual coal -2.1 % / +1.5 % and gas +1.2 % / -1.1 % on 2019 / 2021 (MILP), within 4.7 % when theta is fitted on the other dev year. A DispatchNet teacher should run on 1.4. Monthly coal still misses by up to +31 % (late 2021), and 2023-2025 are unchecked (exam)."
   - id: gridsim-v2
     name: GridSim v2 calibration
     kind: platform
@@ -27,7 +27,7 @@ ideas:
     data_url: https://www.nerc.com/pa/RAPA/gads/Pages/default.aspx
     exam: "Each gap's 'done when' in shared/grid/HANDOFF.md (e.g. coal and gas within 10 % on held-out years, hours above $1,000 within 25 %, minimum inertia within 15 %); then every model's frozen set rebuilt and every rung re-scored"
     status: in-progress
-    note: "The outage-rate exam leak (defaults from Texas RE 2024/2025 aggregates) was fixed as physics 1.1 on 15 Nov 2026, and physics 1.2 (opt-in) added real-time scarcity. Next: coal/gas commitment, then PJM or CAISO dispatched and calibrated like ERCOT (docs/grid-platform.md)."
+    note: "The outage-rate exam leak (defaults from Texas RE 2024/2025 aggregates) was fixed as physics 1.1 on 15 Nov 2026, and physics 1.2 (opt-in) added real-time scarcity. Coal/gas commitment fixed on the dev years as opt-in physics 1.4 (11 Dec 2026): coal self-committed and offered at theta = 0.540 x the delivered gas price (fitted on 2019 and 2021, Uri excluded), EIA-860 out-of-service coal idle. MILP against EIA-930: coal -2.1 % / +1.5 % (2019 / 2021; 1.1 calibrated +6.8 % / +17.7 %), gas +1.2 % / -1.1 %; theta fitted on the other dev year: coal -4.7 % / +4.3 %. Left: late-2021 monthly coal +10 to +31 %; not checked on training-input years (their targets are off limits); no model uses 1.3 or 1.4 yet. Next: PJM or CAISO dispatched and calibrated like ERCOT, then every frozen set rebuilt and every rung re-scored (docs/grid-platform.md)."
   - id: gridsim-gb-inertia
     name: GridSim GB inertia level
     kind: platform

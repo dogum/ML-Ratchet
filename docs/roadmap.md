@@ -81,7 +81,9 @@ v1.3.1 plans wear from temperatures known at issue. Status and the full list:
 2. **The new-physics upstream items:** Dynamic Containment two-segment droop, year-aware priors, ORDC scarcity
    pricing in core, the cold-outage curve, gas-turbine ambient derate, a day-ahead price generator, a self-commitment
    layer and DemandCast's building-stock demand model.
-3. **GridSim v2:** coal/gas commitment (held-out 2022 coal is +34 % on physics 1.1), scarcity pricing in the dispatch
+3. **GridSim v2:** coal/gas commitment is closed on dev as opt-in physics 1.4 (11 Dec 2026; annual coal −2.1 % and
+   +1.5 % on 2019 and 2021, against +7 % and +18 % for 1.1 calibrated; late-2021 months still +10 to +31 %). Still
+   open: scarcity pricing in the dispatch
    itself (54 hours above $200 against 238 real; physics 1.2 covers only the real-time layer, needs a CAISO fit and
    year-to-year tightness, and under-rates the day-ahead optimiser on dev twins), low-net-load inertia and era-aware frequency response; one more region dispatched and
    calibrated like ERCOT. Then every grid model's frozen set rebuilt and every rung re-scored, each with a published
@@ -91,8 +93,8 @@ v1.3.1 plans wear from temperatures known at issue. Status and the full list:
 4. **Data:** sub-second frequency (no open GB or ERCOT PMU archive; Fingrid's 10 Hz Nordic and Ireland's 0.1 s are
    open but other grids), CAISO prices before 2023-08, the 17 missing ERCOT monthly reports, CAMPD for more states
    than Texas.
-5. **DispatchNet,** a learned dispatcher graded on EIA-930 generation by fuel, real prices and speed, once the coal/gas
-   gap is closed.
+5. **DispatchNet,** a learned dispatcher graded on EIA-930 generation by fuel, real prices and speed. Its blocker, the
+   coal/gas gap, is closed on dev by physics 1.4; its teacher should run on 1.4.
 6. **A control-room page:** one ERCOT day with the demand forecast, the dispatch, a trip and a battery's response
    together.
 

@@ -306,7 +306,9 @@ next:
   - "Unit-specific prices (the ERCOT settlement point of the unit's node) and coal delivered prices from EIA-923 fuel receipts."
   - "Widen the run-statistic error bars honestly: the dev truth covers 2 years, the exam truth 8; fit the factors on dev windows scored against a truth that spans more than the window (for example 2019 windows against 2019+2021)."
   - "Decide on the exam's price context: keep the 2023-2025 ERCOT prices as optional inputs, or restrict the context to pre-exam years and re-score."
-  - "Upstream to GridSim: the self-commitment DP and CAMPD emulator as a 'unit behaviour' layer."
+  - "Upstream to GridSim: the self-commitment DP and CAMPD emulator as a 'unit behaviour' layer. GridSim physics 1.4
+    (11 Dec 2026) fixed the annual coal level with a self-commitment offer rule instead (coal -2.1 % / +1.5 % on dev
+    2019 / 2021); the DP would add unit-level start and stop timing."
 help_wanted:
   - "EPA CAMPD hourly data for states beyond Texas: only the Texas bulk files were fetched, so the exam covers ERCOT-area units only."
   - "Price history at each unit's own ERCOT settlement point, and SPP / MISO / El Paso prices for the non-ERCOT Texas units (the hub average stands in for all)."
