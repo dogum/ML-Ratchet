@@ -374,3 +374,15 @@ changed.
   uncalibrated replays (3.9×). Persistence (stalls, burnout, night recovery) is the known missing piece; p2 did not add
   it, and the 36× was not re-measured under p2.
 - Backlog: `firesim-growth` (docs/backlog.yaml), merged into `firesim-p2` on 11 Dec 2026.
+
+## 2026-12-11 — One FEDS perimeter emulator (`firesim/feds.py`, opt-in) and a persistence draft (off)
+
+- FireCast's and FireDetective's FEDS emulators are merged into `firesim/feds.py`, reached through
+  `observe(..., feds=...)` or `firesim.feds.perimeters()`. Presets `'firecast'` (default) and `'firedetective'`
+  reproduce each model's emulator bit for bit on synthetic burn-time grids (`tests/test_firesim_observe_feds.py`).
+  Without `feds`, `observe()` is unchanged (same keys, same detections, same random draws). `simulate()`, the kernel
+  and every `checks/*.json` are untouched. The models are not rewired yet.
+- `firesim/persistence.py`: a draft of the persistence module (HANDOFF section 7 item 1), off by default and not
+  calibrated. Off, `persistence.run()` is exactly `simulate()`.
+- Fire tests: 118 passed, 9 skipped (56 passed, 9 skipped before). Differences between the emulators, the choice of
+  default, the restart loss of the segmented runner and what remains: `docs/fire-platform.md`, 11 Dec 2026.

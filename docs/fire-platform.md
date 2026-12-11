@@ -293,3 +293,93 @@ No exam result was used to choose anything. What the build agents reported, as t
   per-fire MTBS severity mosaics (an e-mail queue), and larger replay windows.
 - **Not re-run here:** the dev replays and every model's training except FirePilot's v1.1 rung (no banks or checkpoints
   are shipped). The data rebuild and the exam re-scores of 22 Nov 2026 reproduced the shipped numbers.
+
+## 11 Dec 2026: one FEDS perimeter emulator in FireSim, and a persistence draft
+
+**What was done.** FireCast and FireDetective each built an emulator of how FEDS would draw a simulated fire from its
+VIIRS pixels (upstream candidate 6). They are now one emulator, `shared/fire/firesim/firesim/feds.py`. It is opt-in:
+`fs.observe(out, ..., feds='firecast')` adds `ob['feds']` (half-day labels, cumulative masks, fire lines), and
+`fs.feds.perimeters(steps, shape, res, ...)` works on any detection tables. `firesim.observe` is a function, so the
+emulator lives in its own module and is reached through an `observe()` argument. A submodule named `observe` would
+have replaced the function. Without `feds`, `observe()` returns the same keys and the same detections, from the same
+random draws. `simulate()` was not touched. The models were not rewired; they switch at their next retrain.
+
+**How the two emulators differed.** Both are cumulative and only grow, fill holes, and use FireSim's VIIRS
+detections and thresholds unchanged.
+
+| | FireCast (`training/src/feds_emu.py`) | FireDetective (`training/feats.py`) |
+|---|---|---|
+| Grid | 90 m | 180 m |
+| Input | pixel centres, rounded to cells | pixel centres in metres, plus pixel size along scan and track |
+| Footprint of a pixel | disk of 190 m around the centre cell, the same at every scan angle | the pixel's own rectangle: 375 m at nadir, up to 790 × 750 m at the swath edge |
+| Closing (bridges gaps between pixels) | Euclidean, 1,000 m | disk of 3 cells = 540 m |
+| Fire line | perimeter cells within 500 m of the step's pixels | none |
+| Continuing from an observed perimeter (twins) | closes over the old perimeter and the new pixels together | ORs the old perimeter in afterwards |
+| False alarms | kept | dropped |
+| Half-day steps (local solar time) | PM 10:00-17:00, AM 22:00-05:00; other passes dropped | day 06-18 h, otherwise night; none dropped |
+| Fitted on | 40 dev fires, all 12-h steps; best mean Dice, then best fire-line F1 | 40 dev fires, 1,646 steps with area > 0; smallest median \|log10 area ratio\| |
+| Dev result | Dice 0.950, median log10 area ratio −0.005, line F1 0.62 | median log10 area ratio +0.012 (10th-90th percentile −0.019 to +0.082) |
+
+`feds_emu.DEFAULT` (190 / 600 / 750 m) is a pre-calibration value. FireCast's `simbank.py` and `twin.py`, the
+scripts that run the emulator, load `results/calib_feds.json` (190 / 1,000 / 500 m), so that is what the preset uses. For S-NPP passes, near 01:30 and
+13:30 local, the two step windows give the same steps.
+
+**The real disagreement** is how one pixel's footprint is drawn, and the closing radius that goes with it. A small
+disk needs a 1,000 m closing; full pixels need 540 m. Both land near zero area bias on dev. The fits also differ in
+what they scored: shape and area (FireCast) against area only (FireDetective). On five synthetic fires at 90 m (the
+tests' generator, used for nothing else), the FireDetective preset draws 0.005 to 0.09 log10 more area than the
+FireCast preset, and the two agree at Dice 0.90-0.99.
+
+**Default: `'firecast'`.** The reasons rest on dev data and on the product's algorithm, not on any exam:
+- Its fit scored shape as well as area on the 40 dev fires (Dice 0.950). Its area bias, −0.005, is smaller than
+  FireDetective's +0.012. FireDetective reported no shape score.
+- Its fitted buffer, 190 m, is half the 375 m nadir pixel. FEDS buffers its pixels by about half a pixel, whatever
+  the scan angle (FireCast's reading of Chen et al. 2022), so the disk follows the product rather than the sensor.
+- 90 m is FireData's grid, and only this preset gives the fire line that FireCast's inputs use.
+
+This is not settled. The two fits used different grids and metrics, so no single number ranks them. To settle it,
+re-run both fits on the same 40 dev fires at 90 m and score Dice and area ratio for both. That needs the FEDS-MTBS
+dev progression (`mlratchet data fire`), which is not in this checkout.
+
+**Tests:** `tests/test_firesim_observe_feds.py`, 53 tests for the emulator, 2 s, no data. The synthetic fires are
+burn-time grids seen through FireSim's VIIRS emulator at nominal S-NPP overpasses.
+- Each preset reproduces its model's emulator bit for bit (masks, and FireCast's fire lines). The cases include
+  steps with no detections, fires that reach the grid edge, and continuing from an observed perimeter.
+- All 19 settings of FireCast's dev grid and all 15 of FireDetective's are settings of the merged emulator.
+- `observe(feds=...)` equals each model's whole pipeline (step binning, false-alarm handling, emulator).
+- The half-day labels match each model's rule every 7 minutes over 3 days at 4 longitudes.
+- Perimeters only grow. Nothing is detected or drawn before ignition. Every pixel centre lies inside its step's
+  perimeter, and fire lines lie on its edge.
+
+The fire tests (`pytest -q tests/ -k fire`) went from 56 passed, 9 skipped to 118 passed, 9 skipped; the 62 new ones
+are this file.
+
+**Persistence draft (HANDOFF section 7 item 1), not calibrated.** `shared/fire/firesim/firesim/persistence.py` puts
+the half-day knobs the models found behind one option dict, all off by default:
+- night fine-fuel recovery (FireDetective v2)
+- one WAF for every cell (FireDetective v3)
+- ROS factors by fire age and at night (FireCast p1)
+- stalls and burnout, which nobody had built
+
+Off, `persistence.run()` is exactly `simulate()`; a test checks the arrival rasters are identical. The models'
+values are recorded as `MODEL_PRIORS`, not as defaults. `CALIBRATION_NEEDS` lists the dev data each knob needs. All
+of it comes from the 40 dev fires' FEDS-MTBS steps, VIIRS pixels and fire lines, their LANDFIRE and HRRR, and gridMET.
+Real 10-h stick moisture would also help: the FEMS field-sample download turned out to be public (backlog
+`fire-data`, 11 Dec 2026) and has not been fetched yet. Nine tests cover it in 10 s: unit checks
+of each piece, and synthetic grass fires on a flat 41 × 41 grid at 90 m.
+
+One limit was found and measured. The knobs that change from one half-day to the next are run as chained 12-h
+segments, as FireCast's banks are, and each restart from the burned mask drops the front's progress inside cells it
+had not finished crossing. With every factor at 1, a GR2 grass fire lost 8 % of its area (661 to 610 cells in 24 h).
+A slow TL1 fire burned 5 cells in 48 h in one run and 1 cell when segmented. Night moisture and WAF avoid this by
+running in one call. The fix for the rest is a warm-start ignition (restart from the arrival-time raster) or an
+hourly ROS multiplier in the solver. Both change the kernel, so they wait for the next physics version.
+
+**What remains:**
+- Rewire FireCast and FireDetective to `firesim.feds` at their next retrain, each with its own preset, so their
+  banks do not change.
+- The joint dev re-fit of both presets on one metric.
+- FEDS's clustering of pixels into fires. Neither emulator clusters, so a false alarm far from a fire is kept by the
+  `'firecast'` preset. At VIIRS's 2e-6 per pixel per pass that is about 0.01 false alarms per pass on a 23 km grid.
+- Calibrating persistence on dev, then physics p2 retraining (backlog `firesim-p2`).
+- Agriculture fuel and ignition relocation (HANDOFF section 7 item 2) were not touched.

@@ -206,6 +206,27 @@ The physical chain, all defaults overridable:
 
 Nominal overpasses come from a sun-synchronous orbit model with the real equator-crossing times. The orbit phase is random.
 
+### FEDS perimeters (opt-in, 11 Dec 2026)
+```python
+ob = fs.observe(out, 'viirs', overpasses=..., rng=0, feds='firecast'|'firedetective'|True|{'preset': ..., **options})
+ob['feds']   # labels (FEDS half-day labels, local solar), times, masks [n, ny, nx], lines [n, ny, nx] or None, options
+P = fs.feds.perimeters(steps, shape, res, x0=None, y1=None, preset='firecast', init_mask=None, **options)
+```
+FireCast's and FireDetective's FEDS emulators merged into one (`firesim/feds.py`). Each preset reproduces that model's
+emulator exactly (`tests/test_firesim_observe_feds.py`). The default is `'firecast'`: a 190 m disk around each pixel
+centre, a 1,000 m closing, holes filled, a fire line within 500 m of the step's pixels. `'firedetective'` stamps each
+pixel's own footprint (scan and track size) and closes with 540 m. Without `feds`, `observe()` returns exactly what it
+did before and draws the same random numbers. Differences and the choice of default: module docstring and
+`docs/fire-platform.md` (11 Dec 2026).
+
+### Persistence (DRAFT, off by default, not calibrated)
+`fs.persistence.run(ls, w, ignition, start, end, persistence=None|{...}, rng=..., **simulate_kw)`. Off (the
+default), it is exactly `simulate()`. The knobs are night fine-fuel recovery (FireDetective v2), one WAF for every cell
+(FireDetective v3), ROS factors by fire age and at night (FireCast p1), stalls and burnout. They are documented in
+`firesim/persistence.py`, with `MODEL_PRIORS` (the models' draws, not defaults) and `CALIBRATION_NEEDS` (the dev data a
+fit needs). Night moisture and WAF run in one `simulate()` call. The other knobs chain 12-h segments, which loses
+sub-cell progress at each restart (8 % of the area of a 24 h grass test fire).
+
 ### Generators
 - `fs.generate_landscape(shape, res_m, rng, kind='parametric', region='west_dry'|'mixed_conifer'|'chaparral'|'great_basin'|'southeast', relief_m=None, ...)`:
   - fractal terrain
