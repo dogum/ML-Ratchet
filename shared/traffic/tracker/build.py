@@ -100,13 +100,15 @@ PLAN = [
      "puffer/link.sh"),
     (5, "Rungs: r1 defaults, observation and reward rungs, one Protein sweep", "The ratchet", "partial",
      "r1 (PufferLib defaults, 50M steps, 324 s): 14.3 s delay against actuated 20.5 s, skill 0.30 on 1,024 "
-     "held-out simulated hours. Passed the go/no-go; trams 8 % slower, worst wait 6 s longer",
-     "puffer/rungs/r1.json"),
+     "held-out simulated hours. Passed the go/no-go; trams 8 % slower, worst wait 6 s longer. r2 (shield v2) and r3 "
+     "(v2 + a 60 s wait penalty), owner-approved 11 Dec: skill 0.25 and 0.16 vs v2 actuated on the val hours; both "
+     "fail the dev gate", "puffer/rungs/r2_r3_rule.md"),
     (5, "Dev gate on January: beat logged timing and actuated; p95 wait margin", "The ratchet", "failing",
      "Built and run on 616 h of January's real demand (rule written first). r1 fails 2 of 4: southbound trams wait "
      "(+18.5 % tram delay vs the logged timing, limit 10 %) and south cars are starved (p95 +29.7 s, limit 10 s), "
      "though mean delay is 31 % below actuated. Under shield v2 its trams pass (+1.3 %) and south cars still fail "
-     "(+33.4 s); a rung trained under v2 waits on the owner", "puffer/rungs/devgate_r1_shield2.json"),
+     "(+33.4 s). r2 fails on south cars (+29.9 s); r3 gets them to +10.6 s but northbound trams make it +12.5 %. "
+     "Next: northbound tram priority in the shield", "puffer/rungs/devgate_r3.json"),
     (6, "Scaffold models/signalpilot, model.yaml, ratchet.yaml ladder", "SignalPilot v1", "not started", "", ""),
     (6, "numpy export and checkpoint parity", "Guardrails", "partial",
      "r1 in numpy (mingru_np.py, 116,736 weights; the 50 k budget was lifted): 14.43 +/- 0.08 s vs PufferLib's 14.34 s "
@@ -300,14 +302,19 @@ def main():
                            "seeds": "1,024 validation"}],
                          meta("puffer/rungs/tripwire_tune.json", "puffer/rungs/tripwire.json"))
     label = {"logged": "Logged January timing (replayed)", "actuated": "Actuated", "january_fixed": "January fixed",
-             "r1_sample": "r1 (sampled, as PufferLib plays it)", "r1_argmax": "r1 (argmax)"}
+             "r1_sample": "r1 (sampled, as PufferLib plays it)", "r1_argmax": "r1 (argmax)",
+             "r2_sample": "r2 (sampled)", "r2_argmax": "r2 (argmax)",
+             "r3_sample": "r3 (sampled; 60 s wait penalty)", "r3_argmax": "r3 (argmax; 60 s wait penalty)"}
     gate_rows = []
-    for fname, shield in (("devgate_r1.json", "v1: wait cap only (r1's env)"), ("devgate_r1_shield2.json", "v2: tram priority")):
+    for fname, shield in (("devgate_r1.json", "v1: wait cap only (r1's env)"), ("devgate_r1_shield2.json", "v2: tram priority"),
+                          ("devgate_r2.json", "v2: tram priority"), ("devgate_r3.json", "v2: tram priority")):
         dg = json.loads((rungs / fname).read_text(encoding="utf-8"))
         lg = dg["results"]["logged"]
         for k, r in dg["results"].items():
             if k == "logged" and gate_rows:
                 continue                               # the logged replay has no env shield: listed once
+            if fname in ("devgate_r2.json", "devgate_r3.json") and not k.startswith(("r2", "r3")):
+                continue                               # their baselines are the same runs as devgate_r1_shield2's
             w = max((r["groups"][g]["p95_s"] - lg["groups"][g]["p95_s"], g) for g in lg["groups"])
             gate_rows.append({"controller": label[k], "shield": "none" if k == "logged" else shield,
                               "delay_s": r["mean_delay_s"], "tram_delay_s": r["tram_delay_s"],
@@ -317,7 +324,9 @@ def main():
                               "worst_p95_vs_logged_s": round(w[0], 1), "worst_group": w[1],
                               "inside_at_end": r["inside_at_end_share"]})
     files["devgate"] = (gate_rows, meta("puffer/rungs/devgate_r1.json", "puffer/rungs/devgate_r1_shield2.json",
-                                        "puffer/rungs/devgate_rule.md", "puffer/rungs/shield2_rule.md"))
+                                        "puffer/rungs/devgate_r2.json", "puffer/rungs/devgate_r3.json",
+                                        "puffer/rungs/devgate_rule.md", "puffer/rungs/shield2_rule.md",
+                                        "puffer/rungs/r2_r3_rule.md"))
 
     for name, (rows, m) in files.items():
         (OUT / f"{name}.json").write_text(json.dumps({"rows": rows, "meta": m}, indent=0) + "\n",

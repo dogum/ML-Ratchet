@@ -7,8 +7,9 @@ training round (r1, PufferLib defaults, 5 minutes on this PC's RTX 3080) cut mea
 controller on 1,024 held-out simulated hours, and passed the go/no-go below. Then the reality checks: the clairvoyant
 tripwire does not fire, but r1 **fails the dev gate on January's real demand**. It makes southbound trams and the
 south approach's cars wait to cut everyone else's delay. The tram half was the env's fault: its shield lacked the
-spec's tram priority. With it (shield v2), r1's trams pass and its south cars still fail. February has not been read,
-and nothing here drives a real signal.
+spec's tram priority. With it (shield v2), r1's trams pass and its south cars still fail. Two more rungs trained
+under v2 fail too: r2 still starves the south cars; r3 nearly fixes them but slows northbound trams. February has
+not been read, and nothing here drives a real signal.
 
 ```
 trafficdata/   the real data: fetch, loader, the data gate (GATE.md), site_zurich.json, splits.json, SOURCES.md
@@ -370,6 +371,41 @@ its numbers below are a diagnostic, not a rung; r1's verdict stays the fail abov
 
 Records: `puffer/rungs/val_shield2.json`, `r1_numpy_val_checkin220.json`, `devgate_r1_shield2.json`.
 
+### r2 and r3: trained under shield v2 (11 Dec 2026)
+
+The owner approved two more short runs after r1 failed the dev gate. The rule was committed before either trained
+(`puffer/rungs/r2_r3_rule.md`). Both use r1's recipe (PufferLib defaults, the MinGRU of 116,736 weights, 50 M steps,
+train seeds) under shield v2. r3 also starts the reward's wait penalty at 60 s instead of 90 s, aimed at the south
+approach. One run each (344 s and 322 s on the 3080), no reruns. **Neither passes the dev gate.**
+
+| Under shield v2 | Val hours: delay (s/veh) | Val: mean worst wait (s) | January: delay (s/veh) | January: skill vs actuated | January: trams vs logged | January: south cars p95 vs logged (s) | Dev gate |
+|---|---|---|---|---|---|---|---|
+| Actuated | 21.88 | 84.1 | 25.7 | 0 | +16.3 % | +12.5 | would fail 2 and 3 |
+| r1 (trained without v2) | 17.58 | 96.2 | 20.8 | 0.19 | +1.3 % | +33.4 | fails 2 |
+| r2 | 16.41 | 88.5 | 19.4 | 0.25 | +4.5 % | +29.9 | **fails 2** |
+| r3 | 18.28 | 66.2 | 20.7 | 0.20 | +12.5 % | +10.6 | **fails 2 and 3** |
+
+Val numbers are the numpy port, sampling as PufferLib plays. PufferLib's own eval agrees: r2 16.32 s (0.8 standard
+errors away), r3 18.30 s (0.2).
+
+- **r2:** training with priority wins back most of what priority cost r1. Its skill over actuated is 0.25 on the
+  val hours and on January (interval 0.23-0.26). Trams pass. The south cars are still starved: sg6's
+  95th-percentile delay is 77.9 s against 48.0 s under the logged timing.
+- **r3:** the 60 s cap reaches the south approach. sg6's 95th percentile falls to 58.6 s and its mean from 34.1 to
+  27.8 s, 0.6 s short of the limit. Worst waits on the val hours fall from 88 s to 66 s, below actuated's 84 s. It
+  costs 1.9 s of delay on the val hours. But **trams fail**: +12.5 % against the logged timing (interval 10.8-13.9
+  %), all of it from northbound trams (42.7 s; logged 34.8 s, r2 38.0 s).
+- **Why northbound trams.** In the replay they leave their platform when the logged d7 pulse ended, so they are
+  timed to the logged greens; actuated takes 45.6 s with them. The shield gives them only the 90 s cap, but the real
+  controller does more: when a northbound tram leaves the platform, sg11 was already green 59 % of the time in
+  January, and 95 % waited at most 19 s. That is the spec's rule again, "tram priority as the real controller
+  does", and the shield does not have it for this direction yet.
+- Not gated, for the record: r3 taking its most likely action (argmax) has trams at +7.9 % and south cars at
+  +10.5 s, so it misses only by 0.5 s. The rule gates the sampled play, and that is the verdict.
+
+Records: `puffer/rungs/r2.json`, `r3.json`, `r2_numpy_val_checkin220.json`, `r3_numpy_val_checkin220.json`,
+`devgate_r2.json`, `devgate_r3.json`. The checkpoints stay in `work/`.
+
 ## TrafficSim, physics p0.2
 
 Two code reviews on 6 Dec 2026 changed p0. Every check below was re-run on p0.2.
@@ -459,8 +495,9 @@ What it says, largest first:
 - A within-January holdout for p1; the merge braking, lockstep discharge and night d5 gap (`P1_PLAN.md`).
 - Full-intersection SUMO scenarios; macOS and browser determinism.
 - The env's other baselines (Webster, max-pressure), generators g2 and g3, the val1 bank.
-- A policy that passes the dev gate: r1 fails it on south cars, and on trams too without shield v2. A rung trained
-  under v2 that does not starve the south approach is next, and waits on the owner.
+- A policy that passes the dev gate. r1, r2 and r3 fail it: r2 on south cars, r3 on northbound trams, with its
+  south cars 0.6 s short. Next, with the owner's go-ahead: northbound tram priority in the shield, as the real
+  controller gives it, then a rung trained under it.
 - The browser build (emscripten is not installed) and the site instrument.
 - SignalPilot itself: no model folder, no banks, no MinGRU layer in `site/src/lib/nn` (numpy has one:
   `puffer/mingru_np.py`), no exam.

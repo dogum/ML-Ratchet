@@ -1,0 +1,196 @@
+{
+ "rung": "r2",
+ "what": "SignalPilot policy rung r2: r1's recipe trained under shield v2 (southbound tram priority); approved by the owner on 11 Dec 2026 with r3",
+ "change_from_r1": "shield v2 (tram_checkin_m = 220); nothing else",
+ "rule": "puffer/rungs/r2_r3_rule.md (written and committed before training)",
+ "date_trained": "2026-12-11",
+ "date_scored": "2026-12-11",
+ "physics": "trafficsim-physics-p1",
+ "generator": "g1 (Poisson arrivals from January hourly means)",
+ "shield": "v2: southbound tram priority from 220 m (tram_checkin_m = 220)",
+ "reward": {
+  "w_queue": 0.01,
+  "w_cap": 0.1,
+  "soft_cap_s": 90.0
+ },
+ "pufferlib_commit": "64e45702080a4fd60873ba0fbd0de6f08a16520b",
+ "machine": "RTX 3080 10 GB through WSL2 Ubuntu 24.04; env on 8 CPU threads",
+ "network": "PufferLib 5.0 default policy: linear encoder, 2 MinGRU layers of 128, linear decoder; 116,736 weights",
+ "config": "puffer/signalpilot/signalpilot.ini at this commit; PufferLib defaults otherwise (as r1)",
+ "training_episodes": "train seeds 1000 * 1000003 + i (i < 1024), each env resetting with its own stream",
+ "steps": 49938432,
+ "wall_s": 344,
+ "steps_per_s": 145170,
+ "train_curve_delay_s": [
+  124.1,
+  24.2,
+  19.6,
+  18.6,
+  17.8,
+  17.5,
+  17.6,
+  17.3,
+  16.8,
+  17.0,
+  16.7,
+  16.6,
+  16.6
+ ],
+ "train_curve_note": "per-episode mean delay of each batch of 1,024 finished training episodes, in order",
+ "end_of_training_eval_train_seeds": {
+  "delay_s": 16.342
+ },
+ "val_episodes": "9000 * 1000003 + i, i < 1024",
+ "pufferlib_eval_val": {
+  "delay_s": 16.32,
+  "tram_delay_s": 22.28,
+  "stops_per_veh": 0.53,
+  "max_wait_s": 88.386,
+  "shield_share": 0.038,
+  "override_share": 0.101,
+  "conflicts": 0.0,
+  "illegal": 0.0,
+  "throughput": 315.964,
+  "score": -16.32,
+  "perf": 0.652,
+  "games": 1024,
+  "params": 116736
+ },
+ "numpy_val": {
+  "sample": {
+   "episodes": 1024,
+   "delay_s_episode_mean": 16.412,
+   "delay_s_se": 0.121,
+   "delay_s_vehicle_weighted": 18.695,
+   "tram_delay_s": 22.185,
+   "stops_per_veh": 0.531,
+   "max_wait_s_mean": 88.48,
+   "max_wait_s_p95": 104.0,
+   "shield_share": 0.0382,
+   "override_share": 0.1006,
+   "throughput_veh_h": 315.894,
+   "conflicts": 0,
+   "illegal": 0
+  },
+  "argmax": {
+   "episodes": 1024,
+   "delay_s_episode_mean": 16.259,
+   "delay_s_se": 0.115,
+   "delay_s_vehicle_weighted": 18.365,
+   "tram_delay_s": 22.69,
+   "stops_per_veh": 0.511,
+   "max_wait_s_mean": 90.77,
+   "max_wait_s_p95": 102.8,
+   "shield_share": 0.0396,
+   "override_share": 0.0696,
+   "throughput_veh_h": 315.98,
+   "conflicts": 0,
+   "illegal": 0
+  }
+ },
+ "numpy_vs_pufferlib_delay_gap_in_se": 0.76,
+ "baselines_v2_same_episodes": {
+  "actuated": {
+   "episodes": 1024,
+   "delay_s_episode_mean": 21.884,
+   "delay_s_se": 0.2,
+   "delay_s_vehicle_weighted": 25.787,
+   "tram_delay_s": 23.427,
+   "stops_per_veh": 0.64,
+   "max_wait_s_mean": 84.12,
+   "max_wait_s_p95": 120.8,
+   "shield_share": 0.0061,
+   "override_share": 0.0546,
+   "throughput_veh_h": 315.284,
+   "conflicts": 0,
+   "illegal": 0
+  },
+  "january_fixed": {
+   "episodes": 1024,
+   "delay_s_episode_mean": 25.414,
+   "delay_s_se": 0.369,
+   "delay_s_vehicle_weighted": 31.592,
+   "tram_delay_s": 23.051,
+   "stops_per_veh": 0.709,
+   "max_wait_s_mean": 83.0,
+   "max_wait_s_p95": 121.0,
+   "shield_share": 0.0063,
+   "override_share": 0.0116,
+   "throughput_veh_h": 314.667,
+   "conflicts": 0,
+   "illegal": 0
+  },
+  "hold": {
+   "episodes": 1024,
+   "delay_s_episode_mean": 68.436,
+   "delay_s_se": 1.094,
+   "delay_s_vehicle_weighted": 86.374,
+   "tram_delay_s": 24.223,
+   "stops_per_veh": 0.777,
+   "max_wait_s_mean": 136.76,
+   "max_wait_s_p95": 138.0,
+   "shield_share": 0.0143,
+   "override_share": 0.0135,
+   "throughput_veh_h": 309.243,
+   "conflicts": 0,
+   "illegal": 0
+  }
+ },
+ "delay_skill_vs_actuated_v2": 0.25,
+ "go_nogo_tests_vs_actuated_v2_info": {
+  "1_delay_skill_ge_0.05": true,
+  "2_worst_wait_within_10s": true,
+  "3_tram_delay_within_10pct": true,
+  "worst_wait_s_policy_vs_actuated": [
+   88.48,
+   84.12
+  ],
+  "tram_delay_s_policy_vs_actuated": [
+   22.185,
+   23.427
+  ]
+ },
+ "dev_gate": {
+  "record": "puffer/rungs/devgate_r2.json",
+  "tests": {
+   "1": true,
+   "2": false,
+   "3": true,
+   "4": true
+  },
+  "passes": false,
+  "skill_vs_logged": 0.5229,
+  "skill_vs_actuated": 0.2471,
+  "p95_minus_logged_by_group_s": {
+   "sg1": -211.4,
+   "sg2": -20.0,
+   "sg3": 2.9,
+   "sg4": -14.8,
+   "sg5": -19.3,
+   "sg6": 29.9
+  },
+  "tram_vs_logged": 0.0452,
+  "day_block_95ci": {
+   "resamples": 4000,
+   "day_segments": 32,
+   "skill_vs_logged": [
+    0.4355,
+    0.5868
+   ],
+   "skill_vs_actuated": [
+    0.2275,
+    0.2623
+   ],
+   "tram_vs_logged": [
+    0.0294,
+    0.0589
+   ],
+   "tram_vs_actuated": [
+    -0.1149,
+    -0.0892
+   ]
+  }
+ },
+ "verdict": "fails the dev gate",
+ "checkpoint": "work/puffer/r2/r2.bin (not committed)"
+}
