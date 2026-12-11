@@ -6,7 +6,7 @@ has to decide before the first run.
 
 ## The machine
 
-- RTX 3080, 10,240 MiB, CUDA 12.8 through torch 2.11 in the repository venv (Windows; WSL is not needed).
+- RTX 3080, 10,240 MiB, CUDA 12.8 through torch 2.11 in the repository venv (native Windows).
 - `tabpfn` 10.2.0 installed from PyPI into that venv. It added packages and changed none (torch, numpy and
   scikit-learn untouched).
 - TabPFN-v2 weights downloaded from Hugging Face without a login, as in round 1, into the git-ignored
@@ -17,22 +17,39 @@ has to decide before the first run.
 ## GPU memory at round-2 sizes
 
 Random data of each arm's width, round 2's settings (`n_estimators` 8, a 4,096-row test batch), one regressor fit plus
-one predict, peak memory from `torch.cuda.max_memory_allocated`. The test stopped at its 30-minute limit after the two
-narrowest cases:
+one predict, peak memory from `torch.cuda.max_memory_allocated`. Same `tabpfn` 10.2.0 and TabPFN-v2 weights on both.
+
+**Google Colab, A100-SXM4 80 GB (Linux), 10 Dec 2026.** All twelve cases fit with room to spare:
+
+| Arm | Columns | 8,192 rows | 10,000 rows |
+|---|---|---|---|
+| RECS | 13 | 1.2 GiB, 5.6 s | 1.3 GiB, 4.0 s |
+| GridPulse | 87 | 5.6 GiB, 16.8 s | 6.3 GiB, 20.6 s |
+| BDG2 | 113 | 7.1 GiB, 20.8 s | 8.1 GiB, 26.3 s |
+| EnergyNet | 150 | 9.3 GiB, 27.0 s | 10.7 GiB, 35.5 s |
+| BasinDetective | 151 | 9.4 GiB, 27.2 s | 10.7 GiB, 35.6 s |
+| PlantDetective | 172 | 10.3 GiB, 31.7 s | 11.8 GiB, 38.2 s |
+
+**The owner's RTX 3080 under Windows.** The same package needs far more memory there:
 
 | Columns | Context rows | Peak allocated | Wall time |
 |---|---|---|---|
-| 13 (RECS + `is_real`) | 8,192 | 36.5 GiB | 825 s |
+| 13 | 1,024 | 5.0 GiB | 7 s |
+| 13 | 2,048 | 9.5 GiB | 101 s |
+| 13 | 8,192 | 36.5 GiB | 825 s |
 | 13 | 10,000 | 44.5 GiB | 964 s |
 
-**The 3080 cannot run round 2 at these sizes.** It has 10 GiB. Windows did not raise an out-of-memory error: it moved
-the excess into system RAM, so the fits ran, about 30 to 100 times slower than they would in GPU memory. The other
-five arms are 87 to 172 columns wide and were not reached. Round 2's batch-halving fallback cuts the test batch, not
-the context, so it does not rescue this.
+Above 10 GiB, Windows moved the excess into system RAM instead of raising an out-of-memory error, so the fits ran but
+very slowly. torch's own attention kernel is not the cause: on the same card it used 0.03 GiB for 10,000 rows. The
+blow-up is in how TabPFN runs under native Windows; why was not traced.
 
-The same numbers matter for the cloud. `ROUND2_PREREG.md` expects a 40 or 80 GB card. At 10,000 rows even the
-13-column arm needed 44.5 GiB, so a 40 GB card would also depend on the fallback. An 80 GB A100 or H100 is the
-card the draft's settings actually need. That is worth measuring on Colab before the pre-registration is frozen.
+So:
+
+- **Round 2 runs on the Colab A100.** The largest arm needs 11.8 GiB. A 40 GB card would also do; `ROUND2_PREREG.md`
+  section 7.4 records this.
+- **Native Windows cannot run round 2.** WSL on the same 3080 may behave like Colab (the largest arm would just fit in
+  10 GiB); that was not tested.
+- At about 20 to 40 s per fit, round 2's few hundred fits are a few hours of A100 time.
 
 ## What `check_inputs.py` found (PW_PROFILE=round2, PW_DEVICE=cuda)
 
@@ -45,7 +62,7 @@ on 18-19 Nov. That sandbox's `work/` folders are not here.
 | basindetective | `bank/<physics>/shard_*.npz`, `feats/real_{dev,exam}.npz` | no workspace | everything |
 | bldg_recs, bldg_bdg2 | bank features `feats/f2/` (R9 bank shards 0-59, 900-904) | `feats/f3`, `feats/f4`, `feats/real`, bank `p12` | `feats/f2` |
 | plantdetective | `set_v2.npz`, `R4_ens_s0-2` (v1.0) | `set_v2p11.npz`, `R4_ens_s0-2` | `set_v2.npz` |
-| energynet | banks `train_v4`, `val_v4`, rung `r6_ens` (v1.0) | banks `train2*`, `val2`, checkpoints `r6_s1`-`r6_s4` | both v4 banks; `r6_s0` and the rung list naming `r6_ens`'s members |
+| energynet | banks `train_v4`, `val_v4`, rung `r6_ens` (v1.0) | banks `train2*`, `val2`, checkpoints `r6_s1`-`r6_s4` | both v4 banks; v1.0's `r6_ens` (in `energynet-v1.0.zip`, see below) |
 
 ## Can a rebuilt input be shown to be round 1's own?
 
@@ -64,14 +81,16 @@ already says.
 
 ## Decisions for the owner
 
-1. **Approve or edit `ROUND2_PREREG.md`.** Nothing touches an exam until that is done. Its section 3 assumes a 40 or 80
-   GB card; on a 10 GB card the "halve the test batch, then Amendment A4" fallback is no longer the rare case (see the
-   memory table).
-2. **Where to run.** The 3080, or Colab (logged in; `round2_colab.ipynb` exists).
+1. **Approve or edit `ROUND2_PREREG.md`**, including the draft amendments in its section 7. Nothing touches an exam
+   until that is done.
+2. **Where to run.** Colab's A100 (tested above; the owner has credits). Native Windows is ruled out.
 3. **Inputs.** Either:
    - (a) rebuild the missing banks and features with each model's own scripts, verify them as above, and mark any that
      do not match as "new bank"; or
    - (b) drop the arms that cannot be rebuilt cheaply (BasinDetective has no workspace at all) and say so; or
-   - (c) find the 18-19 Nov sandbox workspaces, if a copy exists anywhere.
-4. **EnergyNet's v1.0 P.** Four of what may be five `r6` members are here. Without `r6_s0` and the rung list, P for
-   EnergyNet is not round 1's P.
+   - (c) find the 18-19 Nov sandbox workspaces. Checked on 10 Dec: the sandbox was reset on 28 Nov and its release
+     zips hold no bank or feature file. Only (a) and (b) remain. `priorwars-v1.0.zip` does hold round 1's saved exam
+     predictions, which `ROUND2_PREREG.md` 7.1 uses to check a rebuild.
+4. **EnergyNet's v1.0 P** is settled: the v1.0 release zip holds `rungs.json` and all five members of `r6_ens`
+   (`r5_phev`, `r6_s1` to `r6_s4`). The local files with those names are a later run and are not used
+   (`ROUND2_PREREG.md` 7.3).

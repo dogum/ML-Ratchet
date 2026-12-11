@@ -98,3 +98,46 @@ G-sim cannot be told apart from a change in the bank. So:
 - If the 18-19 Nov workspaces still exist, use them, and say so in the write-up.
 - If a bank has to be regenerated, the write-up says which, and that model's G-sim and G-sim+dev rows are marked
   "new bank".
+
+## 7. Amendments of 10 Dec 2026 (draft, written before any round-2 fit)
+
+Written after the checks in `ROUND2_READINESS.md`. The owner approves these with the rest of this file.
+
+**7.1 Every input is rebuilt.** The 18-19 Nov workspaces are gone: the cloud sandbox was reset on 28 Nov. Only its
+release zips survive, and they hold no bank and no feature file. So each model's banks, frozen simulated set and real
+dev and exam features are rebuilt with that model's own scripts and seeds. Before a rebuilt input is used, it must pass
+three checks. None reads an exam label:
+
+1. **Counts.** Row counts equal round 1's (`n_pool`, `n_dev`, the context sizes in `log.txt`).
+2. **Simulated and dev scores.** Round 1's settings (`PW_PROFILE` unset, CPU) reproduce `tune_sim.json` (including
+   `P_on_simval`) and `tune_dev.json`.
+3. **Saved predictions.** Round 1's settings reproduce round 1's saved G-sim and G-dev exam predictions
+   (`work/<model>/pred/*.npy` in `priorwars-v1.0.zip`) to 4 significant figures. This predicts on exam inputs but
+   reads no label and scores nothing.
+
+A model whose inputs pass all three is "same rows". Otherwise its affected arms are marked "new bank" or
+"new features", and the write-up gives the size of the mismatch.
+
+**7.2 Round 1's settings run again beside round 2's.** On every model, G-dev, G-sim and G-sim+dev are also run with
+round 1's settings (`n_estimators` 2, round 1's contexts) on the same inputs as round 2, and scored in the same run.
+The headline contrast for "was round 1 limited by compute?" is round 2 against this rerun, not against round 1's
+published number. This cancels any bank difference left after 7.1. Round 1's published number is still shown.
+
+**7.3 EnergyNet's P is v1.0's own ensemble.** `r6_ens` = `r5_phev` + `r6_s1` to `r6_s4`, taken from the v1.0
+release zip (`energynet-v1.0/training/rungs.json`). sha256:
+
+| Member | sha256 |
+|---|---|
+| `r5_phev` | `881428d4cc03c46c5ee02c706206a057210901cf20a38e5a9ae13447e2f48986` |
+| `r6_s1` | `d84b0e238afca1e29042caa1613e2dcf866567c5d6e9aadb6654f2cc969bb539` |
+| `r6_s2` | `d615cd52c4594856875386e05e025a49af1e06fdbe39f16aa74d7ad82dffb102` |
+| `r6_s3` | `254131092c965ef7091d5c57ce80d9d000fc578cd348b7a847c5a2b8875ba028` |
+| `r6_s4` | `49cfea41461f4bc939fedc3a26a1c03f27715c9d5737faf5896c289ba8d7e6cc` |
+
+The files named `r6_s1` to `r6_s4` in the owner's local EnergyNet workspace hold different weights (a later run) and
+are not used.
+
+**7.4 Hardware.** One Google Colab A100-SXM4 80 GB (Linux). Measured on 10 Dec 2026 on random data of each arm's width
+at round 2's settings: the largest case (PlantDetective, 172 columns, 10,000 context rows, a 4,096-row test batch) peaked
+at 11.8 GiB, so the out-of-memory fallback in section 3 is not expected. Native Windows is not used: the same package
+there needed 36.5 GiB for 13 columns at 8,192 rows (`ROUND2_READINESS.md`).
