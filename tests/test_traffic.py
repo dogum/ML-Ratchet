@@ -339,3 +339,46 @@ def test_free_flow_baseline_starts_where_arrivals_do(ts):
         rec = sim.records()
         assert len(rec) == 1, mo["name"]
         assert abs(rec["t_exit"][0] - sim.free_flow_time(m, 1.0, car)) < 0.15, mo["name"]
+
+
+def test_feeder_follower_sees_a_rear_overhanging_from_across_the_stop_line(ts):
+    """A vehicle longer than its lane past the split still overhangs the feeder once its front has crossed the stop
+    line. A follower taking the other branch must follow that rear, and the overlap audit must see it. Codex review of
+    PR 41: with a 5 m flare, a 36 m tram at 0.2 of the limit and a car 1-6 s behind it for the other green branch, the
+    car ran 19 m into the tram while min_gap stayed positive."""
+    from trafficsim import sites
+    site = sites.zurich(east_flare=5.0)
+    lanes = {ln["name"]: i for i, ln in enumerate(site.lanes)}
+    mv = {m["name"]: i for i, m in enumerate(site.moves)}
+    feed, a_w = lanes["E_in"], lanes["E_in_W"]
+    lf, la = site.lanes[feed]["len"], site.lanes[a_w]["len"]
+    tm, cm = mv["E-W inner"], mv["E-N"]
+
+    def corridor_x(r):   # front position along the east approach, from the feeder's start
+        lane, s, move = int(r[3]), r[4], int(r[1])
+        if lane == feed:
+            return s
+        if site.lanes[lane].get("up") == feed:
+            return lf + s
+        return lf + la + site.moves[move]["box"] + s
+
+    for dt in (1.0, 3.0, 6.0):
+        sim = ts.Sim(site)
+        cmd = np.zeros(len(site.groups), np.int32)
+        for m in (tm, cm):
+            sim.force_signal(site.moves[m]["group"], ts.GREEN)
+            cmd[site.moves[m]["group"]] = 1
+        sim.add_arrivals(ts.arrivals(np.array([0.0]), tm, ts.P1_CLASSES[ts.TRAM], v0f=0.2))
+        sim.add_arrivals(ts.arrivals(np.array([dt]), cm, ts.P1_CLASSES[ts.CAR]))
+        worst = 1e9
+        for _ in range(200):
+            sim.step(cmd)
+            v = sim.vehicles()
+            tram, car = v[v[:, 1] == tm], v[v[:, 1] == cm]
+            if len(tram) and len(car):
+                rear = corridor_x(tram[0]) - tram[0][7]
+                if rear < lf:
+                    worst = min(worst, rear - corridor_x(car[0]))
+        assert len(sim.records()) == 2, dt
+        assert worst > 0.0, (dt, worst)
+        assert sim.counters()["min_gap"] <= worst + 0.5, (dt, worst, sim.counters()["min_gap"])

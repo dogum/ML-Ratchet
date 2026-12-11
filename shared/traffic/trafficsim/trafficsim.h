@@ -390,10 +390,13 @@ static void ts_stop_point(const TSSim *S, TSVeh *v, double *gap, double *vlead) 
 }
 
 static int ts_feed_rear(const TSSim *S, int feed, double *rear, double *vrear) {
-    /* p1: a vehicle that has left the feeder for one of its approach lanes but whose rear still overhangs the
-     * feeder's end: that rear in the feeder's coordinates (the nearest one) and its speed. 0 if none. */
+    /* p1: a vehicle that has left the feeder but whose rear still overhangs the feeder's end: that rear in the
+     * feeder's coordinates (the nearest one) and its speed. 0 if none. The vehicle is on one of the feeder's approach
+     * lanes, or, if it is longer than that lane, already across the stop line on an exit lane (Codex review of PR 41:
+     * a 36 m tram on a 5 m flare dropped out of this scan once its front crossed, and a car taking the other branch
+     * ran into its rear). Every follower on the feeder sees it, whichever branch it takes. */
     const TSConfig *c = &S->c;
-    int a, found = 0;
+    int a, e, i, found = 0;
     for (a = 0; a < c->n_lanes; a++) {
         const TSVeh *w;
         double r;
@@ -401,6 +404,18 @@ static int ts_feed_rear(const TSSim *S, int feed, double *rear, double *vrear) {
         w = &S->veh[S->lane_veh[a][S->lane_n[a] - 1]];          /* only a lane's last vehicle can overhang */
         r = c->lane_len[feed] + w->s - w->len;
         if (r < c->lane_len[feed] && (!found || r < *rear)) { *rear = r; *vrear = w->v; found = 1; }
+    }
+    for (e = 0; e < c->n_lanes; e++) {
+        if (c->lane_kind[e] != TS_EXIT) continue;
+        for (i = S->lane_n[e] - 1; i >= 0; i--) {                /* from the back: crossing vehicles are last */
+            const TSVeh *w = &S->veh[S->lane_veh[e][i]];
+            double r;
+            if (w->s - w->len >= 0.0) break;                     /* rear already on the exit lane */
+            a = c->move_from[w->move];
+            if (c->lane_up[a] != feed) continue;
+            r = c->lane_len[feed] + c->lane_len[a] + c->move_box[w->move] + w->s - w->len;
+            if (r < c->lane_len[feed] && (!found || r < *rear)) { *rear = r; *vrear = w->v; found = 1; }
+        }
     }
     return found;
 }
@@ -649,13 +664,25 @@ static void ts_substep(TSSim *S, double dt) {
                 }
             }
             if (!occ && c->lane_kind[ln] == TS_FEED) {   /* p1: past the split, the detected part still over the loop */
-                int a;
+                int a, e;
                 for (a = 0; a < c->n_lanes && !occ; a++) {
                     if (c->lane_up[a] != ln) continue;
                     for (i = S->lane_n[a] - 1; i >= 0; i--) {
                         TSVeh *v = &S->veh[S->lane_veh[a][i]];
                         if (v->s - v->len >= 0.0) break;        /* rear already past the split */
                         if (c->lane_len[ln] + v->s > x0 && c->lane_len[ln] + v->s - v->det_len < x1) { occ = 1; break; }
+                    }
+                }
+                for (e = 0; e < c->n_lanes && !occ; e++) {     /* or past the stop line too (as ts_feed_rear) */
+                    if (c->lane_kind[e] != TS_EXIT) continue;
+                    for (i = S->lane_n[e] - 1; i >= 0; i--) {
+                        TSVeh *v = &S->veh[S->lane_veh[e][i]];
+                        int a2 = c->move_from[v->move];
+                        double xf;
+                        if (v->s - v->len >= 0.0) break;        /* rear already on the exit lane */
+                        if (c->lane_up[a2] != ln) continue;
+                        xf = c->lane_len[ln] + c->lane_len[a2] + c->move_box[v->move] + v->s;
+                        if (xf > x0 && xf - v->det_len < x1) { occ = 1; break; }
                     }
                 }
             }

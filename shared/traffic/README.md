@@ -114,6 +114,16 @@ are kept as `checks/rungs/gate_a<a>__<check>.json`. At every a >= 1.5, Webster's
 and SUMO's at v/c 0.85 by -28 to -71 %; the discharge check itself failed at a >= 3.0 (worst car 5.4-6.0 % against 5 %; one 0.1 s time
 stamp is 5.6 % of the 1.78 s headway).
 
+**A review fix after p1 was frozen (Codex, PR 41).** A vehicle longer than its lane past a flare's split still
+overhangs the feeder once its front has crossed the stop line. The core then lost track of it. A car taking the
+other branch could not see the rear, and neither could the overlap audit or the feeder's loops. With a 5 m flare,
+a 36 m tram at 0.2 of the limit and a car 1-6 s behind it, the car ran 19.2 m into the tram while `min_gap` stayed
+at +4.6 m. All three now include such vehicles. Over 798 scanned cases (flares of 5, 10 and 20 m, car 1-19.5 s
+behind, trams at 0.2-1.0 of the limit) no gap goes negative, and `min_gap` matches the true smallest gap. A test
+covers it. Zurich's p1 cannot produce the case: the post-split lanes are 30 m long, and the only longer vehicles
+(36 m trams) never use the east approach. The determinism hash is unchanged (`5b6cad75…` in all five builds), so
+every p1 result above stands.
+
 **Open** (`P1_PLAN.md`): a car already within s0 of its stop point still brakes at the 9 m/s² limit when a vehicle
 from the other approach enters the box ahead of it (the replay has 243 substeps at the limit); simulated
 queues discharge in lockstep (one a and T for every car) where the logged discharge is smooth; at night d5 shows only
