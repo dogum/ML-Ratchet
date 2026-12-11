@@ -163,7 +163,7 @@ WaterSim, the shared water platform's simulator (shared/water/watersim): four lu
 - Peaks without losing NSE: a separate high-flow head, the q75/q90 annual maximum as the peak estimate, or the flashier physics with a larger network.
 - Capacity: 128 units with longer training, or an ensemble of seeds, judged on larger frozen sets (decisions near ±0.01 are noise).
 - Narrower bands: a calibration that can also narrow (a rule change) or a log-space quantile head.
-- Re-run every exam with Daymet or NLDAS forcing to separate method skill from ERA5-Land bias (source found 11 Dec 2026: the CAMELS v1.2 basin means on Zenodo 15529996, 1980-2014, about 290 MB by range reads; backlog water-forcing); out-of-domain exams on CAMELS-GB, -CL, -BR and -AUS (attributes already in shared/water).
+- Re-run every exam with Daymet or NLDAS forcing to separate method skill from ERA5-Land bias (source found 11 Dec 2026: the CAMELS v1.2 basin means on Zenodo 15529996, 1980-2014, about 290 MB by range reads; backlog water-forcing; fetched and prepared up to a draft pre-registration on 11 Dec 2026, experiments/water-forcing/PREREG.md, which waits for the owner); out-of-domain exams on CAMELS-GB, -CL, -BR and -AUS (attributes already in shared/water).
 - A nowcast with data assimilation (from the River Bake-off, 23 Nov 2026; was backlog river-twin): a 32-member EnKF on WaterSim HBV beat this nowcast at 1 day on main (NSE 0.599 vs 0.569) and tied on recent (0.615 vs 0.591); it tied at 3 days on main, lost on recent (−0.024), and trailed at 7 days (−0.021 tie, −0.044 loss). Next: a lead gate between the two, or the EnKF's analysed stores as LSTM inputs (docs/experiments/bakeoff-river.md).
 
 ## Files
