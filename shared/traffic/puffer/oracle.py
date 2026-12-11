@@ -7,7 +7,8 @@ baselines.Actuated.
 
     python oracle.py --tune                    # horizon on 32 train-seed episodes (0 = actuated alone)
     python oracle.py --horizon 60 [--episodes 1024]
-Writes rungs/tripwire.json.
+Writes rungs/tripwire.json: r1 in r1's env (no tram priority). For a later candidate under shield v3:
+    python oracle.py --tram-checkin 220 --tram-north 20 --val val_shield3 --policy r6 --out tripwire_r6 [--tune]
 """
 from __future__ import annotations
 
@@ -68,8 +69,8 @@ def params(gap, max_scale):
 
 
 def episode(job):
-    seed, horizon, par = job
-    cfg = spenv.default_config(tram_checkin_m=0.0, tram_north_m=0.0)   # r1's env: the tripwire was run against r1
+    seed, horizon, par, tc, tn = job
+    cfg = spenv.default_config(tram_checkin_m=tc, tram_north_m=tn)   # 0, 0: r1's env, where r1's tripwire ran
     st, info = spenv.SPStats(), (C.c_long * 3)()
     t0 = time.time()
     lib().spo_run(C.byref(cfg), seed, horizon, (C.c_double * 6)(*par), C.byref(st), info)
@@ -90,8 +91,16 @@ def main():
     ap.add_argument("--tune", action="store_true")
     ap.add_argument("--horizon", type=int, default=60)
     ap.add_argument("--episodes", type=int, default=1024)
+    ap.add_argument("--tram-checkin", type=float, default=0.0, help="shield tram priority, m (0 = r1's env)")
+    ap.add_argument("--tram-north", type=float, default=0.0, help="shield v3 northbound priority, m (0 = off)")
+    ap.add_argument("--val", default="val_go_nogo", help="rungs/<val>.json: actuated's tuning, same shield")
+    ap.add_argument("--policy", default="", help="rungs/<policy>.json to test (default: r1 in --val)")
+    ap.add_argument("--out", default="tripwire")
     a = ap.parse_args()
-    val = json.loads((HERE / "rungs" / "val_go_nogo.json").read_text(encoding="utf-8"))
+    val = json.loads((HERE / "rungs" / f"{a.val}.json").read_text(encoding="utf-8"))
+    if float(val.get("tram_checkin_m", 0.0)) != a.tram_checkin or float(val.get("tram_north_m", 0.0)) != a.tram_north:
+        raise SystemExit(f"rungs/{a.val}.json was tuned with a different shield")
+    sh = (a.tram_checkin, a.tram_north)
     par = params(val["actuated_gap_s"], val["actuated_max_scale"])
     spenv.lib()
     lib()
@@ -99,7 +108,7 @@ def main():
         if a.tune:
             out = {}
             for h in (0, 30, 60, 90, 120, 180):
-                rows = pool.map(episode, [(TRAIN_S * MULT + i, h, par) for i in range(32)])
+                rows = pool.map(episode, [(TRAIN_S * MULT + i, h, par, *sh) for i in range(32)])
                 out[h] = {"delay_s": round(float(np.mean([r["delay"] for r in rows])), 3),
                           "return": round(float(np.mean([r["return"] for r in rows])), 2),
                           "s_per_episode": round(float(np.mean([r["seconds"] for r in rows])), 1)}
@@ -107,31 +116,37 @@ def main():
             best = max((h for h in out if h), key=lambda h: out[h]["return"])
             rec = {"what": "the reference's search horizon, chosen on 32 train-seed episodes by the training reward "
                            "(return); horizon 0 is the tuned actuated controller alone",
-                   "train_seeds": f"{TRAIN_S} * {MULT} + i, i < 32", "by_horizon_s": out, "chosen_horizon_s": best}
-            (HERE / "rungs" / "tripwire_tune.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8",
+                   "train_seeds": f"{TRAIN_S} * {MULT} + i, i < 32", "tram_checkin_m": a.tram_checkin,
+                   "tram_north_m": a.tram_north, "by_horizon_s": out, "chosen_horizon_s": best}
+            (HERE / "rungs" / f"{a.out}_tune.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8",
                                                               newline="\n")
             print("chosen", best)
             return
         t0 = time.time()
-        rows = pool.map(episode, [(VAL_S * MULT + i, a.horizon, par) for i in range(a.episodes)])
-        base = pool.map(episode, [(VAL_S * MULT + i, 0, par) for i in range(a.episodes)])
+        rows = pool.map(episode, [(VAL_S * MULT + i, a.horizon, par, *sh) for i in range(a.episodes)])
+        base = pool.map(episode, [(VAL_S * MULT + i, 0, par, *sh) for i in range(a.episodes)])
     res = {"what": "clairvoyant reference: rolling-horizon search from the tuned actuated controller, knowing the "
                    "true future arrivals (signalpilot/sp_oracle.c)",
            "rule": "rungs/tripwire_rule.md (written before the reference was built)",
+           "tram_checkin_m": a.tram_checkin, "tram_north_m": a.tram_north, "actuated_tuning_from": f"rungs/{a.val}.json",
            "horizon_s": a.horizon, "actuated_params": dict(zip(
                ["min_green_ns", "min_green_ew", "max_green_ns", "max_green_ew", "tram_max", "gap"], par)),
            "val_seeds": f"{VAL_S} * {MULT} + i, i < {a.episodes}",
            "oracle": summary(rows), "actuated_c": summary(base),
            "oracle_overruled_share": round(sum(r["overruled"] for r in rows) / max(1, sum(r["searched"] for r in rows)), 4),
            "oracle_seconds_per_episode": round(float(np.mean([r["seconds"] for r in rows])), 1)}
-    r1 = val["val"].get("r1")
-    if r1 and a.episodes == 1024:
+    if a.policy:   # PufferLib's own eval on the same val hours, as r1's was
+        name, pol = a.policy, json.loads((HERE / "rungs" / f"{a.policy}.json").read_text(encoding="utf-8"))
+        pol = {"delay_s": pol["pufferlib_eval_val"]["delay_s"]}
+    else:
+        name, pol = "r1", val["val"].get("r1")
+    if pol and a.episodes == 1024:
         d_or = res["oracle"]["delay_s_episode_mean"]
-        res["r1_delay_s"] = r1["delay_s"]
-        res["r1_below_oracle"] = round(1.0 - r1["delay_s"] / d_or, 4)
-        res["tripwire_fires"] = bool(r1["delay_s"] < 0.95 * d_or)
+        res[f"{name}_delay_s"] = pol["delay_s"]
+        res[f"{name}_below_oracle"] = round(1.0 - pol["delay_s"] / d_or, 4)
+        res["tripwire_fires"] = bool(pol["delay_s"] < 0.95 * d_or)
     res["seconds"] = round(time.time() - t0)
-    path = HERE / "rungs" / "tripwire.json"
+    path = HERE / "rungs" / f"{a.out}.json"
     path.write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps({k: v for k, v in res.items() if k not in ("what",)}, indent=1))
 
