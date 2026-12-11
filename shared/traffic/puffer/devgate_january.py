@@ -67,7 +67,7 @@ def segments():
         rng = np.random.default_rng([20190101, k])
         arr = twin.rebuild(detl[j0:i1], green, site(), rng, OPTS)
         day = dt.date(1970, 1, 1) + dt.timedelta(days=int(t[j0] // 86400))
-        out.append({"k": k, "start": str(np.datetime64(int(t[j0]), "s")), "n": int(i1 - j0), "green": green,
+        out.append({"k": k, "start": str(np.datetime64(int(t[j0]), "s")), "day": str(day), "n": int(i1 - j0), "green": green,
                     "cmd": cmd, "arr": arr, "hour0": int(t[j0] % 86400 // 3600),
                     "weekend": int(day.weekday() >= 5 or day in HOLIDAYS)})
     return out
@@ -132,7 +132,7 @@ def job(x):
     dly = recs["t_exit"] - recs["t_arr"] - ff
     scored_arr = arr["t"] >= WARM
     keep = recs["t_arr"] >= WARM
-    return {"k": seg["k"], "name": name, "seconds": time.time() - t0, "info": info,
+    return {"k": seg["k"], "day": seg["day"], "name": name, "seconds": time.time() - t0, "info": info,
             "delay": dly[keep], "kind": recs["kind"][keep], "group": grp[recs["move"][keep]], "move": recs["move"][keep],
             "arrived_scored": int(scored_arr.sum()), "exited_scored": int(keep.sum()),
             "all_exit_mean_delay": float(dly[recs["kind"] != ts.TRAM].mean()) if len(dly) else 0.0}
@@ -172,23 +172,30 @@ def pool_results(rows, names):
 
 
 def bootstrap(rows, names, pol, n=4000, seed=7):
-    """95 % intervals from a day-block bootstrap (the spec's metric rule): resample January's day segments."""
-    seg = sorted({r["k"] for r in rows})
+    """95 % intervals from a day-block bootstrap (the spec's metric rule). The block is a service day (05:00 to about
+    01:00): every segment that starts on that date is summed into it, and whole days are resampled, the same days for
+    every controller. In January each day is one segment except the 15th, which is two (Codex review of PR 41: the
+    first version resampled segments, so a replicate could hold half of the 15th)."""
+    days = sorted({r["day"] for r in rows})
     agg = {}
     for r in rows:
         road = r["kind"] != ts.TRAM
-        agg[(r["name"], r["k"])] = (r["delay"][road].sum(), road.sum(), r["delay"][~road].sum(), (~road).sum())
-    A = {nm: np.array([agg[(nm, k)] for k in seg]) for nm in names}
+        x = np.array([r["delay"][road].sum(), road.sum(), r["delay"][~road].sum(), (~road).sum()], dtype=float)
+        agg[(r["name"], r["day"])] = agg.get((r["name"], r["day"]), 0.0) + x
+    A = {nm: np.array([agg[(nm, d)] for d in days]) for nm in names}
     rng = np.random.default_rng(seed)
-    idx = rng.integers(0, len(seg), (n, len(seg)))
+    idx = rng.integers(0, len(days), (n, len(days)))
     mean = lambda a, i, j: a[idx][:, :, i].sum(1) / a[idx][:, :, j].sum(1)   # noqa: E731
     ci = lambda x: [round(float(v), 4) for v in np.percentile(x, [2.5, 97.5])]   # noqa: E731
     p, lg, ac = A[pol], A["logged"], A["actuated"]
-    return {"resamples": n, "day_segments": len(seg),
+    return {"resamples": n, "days": len(days), "segments": len({r["k"] for r in rows}),
             "skill_vs_logged": ci(1 - mean(p, 0, 1) / mean(lg, 0, 1)),
             "skill_vs_actuated": ci(1 - mean(p, 0, 1) / mean(ac, 0, 1)),
             "tram_vs_logged": ci(mean(p, 2, 3) / mean(lg, 2, 3) - 1),
-            "tram_vs_actuated": ci(mean(p, 2, 3) / mean(ac, 2, 3) - 1)}
+            "tram_vs_actuated": ci(mean(p, 2, 3) / mean(ac, 2, 3) - 1),
+            "day_sums": {"note": "per service day: road delay sum (s), road vehicles, tram delay sum (s), trams; "
+                                 "enough to recompute these intervals", "days": days,
+                         **{nm: [[round(float(v), 1) for v in row] for row in A[nm]] for nm in names}}}
 
 
 def gate(res, pol):
@@ -239,7 +246,7 @@ def main():
            "physics": spenv.lib().spx_physics().decode(), "policy_weights": Path(a.weights).name,
            "tram_checkin_m": a.tram_checkin, "actuated_gap_s": act[0], "actuated_max_scale": act[1],
            "actuated_tuning_from": f"rungs/{a.actuated_from}.json",
-           "segments": [{"k": s["k"], "start": s["start"], "hours": round(s["n"] / 3600, 2), "hour0": s["hour0"],
+           "segments": [{"k": s["k"], "start": s["start"], "day": s["day"], "hours": round(s["n"] / 3600, 2), "hour0": s["hour0"],
                          "weekend": s["weekend"], "arrivals": int(len(s["arr"]))} for s in segs],
            "results": res}
     if not a.segments:

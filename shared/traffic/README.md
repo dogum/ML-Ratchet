@@ -317,11 +317,15 @@ after a stretch's first 15 minutes.
 | r1, argmax | 16.0 | 36.6 / 36.0 | 81.3 | +33.3 (sg6) |
 
 The rule's four tests: (1) delay skill at least 0.01 against the logged timing and actuated: **0.60 and 0.31, pass**
-(day-block 95 % intervals 0.52-0.65 and 0.29-0.33); (2) no group's 95th-percentile delay more than 10 s above the
+(day-block 95 % intervals 0.51-0.65 and 0.29-0.33); (2) no group's 95th-percentile delay more than 10 s above the
 logged timing's: **sg6 +29.7 s, fail**; (3) tram delay at most 10 % above the logged timing's: **+18.5 % (16-21 %),
 fail**; (4) no more vehicles left inside at the end than the logged timing plus 1 %: pass. 0 conflicts, 0 illegal
 actions; the shield stepped in 74 times in 616 hours. The bar is high: actuated would fail tests 2 and 3 too (south
 cars +14.0 s, trams +17 %), and January fixed test 2 (sg3 +11.9 s).
+
+The intervals resample whole service days (05:00 to about 01:00), the same days for every controller: 31 days, as
+the 15th is two control segments. The first version resampled the 32 segments; a Codex review caught it. Re-run,
+every result and test is the same and the intervals move by at most 0.005. Each record keeps its per-day sums.
 
 What the two failures are:
 - **Southbound trams.** r1 holds them: 33.9 s against 24.5 s for the logged timing and 23.9 s for actuated, with a
@@ -361,7 +365,7 @@ its numbers below are a diagnostic, not a rung; r1's verdict stays the fail abov
 | r1, argmax | 17.01 (v1: 13.83) | 22.4 | 20.6 | 23.6 | 85.0 |
 
 - **Trams: fixed.** r1's southbound trams fall from 33.9 to 23.6 s on January, against 24.5 s for the logged timing.
-  All trams together are 1.3 % above the logged timing (95 % interval -0.3 to +2.8 %), inside the 10 % limit.
+  All trams together are 1.3 % above the logged timing (95 % interval -0.3 to +2.9 %), inside the 10 % limit.
 - **South cars: still failing.** sg6's 95th percentile is 33.4 s above the logged timing's (limit 10 s). That is the
   policy's choice, not the shield's job, and needs a training rung.
 - **The cost.** Priority holds greens for trams that are still up to 220 m away. Actuated pays 1.4 s on the val hours

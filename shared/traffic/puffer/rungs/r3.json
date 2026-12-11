@@ -172,22 +172,23 @@
   "tram_vs_logged": 0.1248,
   "day_block_95ci": {
    "resamples": 4000,
-   "day_segments": 32,
+   "days": 31,
+   "segments": 32,
    "skill_vs_logged": [
-    0.3991,
-    0.5589
+    0.3936,
+    0.5607
    ],
    "skill_vs_actuated": [
-    0.1804,
-    0.2098
+    0.1806,
+    0.2097
    ],
    "tram_vs_logged": [
-    0.1082,
-    0.139
+    0.1079,
+    0.1392
    ],
    "tram_vs_actuated": [
     -0.045,
-    -0.0216
+    -0.0218
    ]
   }
  },
