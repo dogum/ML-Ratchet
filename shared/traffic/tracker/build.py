@@ -78,16 +78,17 @@ PLAN = [
     (4, "Baselines: actuated (tuned on January), fixed time, max-pressure, equal splits, logged replay",
      "The exam", "not started", "", ""),
     (4, "Clairvoyant tripwire (rolling-horizon search)", "The ratchet", "not started", "", ""),
-    (5, "PufferLib env, pinned commit", "TrafficSim v1", "partial",
-     "signalpilot.h + ini, link script (5.0 has no binding.c). Compiles into PufferLib's CPU eval and runs; "
-     "the CUDA trainer is not built", "puffer/signalpilot/"),
+    (5, "PufferLib env, pinned commit", "TrafficSim v1", "done",
+     "signalpilot.h + ini, link script (5.0 has no binding.c); pinned at 64e4570. The CUDA trainer builds and "
+     "runs: about 166k steps/s on both 64e4570 and ea7f989 (A/B, 20M steps x 2 each), env-bound",
+     "puffer/signalpilot/"),
     (5, "Env checks: safety, masks, max wait, determinism, demand", "Guardrails", "done",
      "720,000 random steps: 0 conflicts; 534,267 masked actions refused; worst wait 146 s under four policies "
      "(bound 153 s)",
      "checks/env.json"),
-    (5, "GPU ready: RTX 3080 via WSL Ubuntu 24.04", "Hardware", "partial",
-     "Owner chose the local 3080 (6 Dec 2026); visible in WSL; no CUDA toolkit or clang (installing needs sudo)",
-     ""),
+    (5, "GPU ready: RTX 3080 via WSL Ubuntu 24.04", "Hardware", "done",
+     "Owner chose the local 3080 (6 Dec 2026). Toolchain: the micromamba env `puffer` (nvcc 12.9, clang 19)",
+     "puffer/link.sh"),
     (5, "Rungs: r1 defaults, observation and reward rungs, one Protein sweep", "The ratchet", "not started", "", ""),
     (5, "Dev gate on January: beat logged timing and actuated; p95 wait margin", "The ratchet", "not started",
      "", ""),
@@ -96,7 +97,8 @@ PLAN = [
     (6, "Card and lab page", "Done when", "not started", "", ""),
     (6, "ml-audit information-boundary check", "Guardrails", "not started", "", ""),
     (7, "Browser build (emscripten, at most 300 KB gzipped) and parity", "TrafficSim v1", "not started",
-     "sp_lib.c exports are ready; emscripten is not installed", "puffer/signalpilot/sp_lib.c"),
+     "sp_lib.c exports are ready; emscripten is not installed (PufferLib's build.sh has a --web mode)",
+     "puffer/signalpilot/sp_lib.c"),
     (7, "\"Run the lights\" instrument and live scoreboard", "Done when", "owner",
      "The licence bars replaying a real Zurich morning: ask the authors, or replay a simulated one", ""),
     (8, "February exam, once: 7 arms, day-block bootstrap", "The exam", "owner",
@@ -122,11 +124,15 @@ DECISIONS = [
     ("p1's gate rule: best fit that passes every check", "open",
      "Written after the first freeze (no flare, cars at a 3.5) failed three checks; it chose a 30 m flare with the "
      "textbook car. Logged as post hoc in P1_PLAN.md; the owner may reverse it", "2026-12-10"),
+    ("PufferLib pin: 64e4570 (upstream 5.0 head, 9 Dec) over ea7f989 (14 Oct)", "decided",
+     "Same speed here (about 166k steps/s on both: the env on the CPU sets the pace), 0.1 GB less VRAM. Chosen for "
+     "its custom-encoder interface, which the spec's MLP needs. The owner left it to Claude's recommendation",
+     "2026-12-10"),
     ("Network for r1: MLP of at most 50 k weights, or PufferLib's MinGRU default", "open",
      "The spec asks for the MLP so the site can run it; PufferLib 5.0's default has 116,736 weights and is "
      "recurrent", ""),
-    ("Install toolchains: CUDA toolkit and clang in WSL (sudo), emscripten (user download)", "open",
-     "Needed for training on the 3080 and for the browser build", ""),
+    ("Install emscripten (emsdk, a user-local download) for the browser build", "open",
+     "CUDA and clang were already there, in the micromamba env `puffer`; only the browser build waits on this", ""),
     ("February exam go-ahead", "later", "Only after the release choice is committed", ""),
 ]
 

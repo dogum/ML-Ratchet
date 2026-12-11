@@ -2,8 +2,9 @@
 
 The sixth shared platform, built for SignalPilot (spec: [`docs/signalpilot-spec.md`](../../docs/signalpilot-spec.md)).
 Status on 10 Dec 2026: the data gate passed. TrafficSim physics p1, calibrated on January only, passes the January
-twin test (p0.2 failed it) and every check. The SignalPilot env runs on it and passes its own checks, and it compiles
-into PufferLib 5.0. No policy has been trained, February has not been read, and nothing here drives a real signal.
+twin test (p0.2 failed it) and every check. The SignalPilot env runs on it and passes its own checks, and PufferLib
+5.0's CUDA trainer builds and runs with it on this PC's RTX 3080. No policy has been trained, February has not been
+read, and nothing here drives a real signal.
 
 ```
 trafficdata/   the real data: fetch, loader, the data gate (GATE.md), site_zurich.json, splits.json, SOURCES.md
@@ -187,10 +188,30 @@ policy from 201 s to 192 s. None of these is a SignalPilot baseline; the spec's 
 emulation, Webster fixed time, max-pressure) are not built in the env yet.
 
 **PufferLib.** `signalpilot.h` and `signalpilot.ini` follow PufferLib 5.0's env interface at the pinned commit
-(`puffer/PUFFERLIB_COMMIT`, `ea7f989`). In a separate clone at that commit, gcc 13.3 compiled the env into PufferLib's
-CPU eval binary (`src/puffercpu.c`, `-Wall`, no warnings from the env), and three headless episodes ran under the
-untrained default policy (perf 0.36, a mean delay of about 53 s). The CUDA trainer is not built: WSL has no CUDA
-toolkit or clang, and installing them needs sudo. The browser build needs emscripten, also not installed.
+(`puffer/PUFFERLIB_COMMIT`, `64e4570`). The pin moved on 10 Dec 2026 from `ea7f989` (14 Oct) to upstream's one
+newer commit (9 Dec). That commit is kernel work in the trainer (`src/algo.cu`, `src/pufferl.cu`), which its author
+puts at about 15 % faster with 20 % less VRAM. The env interface did not change.
+
+The speed-up does not show here. Two 20-million-step runs on each pin, alternating, gave 164.8k and 171.1k steps a
+second on the old pin and 166.9k and 165.9k on the new; wall times were 145-148 s on both. VRAM fell from 1.4 to
+1.3 GB. The simulator on the CPU takes about three quarters of the time and training under a tenth, so faster
+kernels cannot move the total. Each pin gave the same score twice from the same seed. The two pins differ slightly
+from each other, because the new kernels add in a different order.
+
+The pin moved anyway for the network. The same commit changes how a custom encoder works: it now keeps a reference
+to the observation buffer instead of copying it. The spec's MLP needs a custom encoder, and writing it against the
+old pin would mean porting it later. The A/B runs trained PufferLib's default network for 20 million steps each;
+their checkpoints were deleted, and they are not rungs.
+
+On this PC the CUDA toolchain is the micromamba env `puffer` (nvcc 12.9, clang 19, ccache); `link.sh` says how to
+use it, and works around build.sh's `-lomp5` with a link-time shim in the PufferLib checkout. In a separate clone at
+the pin, the trainer built with the env, and a 5-million-step smoke run took 32 s on the RTX 3080: about 165,000
+steps a second and 1.3 GB of VRAM, with three quarters of the time in the env on 8 CPU threads, so the simulator
+sets the pace, not the GPU. It had 0 conflicting greens and 0 illegal actions. The smoke runs are not rungs, and
+their checkpoints were deleted. `./puffer train` ends with PufferLib's own eval; `signalpilot.ini` sets it to
+1,024 one-hour episodes (PufferLib's default, 10,000, would add about 4 min). gcc 13.3 also compiled the CPU eval
+binary (`src/puffercpu.c`, `-Wall`, no warnings from the env). The browser build needs emscripten, which is not
+installed.
 
 **Open before training: which network.** The spec asks for an MLP of at most about 50 k weights that runs in numpy
 and in `site/src/lib/nn`, and names r1 "PufferLib defaults". PufferLib 5.0's default is recurrent: a linear encoder,
@@ -287,7 +308,7 @@ What it says, largest first:
 - Full-intersection SUMO scenarios; macOS and browser determinism.
 - The env's baselines (logged timing, actuated emulation, Webster, max-pressure), generators g2 and g3, the
   clairvoyant tripwire.
-- The CUDA build of PufferLib and the browser build (toolchains not installed), and the site instrument.
+- The browser build (emscripten is not installed) and the site instrument.
 - SignalPilot itself: no scaffold, no banks, no training (the owner chose this PC's RTX 3080, through WSL), no exam.
 
 Credit: Genser, Makridis, Yang, Ambühl, Menendez and Kouvelas (ETH Zurich) for the data; Treiber, Hennecke and
