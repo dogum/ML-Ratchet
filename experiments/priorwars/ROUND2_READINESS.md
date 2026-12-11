@@ -2,6 +2,13 @@
 
 **11 Dec 2026: every input is rebuilt and checked.** See `ROUND2_PREREG.md` 7.5-7.6: BasinDetective matches round 1;
 the other five are close and are labelled "new bank". The sections below are the state on 10 Dec, before the rebuild.
+The inputs travel to Colab as one 452 MB zip (`colab/`). Tested under Linux (WSL, CPU) on a fresh clone: all 1,626
+files pass their sha256, all six models are ready under round 1's settings, `round2` and `round1rerun`, and a round-2
+`tune_dev` ran (BDG2, P on dev -16.5342 as on Windows). The test found and fixed three faults that would have cost a
+Colab session: tabpfn 10.2.0 does not import with the newest scikit-learn (pinned 1.9.1); `check_inputs.py` loaded all
+models in one process, where same-named training modules shadowed each other and PlantDetective and EnergyNet showed
+not ready (so `run_round2.sh` would have skipped them); and PlantDetective's cached real windows sat under the profile's
+folder, which is empty in a new round.
 
 **Round 2 cannot run as a clean repeat on this machine yet. None of the six arms has its round-1 inputs here.**
 Nothing was fitted on any real row and no exam label was read. This note is what was checked and what the owner

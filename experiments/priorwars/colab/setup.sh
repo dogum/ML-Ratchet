@@ -1,6 +1,8 @@
 #!/bin/bash
 # Prior Wars round 2 on Colab: unpack the inputs bundle onto this clone and check every model is ready.
-#     bash experiments/priorwars/colab/setup.sh <bundle.zip>          (from the repository root)
+#     bash experiments/priorwars/colab/setup.sh <bundle.zip> [<results dir>]       (from the repository root)
+# <results dir> (a Google Drive folder) holds every run's work folder, so a disconnected runtime loses nothing: the
+# freezes, logs and the score-once guard survive, and run_round2.sh resumes where it stopped.
 # Then:  source experiments/priorwars/colab/env.sh; cd experiments/priorwars; bash run_round2.sh
 set -eu
 REPO=$(pwd)
@@ -23,5 +25,11 @@ export PW_WORK_BUILDINGDETECTIVE=$V1/bldg/detective
 export TABPFN_WEIGHTS=$REPO/experiments/priorwars/work/weights
 export PW_DEVICE=cuda
 ENV
+if [ $# -gt 1 ]; then          # each profile's work folder (pw_paths.WORK/<profile>) is a link into <results dir>
+  for p in round2 round1rerun; do
+    mkdir -p "$2/$p"
+    [ -L experiments/priorwars/work/$p ] || { rmdir experiments/priorwars/work/$p 2>/dev/null || true; ln -s "$2/$p" experiments/priorwars/work/$p; }
+  done
+fi
 source experiments/priorwars/colab/env.sh
 cd experiments/priorwars && python3 check_inputs.py
