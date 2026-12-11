@@ -171,7 +171,10 @@ puffer/link.sh        links the env into a PufferLib checkout at PUFFERLIB_COMMI
   January's daily totals over their day type's mean. One-hour episodes from a random hour. No platoons yet (g2) and
   no variation in turning shares beyond January's means.
 - **Reward (training only):** -0.01 per vehicle stopped or crawling (< 2 m/s) per second, counting arrivals held
-  outside and not trams at a platform; -0.1 per called group past a 90 s soft cap, per second.
+  outside and not trams at a platform; -0.1 per called group past a 90 s soft cap, per second. A tram is exempt
+  only while its own platform holds it. Until a Codex review (11 Dec 2026), a northbound tram queued behind another
+  at the platform was exempt too. On the 1,024 val hours under actuated, the fix adds 0.1 % to the queue count, in
+  368 of the hours. r1-r3 trained with the old count; no score changes, since the reward is not scored.
 
 `checks/check_env.py` (record `checks/env.json`; targets written before the first run):
 

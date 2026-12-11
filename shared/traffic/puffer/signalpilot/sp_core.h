@@ -149,13 +149,21 @@ static void sp_init(SPEnv *e, const SPConfig *cfg, uint64_t seed) {
 
 static int sp_is_tram_group(const SPEnv *e, int g) { return (int)((e->P.on_call >> g) & 1u); }
 
-static int sp_dwelling(const TSSim *S, const TSVeh *v) {
-    /* a tram standing at its platform and not yet released (trafficsim.h ts_stop_point) */
+static int sp_held(const TSSim *S, const TSVeh *v) {
+    /* a tram with its platform still ahead that has not been released from it (trafficsim.h ts_stop_point) */
     if (v->stop_x <= 0.0 || v->s >= v->stop_x + v->s0) return 0;
     if (S->c.lane_kind[v->lane] != (v->stop_exit ? TS_EXIT : TS_APPROACH)) return 0;
     if (S->t >= v->stop_until && (v->stop_dwell <= 0.0 || (v->stop_t0 >= 0.0 && S->t - v->stop_t0 >= v->stop_dwell)))
         return 0;
     return 1;
+}
+
+static int sp_dwelling(const TSSim *S, const TSVeh *v, const TSVeh *ahead) {
+    /* a tram held by its own platform, standing there or pulling in: the reward does not count it as queued. If the
+     * vehicle ahead on its lane (front first; NULL if none) still reaches back past the platform's stop point, that
+     * vehicle holds it instead, so a tram queued behind another counts (Codex review of PR 41) */
+    if (!sp_held(S, v)) return 0;
+    return !ahead || ahead->s - ahead->len >= v->stop_x + v->s0;
 }
 
 static void sp_write_obs(SPEnv *e);
@@ -435,7 +443,8 @@ static void sp_step(SPEnv *e, int action) {
         if (S->c.lane_kind[l] == TS_EXIT) continue;
         for (i = 0; i < S->lane_n[l]; i++) {
             const TSVeh *v = &S->veh[S->lane_veh[l][i]];
-            if (v->v < e->cfg.crawl_v && !sp_dwelling(S, v)) e->queued++;
+            const TSVeh *ahead = i > 0 ? &S->veh[S->lane_veh[l][i - 1]] : NULL;
+            if (v->v < e->cfg.crawl_v && !sp_dwelling(S, v, ahead)) e->queued++;
         }
     }
     for (i = 0; i < S->arr_n; i++)                          /* and those due but held outside a full lane */
