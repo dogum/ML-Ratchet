@@ -72,6 +72,7 @@ Coverage of the 68% error bars on the exam: Cl (before stall) **69%**, ln Cd **7
 - Trained on 151 sweeps (1,305 points); more simulations improved the simulated score but not the dev airfoils.
 - The solver gives no answer near stall on many airfoils, so stall was learned from incomplete polars; predicted stall is 1.3 deg early on average.
 - Error bars: Cm bars widened x4.75 on dev cover 83% (too wide); Cl and Cd cover 69% and 74%.
+- Reflecting a shape and the angle should reverse lift; the network's sum stays 0.20-1.13 within -6 to +6°, a symmetry it was not trained to keep.
 
 ## The ratchet
 
@@ -117,7 +118,6 @@ XFOIL-class viscous-inviscid analysis: linear-vorticity panel method with transp
 ## Help wanted
 
 - XFOIL itself (needs gfortran, not installable on the build machine); websites.umich.edu (mfoil home) and github.com answered 403 from the build machine.
-- Coordinates (audit, 25 Nov 2026; fixed 27 Nov 2026): polar(coords=...) assumed Selig order, so Lednicer blocks passed directly moved lift by up to 5.44; they are now reordered (the four packaged airfoils give identical lift either way). Reflecting a shape and the angle should reverse lift; the network's sum stays 0.20-1.13 within -6 to +6°, a symmetry it was not trained to keep.
 
 ## Next rungs
 

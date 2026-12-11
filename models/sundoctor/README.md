@@ -140,7 +140,6 @@ Sun position and clear-sky irradiance, plane-of-array transposition for fixed an
 - A better soiling signal from longer windows plus rain data.
 - A real rooftop dataset.
 - A money view — dollars lost per cause.
-- Queued (audit): a dated re-score with days that miss daylight readings left out (min_daylight), on the owner's approval.
 
 ## Files
 

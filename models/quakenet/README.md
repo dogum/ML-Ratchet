@@ -112,7 +112,6 @@ Green's functions for a 1-D Earth (ak135f) on a 27-depth × 71-distance grid, co
 ## Next rungs
 
 - Shallow depth, continued — source-region structure, overtones, or a saliency map on real vs twin records.
-- Multi-station reading, which turns the one-station locator into a real one.
 - Regional distances (< 25°) and broadband channels for M4.5+.
 
 ## Files

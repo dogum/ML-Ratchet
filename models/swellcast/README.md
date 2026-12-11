@@ -127,7 +127,6 @@ Deep-water dispersion (group speed g/4πf) from a moving, growing and decaying J
 ## Help wanted
 
 - Extratropical storm truth: the Open-Meteo archive and marine API hit its daily request limit from the shared build machine's IP, so only tropical cyclones (IBTrACS) are graded. A reachable, documented reanalysis endpoint would add Southern Ocean and North Pacific winter storms.
-- Parsing and empty windows (audit, 25 Nov 2026): the NDBC parser reads 99 as missing in every file, which erases valid 99° bearings (3,445 in the packaged 51004 2018 direction file; Olivia's bearing moves 0.46° when restored). read_ndbc keeps them since v1.1.1 (field_sentinels=True is the default; the dated re-score moved the exam by at most 0.17 h and 0.09°). An all-NaN window read as a storm swell (p 0.57); read() now refuses it.
 
 ## Next rungs
 

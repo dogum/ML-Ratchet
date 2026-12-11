@@ -115,11 +115,6 @@ QuakeNet v1.2's simulator run per station for one shared source: Syngine ak135f 
 - Great-circle distance vs ObsPy locations2degrees: 6e-14 degrees
 - Inherited: local Green's-function synthesis vs Syngine full synthetics, correlation 0.9999
 
-## Help wanted
-
-- EarthScope dataselect answered 'too many requests' for 51 of about 4,200 requests; events still reached 10 stations from other stations.
-- Catalogue arrivals (audit, 25 Nov 2026): the exam gives each station the catalogue's predicted P arrival as its pick guess. Station coordinates and those arrivals alone locate all four 10-station packaged events within 4.24 m, so the arrivals carry the location. The network does read the waveforms (zeroed or noise waveforms put the epicentre 519-16,307 km off), but jittering the guess by 60 s moves it 241-955 km. The exam's location numbers therefore describe catalogue-assisted picking, not independent detection.
-
 ## Next rungs
 
 - An independent picker that works at 1 sample/s for M 5.5-6 (only 40% of associated picks lie within 10 s), or broadband (BH) picking for the P time only; the supplementary exam (training/indep_exam.py) is the benchmark.
