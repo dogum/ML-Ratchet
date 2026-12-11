@@ -74,7 +74,7 @@ Checks (`shared/fire/checks/*.json` as shipped; the baseline any change must not
 | Two-fuel strip against the hand solution; solid fuel break | maximum relative error 2.9e-9; 0 cells burned beyond the break |
 | Crown initiation and spread against Van Wagner and Cruz hand calculations | exact |
 | Nelson isotherm against the Simard 1968 equilibrium moisture | RMSE 0.41 percentage points |
-| Dead moisture on dev fire sites against gridMET NFDRS fm100 | FireSim 2.4 points drier (5.8 % against 8.2 %), r 0.75. No real 10-h stick data were obtainable, so which one is right is unknown |
+| Dead moisture on dev fire sites against gridMET NFDRS fm100 | FireSim 2.4 points drier (5.8 % against 8.2 %), r 0.75. No real 10-h stick data were obtainable, so which one is right is unknown (checked against FEMS sticks on 11 Dec 2026: see the last section) |
 | FWI: standard test row (Van Wagner & Pickett 1985); against xclim 1.0.0 | all six codes within 0.005; FFMC, DC, ISI identical, FWI within 0.05 |
 | Dev replays: 40 dev fires, 470 growth days, F1 on newly burned cells | uncalibrated 0.153; dev-calibrated (a ROS factor per fuel group) 0.194 in sample, 0.184 leave-one-fire-out; area over-predicted 4-12× |
 | VIIRS emulator against real dev detections | dev-calibrated count ratio +0.01 log10, Spearman 0.80 |
@@ -383,3 +383,111 @@ hourly ROS multiplier in the solver. Both change the kernel, so they wait for th
   `'firecast'` preset. At VIIRS's 2e-6 per pixel per pass that is about 0.01 false alarms per pass on a 23 km grid.
 - Calibrating persistence on dev, then physics p2 retraining (backlog `firesim-p2`).
 - Agriculture fuel and ignition relocation (HANDOFF section 7 item 2) were not touched.
+
+## FEMS 10-h sticks vs FireSim (11 Dec 2026)
+
+**The question.** `checks/moisture_real.json` found FireSim's 100-h dead fuel moisture 2.4 points drier than gridMET's
+NFDRS fm100 at 18 dev fires (5.8 % against 8.2 %). There were no real sticks to say which was right. FEMS (the USDA
+Forest Service Fire Environment Mapping System, which took over the National Fuel Moisture Database) turned out to
+have a public download. This is a simulator check, not a fit: nothing in FireSim changed.
+
+**The data.**
+- FEMS: the Data Download page, Data Subject "Field Sample", has a "Copy Data Link" that opens without a login:
+  `https://fems.fs2c.usda.gov/fuelmodel/sample/download?...` (CSV), and `.../fuelmodel/siteMetadataDownload/download?`
+  for the sites. `shared/fire/data/scripts/fetch_fems.py` fetches one CSV a year: 9.7 MB in 80 s, 104,743 dead-fuel
+  samples, of which 18,842 are 10-h at 412 sites (1995-2026), as the data scout found.
+- gridMET at the 427 FEMS sites with 1-, 10- or 100-h samples in the years used: `fetch_gridmet_fems.py`, 8 variables
+  x 19 years, 20.2 GB of yearly files read and deleted, 28 MB kept. The THREDDS server answered on HTTPS (port 8080
+  was refused), but one site's series costs about 10 s of server time, so the plain files were faster. One site's
+  2010 fm100 matched the THREDDS series exactly.
+- Both outputs are git-ignored under `$ML_RATCHET_FIRE/data/` (`raw/fems/`, `proc/fems/`).
+
+**The split rule, fixed before anything was computed** (`fems_lib.split_filter`). The fire exams cover all of CONUS:
+FireSize scores every FPA-FOD ignition of 2012-2020 but a 1.5 % dev sample, the FEDS exam has 4,197 fires of
+2012-2024 in every region, and FireDetective's live-moisture exam scores Globe-LFMC samples of 2012-2022 at 90 % of
+sites, many of them FEMS's own sites. No site or region lies outside the exams, so only whole years do. Every sample
+from 2012-2024 was dropped (12,343 of the 18,842 10-h samples); 1995-2011 and 2025-2026 were kept. The exam years are
+read from `splits.json`, so a later exam year would widen the rule by itself. FireSim's spin-up never reads weather
+from an exam year: a run starts on 1 Dec of the year before when that year is non-exam, else on 1 Jan, and samples in
+its first 30 days are dropped.
+
+**How it was run** (`shared/fire/checks/check_fems_moisture.py`, 3.5 min on 4 cores; result `checks/fems_moisture.json`):
+- FireSim needs hourly weather. There is none at these sites in these years: HRRR starts in Aug 2016, and FireData
+  holds it for 88 fires only. So FireSim ran on gridMET's daily values at the site's 4 km cell, made hourly by
+  FireSim's own `weather.hourly_from_daily`, with FireSim's default Nelson parameters.
+- gridMET has no 10-h product. fm100 is the nearest one; it is a 100-h value and responds about 10 times slower
+  than a 10-h stick.
+- Time of day is unknown. Samples before 2012 carry only a date. 2025-26 records carry an hour marked UTC, but the
+  hours bunch at 12Z and 00Z, which looks like local times typed under a UTC setting. So FireSim is read at 13:00
+  local solar time (the NFDRS observation time) and, as a bracket, at its daily mean.
+- QC: 161 probe readings (not gravimetric) and 90 values below 1 % or above 60 % were dropped; 91 more fell in a
+  spin-up month or after the last gridMET day (9 Dec 2026). **6,157 10-h samples at 303 sites were used**: 2,988 from
+  1995-2011 and 3,169 from 2025-2026. Their mean is 9.50 %.
+
+**Results, 10-h sticks** (model minus stick, moisture percentage points):
+
+| Model | Bias | MAE | RMSE | r |
+|---|---|---|---|---|
+| FireSim 10-h at 13 LST | −2.48 | 3.63 | 5.86 | 0.53 |
+| FireSim 10-h, daily mean | −0.04 | 3.76 | 5.85 | 0.47 |
+| gridMET fm100 (a 100-h value) | −0.21 | 3.30 | 5.33 | 0.53 |
+| For scale: each stick guessed by the mean of all sticks in its month (in sample) | 0 | | 6.17 | |
+
+- **Which one matches the sticks?** gridMET's fm100 has the right level and the smaller error. FireSim's 10-h at
+  midday is 2.5 points too dry. Its daily mean has the right level, helped by rain spikes, but more scatter. fm100
+  is closer to the stick on 60 % of samples. Neither does much better than the monthly mean of the sticks themselves.
+- **The 2.4 points were the forcing, not the stick model.** On the same gridMET forcing, FireSim's daily-mean 100-h
+  minus fm100 is −0.01 points (RMSE 1.34, r 0.93) on the 6,157 sample days, and −0.09 on the 1,032 days with fm100
+  below 6 %. So the gap at the dev fires came from the hourly HRRR forcing there, not from Nelson against NFDRS. Not
+  checked directly: the dev HRRR is not in this checkout.
+- **Time of day matters as much as the model.** If the sticks were weighed at hour h, FireSim's bias would be +1.2
+  at 05 LST, 0 at 08, −2.5 at 13 and 0 at 17. FireSim's 10-h swings a median 3.7 points a day on this forcing (2.7
+  on days with no rain in three days; HRRR at the dev fires gave 2.2). Rain, spread over 14-20 LST, adds spikes that
+  lift the daily mean. About 1.5 of the 2.5 midday points is the stick's solar heating: with
+  `absorb` 0 instead of 0.35 the bias at 13 LST is −1.03. FireSim's other option, `moisture='timelag'`, gives +0.23
+  (RMSE 5.71, r 0.45).
+- **The stated hours** (2025-26, n 3,169) do not settle it. Read as UTC, FireSim's bias is −0.46 (RMSE 5.70); read
+  as local clock time, −1.45 (RMSE 6.57); at 13 LST, −2.81. But read as UTC, 875 samples at 12-13Z would have been
+  weighed at about 05-06 LST. The samples whose UTC reading falls at 10-14 LST (n 584) give FireSim −2.02 and fm100
+  −0.45. There are no night samples, so day against night could not be tested.
+- **By season** (FireSim at 13 LST / fm100 bias): winter −3.3 / −0.3 (n 111), spring −2.8 / −0.9, summer −2.2 / 0.0
+  (n 3,508), autumn −3.0 / −0.1. **By region:** California −1.3 / +1.9 (n 169), Rockies −1.5 / +0.9 (n 2,597),
+  Great Basin −2.6 / −0.9, Southwest −3.1 / −1.0, Northern Rockies −3.8 / −1.4, Northwest −5.6 / −2.6 (n 210).
+  **By period:** 1995-2011 −2.1 / 0.0, 2025-26 −2.8 / −0.4.
+- **Dry sticks favour FireSim.** On sticks below 6 % (n 1,437) FireSim at 13 LST is +0.70 (RMSE 2.34) and fm100
+  +2.60 (RMSE 3.70); on 6-10 % sticks, −0.99 (2.58) against +1.28 (2.98). Binning on the stick itself lifts both
+  models in dry bins, so only the comparison within a bin counts. Fire spread happens in this range.
+- **Wet sticks drive the error.** Sticks at 15 % or more (750, 12 % of samples) are missed by both: FireSim −11.7,
+  fm100 −9.2 points. Both dry out too fast after rain, or gridMET misses the site's rain.
+
+**100-h and 1-h samples.** 100-h sticks (n 4,804, mean 11.75 %): both models are about 3 points too dry. fm100 −2.96
+(RMSE 7.22), FireSim's daily mean −3.15 (7.23), FireSim at 13 LST −3.87 (7.57). This is not a FireSim problem alone.
+1-h samples (n 4,113, mean 10.1 %) are litter and fine fuel, not a stick: FireSim's 1-h is 5.4 points too dry at
+13 LST and +0.8 as a daily mean.
+
+**What failed or is weak.**
+- No hourly forcing. FireSim's diurnal cycle here comes from its own daily-to-hourly method (RH lowest at 15 LST), not
+  from measured hours. The comparison that produced the 2.4 points (HRRR) could not be repeated.
+- Sample times are unknown or ambiguous, so the midday bias holds only if field crews weighed the sticks near
+  midday. No night samples, so nothing here calibrates night recovery.
+- A 4 km cell against one site: r is 0.53 for both models, and RMSE is only 0.3-0.8 points below the sticks' own
+  monthly mean.
+- Pre-2012 values are whole percents; 2026 gridMET is provisional.
+
+**A correction, proposed, not made.** If sticks are weighed near midday, FireSim's midday 10-h is about 2-2.5
+points too dry on gridMET forcing, and most of it is the stick's solar heating. FireSim already has the switches,
+off by default: `params={'nelson': {'absorb': x}}` (0.35 now) and `moisture='timelag'`. No code was added. Any change
+waits for the next physics version and should be judged on the 40 dev fires with their HRRR, because fire spread
+reads midday 1-h and 10-h moisture, and HRRR made FireSim drier still. FireSim's defaults are unchanged; no model in
+`models/` changed.
+
+**Tests:** `tests/test_fire_fems_moisture.py`, 12 tests, no downloads, under 10 s: the split rule from the frozen splits
+(and that it widens when they do), the FEMS table parser, gridMET cell indexing, the fetcher refusing exam years,
+the QC, statistics, spin-up plan, the whole check on a synthetic data root, and that the shipped JSON uses only
+non-exam years and its counts add up. Fire tests: 132 passed, 8 skipped (120 passed, 8 skipped before, with numba).
+
+**What remains:**
+- Run FireSim on gridMET forcing at the 40 dev fires, next to the HRRR run in `check_moisture_real.py`, to confirm
+  that the 2.4 points are the forcing (needs `mlratchet data fire`).
+- Day against night needs timed samples. Ask FEMS how the 2025-26 hours are stored, or find timed 10-h stick
+  records (RAWS fuel sticks need a Synoptic key).

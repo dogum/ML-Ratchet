@@ -28,6 +28,7 @@ Exam fires raise `ExamLeakError` in every loader unless `for_exam_scoring=True` 
 | **gridMET** (Abatzoglou 2013; northwestknowledge.net HTTP files) | daily erc, bi, fm100, fm1000, vs, th, rmin, rmax, tmmx, tmmn, pr, vpd at points | 2012-2024 | public domain |
 | **FPA-FOD 6th ed.** (Short 2022, RDS-2013-0009.6) | 1.59 M CONUS wildfire records, 2001-2020 (we use 2012-2020) | 2001-2020 | USDA Forest Service RDS |
 | **Globe-LFMC 2.0** (Yebra et al. 2024, figshare 25413790) | 239k CONUS live fuel moisture samples | 1977-2023 | CC0 |
+| **FEMS field samples** (USDA Forest Service Fire Environment Mapping System; added 11 Dec 2026, `scripts/fetch_fems.py`) | 104,743 dead-fuel samples (18,842 10-h at 412 sites) and the site table; used only for `checks/check_fems_moisture.py`, non-exam years only | 1990-2026 | US public data |
 
 Not obtained: FIRMS archive (not needed: FEDS ships the VIIRS pixels it used; a MAP_KEY would be needed for more),
 GOES FDC (not needed in Phase 1), NFMD dead-fuel sticks (see section 7), RAWS (Synoptic needs a key).
@@ -173,6 +174,11 @@ Dev: 15,361 samples at 10 % of 1167 sites. File: `proc/baselines/moisture_exam.j
 - **Dead fuel moisture observations (NFMD 10-h / 100-h / 1000-h).** `wfas.net/nfmd/public/` now returns 404; the
   National Fuel Moisture Database moved into FEMS (fems.fs2c.usda.gov), whose download path we did not find as a
   documented public file. Not worked around. Needed for the Nelson-model check against real sticks.
+  *11 Dec 2026: found and fetched.* FEMS's Data Download page, Data Subject "Field Sample", has a "Copy Data Link"
+  that anyone can open (no login): `https://fems.fs2c.usda.gov/fuelmodel/sample/download?...` (CSV) and
+  `.../fuelmodel/siteMetadataDownload/download?` for the sites. `scripts/fetch_fems.py` (one CSV a year, 9.7 MB in
+  all, about 80 s) and `scripts/fetch_gridmet_fems.py` (gridMET at the FEMS sites, non-exam years only, about 1.1 GB
+  of files a year, read and deleted) feed `checks/check_fems_moisture.py`. Samples before 2012 carry a date only.
 - **RAWS hourly / fuel sticks:** Synoptic needs a key (skipped per brief); WRCC RAWS pages are interactive forms only.
 - **FIRMS:** not used (FEDS already carries the S-NPP pixels); archive downloads need a free MAP_KEY.
 - **Hourly weather for 2012-2016 fires** (no HRRR-Zarr) and hourly precip before mid-2018.
@@ -188,4 +194,6 @@ Dev: 15,361 samples at 10 % of 1167 sites. File: `proc/baselines/moisture_exam.j
 (perims, firelines, firepix per year; final_perims; fires_raw), `gofer/`, `fpafod/fod.parquet`, `lfmc/`,
 `landfire/fuelgroups.parquet`, `landscapes/` (dev + replay), `weather/hrrr/` (dev + replay), `weather/gridmet/`,
 `wsts/` (meta, fires), `baselines/` (spread_*, firesize_exam.json, moisture_exam.json, fire_days_{dev,exam}.parquet,
-replay_subset.json, spread_params.json). `scripts/` rebuild everything (each resumable, run with `python3 -I`).
+replay_subset.json, spread_params.json), `fems/` (dead_samples.parquet, sites.parquet, gridmet/; not part of the
+rebuild stages: `scripts/fetch_fems.py`, then `scripts/fetch_gridmet_fems.py`). `scripts/` rebuild everything (each
+resumable, run with `python3 -I`).

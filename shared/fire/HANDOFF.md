@@ -207,6 +207,7 @@ From `checks/*.json`.
 3. **FireCast calibration rule change** (monotone, on dev), logged as a method decision.
 4. **Data:**
    - FEMS dead-fuel moisture (help_wanted)
+     - *Status, 11 Dec 2026:* fetched (public CSV) and checked in `checks/check_fems_moisture.py`, non-exam years only. On gridMET forcing FireSim's 10-h at 13 LST is 2.5 points drier than 6,157 real 10-h sticks; gridMET fm100 is 0.2 points drier. FireSim's 100-h equals fm100 on the same forcing, so the 2.4-point gap was the HRRR forcing. Details: `docs/fire-platform.md`, 11 Dec 2026.
    - ICS-209 suppression records
    - the per-fire MTBS severity mosaics (an e-mail queue)
    - larger replay windows

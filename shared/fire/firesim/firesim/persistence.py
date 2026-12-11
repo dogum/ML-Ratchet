@@ -72,8 +72,10 @@ CALIBRATION_NEEDS = {
                                   'RH, wind and precipitation at the same steps to see what stalls depend on',
     'night_moisture': 'real night vs day FRP per VIIRS pixel and night vs day new area on the 40 dev fires (FEDS '
                       'firepix DNFlag, FRP); gridMET fm100/fm1000 at the dev sites (FireSim runs 2.4 points drier); '
-                      'real 10-h stick moisture would settle it: FEMS field samples are a public download (18,842 at 412 sites, '
-                      '1995-2026; found 11 Dec 2026, backlog fire-data), not yet fetched',
+                      'FEMS 10-h sticks (checks/fems_moisture.json, 11 Dec 2026) are daytime samples with unreliable times, so they '
+                      'give no night target: FireSim 10-h is 2.5 points too dry at 13 LST but +1.2 at 05 LST on gridMET '
+                      'forcing; a night-only knob would not fix the midday bias. Needs night stick data or RAWS fuel-stick '
+                      'sensors',
     'night_ros': 'real AM-step vs PM-step new area on the 40 dev fires against dev twins, by HRRR night wind',
     'age_ros': 'real/twin next-day new area by days since first FEDS detection on the 40 dev fires (FireCast fitted '
                'p1 this way on twin p0); refit after the other knobs, since they overlap',
@@ -83,8 +85,9 @@ CALIBRATION_NEEDS = {
                             'length / perimeter and which parts of the perimeter stop carrying a line; the 2,859 '
                             'prescribed fires (calibration only) for low-intensity burnout',
     'data in hand vs not': 'FEDS-MTBS progression, gridMET and the dev LANDFIRE/HRRR packages come from `mlratchet '
-                           'data fire` (not in this checkout); FEMS 10-h stick samples and ICS-209-PLUS suppression records '
-                           'are public downloads found 11 Dec 2026, not yet fetched (backlog fire-data)',
+                           'data fire` (not in this checkout); FEMS stick samples are fetched by data/scripts/fetch_fems.py '
+                           '(daytime only); ICS-209-PLUS suppression records are a public download, not yet fetched '
+                           '(backlog fire-data)',
 }
 
 _PROB = ('p_stall_day', 'p_stall_night', 'p_burnout')

@@ -386,3 +386,15 @@ changed.
   calibrated. Off, `persistence.run()` is exactly `simulate()`.
 - Fire tests: 118 passed, 9 skipped (56 passed, 9 skipped before). Differences between the emulators, the choice of
   default, the restart loss of the segmented runner and what remains: `docs/fire-platform.md`, 11 Dec 2026.
+
+## 2026-12-11 — FEMS 10-h sticks against FireSim and gridMET (check only; nothing in FireSim changed)
+
+- FEMS's field samples are a public CSV download (no login). `data/scripts/fetch_fems.py` (9.7 MB) and
+  `fetch_gridmet_fems.py` (gridMET at 427 FEMS sites, non-exam years, 20.2 GB read and deleted, 28 MB kept) feed
+  `checks/check_fems_moisture.py`, which writes `checks/fems_moisture.json`.
+- Split rule: only samples from 1995-2011 and 2025-2026; every 2012-2024 sample is dropped, since the fire exams
+  cover all of CONUS in those years. 6,157 10-h samples at 303 sites used.
+- 10-h sticks, model minus stick: FireSim (gridMET daily forcing, read at 13 LST) bias −2.48, RMSE 5.86; its daily
+  mean −0.04, 5.85; gridMET fm100 −0.21, 5.33. On the same forcing FireSim's 100-h equals fm100 (−0.01, RMSE 1.34),
+  so the 2.4-point gap in `moisture_real.json` came from the HRRR forcing, not the stick model.
+- Tests: `tests/test_fire_fems_moisture.py` (12, no data). Details and limits: `docs/fire-platform.md`, 11 Dec 2026.
