@@ -267,7 +267,9 @@ static void ts_admit(TSSim *S) {
         }
         if (have) {
             if (gap < a.s0 + vin * a.T * 0.5) ok = 0;
-            if (vin > vlead + 2.0) vin = vlead + 2.0;
+            /* the lane's own tail caps the entry speed wherever it is (p0); a rear does not, so lanes longer than
+             * their vehicles keep p1's traffic exactly (the cap moved actuated's validation delay by 0.01 s) */
+            if (S->lane_n[lane] > 0 && vin > vlead + 2.0) vin = vlead + 2.0;
             if (ok) {   /* p1: and no faster than lets it follow that within its comfortable braking */
                 TSVeh nv;
                 memset(&nv, 0, sizeof(nv));
