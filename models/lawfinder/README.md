@@ -323,10 +323,6 @@ No new physics: the collection's shared simulators are used unchanged (WaterSim 
 - Every simulator's own Phase 1 checks apply (shared/*/checks)
 - Release evaluator (numpy) equals the search engine to machine precision; the page's JS equals numpy (training/results/js_parity.json; road law: 6e-16 on 1,500 points, js_parity_road.json)
 
-## Help wanted
-
-- Daymet/NLDAS forcing would separate law skill from ERA5-Land bias (WaterData help_wanted)
-
 ## Next rungs
 
 - Fire: add a persistence module to FireSim (stall and burnout probability by fuel and weather) and re-run the search; the law ladder shows exactly where FireSim's growth departs from reality.

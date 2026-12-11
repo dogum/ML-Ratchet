@@ -454,8 +454,6 @@ limits:
   was added on 22 Nov 2026, after the other four.
 - "<b>Road, grade:</b> the released law (v1.1, p1-c17) does not read grade, so it gives the same energy on a climb as on the flat. RoadSim's battery energy on one BEV drive goes from 0.332 to 0.659 MJ/km between flat and +2 %. v1.0's law (p1-c23) read grade with the wrong sign for every electric car (0.408 to 0.324 MJ/km on the same drive); since 27 Nov 2026 a road law whose energy falls as net grade rises at any frozen-set row cannot be released. No law that reads grade with the right sign has been found yet (sign-checked search, rungs p2s-*)."
 - "<b>Input ranges:</b> each law is fitted inside its bank's input ranges (var_info in lawfinder_laws.json) and extrapolates freely outside them. The homes law's heating slope turns negative for homes built after 2020 (+1.87 at 2020, -3.13 at 2025, kWh/m² per 1000 K·d). Chaining the two grid laws, 615 of 2,356 inertia predictions on a regular grid fall below the nadir law's 90 GVA·s floor. Since 27 Nov 2026 predict() warns outside the declared ranges (strict=True raises). One of the demo's real grid events is outside them (a loss above 2 GW)."
-help_wanted:
-- Daymet/NLDAS forcing would separate law skill from ERA5-Land bias (WaterData help_wanted)
 next:
 - 'Fire: add a persistence module to FireSim (stall and burnout probability by fuel and weather) and re-run the search; the
   law ladder shows exactly where FireSim''s growth departs from reality.'

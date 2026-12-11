@@ -242,9 +242,9 @@ next:
   - "Values-at-risk targets (WUI cells), multi-segment lines, aircraft and spotting, and a fire-persistence (burnout and stall) module in FireSim."
   - "Wider clock coverage: start hours 06-18 give only 34-36 working hours; night and split-shift clocks, and crews that start before detection, are still outside training."
   - "Larger LANDFIRE windows for the exam replay fires (FireSim U2: on 45 of 48 the 15 km crop reaches the stored window edge)."
+  - "Dead-fuel moisture from FEMS gravimetric 10-h samples (public download found 11 Dec 2026: 18,842 samples at 412 sites, 1995-2026) in place of the Nelson model's unchecked values."
 help_wanted:
-  - "Real suppression records (ICS-209 incident reports, line-construction and containment logs) to test any planner outside the simulator; FireSim has no validated suppression data."
-  - "Dead-fuel stick moisture from FEMS (the old NFMD has no public download)."
+  - "Line-construction and containment logs to test any planner outside the simulator; FireSim has no validated suppression data. Daily ICS-209 incident reports (personnel, aircraft, percent contained) are open for 1999-2020 as ICS-209-PLUS (figshare 19858927; found 11 Dec 2026), but they do not record where line was built."
 
 usage:
   install: pip install numpy scipy

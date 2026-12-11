@@ -125,7 +125,6 @@ FireSim, the shared fire platform's simulator (shared/fire/firesim): Rothermel 1
 
 ## Help wanted
 
-- Dead-fuel moisture observations (the NFMD moved into FEMS, which has no public download) and ICS-209 suppression records: the twin tests point at persistence and suppression as the largest physics gaps.
 - Memory and cores: the p1 twin test stopped at 126 of 470 dev days (1.3-1.45 GB), the p1 bank at 35 of 72 shards, and a 12-member replay ensemble on crops over 500k cells needs more than 1.2 GB.
 
 ## Next rungs
@@ -137,6 +136,7 @@ FireSim, the shared fire platform's simulator (shared/fire/firesim): Rothermel 1
 - A bigger bank (finish p1: 35 of 72 shards) and a FireSim persistence module, then retrain and re-score every rung. FireSim physics p2 (22 Nov 2026) fixed the U1 line leak but has no persistence; r2 scores AP 0.592 on a p2 frozen set against 0.587 on p1.
 - Paired intervals on FireCast's margins over the baselines from the per-fire-day exam rows (FireCast's out/exam/firecast_r2.jsonl from training/src/rescore_np.py and FireData's spread_exam.jsonl, both rebuilt on 22 Nov 2026); the shipped summary carries each method's own fire-bootstrap interval only.
 - LANDFIRE landscapes and HRRR for more exam fires (only the 48 replay fires are packaged), to test mode L and the physics replay beyond 48 fires.
+- Check the physics gaps the twin tests point at against real data found 11 Dec 2026: dead-fuel moisture against FEMS gravimetric 10-h samples (public download, 18,842 samples 1995-2026), and suppression against ICS-209-PLUS 1999-2020 (figshare 19858927, 48.7 MB).
 
 ## Files
 

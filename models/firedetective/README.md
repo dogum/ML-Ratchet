@@ -142,8 +142,7 @@ FireSim, the shared fire platform's simulator (ML Ratchet Wildfire Phase 1, shar
 
 ## Help wanted
 
-- Per-fire MTBS burn-severity mosaics (dNBR thematic rasters) are behind an e-mail order queue; LANDFIRE Annual Disturbance codes were used instead, which lag (only 15 recent forest fires have severity).
-- Real dead-fuel moisture sticks: NFMD moved into FEMS and has no public download.
+- Per-fire MTBS burn-severity mosaics (dNBR thematic rasters) are behind an e-mail order queue; LANDFIRE Annual Disturbance codes were used instead, which lag (only 15 recent forest fires have severity). Since 11 Dec 2026 the annual 6-class thematic mosaics (1984-2024) can be read without the queue from the USFS ImageServer USFS_EDW_MTBS_CONUS; continuous dNBR still needs the queue.
 - More dev fires with severity and LFMC truth, for the severity map, the widening and the gate.
 
 ## Next rungs
@@ -153,6 +152,7 @@ FireSim, the shared fire platform's simulator (ML Ratchet Wildfire Phase 1, shar
 - Conformal or heteroscedastic severity bands per fuel group, fitted on more dev fires.
 - Drop live fuel moisture or replace it with a phenology input.
 - Validate growth against GOFER hourly perimeters.
+- Check the dead-fuel moisture against FEMS gravimetric 10-h samples (public download found 11 Dec 2026: 18,842 samples at 412 sites, 1995-2026; whole percent, no time of day).
 - Blind mode without fire-danger indices: blank BI (and test ERC) in blind mode, then repeat the matched pair R6c / R7f on the same banks. This changes the blind task's definition and needs the owner's decision.
 
 ## Files

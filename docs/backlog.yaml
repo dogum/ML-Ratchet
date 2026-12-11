@@ -49,7 +49,7 @@ ideas:
     data_url: https://fnetpublic.utk.edu/
     exam: GB or US events with known inertia
     status: blocked
-    note: "Checked 14 Nov 2026 from the repository's machine: fnetpublic.utk.edu offers live displays and three 2011 US sample events (plots and videos) only, no data files and no terms page; event data go to FNET/GridEye Industry Consortium members. Nothing fetched. Needs a PMU archive with a public licence, or a data agreement."
+    note: "Checked 14 Nov 2026 from the repository's machine: fnetpublic.utk.edu offers live displays and three 2011 US sample events (plots and videos) only, no data files and no terms page; event data go to FNET/GridEye Industry Consortium members. Nothing fetched. Needs a PMU archive with a public licence, or a data agreement. Checked again 11 Dec 2026: no open GB or ERCOT PMU archive. Open sub-second sources exist for other grids: Fingrid's 10 Hz Nordic frequency 2015-2026 (CC BY 4.0, 141 monthly files, 11.4 GB; one day is about 3 MB by range reads) with Fingrid's Nordic kinetic energy (CC BY 4.0, 15 min; needs a free API key, 401 without), and Ireland at 0.1 s 2014-2017 (CC BY 4.0, OSF, 8.5 GB). One London 10 Hz PMU month (Aug 2025, Zenodo 19397526, 854 MB) covers 6 GB exam events but states no licence. The Grid Event Signature Library needs registration (401); the KIT Baltic 0.1 s files are gone (OSF 410)."
   - id: buildingsim-v2
     name: BuildingSim v2 calibration
     kind: platform
@@ -67,11 +67,11 @@ ideas:
     domain: Hydrology
     question: "How much of each water model's exam gap is the method, and how much is ERA5-Land? Re-run every water exam (models and baselines) with Daymet or NLDAS forcing in place of ERA5-Land."
     physics: "Unchanged WaterSim; the same frozen splits and windows, only the weather input changes"
-    data: "Daymet v4 daily basin means (ORNL DAAC) or the original CAMELS Daymet/Maurer/NLDAS forcing (NCAR GDEX); both timed out from the build sandbox on 18 Nov 2026, not yet tried from the repository's machine"
-    data_url: https://daymet.ornl.gov/
+    data: "The original CAMELS v1.2 basin-mean Daymet and NLDAS forcing, 1980-2014 (the CAMELS DOI now resolves to Zenodo 15529996, CC BY 4.0); for later years Caravan MultiMet CPC precipitation (Zenodo 14196771) or CAMELSH NLDAS hourly (Zenodo 15066778)"
+    data_url: https://zenodo.org/records/15529996
     exam: "Every FlowCast, SnowSense and BasinDetective exam row re-scored with the new forcing next to the ERA5-Land numbers; literature comparisons become possible only after this"
-    status: candidate
-    note: "ERA5-Land under-catches mountain and Pacific Northwest precipitation (50 of 671 basins have runoff ratio > 1) and drifts about 6 % between decades, which caps every method (docs/water-platform.md)."
+    status: checked
+    note: "ERA5-Land under-catches mountain and Pacific Northwest precipitation (50 of 671 basins have runoff ratio > 1) and drifts about 6 % between decades, which caps every method (docs/water-platform.md). Source found 11 Dec 2026: basin-mean Daymet and NLDAS 1980-2014 are 148 + 142 MB of HTTP range reads from the 3.41 GB CAMELS zip on Zenodo (the old GDEX URLs answer 404); variables dayl, prcp, srad, swe, tmax, tmin, vp, no PET. That covers the main exam (WY1990-99). The recent exam (WY2016-23) can swap precipitation only (Caravan MultiMet CPC, 42 MB for the 671 basins) unless CAMELSH (up to 57 GB) is fetched; gridded Daymet v4 needs an Earthdata login (401)."
   - id: watersim-v11
     name: WaterSim v1.1
     kind: platform
@@ -103,8 +103,8 @@ ideas:
     data: "FEMS dead-fuel stick moisture (the National Fuel Moisture Database moved there), ICS-209 incident reports, MTBS per-fire severity mosaics, larger LANDFIRE and HRRR windows for the 48 replay fires"
     data_url: https://fems.fs2c.usda.gov/
     exam: "Nelson dead moisture against real 10-h sticks at dev sites (today only against gridMET NFDRS: 2.4 points drier); FireSize's containment race against ICS-209 on dev fires; FireDetective's severity truth from the per-fire mosaics; replays no longer cut at the window edge (45 of 48 today)"
-    status: candidate
-    note: "No documented public FEMS download was found on 18 Nov 2026 (wfas.net/nfmd returns 404); the MTBS mosaics go through an e-mail queue. Record refusals in help_wanted; don't route around them."
+    status: checked
+    note: "No documented public FEMS download was found on 18 Nov 2026 (wfas.net/nfmd returns 404). Checked again 11 Dec 2026, two of three pieces are open. Moisture: FEMS's Field Sample download is public and scriptable (its documented 'Copy Data Link', CSV): 18,842 gravimetric 10-h samples at 412 sites, 1995-2026, 9.7 MB for all dead fuels; whole-percent values, a date but no time of day. Suppression: ICS-209-PLUS 1999-2020 (St. Denis et al. 2023) is on figshare 19858927 v3 (wildfire zip 48.7 MB; the paper is CC BY 4.0, the record's licence field is empty); nothing cleaned after 2020, and NIFC WFIGS gives final containment and control times only. Severity: MTBS per-fire dNBR bundles still go through an e-mail queue (up to 500 fires a request); the USFS ImageServer USFS_EDW_MTBS_CONUS serves the annual 6-class thematic mosaics 1984-2024 without a queue (mask about 1.4 % tile-seam artefacts)."
   - id: spaceweather-chain
     name: Sun-to-grid space weather
     kind: platform

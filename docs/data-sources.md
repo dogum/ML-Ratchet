@@ -91,17 +91,17 @@ records (`3745914`, `17366772`, `20522191`, `14632942`).
 | ds.iris.edu file listings | Unreachable (FDSN web services worked) |
 | MFPT bearing data | No longer offers downloads (contact only) |
 | Open-Meteo Previous-Runs API | HTTP 429 after a few requests on the shared IP (DemandCast's forecast-weather archive: 2024 only). One request from the repository's own machine answered 200 on 14 Nov 2026 |
-| fnetpublic.utk.edu (FNET/GridEye) | Timed out from the cloud build machine; the public pages answered from the repository's own machine on 14 Nov 2026 |
+| fnetpublic.utk.edu (FNET/GridEye) | Timed out from the cloud build machine; the public pages answered from the repository's own machine on 14 Nov 2026. No open GB or ERCOT sub-second archive found on 11 Dec 2026; open 10 Hz data exist for the Nordic grid (Fingrid dataset 339, CC BY 4.0) and Ireland (OSF m43tg, CC BY 4.0) |
 | NERC reliability reports (nerc.com) | Returned an HTML page instead of the PDF |
 | nationalgrideso.com | 502 (the old ESO domain; the same reports are on neso.energy and ofgem.gov.uk) |
 | github.com (from the claude.ai build sandbox, Nov 2026) | Blocked, so no EnergyPlus binary: BuildingSim has no EnergyPlus reference run |
 | ecobee Donate Your Data, UK Data Service (RHPP, Electrification of Heat), Pecan Street | Gated by application or registration: no real thermostat logs and no UK heat-pump trials yet |
 | KU Leuven Z24 Highway Bridge (`bwk.kuleuven.be/bwm/z24/registration`) | Gated by registration form; not bypassed. Listed in BridgeSense's `help_wanted` |
-| NCAR GDEX (original CAMELS Daymet/Maurer/NLDAS forcing), Daymet API (ORNL) | Timed out from the claude.ai build sandbox on 13 and 18 Nov 2026, so every water model runs on ERA5-Land. ORNL Daymet v4 answered 200 from the cloud devbox on 24 Nov 2026 |
-| wfas.net/nfmd (National Fuel Moisture Database) | 404 on 18 Nov 2026: NFMD moved into FEMS (fems.fs2c.usda.gov), and no documented public download was found. No real dead-fuel stick data, so FireSim's Nelson model is checked only against gridMET NFDRS |
+| NCAR GDEX (original CAMELS Daymet/Maurer/NLDAS forcing), Daymet API (ORNL) | Timed out from the claude.ai build sandbox on 13 and 18 Nov 2026, so every water model runs on ERA5-Land. ORNL Daymet v4 answered 200 from the cloud devbox on 24 Nov 2026. On 11 Dec 2026 the old GDEX URLs answered 404: the CAMELS DOI now resolves to Zenodo 15529996 (CC BY 4.0), whose basin-mean Daymet and NLDAS forcing can be range-read (about 290 MB) |
+| wfas.net/nfmd (National Fuel Moisture Database) | 404 on 18 Nov 2026: NFMD moved into FEMS (fems.fs2c.usda.gov), and no documented public download was found. Found 11 Dec 2026: FEMS's Field Sample download is public and scriptable (CSV; 18,842 gravimetric 10-h samples at 412 sites, 1995-2026). Not yet used, so FireSim's Nelson model is still checked only against gridMET NFDRS |
 | raws.dri.edu; thredds.northwestknowledge.net:8080; Synoptic API | RAWS pages did not answer (WRCC's are interactive forms only); gridMET THREDDS timed out (HTTP files used instead); Synoptic needs a key. No hourly RAWS or fuel-stick records |
 | github.com/pyregence | 403 from the claude.ai build sandbox; pyretechnics was installed from PyPI instead for FireSim's cross-check |
-| NASA FIRMS archive; MTBS per-fire severity mosaics; ICS-209 | FIRMS archive downloads need a free MAP_KEY (not needed: FEDS ships the VIIRS pixels it used); the severity mosaics go through an e-mail queue (FireDetective read severity through LANDFIRE Annual Disturbance); no validated suppression records were fetched |
+| NASA FIRMS archive; MTBS per-fire severity mosaics; ICS-209 | FIRMS archive downloads need a free MAP_KEY (not needed: FEDS ships the VIIRS pixels it used); the severity mosaics go through an e-mail queue (FireDetective read severity through LANDFIRE Annual Disturbance; still a queue on 11 Dec 2026, but the annual 6-class thematic mosaics are served without one by the USFS ImageServer USFS_EDW_MTBS_CONUS); no validated suppression records were fetched (ICS-209-PLUS 1999-2020 found open on figshare 19858927 on 11 Dec 2026) |
 
 ## Python packages that helped
 
