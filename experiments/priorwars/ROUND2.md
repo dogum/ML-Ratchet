@@ -2,8 +2,9 @@
 
 **Status (7 Dec 2026): scripts and a draft pre-registration. Nothing has been run. No result exists.**
 
-**10 Dec 2026:** checked on the owner's PC (RTX 3080, 10 GB). No arm has its round-1 inputs there, and the card is far
-too small for round 2's sizes. See [`ROUND2_READINESS.md`](ROUND2_READINESS.md).
+**10 Dec 2026:** no arm's round-1 inputs survive, so they are rebuilt (draft amendments in `ROUND2_PREREG.md` section
+7). Round 2 runs on a Colab A100 80 GB, where every arm fits in under 12 GiB; native Windows cannot run it. See
+[`ROUND2_READINESS.md`](ROUND2_READINESS.md).
 
 Round 1's write-up says to read every TabPFN arm as a lower bound: TabPFN-v2 ran with `n_estimators = 2`, on one CPU
 core, under a 2 GiB cap, with contexts cut to 1,024 to 2,560 rows. Round 2 reruns the six exams with those limits
