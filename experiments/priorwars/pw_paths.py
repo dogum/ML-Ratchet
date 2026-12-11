@@ -59,6 +59,11 @@ def model_dir(mid):
 
 
 def model_work(mid):
+    """The model's training workspace. $PW_WORK_<ID> (e.g. PW_WORK_ENERGYNET) points one model elsewhere: round 2 rebuilt
+    EnergyNet's and BuildingDetective's v1.0 inputs with their v1.0 release code, in folders of their own (ROUND2_PREREG.md 7)."""
+    o = os.environ.get('PW_WORK_' + mid.upper())
+    if o:
+        return os.path.abspath(o).replace(os.sep, '/')
     w = os.path.join(os.environ['ML_RATCHET_WORK'], mid) if os.environ.get('ML_RATCHET_WORK') else \
         os.path.join(REPO, 'models', mid, 'work')
     return os.path.abspath(w).replace(os.sep, '/')

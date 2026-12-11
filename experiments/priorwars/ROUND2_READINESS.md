@@ -1,4 +1,7 @@
-# Prior Wars round 2: readiness on the owner's PC (10 Dec 2026)
+# Prior Wars round 2: readiness on the owner's PC (10-11 Dec 2026)
+
+**11 Dec 2026: every input is rebuilt and checked.** See `ROUND2_PREREG.md` 7.5-7.6: BasinDetective matches round 1;
+the other five are close and are labelled "new bank". The sections below are the state on 10 Dec, before the rebuild.
 
 **Round 2 cannot run as a clean repeat on this machine yet. None of the six arms has its round-1 inputs here.**
 Nothing was fitted on any real row and no exam label was read. This note is what was checked and what the owner

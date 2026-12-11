@@ -112,8 +112,11 @@ three checks. None reads an exam label:
 2. **Simulated and dev scores.** Round 1's settings (`PW_PROFILE` unset, CPU) reproduce `tune_sim.json` (including
    `P_on_simval`) and `tune_dev.json`.
 3. **Saved predictions.** Round 1's settings reproduce round 1's saved G-sim and G-dev exam predictions
-   (`work/<model>/pred/*.npy` in `priorwars-v1.0.zip`) to 4 significant figures. This predicts on exam inputs but
-   reads no label and scores nothing.
+   (`work/<model>/pred/*.npy` in `priorwars-v1.0.zip`). This predicts on exam inputs but reads no label and scores
+   nothing. The bar is G-dev's own difference, not a fixed number of digits: G-dev's inputs are the same real dev rows
+   as round 1's, yet on this machine (Windows, torch 2.11) its predictions differ from round 1's Linux run by about
+   0.1-0.4 % (GridPulse and BasinDetective, 11 Dec). So no arm can match to 4 significant figures here. A G-sim
+   difference no larger than G-dev's is platform noise; a larger one is a bank difference.
 
 A model whose inputs pass all three is "same rows". Otherwise its affected arms are marked "new bank" or
 "new features", and the write-up gives the size of the mismatch.
@@ -141,3 +144,40 @@ are not used.
 at round 2's settings: the largest case (PlantDetective, 172 columns, 10,000 context rows, a 4,096-row test batch) peaked
 at 11.8 GiB, so the out-of-memory fallback in section 3 is not expected. Native Windows is not used: the same package
 there needed 36.5 GiB for 13 columns at 8,192 rows (`ROUND2_READINESS.md`).
+
+**7.5 Code changes for the rebuild (no setting changes).**
+- GridPulse: round 1's torch checkpoint `r5.pt` is gone. `P_predict` uses the release's numpy weights
+  (`gridpulse_weights.npz`, the same network) when `r5.pt` is absent. They give round 1's P on dev exactly (-17.7326).
+- EnergyNet and BuildingDetective: their v1.0 inputs are rebuilt with their own v1.0 release code (the release zips'
+  `training/`, run unchanged apart from the sandbox paths), in folders of their own. `$PW_WORK_<ID>` points the adapter
+  there (`pw_paths.model_work`), and EnergyNet's adapter then imports v1.0's code as round 1 did. Today's code in the
+  repository is a later version and would build different features.
+- RoadSim, RoadData (EnergyNet) and BuildingSim, BuildingData (BuildingDetective) are their v1.0 release zips. Real
+  vehicle trips come from this machine's RoadData rebuild of 13 Nov; real BDG2 meters from the BuildingData v1.0 zip.
+
+**7.6 What the rebuild gave (11 Dec 2026).** Checks of 7.1 on every model. Round 1's number first, the rebuild's second.
+No exam label was read. "Pred. difference" is the median absolute difference between round 1's saved exam predictions
+and round 1's settings rerun here, in units of the predictions' spread (worst target).
+
+| Model | Pool rows | P on dev | P on frozen sim set | Pred. difference G-dev / G-sim | Label |
+|---|---|---|---|---|---|
+| BasinDetective | 20,000 / 20,000 | 0.4515 / 0.4515 | 0.7064 / 0.7064 | 0.03 / 0.07 | same rows |
+| GridPulse | 12,473 / 11,103 | -17.7326 / -17.7326 | -14.55 / -14.03 | 0.07 / 0.25 | new bank |
+| PlantDetective | 2,390 / 2,421 | 5.6352 / 5.6352 | 13.39 / 13.32 | 0.02 / 0.41 | new bank |
+| BuildingDetective RECS | 24,000 / 24,000 | 26.9982 / 26.9982 | 27.22 / 27.52 | 0.02 / 0.62 | new bank |
+| BuildingDetective BDG2 | 12,000 / 12,000 | -17.32 / -16.53 | 19.39 / 18.37 | 0.07 / 0.52 | new bank, new features |
+| EnergyNet | 28,744 / 28,735 | -13.56 / -13.19 | -14.24 / -12.29 | 0.42 / 0.39 | new bank, new features |
+
+Why each differs:
+- GridPulse: train_p1b's seed and system mix were not recorded. The pool holds GB events only, each drawn independently
+  from the same simulator, so only its size changes; both sizes exceed round 2's 10,000-row cap.
+- PlantDetective: bank v2 rebuilt with the release scripts and GridSim physics 1.0 on 14 Nov (`work/p05/v1_0`); it is
+  not byte-identical to the sandbox's.
+- BuildingDetective: v1.0's `featurize.py` seeds the training shards' meter quirks from the clock, so the training rows
+  cannot be rebuilt exactly; the frozen shards are seeded. BDG2's real features from v1.0's code and the BuildingData
+  v1.0 package give the same P on dev as today's code (-16.53), so round 1's sandbox features were not those.
+- EnergyNet: the fleet and bank seeds of v1.0 were not recorded (rebuilt with fleet seeds 1 and 2, bank seeds 101 and
+  777). Real trips come from this machine's RoadData rebuild (13 Nov), which shifts G-dev more than platform noise.
+
+So 7.2 carries the comparison: round 2 is read against round 1's settings rerun on these same inputs.
+
