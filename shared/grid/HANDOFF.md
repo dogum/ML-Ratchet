@@ -109,6 +109,20 @@ From `checks/*.json`; re-run `checks/run_all.sh` after any change.
   BatteryPilot rebuilt its frozen set on 1.2 (its NOTEBOOK). No CAISO fit (no pre-2023 CAISO prices). Not done: the
   P1 "done when" for hours above $1,000 in the dispatch itself (ORDC in core, unforecast outages in `dispatch`), and
   year-to-year tightness.
+- **GB inertia level (physics 1.3, opt-in, 11 Dec 2026; backlog `gridsim-gb-inertia`, found by LawFinder v1.0).**
+  Measured on dev first: at the inverter-based share of 1,000 NESO half hours of 2019 and 2021, 1.1's GB states carry
+  0.698 of NESO's outturn inertia per MW of demand (5.0 vs 7.1 s, MdAPE 30.2 %). Under 1.3, `generate_states` scales
+  each GB state's synchronous H and `H_extra_MWs` by one factor (GridPulse's wrapper rescale, now
+  `generator.rescale_inertia`) to E = D (9.539 - 6.982 s) exp(0.0588 z), fitted on the 35,040 NESO half hours of the
+  dev years only (`checks/fit_gb_inertia.py`, `gridsim/data/gb_inertia_v1_3.json`). Dev result: median ratio 1.003,
+  MdAPE 5.6 %; each dev year's fit on the other year 1.012 / 1.003; the 4 GB dev events within -6.8..+4.8 %
+  (`checks/gb_inertia.json`). Not a physical commitment fix: NESO's totals cannot separate committed MVA, H and
+  demand-side inertia, and even every synchronous unit online falls short of the level in 12.5 % of random GB fleets.
+  Default 1.1 byte-identical; under 1.3 ERCOT states and every non-inertia value equal 1.1; 1.3 keeps 1.2's RT
+  scarcity. Tests: `tests/test_gridsim_gb_inertia.py`. Not done: no model has adopted 1.3. LawFinder's inertia ladder
+  (physics i2) needs a 1.3 bank, frozen set and re-score. GridPulse's sampler is unchanged by 1.3 (its wrapper sets
+  inertia itself, same states to 1e-15); its frozen set moves only if it swaps its train-year NESO draw for GridSim's
+  law. The level is 2019-2021's, not year-aware.
 - **Not done:** everything else in P1-P3.
 
 ## 4. Prioritised work list

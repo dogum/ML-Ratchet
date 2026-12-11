@@ -26,7 +26,8 @@ the system is tight and roughly how tight, not whether the spike comes.
 
 Opt-in: with physics 1.0 or 1.1 (the default, $GRIDSIM_PHYSICS) `rt_scarcity` returns zeros and `expected` returns
 zeros, so a caller that adds them reproduces 1.1 bit for bit. Nothing else in GridSim calls this module, and physics
-1.2 changes no other value (outage defaults, dispatch and frequency calibration are 1.1's).
+1.2 changes no other value (outage defaults, dispatch and frequency calibration are 1.1's). Physics 1.3 (11 Dec 2026)
+keeps this process unchanged and adds only NESO's GB inertia level in generator.generate_states.
 
 Fitted on ERCOT only (shared/grid/checks/fit_rt_scarcity.py: real HB_HUBAVG RT and DA prices and EIA-930 demand
 forecast errors of the training-input years 2018, 2020, 2022; never dev or exam prices). There is no CAISO fit:
@@ -46,7 +47,7 @@ from .fleet import physics_version
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PARAMS_FILE = os.path.join(HERE, "data", "rt_scarcity_v1_2.json")
-VERSIONS = ("1.2",)          # physics versions in which the process is on
+VERSIONS = ("1.2", "1.3")   # physics versions in which the process is on (1.3 = 1.2 + the GB inertia level)
 TZ = {"ERCO": "America/Chicago", "CISO": "America/Los_Angeles"}
 KEYS = ("u", "r0", "H", "M", "beta", "err_sd", "q", "xi", "sigma", "rho", "x_max")
 OPTIONAL = {"gamma_rank": 0.0, "gamma_level": 0.0, "delta_level": 0.0}
@@ -139,7 +140,7 @@ def rt_scarcity(times, region="ERCO", seed=0, demand_err=None, params_=None, ver
     params_: a parameter dict (keys KEYS) instead of the fitted region parameters.
     scale: multiplies the start rate (scenario randomisation).
     da: the day-ahead price of each hour ($/MWh, before any scarcity premium), for the DA-shape term k_t (None: k = 1).
-    version: physics version (default $GRIDSIM_PHYSICS); the adder is zero unless it is 1.2.
+    version: physics version (default $GRIDSIM_PHYSICS); the adder is zero unless it is 1.2 or 1.3.
     The process has its own random stream (seed), so it never changes a caller's other draws.
     Returns the adder (T,), and with return_events=True also a list of (start index, duration).
     """
@@ -181,7 +182,7 @@ def rt_scarcity(times, region="ERCO", seed=0, demand_err=None, params_=None, ver
 
 def expected(times, region="ERCO", params_=None, version=None, scale=1.0, da=None):
     """Mean adder [$/MWh] per hour without knowledge of the forecast miss (what a risk-neutral DA prices in):
-    P(an event is running in hour t) x E[u + min(X, x_max)].  Zero unless physics 1.2."""
+    P(an event is running in hour t) x E[u + min(X, x_max)].  Zero unless physics 1.2 or 1.3."""
     T = len(times)
     p, base = _setup(times, region, params_, version, scale, da)
     if p is None:

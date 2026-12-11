@@ -121,3 +121,39 @@ ratchet decisions in order. `splits.json` never changes.
 | 1.0 | withdrawn | default outage rates came from 2024-2025 statistics (an exam leak) |
 | 1.1 | default | outage rates from sources published before 2023; DemandCast, PlantDetective and GridPulse use it |
 | 1.2 | opt-in (`GRIDSIM_PHYSICS=1.2`) | 1.1 plus real-time scarcity the day-ahead market cannot see; everything else bit-identical to 1.1; BatteryPilot v1.3 uses it |
+| 1.3 | opt-in (`GRIDSIM_PHYSICS=1.3`) | 1.2 plus NESO's GB inertia level in `generate_states` (GB states only, fitted on dev 2019 and 2021); everything else bit-identical to 1.2; no model uses it yet |
+
+## 11 Dec 2026: GridSim 1.3, NESO's GB inertia level (opt-in)
+
+LawFinder v1.0 found that GridSim's GB states commit too little inertia (backlog `gridsim-gb-inertia`). Physics 1.3
+moves GridPulse's fix into GridSim. Nothing changes unless a caller asks for 1.3.
+
+- **The gap, on dev.** Take 1,000 NESO half hours of the dev years 2019 and 2021 (500 each). At each one's
+  inverter-based share s, GridSim 1.1's GB state carries 0.698 of NESO's outturn inertia per MW of demand: median
+  5.0 s against 7.1 s, MdAPE 30.2 %. The ratio is 0.67-0.72 across s from 0.05 to 0.65.
+- **The fix.** Under 1.3 each GB state's synchronous H and extra inertia are scaled by one factor, as GridPulse's
+  wrapper does, so that E = D (9.539 - 6.982 s) exp(0.0588 z). D is NESO's total generation, s = (wind + embedded
+  wind + solar + imports) / D, z a normal draw from its own random stream. The law is a least-squares fit on all
+  35,040 NESO half hours of 2019 and 2021. GridPulse draws its targets from the NESO half hours of the training-input
+  years instead; GridSim uses a law so it stays data-free.
+- **Why not a physical fix.** NESO publishes total inertia only. Dev data cannot split it into committed MVA,
+  inertia constants and demand-side inertia: the fit keeps 2.56 s per MW of demand at s = 1, where no synchronous
+  generator runs. And committing every synchronous unit of a random GridSim GB fleet still falls short of NESO's
+  level in 12.5 % of cases (31 % above 75 % of peak demand). So 1.3 is GridPulse's rescale, upstreamed, not a
+  commitment model.
+- **Result on dev.** Median ratio 1.003 (2019 1.000, 2021 1.011), MdAPE 5.6 % (the law without scatter 3.8 %). Fitted
+  on one dev year and scored on the other: 1.012 and 1.003. The four GB dev events: the law is within -6.8 % to
+  +4.8 % of NESO's outturn (9 Aug 2019: 208 against 215 GVA·s). Target was within about 10 %.
+- **Default unchanged.** 1.1 states are byte-identical to before (185 states in 6 configurations compared byte for
+  byte; `tests/test_gridsim_gb_inertia.py` pins values to 1e-12). Under 1.3 only GB inertia moves: ERCOT states and
+  every other value equal 1.1's. 1.3 keeps 1.2's real-time scarcity layer.
+- **What it costs.** Unit H values become unphysical: MVA-weighted synchronous H rises from a median 4.6 s to 6.6 s
+  (p95 8.1 s), single units up to 15.8 s. Governor headroom is unchanged, though more committed units would add
+  some. The level is 2019-2021's: GB inertia per MW fell in 2023-25, so 1.3 is not year-aware. Shares outside 0.09-0.65
+  are extrapolated.
+- **Not done.** No model uses 1.3 yet. LawFinder's inertia ladder (physics i2) needs a new bank on 1.3, a new frozen
+  set and every rung re-scored. GridPulse's sampler gives the same states under 1.1 and 1.3 (to 1e-15), because its
+  wrapper sets each state's inertia itself; its frozen set changes only if it drops that rescale for GridSim's law,
+  and then it must be rebuilt and re-scored. The data: NESO inertia and generation mix were fetched with
+  `scripts/neso_fetch.py inertia` and `genmix` (10 + 6 API queries, about 10 MB, git-ignored); only 2019 and 2021
+  were read. Check: `shared/grid/checks/check_gb_inertia.py` (`gb_inertia.json`); fit: `checks/fit_gb_inertia.py`.

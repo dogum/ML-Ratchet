@@ -190,6 +190,21 @@ I. **Real-time scarcity the day-ahead market cannot see (physics 1.2, opt-in, 15
     GB 9 Aug 2019 7.2 s), 5 % below 2.1 s on purpose (future low-inertia cases). 13 % (60 Hz) and 5 % (50 Hz) of random
     events trigger UFLS
     (labels say so); real systems are operated to avoid that for the largest loss.
+    *11 Dec 2026: the GB level is too low, and physics 1.3 (opt-in) rescales it.* At the same IBR share s as 1,000
+    NESO dev half hours (2019, 2021), GB states carry 0.698 of NESO's outturn inertia per MW of demand (median;
+    0.67-0.72 across s 0.05-0.65; MdAPE 30.2 %; `checks/gb_inertia.json`). LawFinder v1.0 found the same gap on the
+    exam (a law fitted to these states sat 33 % low). Under 1.3 each GB state's synchronous H and H_extra are scaled
+    by one factor to E = D (9.539 - 6.982 s) exp(0.0588 z), fitted on the 35,040 NESO dev half hours
+    (`checks/fit_gb_inertia.py`): median ratio 1.003, MdAPE 5.6 %. What it does not fix: (a) it is GridPulse's level
+    rescale, not a commitment model. Dev data hold total inertia only, so committed MVA, inertia constants and
+    demand-side inertia cannot be told apart; the law keeps 2.56 s per MW of demand at s = 1, which no generator
+    explains. Committing every synchronous unit of a random GB fleet would still fall short of the law in 12.5 % of
+    cases (31 % above 75 % of peak demand). (b) Unit H values become unphysical: synchronous H, MVA-weighted, rises
+    from a median 4.6 s to 6.6 s (p95 8.1 s), single units up to 15.8 s. Governor headroom and MW are unchanged,
+    though more committed units would add headroom. (c) Fitted on 2019 and 2021 only. GB inertia per MW fell in
+    2023-25 (on LawFinder's exam GridSim's bias shrank from -83 to -50 GVA s), so this is a dev-era level, not a
+    year-aware one. (d) Outside the dev range of s (0.09-0.65) the law is extrapolated; at s = 0.85 it gives 3.6 s
+    per MW. (e) ERCOT states are unchanged.
 14. Governors in generated states inherit limit 3: their aggregate response is plausible by construction but has not
     been calibrated on measured events.
 

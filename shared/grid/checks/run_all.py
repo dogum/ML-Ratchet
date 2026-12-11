@@ -40,6 +40,7 @@ CHECKS = [
     ('demand', ['check_demand.py'], ['demand.json'], False, False),
     ('generator', ['check_generator.py'], ['generator.json'], False, False),
     ('rt_scarcity', ['check_rt_scarcity.py'], ['rt_scarcity.json'], False, False),   # physics 1.2 process (any version)
+    ('gb_inertia', ['check_gb_inertia.py'], ['gb_inertia.json'], False, False),      # physics 1.3 vs 1.1 (any version)
     ('calibrate_ercot', ['calibrate_ercot.py'], [], False, True),
     ('ercot_2019', ['check_ercot_dispatch.py', '2019', 'calibrated', 'merit', 'economic'], ['ercot_dispatch_2019.json'], False, True),
     ('ercot_2022', ['check_ercot_dispatch.py', '2022', 'calibrated', 'merit', 'economic'], ['ercot_dispatch_2022.json'], False, True),

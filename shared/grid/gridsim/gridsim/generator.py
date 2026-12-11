@@ -18,14 +18,35 @@ Ranges (all drawn uniformly or log-uniformly inside them unless stated):
   battery power 0-20 % of demand, FFR fraction of battery 0-100 %.
 Resulting system inertia per MW of demand is checked against ERCOT (2019 minimum 134.6 GW s at 29.4 GW, i.e. 4.6 s)
 and GB (9 Aug 2019: 210 GVA s at 29 GW, 7.2 s) in checks/generator.json.
+
+GB inertia level (physics 1.3, opt-in, 11 Dec 2026). The commitment above gives GB states 0.67-0.72 of NESO's
+outturn inertia per MW of demand at the same non-synchronous share (checks/gb_inertia.json, dev years). Under 1.3
+each GB state is rescaled to NESO's dev-year level, as GridPulse's wrapper does (models/gridpulse/training/gpsim.py):
+every synchronous unit's H and the state's H_extra_MWs are multiplied by one factor k so that its inertia is
+    E = D (a_s - b_s s) exp(sigma_log z),   z ~ N(0, 1) from its own random stream,
+with D the state's demand and s its IBR share; a_s, b_s, sigma_log from data/gb_inertia_v1_3.json
+(checks/fit_gb_inertia.py: NESO outturn inertia and generation mix, dev years 2019 and 2021 only). Every other value
+of every state, and every ERCOT state, is 1.1's. It is a level fix, not a commitment model: NESO publishes total
+inertia only, so dev data cannot split it into committed MVA, inertia constants and demand-side inertia, and
+committing every synchronous unit of a random GB fleet would still fall short of it in 12.5 % of cases (31 % above
+75 % of peak demand; checks/gb_inertia.json, full_commitment).
 """
 from __future__ import annotations
+
+import json
+import os
 
 import numpy as np
 import pandas as pd
 
-from .fleet import HR_SHAPE, CO2_KG_PER_MMBTU, tech_default
-from .frequency import make_system_state, SYSTEMS
+from .fleet import HR_SHAPE, CO2_KG_PER_MMBTU, tech_default, physics_version
+from .frequency import make_system_state, SYSTEMS, TECH_DYN, IBR_TECHS, inertia_MWs, _unit_H_mva
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+GB_INERTIA_FILE = os.path.join(HERE, "data", "gb_inertia_v1_3.json")
+GB_INERTIA_VERSIONS = ("1.3",)            # physics versions in which GB states take NESO's dev-year inertia level
+SYNC_TECHS = frozenset(TECH_DYN) - IBR_TECHS   # synchronous technologies (the same 13 as GridPulse's gpsim.SYNC)
+_GB_STREAM = 1303                         # tag of 1.3's own random stream (the scatter z)
 
 # unit size ranges [MW] (p25, p95) by technology, EIA-860 operable US units 2019-2024 (summer capacity)
 SIZE = {"nuclear": (1000, 1400), "coal_steam": (250, 900), "gas_cc": (250, 900), "gas_ct": (40, 230),
@@ -39,6 +60,40 @@ GOV_SHARE = {"nuclear": 0.0, "coal_steam": 0.6, "gas_steam": 0.6, "gas_cc": 0.75
              "gas_ice": 0.7, "oil": 0.5, "biomass": 0.4}
 FUEL = {"nuclear": "NUC", "coal_steam": "SUB", "gas_cc": "NG", "gas_ct": "NG", "gas_steam": "NG", "gas_ice": "NG",
         "oil": "DFO", "biomass": "WDS", "hydro_res": "WAT"}
+
+
+def gb_inertia_enabled(version=None):
+    """True if GB states take NESO's dev-year inertia level in this physics version ($GRIDSIM_PHYSICS by default)."""
+    return (version or physics_version()) in GB_INERTIA_VERSIONS
+
+
+def gb_inertia_params():
+    """The NESO dev-year law of physics 1.3: dict a_s, b_s (s per MW of demand), sigma_log."""
+    with open(GB_INERTIA_FILE) as f:
+        p = json.load(f)
+    return {k: float(p[k]) for k in ("a_s", "b_s", "sigma_log")}
+
+
+def gb_inertia_target(demand_MW, ibr_share, z=0.0, params=None):
+    """NESO's dev-year GB inertia [MW s] at a demand D [MW] and a non-synchronous share s:
+    D (a_s - b_s s) exp(sigma_log z). Fitted on s 0.09-0.65 (dev 0.5-99.5 %); extrapolated outside."""
+    p = params or gb_inertia_params()
+    s = np.clip(ibr_share, 0.0, 1.0)
+    return demand_MW * (p["a_s"] - p["b_s"] * s) * np.exp(p["sigma_log"] * z)
+
+
+def rescale_inertia(state, inertia_target_MWs):
+    """Set a state's inertia to a target the way GridPulse's wrapper does (models/gridpulse/training/gpsim.py,
+    sample()): k = target / inertia_MWs(state); every synchronous unit's H_s and the state's H_extra_MWs are
+    multiplied by k. In place; returns k. Units, MW, MVA, governors and services are left alone, so the target is met
+    exactly when inverter-based units carry no H (true of every generate_states state). One difference from the
+    wrapper: a synchronous unit with H_s None is scaled from its technology default (the wrapper set it to 0)."""
+    k = float(inertia_target_MWs) / max(inertia_MWs(state), 1.0)
+    for u in state["units"]:
+        if u.get("tech") in SYNC_TECHS:
+            u["H_s"] = _unit_H_mva(u)[0] * k
+    state["H_extra_MWs"] = state.get("H_extra_MWs", 0.0) * k
+    return k
 
 
 def _mix(rng):
@@ -117,7 +172,7 @@ def generate_fleet(seed=0, peak_MW=None, reserve_margin=None, wind_frac=None, so
 
 
 def generate_states(n=1000, seed=0, systems=("ERCO", "GB"), ibr_share=(0.0, 0.85), demand_frac=(0.35, 1.0),
-                    loss=("largest", 0.3, 1.0), aggregate=False):
+                    loss=("largest", 0.3, 1.0), aggregate=False, version=None):
     """n random system snapshots ready for frequency_event (vectorised batch).
 
     Each: a random fleet (generate_fleet), a demand level, an instantaneous IBR share; synchronous units committed in
@@ -127,8 +182,17 @@ def generate_states(n=1000, seed=0, systems=("ERCO", "GB"), ibr_share=(0.0, 0.85
     aggregate: False (default, as released). True merges the units of each state per technology (aggregate_units)
     after the labels are computed: fleets of up to ~1,300 units otherwise pad a batched frequency_event; GridPulse's
     build measured ~40x faster batches (HANDOFF P0.6). Exact for the linear parts of the governor model; rate limits
-    and per-unit headroom clips act on the group instead of each unit."""
+    and per-unit headroom clips act on the group instead of each unit.
+
+    version: GridSim physics version for this call (default $GRIDSIM_PHYSICS, "1.1"). From "1.3" (opt-in) each GB
+    state is rescaled to NESO's dev-year inertia level (rescale_inertia to gb_inertia_target at the state's demand and
+    IBR share; module docstring). The scatter comes from its own random stream, so every other value, and every
+    ERCOT state, equals 1.1's."""
     rng = np.random.default_rng(seed)
+    gb_level = gb_inertia_enabled(version)
+    if gb_level:
+        gb_params = gb_inertia_params()
+        zrng = np.random.default_rng(None if seed is None else [int(seed), _GB_STREAM])
     states, losses, labels = [], [], []
     for i in range(n):
         sysname = systems[rng.integers(len(systems))]
@@ -186,6 +250,9 @@ def generate_states(n=1000, seed=0, systems=("ERCO", "GB"), ibr_share=(0.0, 0.85
         Hx = float(rng.uniform(0, 0.15)) * sum(u["H_s"] * u["mva"] for u in ulist)
         st = make_system_state(ulist, load_MW=demand, region=sysname, D=D, ffr=ffr, synthetic_inertia=si,
                                H_extra_MWs=Hx)
+        if gb_level and sysname == "GB":       # physics 1.3: NESO's dev-year level (scales the H of ulist's units)
+            rescale_inertia(st, gb_inertia_target(demand, ibr, zrng.standard_normal(), gb_params))
+            Hx = st["H_extra_MWs"]
         big = max(u["MW"] for u in ulist if u["tech"] not in ("wind", "battery"))
         L = big * rng.uniform(loss[1], loss[2]) if loss[0] == "largest" else float(loss)
         states.append(st)

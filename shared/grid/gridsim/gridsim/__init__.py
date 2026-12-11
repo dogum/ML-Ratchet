@@ -15,6 +15,9 @@ demand_model = demand_model
 # "1.0": as released on 14 Nov 2026; set GRIDSIM_PHYSICS=1.0 to reproduce it.
 # "1.2" (opt-in, 15 Nov 2026): 1.1 plus real-time scarcity the day-ahead market cannot see (gridsim.market); every
 # other output equals 1.1.  Read once at import.
+# "1.3" (opt-in, 11 Dec 2026): 1.2 plus NESO's GB inertia level in generate_states' GB states (generator.py,
+# data/gb_inertia_v1_3.json, fitted on the dev years 2019 and 2021); every other value, and every ERCOT state, is 1.1's.
+# generate_states(..., version=) and market.rt_scarcity(..., version=) also take the version per call.
 PHYSICS_VERSION = physics_version()
 __all__ = ["Network", "load_matpower", "powerflow", "dc_powerflow", "ac_powerflow", "dc_opf", "dispatch",
            "frequency_event", "make_system_state", "renewables", "demand", "demand_model", "fit_demand",

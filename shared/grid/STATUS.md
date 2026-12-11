@@ -119,3 +119,15 @@ the law on 410 real GB events (NESO outturn inertia). Nothing in `shared/grid/` 
 - The bias by year runs from −83 to −50 GVA·s and shrinks as GB inertia per MW falls in 2023-25.
 - GridPulse already rescales the level in its wrapper; the fix belongs in GridSim. Backlog: `gridsim-gb-inertia`
   (docs/backlog.yaml).
+
+## 2026-12-11 — GridSim 1.3: NESO's GB inertia level (opt-in)
+
+The 22 Nov item above is fixed behind an opt-in physics version. The default (1.1) is unchanged, byte for byte.
+
+- Measured on dev first: at the inverter-based share of 1,000 NESO half hours of 2019 and 2021, 1.1's GB states carry
+  0.698 of NESO's outturn inertia per MW of demand (5.0 vs 7.1 s).
+- `GRIDSIM_PHYSICS=1.3` (or `generate_states(..., version='1.3')`) scales each GB state's synchronous inertia to
+  E = D (9.539 - 6.982 s) exp(0.0588 z), fitted on the NESO half hours of the dev years only. That is GridPulse's
+  wrapper rescale moved into GridSim, with a dev-year law in place of its train-year draw.
+- Dev result: median ratio 1.003, MdAPE 5.6 %. Not a physical commitment fix (see HANDOFF.md and LIMITS.md 13).
+- No model uses it yet: LawFinder's inertia ladder and GridPulse's frozen set are still to re-score.

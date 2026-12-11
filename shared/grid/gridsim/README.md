@@ -154,12 +154,28 @@ only ERCOT has been checked against reality.
 | `1.0` | as released on 14 Nov 2026 (outage defaults from Texas RE's 2024/2025 reports: an exam leak; kept to reproduce) |
 | `1.1` | **the default.** Outage defaults from pre-2023 sources; dispatch and frequency re-calibrated on dev (`data/calibration_v1_1.json`) |
 | `1.2` | opt-in (15 Nov 2026): 1.1 plus real-time scarcity the day-ahead market cannot see (`gridsim.market`, parameters `data/rt_scarcity_v1_2.json`, fitted on the training-input years 2018, 2020, 2022 only). Every other output equals 1.1: same outage defaults, same calibration file, and `market` returns zeros under 1.0 and 1.1 (`checks/rt_scarcity.json`, `identity`) |
+| `1.3` | opt-in (11 Dec 2026): 1.2 plus NESO's GB inertia level in `generate_states` (GB states only; law `data/gb_inertia_v1_3.json`, fitted on the dev years 2019 and 2021 only by `checks/fit_gb_inertia.py`). Each GB state's synchronous H and `H_extra_MWs` are scaled by one factor, as GridPulse's wrapper does. Every other value of every state, and every ERCOT state, equals 1.1 (`checks/gb_inertia.json`, `identity`) |
 
 ```python
 from gridsim import market                        # GRIDSIM_PHYSICS=1.2, or pass version='1.2'
 adder = market.rt_scarcity(times, 'ERCO', seed=3, demand_err=(d - df) / df, da=da)   # $/MWh to add to RT
 da_premium = market.expected(times, 'ERCO', da=da)       # what a risk-neutral day-ahead price adds for it
 ```
+
+```python
+from gridsim import generator                     # GRIDSIM_PHYSICS=1.3, or pass version='1.3'
+states, losses, labels = generator.generate_states(1000, seed=1, systems=('GB',), version='1.3')
+generator.gb_inertia_target(30000, 0.3)           # NESO dev-year law: 30 GW at 30 % IBR -> about 223 GVA s
+generator.rescale_inertia(state, E_MWs)           # GridPulse's rescale on any state (in place; returns the factor)
+```
+
+The GB level (physics 1.3): GridSim's GB commitment gives 0.67-0.72 of NESO's outturn inertia per MW of demand at
+the same IBR share s (dev years 2019 and 2021; 1,000 paired half hours: median ratio 0.698, MdAPE 30.2 %). Under 1.3
+each GB state's inertia is set to E = D (9.539 - 6.982 s) exp(0.0588 z), z standard normal from the call's own random
+stream: an ordinary least-squares fit of E/D on s over the 35,040 NESO dev half hours (D = NESO generation mix
+GENERATION, s = (wind + embedded wind + solar + imports) / GENERATION). Paired against the same half hours: median
+ratio 1.003, MdAPE 5.6 % (law alone 3.8 %); each dev year's fit scored on the other: median ratio 1.012 and 1.003.
+It is a level fix, not a commitment model (LIMITS.md, 13).
 
 The process: an unforecast scarcity event starts in an hour with probability r0 x M[month] x g(z) x k(DA), where z
 is the day-ahead demand-forecast miss in standard units (g = exp(0.57 z)) and k = exp(2.28 (rank - 0.5) + 1.32 level)
@@ -249,6 +265,7 @@ load damping 0.5-2) with labels (inertia, IBR share, headroom, FFR, loss).
 | `renewables.json` 2022 | ERCOT wind and solar fleets from NASA POWER weather vs EIA-930 | wind bias +7.8 % (dev-scaled +1.9 %), hourly r 0.91, nMAE 20 %; solar bias +3.6 %, hourly r 0.97, nMAE 15 % |
 | `demand.json` | weather-driven ERCOT demand, fit 2018-19, test 2021 (Uri week excluded) and 2022 | MAPE 3.8 % / 4.3 % (bias -3.4 % in 2022); ERCOT's own day-ahead forecast 2.4 / 2.8 % |
 | `rt_scarcity.json` (physics 1.2) | the RT scarcity process alone (200 draws per year, driven by the year's real demand-forecast misses and DA prices) vs the real HB_HUBAVG RT - DA spread; fit on 2018/2020/2022, checked on dev 2019 and 2021 | hours with RT - DA > $100 per year: sim mean 106-125 vs real 87 / 81 / 165 (train) and 117 / 104 vs 108 / 99 (dev 2019 / 2021 without Uri; 224 with Uri); share of the spike $ in the day's 3 dearest DA hours: sim 0.50-0.57 vs real 0.53-0.73 (train), 0.57 / 0.51 vs 0.86 / 0.62 (dev; first fit 0.21-0.24); hour-of-day profile corr 0.79-0.89 (train), 0.82 / 0.89 (dev); month profile corr 0.23-0.78 (train), 0.94 / 0.72 (dev) |
+| `gb_inertia.json` (physics 1.3) | GB states under 1.1 and 1.3 at the IBR share of 1,000 NESO dev half hours (500 per dev year) vs NESO outturn inertia per MW of demand; the four GB dev events; 1.3 vs 1.1 identity | inertia per MW, sim / NESO median ratio: 1.1 0.698 (MdAPE 30.2 %), 1.3 1.003 (MdAPE 5.6 %); 2019 / 2021: 1.1 0.687 / 0.704, 1.3 1.000 / 1.011; dev events: law vs NESO −3.4 % (9 Aug), +4.8 % (3 Dec), −6.8 % (11 Jul), −4.7 % (1 Jul); scale factor p5/p50/p95 1.12/1.44/1.83; only GB inertia changes |
 | `generator.json` | 2,000 generated states and 40 generated fleets vs real ranges | inertia per MW demand p5/p50/p95 2.1/4.6/7.1 s (ERCOT 2019 min 4.6 s, GB 9 Aug 7.2 s); RoCoF at t=0 = formula to 2e-15; UFLS in 13 % (60 Hz) / 5 % (50 Hz) of random events; heat rates inside the ERCOT EIA-923 spread |
 
 Dev calibration (all in `gridsim/data/calibration.json`, fitted on dev data of `splits.json` only): ERCOT coal
@@ -280,7 +297,8 @@ shared with other jobs).
 ```
 gridsim/        the package: network.py, fleet.py, dispatch.py, frequency.py, renewables.py, demand.py, generator.py,
                 market.py (physics 1.2 RT scarcity), data/calibration.json (dev-year ERCOT dispatch calibration;
-                1.1: calibration_v1_1.json), data/rt_scarcity_v1_2.json (train-year fit, checks/fit_rt_scarcity.py)
+                1.1: calibration_v1_1.json), data/rt_scarcity_v1_2.json (train-year fit, checks/fit_rt_scarcity.py),
+                data/gb_inertia_v1_3.json (physics 1.3 GB inertia law, dev-year fit, checks/fit_gb_inertia.py)
 refdata/        (git-ignored; `mlratchet data grid` restores it) matpower/ (IEEE + ACTIVSg cases), fuel/ (EIA-923 monthly receipts via PUDL, Henry Hub daily),
                 hr/unit_heat_rates.parquet (EIA-923 fuel and generation per generator, via PUDL)
 tools/          build_heat_rates.py
@@ -289,7 +307,8 @@ demo.py         one ERCOT day + one frequency event -> demo_day.png
 ../checks/      every check script and its JSON; run_all.py re-runs them in order and compares every number with v1: check_powerflow.py,
                 check_network_dispatch.py, check_frequency_analytic.py, check_frequency_events.py,
                 check_frequency_dev_events.py, check_andes.py, check_renewables.py, check_demand.py, check_generator.py,
-                calibrate_ercot.py, check_ercot_dispatch.py, summarize_ercot.py, check_ercot_inertia.py, check_speed.py;
+                calibrate_ercot.py, check_ercot_dispatch.py, summarize_ercot.py, check_ercot_inertia.py, check_speed.py,
+                fit_rt_scarcity.py, check_rt_scarcity.py, fit_gb_inertia.py, check_gb_inertia.py;
                 make_tables.py prints the tables above; out/ has hourly ERCOT runs and figures
 ```
 
