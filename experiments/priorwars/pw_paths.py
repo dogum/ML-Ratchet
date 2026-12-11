@@ -38,6 +38,7 @@ WEIGHTS = os.path.abspath(os.environ.get('TABPFN_WEIGHTS') or os.path.join(WORK,
 # A later round (PW_PROFILE, e.g. round2; see ROUND2.md) writes to its own subfolder, with its own PREREG.md,
 # prereg_log.json and scores, so it can never overwrite or reuse a round-1 rerun. The weights folder is shared.
 PROFILE = os.environ.get('PW_PROFILE', '')
+INPUTS = WORK   # cached inputs (PlantDetective's real windows) are the same in every round: never under a profile
 if PROFILE:
     WORK = f'{WORK}/{PROFILE}'
 

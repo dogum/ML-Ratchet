@@ -14,7 +14,7 @@ set = set_v2.npz validation windows (V = True), W = 365.
 Paths (repository): the training code is models/plantdetective/training. set_v2.npz and the R4_ens networks
 (data/models/R4_ens_s*.npz) are in the model's training workspace (its common.DATA). R4_ens is PlantDetective v1.0;
 the repository now releases v1.1 (R6), and keeps v1.0's networks packed in plantdetective_weights_v1_0.npz.
-The cached real windows go to pw_paths.WORK/plantdetective.
+The cached real windows go to pw_paths.INPUTS/plantdetective (the same folder in every round).
 """
 import sys
 sys.dont_write_bytecode = True
@@ -27,7 +27,7 @@ import numpy as np
 NAME = 'plantdetective'
 TITLE = 'PlantDetective'
 PD = _P.model_work('plantdetective')     # its data/ = the model's common.DATA
-CACHE = f'{_P.WORK}/plantdetective'
+CACHE = f'{_P.INPUTS}/plantdetective'
 UNIT = 'unit'
 J = {'pmin_frac': 0, 'ramp_up': 1, 'starts_yr': 3, 'hr_full': 10}
 TARGETS = [{'name': k, 'kind': 'reg'} for k in J] + [{'name': 'tech', 'kind': 'multi'}]
