@@ -37,8 +37,8 @@ ideas:
     data: "Dev years only (NESO outturn inertia, GB dev events of 2019)"
     data_url: https://www.neso.energy/data-portal
     exam: "Simulated GB inertia per MW within about 10 % of NESO's dev-year outturn; then LawFinder's inertia ladder (physics i2) and GridPulse's frozen set re-scored"
-    status: candidate
-    note: "Found by LawFinder v1.0 (22 Nov 2026), recorded here, not fixed. Its inertia law E = D (6.60 - 5.62 s) ranks the 410 GB exam events best of every row (rho 0.975) but sits 33 % low (MdAPE 33.0 %), behind 7 s x demand (15.1 %) and the dev median (24.0 %). Bias by year -83 to -50 GVA s, shrinking as GB inertia per MW falls in 2023-25 (models/lawfinder/MODEL_CARD.md)."
+    status: in-progress
+    note: "Found by LawFinder v1.0 (22 Nov 2026). Its inertia law E = D (6.60 - 5.62 s) ranks the 410 GB exam events best of every row (rho 0.975) but sits 33 % low (MdAPE 33.0 %), behind 7 s x demand (15.1 %) and the dev median (24.0 %). Bias by year -83 to -50 GVA s, shrinking as GB inertia per MW falls in 2023-25 (models/lawfinder/MODEL_CARD.md). Fixed in GridSim on 11 Dec 2026 as opt-in physics 1.3 (GRIDSIM_PHYSICS=1.3): each GB state's synchronous inertia is rescaled to a law fitted on dev 2019 and 2021, E = D (9.539 - 6.982 s). On dev, simulated over NESO is 1.003 (0.698 before), MdAPE 5.6 %. It is a rescale, not a commitment fix: unit H values become unphysical (median 4.6 to 6.6 s), and the level is 2019-21's. Left: LawFinder's i2 bank, frozen set and re-score; GridPulse only if it drops its own rescale (docs/grid-platform.md)."
   - id: subsecond
     name: Sub-second grid frequency
     kind: data
@@ -81,8 +81,8 @@ ideas:
     data: "Dev splits only (52 CAMELS-US dev basins, 39 SNOTEL dev stations, 15 ResOpsUS dev dams, aux dams for single processes)"
     data_url: https://zenodo.org/records/15529786
     exam: "checks/run_all.sh still passes; each upstreamed piece reproduces the model wrapper it replaces; then every water model's frozen set rebuilt and every rung re-scored"
-    status: candidate
-    note: "WaterSim v1 and its four models came in on 18 Nov 2026 (docs/water-platform.md). The list is section 4 of shared/water/HANDOFF.md."
+    status: in-progress
+    note: "WaterSim v1 and its four models came in on 18 Nov 2026 (docs/water-platform.md). The list is section 4 of shared/water/HANDOFF.md. Code half done 11 Dec 2026: WaterSim 1.1.0 holds the seven wrapper fixes behind off-by-default switches (watersim.phase2.FLAGS); with all off, 180 default outputs are byte-identical to v1.0. Left, all needing the water data release: one water-yield refit (FlowCast's and BasinDetective's fits disagree, dry plains 0.72 vs 0.93), drift per region and era, then each model picks its switches, rebuilds its frozen set and is re-scored once, together with water-forcing."
   - id: firesim-p2
     name: FireSim physics p2
     kind: platform
@@ -93,7 +93,7 @@ ideas:
     data_url: https://zenodo.org/records/20187963
     exam: "The shipped checks still pass (436/436 published values, ellipse, fuel break); a closed 4-connected line ring leaks 0 cells (done in p2); dev twins grow on about half of half-days (today 91 % against 50 % real); FireSim's implied next-day growth within a factor of 3 of real dev fire-days at the median (36 times too much in p1); then every fire model's frozen set rebuilt and every rung re-scored, LawFinder's fire ladder (physics f3) included"
     status: in-progress
-    note: "FireSim v1 and its four models came in on 21 Nov 2026 (docs/fire-platform.md). Physics p2 (22 Nov 2026) fixed U1 and U9-U12 (the U1 test ring now leaks 0 of 852 cells, 282 in p1); the released rungs were scored on p2 frozen sets and FirePilot's gate and exam re-run (shared/fire/STATUS.md). Persistence, agriculture fuel, the merged FEDS emulator and retraining in p2 are still to do. The growth-level item (firesim-growth) was merged in here on 11 Dec 2026: LawFinder v1.0 (22 Nov 2026) found FireSim's implied next-day growth a median 36 times the real one at the same perimeter, wind and moisture (+1.56 decades). FireSim's own law, G = (0.32 P)^1.6 km2 a day, scores 1.80 mean |log10| on 38,599 real exam fire-days against 1.40 for no growth at all. The same gap shows in FirePilot's uncalibrated replays (3.9x). Measured on p1; not re-measured under p2, which did not add persistence."
+    note: "FireSim v1 and its four models came in on 21 Nov 2026 (docs/fire-platform.md). Physics p2 (22 Nov 2026) fixed U1 and U9-U12 (the U1 test ring now leaks 0 of 852 cells, 282 in p1); the released rungs were scored on p2 frozen sets and FirePilot's gate and exam re-run (shared/fire/STATUS.md). Done 11 Dec 2026: one FEDS emulator (firesim.feds; FireCast and FireDetective presets each reproduce their model's own emulator exactly) and a persistence draft (firesim.persistence: stalls, burnout, night moisture and spread, fire age, wind adjustment), off by default, with the dev data each knob needs in CALIBRATION_NEEDS. Measured limit: chaining 12-h restarts loses some spread. Still to do: calibrate persistence on the 40 dev fires, agriculture fuel, then p3 and retraining. The growth-level item (firesim-growth) was merged in here on 11 Dec 2026: LawFinder v1.0 (22 Nov 2026) found FireSim's implied next-day growth a median 36 times the real one at the same perimeter, wind and moisture (+1.56 decades). FireSim's own law, G = (0.32 P)^1.6 km2 a day, scores 1.80 mean |log10| on 38,599 real exam fire-days against 1.40 for no growth at all. The same gap shows in FirePilot's uncalibrated replays (3.9x). Measured on p1; not re-measured under p2, which did not add persistence."
   - id: fire-data
     name: Fire data the models are missing
     kind: data

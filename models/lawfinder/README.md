@@ -325,8 +325,8 @@ No new physics: the collection's shared simulators are used unchanged (WaterSim 
 
 ## Next rungs
 
-- Fire: add a persistence module to FireSim (stall and burnout probability by fuel and weather) and re-run the search; the law ladder shows exactly where FireSim's growth departs from reality.
-- Grid inertia: rescale GridSim's GB fleet to NESO's inertia per MW (the GridPulse wrapper's fix) as physics i2, and re-take the ladder; the shape term (1 − 0.85 s) should survive.
+- Fire: add a persistence module to FireSim (stall and burnout probability by fuel and weather) and re-run the search; the law ladder shows exactly where FireSim's growth departs from reality. A draft is in FireSim since 11 Dec 2026 (firesim.persistence, off by default and not yet calibrated).
+- Grid inertia: build the i2 bank on GridSim physics 1.3 (11 Dec 2026, GRIDSIM_PHYSICS=1.3: GB inertia rescaled to a NESO dev-year law, 1.003 of NESO on dev) and re-take the ladder; the shape term (1 − 0.85 s) should survive.
 - Water: a recession law −dQ/dt = a Q^b on the same banks, and a Daymet/NLDAS exam to separate law skill from ERA5-Land bias.
 - Road: give the law the car's engine size or label fuel economy, cold start and trip length as inputs (RoadData has them), and widen the generator toward lighter cars.
 - Road: a law that reads grade with the right sign. Since v1.1 (27 Nov 2026) the sign gate keeps grade-inverting laws out, and the released p1-c17 ignores grade; the sign-checked search (rungs p2s-*) found no law that uses grade correctly. Next: a search seeded with a road-load grade term per powertrain, or a squared-log loss on a bank weighted toward real routes.
