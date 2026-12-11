@@ -12,8 +12,9 @@ under v2 fail too: r2 still starves the south cars; r3 nearly fixes them but slo
 northbound tram priority. Under it r3 and a new rung, r4, pass three of the gate's four tests and miss the fourth by
 0.3 and 0.2 s on the south cars. r5, with the wait penalty from 45 s, fixes the south cars but fails on two other
 groups and trams. **r6, with it from 52 s, passes all four tests**: 0.15 skill over actuated on January, no group
-more than 3.1 s worse than the logged timing, trams +6.2 %. It is the candidate. February has not been read, and
-nothing here drives a real signal.
+more than 3.1 s worse than the logged timing, trams +6.2 %. It is the candidate: the tripwire under v3 does not
+fire, and `models/signalpilot` holds it (most-likely actions, chosen on train seeds). February has not been read,
+and nothing here drives a real signal.
 
 ```
 trafficdata/   the real data: fetch, loader, the data gate (GATE.md), site_zurich.json, splits.json, SOURCES.md
@@ -22,7 +23,8 @@ trafficsim/    trafficsim.h (the only stepping code), ts_lib.c (ctypes exports),
 checks/        one script + one committed JSON per check; twin_january.py is the twin test; rungs/ the p1 rung log
 puffer/        the SignalPilot env: signalpilot/ (C, PufferLib 5.0 interface), export_site.py, spenv.py (ctypes),
                baselines.py + score_val.py (comparison controllers and the go/no-go), oracle.py (the tripwire),
-               mingru_np.py + score_policy.py (r1 in numpy), devgate_january.py (the dev gate), rungs/ the rung log
+               mingru_np.py + score_policy.py (r1 in numpy), devgate_january.py (the dev gate), train_rung.sh (the
+               training launcher), rungs/ the rung log
 data/, work/   git-ignored: raw Zurich CSVs, caches, the SUMO venv, determinism builds, sweep candidates
 ```
 
@@ -509,10 +511,33 @@ with the wait penalty starting at 52 s, roughly halfway between r4's 60 s and r5
   but February is the honest test. It has not been read.
 
 By the rule, r6 is the candidate. Before any exam: the model folder, the clairvoyant tripwire under shield v3 and
-the remaining checks. Then the exam runs once on February, only with the owner's go-ahead.
+the remaining checks (done below). Then the exam runs once on February, only with the owner's go-ahead.
 
 Records: `puffer/rungs/r6.json`, `r6_numpy_val_checkin220_north20.json`, `devgate_r6.json`. The checkpoint stays
 in `work/`.
+
+### Before the exam: the tripwire under v3, what ships, the model folder (11 Dec 2026)
+
+The owner approved building the model folder and re-running the tripwire before any exam. Each rule was committed
+before its run.
+
+- **The tripwire does not fire** (`puffer/rungs/tripwire_r6_rule.md`, `tripwire_r6.json`). `oracle.py` now takes the
+  shield. The clairvoyant reference ran in r6's env: shield v3, searching from v3 actuated, horizon 60 s (chosen on
+  32 train-seed hours, `tripwire_r6_tune.json`). On the 1,024 val hours it gets 13.70 s a vehicle, v3 actuated
+  22.74 s, r6 20.05 s. r6 is 46 % above the reference; the tripwire fires only more than 5 % below it. r6 has gone
+  30 % of the way from actuated to a controller that knows the future (r1, in its env: two thirds).
+- **Argmax ships** (`puffer/rungs/r6_ship_rule.md`, `r6_ship.json`). On 1,024 train-seed hours, taking the most
+  likely action gives 19.84 s a vehicle, sampling 20.14 s. Argmax also passes the four January tests on its own
+  numbers: 22.8 s, skill 0.15 over actuated, south cars +2.7 s, trams +4.5 %.
+- **r1 and r2 re-scored under shield v3**, so the ladder sits on one frozen set (`r1_numpy_val_checkin220_north20.json`,
+  `devgate_r1_shield3.json`, and r2's). With v3's tram priority both pass the tram test (-4.0 % and -1.5 %) and
+  still starve the south cars: sg6 +32.8 s and +29.1 s. Skill on the val hours: 0.21 and 0.26.
+- **The model folder**, `models/signalpilot` (status in-progress): r6's 116,736 weights in `signalpilot_weights.npz`
+  (exported unchanged; same logits as `mingru_np.py`), `signalpilot.py` (numpy only), `ratchet.yaml` with r1-r6, the
+  card and a demo. February is unread, so the demo runs on three simulated val hours, one per time of day, drawn by
+  a fixed seed. It replays each hour's 3,600 observations and reproduces every decision. In those hours SignalPilot
+  gets 21.6, 18.5 and 29.7 s a vehicle against actuated's 23.9, 21.0 and 37.1 s.
+- `puffer/train_rung.sh`: the launcher r2-r6 were trained with, now in the repository.
 
 ## TrafficSim, physics p0.2
 
@@ -603,11 +628,11 @@ What it says, largest first:
 - A within-January holdout for p1; the merge braking, lockstep discharge and night d5 gap (`P1_PLAN.md`).
 - Full-intersection SUMO scenarios; macOS and browser determinism.
 - The env's other baselines (Webster, max-pressure), generators g2 and g3, the val1 bank.
-- The exam. r6 passes the dev gate and is the candidate (r1-r5 fail). Still to do before the one February exam,
-  which needs the owner's go-ahead: the model folder, and the clairvoyant tripwire under shield v3.
-- The browser build (emscripten is not installed) and the site instrument.
-- SignalPilot itself: no model folder, no banks, no MinGRU layer in `site/src/lib/nn` (numpy has one:
-  `puffer/mingru_np.py`), no exam.
+- The exam. r6 passes the dev gate, the tripwire under shield v3 does not fire, and the model folder exists. The one
+  February exam needs the owner's go-ahead, and its harness (February's demand rebuilt with January's rules,
+  Webster and max-pressure baselines) is not written yet.
+- The browser build (emscripten is not installed) and the site instrument; no MinGRU layer in `site/src/lib/nn`.
+- Action-by-action parity with PufferLib's own forward pass (today: matching delay on the val hours).
 
 Credit: Genser, Makridis, Yang, Ambühl, Menendez and Kouvelas (ETH Zurich) for the data; Treiber, Hennecke and
 Helbing for the IDM; Eclipse SUMO for the external reference.

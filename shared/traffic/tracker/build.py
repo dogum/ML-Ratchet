@@ -83,7 +83,8 @@ PLAN = [
      "puffer/baselines.py"),
     (4, "Clairvoyant tripwire (rolling-horizon search)", "The ratchet", "done",
      "Searches from actuated knowing the future arrivals (horizon 90 s, chosen on train seeds): 11.3 s on the 1,024 "
-     "validation hours. r1's 14.3 s is 27 % above it: no alarm (it fires at 5 % below)", "puffer/rungs/tripwire.json"),
+     "validation hours. r1's 14.3 s is 27 % above it: no alarm (it fires at 5 % below). Re-run for r6 under shield v3 "
+     "(horizon 60 s): 13.7 s; r6's 20.0 s is 46 % above it, no alarm", "puffer/rungs/tripwire_r6.json"),
     (5, "PufferLib env, pinned commit", "TrafficSim v1", "done",
      "signalpilot.h + ini, link script (5.0 has no binding.c); pinned at 64e4570. The CUDA trainer builds and "
      "runs: about 166k steps/s on both 64e4570 and ea7f989 (A/B, 20M steps x 2 each), env-bound",
@@ -115,11 +116,17 @@ PLAN = [
      "58.0 s). r5's 45 s penalty fixes sg6 (+3.4 s) but fails sg2 (+19.1 s), sg3 (+15.9 s) and trams (+10.4 %). "
      "r6 (52 s) passes all four: skill 0.15 vs actuated, worst group sg6 +3.1 s, trams +6.2 %. It is the "
      "candidate; 52 s was the third value tried on January", "puffer/rungs/devgate_r6.json"),
-    (6, "Scaffold models/signalpilot, model.yaml, ratchet.yaml ladder", "SignalPilot v1", "not started", "", ""),
+    (6, "Scaffold models/signalpilot, model.yaml, ratchet.yaml ladder", "SignalPilot v1", "done",
+     "In-progress model folder with r6's weights; ratchet.yaml holds r1-r6, all re-scored under shield v3; "
+     "mlratchet validate passes", "models/signalpilot/ratchet.yaml"),
     (6, "numpy export and checkpoint parity", "Guardrails", "partial",
      "r1 in numpy (mingru_np.py, 116,736 weights; the 50 k budget was lifted): 14.43 +/- 0.08 s vs PufferLib's 14.34 s "
-     "on the same 1,024 hours. site/src/lib/nn has no MinGRU layer yet", "puffer/rungs/r1_numpy_val.json"),
-    (6, "Card and lab page", "Done when", "not started", "", ""),
+     "on the same 1,024 hours. r6: 20.11 vs 20.05 s; signalpilot.py gives the same logits as mingru_np.py. Not yet: "
+     "action-by-action parity with PufferLib's own forward pass; site/src/lib/nn has no MinGRU layer",
+     "puffer/rungs/r6_numpy_val_checkin220_north20.json"),
+    (6, "Card and lab page", "Done when", "partial",
+     "Model card, notebook and a numpy demo on three simulated val hours (February is unread). No lab page",
+     "models/signalpilot/MODEL_CARD.md"),
     (6, "ml-audit information-boundary check", "Guardrails", "not started", "", ""),
     (7, "Browser build (emscripten, at most 300 KB gzipped) and parity", "TrafficSim v1", "not started",
      "sp_lib.c exports are ready; emscripten is not installed (PufferLib's build.sh has a --web mode)",
