@@ -89,9 +89,12 @@ PLAN = [
      "runs: about 166k steps/s on both 64e4570 and ea7f989 (A/B, 20M steps x 2 each), env-bound",
      "puffer/signalpilot/"),
     (5, "Env checks: safety, masks, max wait, determinism, demand", "Guardrails", "done",
-     "720,000 random steps: 0 conflicts; 534,267 masked actions refused; worst wait 146 s under four policies "
-     "(bound 153 s)",
+     "720,000 random steps: 0 conflicts; 534,267 masked actions refused; worst wait 150 s under four policies "
+     "(bound 153 s) with shield v2",
      "checks/env.json"),
+    (5, "Shield: tram priority as the real controller does", "Guardrails", "done",
+     "Shield v2 (11 Dec 2026): a southbound tram within 220 m (loop d1) gets a stage serving sg12 until it crosses. "
+     "Costs actuated 1.4 s on the val hours. r1 was trained without it", "puffer/rungs/shield2_rule.md"),
     (5, "GPU ready: RTX 3080 via WSL Ubuntu 24.04", "Hardware", "done",
      "Owner chose the local 3080 (6 Dec 2026). Toolchain: the micromamba env `puffer` (nvcc 12.9, clang 19)",
      "puffer/link.sh"),
@@ -101,11 +104,12 @@ PLAN = [
      "puffer/rungs/r1.json"),
     (5, "Dev gate on January: beat logged timing and actuated; p95 wait margin", "The ratchet", "failing",
      "Built and run on 616 h of January's real demand (rule written first). r1 fails 2 of 4: southbound trams wait "
-     "(+18.5 % tram delay vs the logged timing, limit 10 %) and south cars are starved (p95 +29.6 s, limit 10 s), "
-     "though mean delay is 31 % below actuated", "puffer/rungs/devgate_r1.json"),
+     "(+18.5 % tram delay vs the logged timing, limit 10 %) and south cars are starved (p95 +29.7 s, limit 10 s), "
+     "though mean delay is 31 % below actuated. Under shield v2 its trams pass (+1.3 %) and south cars still fail "
+     "(+33.4 s); a rung trained under v2 waits on the owner", "puffer/rungs/devgate_r1_shield2.json"),
     (6, "Scaffold models/signalpilot, model.yaml, ratchet.yaml ladder", "SignalPilot v1", "not started", "", ""),
     (6, "numpy export and checkpoint parity", "Guardrails", "partial",
-     "r1 in numpy (mingru_np.py, 116,736 weights; the 50 k budget was lifted): 14.44 +/- 0.08 s vs PufferLib's 14.34 s "
+     "r1 in numpy (mingru_np.py, 116,736 weights; the 50 k budget was lifted): 14.43 +/- 0.08 s vs PufferLib's 14.34 s "
      "on the same 1,024 hours. site/src/lib/nn has no MinGRU layer yet", "puffer/rungs/r1_numpy_val.json"),
     (6, "Card and lab page", "Done when", "not started", "", ""),
     (6, "ml-audit information-boundary check", "Guardrails", "not started", "", ""),
@@ -295,19 +299,25 @@ def main():
                            "seconds_per_episode": tw["oracle_seconds_per_episode"], "chosen": True,
                            "seeds": "1,024 validation"}],
                          meta("puffer/rungs/tripwire_tune.json", "puffer/rungs/tripwire.json"))
-    dg = json.loads((rungs / "devgate_r1.json").read_text(encoding="utf-8"))
     label = {"logged": "Logged January timing (replayed)", "actuated": "Actuated", "january_fixed": "January fixed",
              "r1_sample": "r1 (sampled, as PufferLib plays it)", "r1_argmax": "r1 (argmax)"}
-    lg = dg["results"]["logged"]
-    worst = {k: max((r["groups"][g]["p95_s"] - lg["groups"][g]["p95_s"], g) for g in lg["groups"])
-             for k, r in dg["results"].items()}
-    files["devgate"] = ([{"controller": label[k], "delay_s": r["mean_delay_s"], "tram_delay_s": r["tram_delay_s"],
-                          "tram_north_s": r["trams_by_direction"]["S-N tram"]["mean_s"],
-                          "tram_south_s": r["trams_by_direction"]["N-S tram"]["mean_s"],
-                          "south_cars_p95_s": r["groups"]["sg6"]["p95_s"],
-                          "worst_p95_vs_logged_s": round(worst[k][0], 1), "worst_group": worst[k][1],
-                          "inside_at_end": r["inside_at_end_share"]} for k, r in dg["results"].items()],
-                        meta("puffer/rungs/devgate_r1.json", "puffer/rungs/devgate_rule.md"))
+    gate_rows = []
+    for fname, shield in (("devgate_r1.json", "v1: wait cap only (r1's env)"), ("devgate_r1_shield2.json", "v2: tram priority")):
+        dg = json.loads((rungs / fname).read_text(encoding="utf-8"))
+        lg = dg["results"]["logged"]
+        for k, r in dg["results"].items():
+            if k == "logged" and gate_rows:
+                continue                               # the logged replay has no env shield: listed once
+            w = max((r["groups"][g]["p95_s"] - lg["groups"][g]["p95_s"], g) for g in lg["groups"])
+            gate_rows.append({"controller": label[k], "shield": "none" if k == "logged" else shield,
+                              "delay_s": r["mean_delay_s"], "tram_delay_s": r["tram_delay_s"],
+                              "tram_north_s": r["trams_by_direction"]["S-N tram"]["mean_s"],
+                              "tram_south_s": r["trams_by_direction"]["N-S tram"]["mean_s"],
+                              "south_cars_p95_s": r["groups"]["sg6"]["p95_s"],
+                              "worst_p95_vs_logged_s": round(w[0], 1), "worst_group": w[1],
+                              "inside_at_end": r["inside_at_end_share"]})
+    files["devgate"] = (gate_rows, meta("puffer/rungs/devgate_r1.json", "puffer/rungs/devgate_r1_shield2.json",
+                                        "puffer/rungs/devgate_rule.md", "puffer/rungs/shield2_rule.md"))
 
     for name, (rows, m) in files.items():
         (OUT / f"{name}.json").write_text(json.dumps({"rows": rows, "meta": m}, indent=0) + "\n",

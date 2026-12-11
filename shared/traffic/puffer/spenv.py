@@ -32,7 +32,7 @@ class SPConfig(C.Structure):
     _fields_ = [("episode_s", C.c_int), ("hour", C.c_int), ("weekend", C.c_int),
                 ("scale_lo", C.c_double), ("scale_hi", C.c_double), ("crawl_v", C.c_double),
                 ("w_queue", C.c_double), ("w_cap", C.c_double), ("soft_cap_s", C.c_double),
-                ("max_wait_s", C.c_double), ("max_wait_tram_s", C.c_double)]
+                ("max_wait_s", C.c_double), ("max_wait_tram_s", C.c_double), ("tram_checkin_m", C.c_double)]
 
 
 class SPStats(C.Structure):

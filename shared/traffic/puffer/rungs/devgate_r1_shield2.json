@@ -1,0 +1,630 @@
+{
+ "what": "dev gate: controllers on January's real demand, rebuilt from the loops with the twin's rules",
+ "rule": "rungs/devgate_rule.md (written before the gate was built or run)",
+ "data": "ETH Zurich intersection, January 2019 (dev) only; aggregates only",
+ "physics": "trafficsim-physics-p1",
+ "policy_weights": "r1.bin",
+ "tram_checkin_m": 220.0,
+ "actuated_gap_s": 6.0,
+ "actuated_max_scale": 3.0,
+ "actuated_tuning_from": "rungs/val_shield2.json",
+ "segments": [
+  {
+   "k": 0,
+   "start": "2019-01-01T06:00:00",
+   "hours": 19.01,
+   "hour0": 6,
+   "weekend": 1,
+   "arrivals": 3413
+  },
+  {
+   "k": 1,
+   "start": "2019-01-02T05:00:00",
+   "hours": 20.0,
+   "hour0": 5,
+   "weekend": 1,
+   "arrivals": 5057
+  },
+  {
+   "k": 2,
+   "start": "2019-01-03T05:00:00",
+   "hours": 20.0,
+   "hour0": 5,
+   "weekend": 0,
+   "arrivals": 7004
+  },
+  {
+   "k": 3,
+   "start": "2019-01-04T05:00:00",
+   "hours": 20.01,
+   "hour0": 5,
+   "weekend": 0,
+   "arrivals": 7823
+  },
+  {
+   "k": 4,
+   "start": "2019-01-05T05:00:00",
+   "hours": 20.01,
+   "hour0": 5,
+   "weekend": 1,
+   "arrivals": 6056
+  },
+  {
+   "k": 5,
+   "start": "2019-01-06T05:00:00",
+   "hours": 20.01,
+   "hour0": 5,
+   "weekend": 1,
+   "arrivals": 3609
+  },
+  {
+   "k": 6,
+   "start": "2019-01-07T05:00:00",
+   "hours": 20.0,
+   "hour0": 5,
+   "weekend": 0,
+   "arrivals": 7469
+  },
+  {
+   "k": 7,
+   "start": "2019-01-08T05:00:00",
+   "hours": 20.01,
+   "hour0": 5,
+   "weekend": 0,
+   "arrivals": 7904
+  },
+  {
+   "k": 8,
+   "start": "2019-01-09T05:00:00",
+   "hours": 20.01,
+   "hour0": 5,
+   "weekend": 0,
+   "arrivals": 8158
+  },
+  {
+   "k": 9,
+   "start": "2019-01-10T05:00:00",
+   "hours": 20.01,
+   "hour0": 5,
+   "weekend": 0,
+   "arrivals": 7694
+  },
+  {
+   "k": 10,
+   "start": "2019-01-11T05:00:00",
+   "hours": 20.01,
+   "hour0": 5,
+   "weekend": 0,
+   "arrivals": 9160
+  },
+  {
+   "k": 11,
+   "start": "2019-01-12T05:00:00",
+   "hours": 20.01,
+   "hour0": 5,
+   "weekend": 1,
+   "arrivals": 7431
+  },
+  {
+   "k": 12,
+   "start": "2019-01-13T05:00:00",
+   "hours": 20.0,
+   "hour0": 5,
+   "weekend": 1,
+   "arrivals": 3825
+  },
+  {
+   "k": 13,
+   "start": "2019-01-14T05:00:00",
+   "hours": 20.01,
+   "hour0": 5,
+   "weekend": 0,
+   "arrivals": 7967
+  },
+  {
+   "k": 14,
+   "start": "2019-01-15T05:00:00",
+   "hours": 8.66,
+   "hour0": 5,
+   "weekend": 0,
+   "arrivals": 4402
+  },
+  {
+   "k": 15,
+   "start": "2019-01-15T15:00:00",
+   "hours": 9.0,
+   "hour0": 15,
+   "weekend": 0,
+   "arrivals": 3730
+  },
+  {
+   "k": 16,
+   "start": "2019-01-16T05:00:00",
+   "hours": 20.01,
+   "hour0": 5,
+   "weekend": 0,
+   "arrivals": 9001
+  },
+  {
+   "k": 17,
+   "start": "2019-01-17T05:00:00",
+   "hours": 20.01,
+   "hour0": 5,
+   "weekend": 0,
+   "arrivals": 9195
+  },
+  {
+   "k": 18,
+   "start": "2019-01-18T05:00:00",
+   "hours": 20.01,
+   "hour0": 5,
+   "weekend": 0,
+   "arrivals": 10166
+  },
+  {
+   "k": 19,
+   "start": "2019-01-19T05:00:00",
+   "hours": 20.01,
+   "hour0": 5,
+   "weekend": 1,
+   "arrivals": 8212
+  },
+  {
+   "k": 20,
+   "start": "2019-01-20T05:00:00",
+   "hours": 20.01,
+   "hour0": 5,
+   "weekend": 1,
+   "arrivals": 4366
+  },
+  {
+   "k": 21,
+   "start": "2019-01-21T05:00:00",
+   "hours": 20.01,
+   "hour0": 5,
+   "weekend": 0,
+   "arrivals": 8640
+  },
+  {
+   "k": 22,
+   "start": "2019-01-22T05:00:00",
+   "hours": 20.01,
+   "hour0": 5,
+   "weekend": 0,
+   "arrivals": 9221
+  },
+  {
+   "k": 23,
+   "start": "2019-01-23T05:00:00",
+   "hours": 20.01,
+   "hour0": 5,
+   "weekend": 0,
+   "arrivals": 9218
+  },
+  {
+   "k": 24,
+   "start": "2019-01-24T05:00:00",
+   "hours": 20.01,
+   "hour0": 5,
+   "weekend": 0,
+   "arrivals": 9551
+  },
+  {
+   "k": 25,
+   "start": "2019-01-25T05:00:00",
+   "hours": 20.01,
+   "hour0": 5,
+   "weekend": 0,
+   "arrivals": 10696
+  },
+  {
+   "k": 26,
+   "start": "2019-01-26T05:00:00",
+   "hours": 20.0,
+   "hour0": 5,
+   "weekend": 1,
+   "arrivals": 8767
+  },
+  {
+   "k": 27,
+   "start": "2019-01-27T05:00:00",
+   "hours": 20.0,
+   "hour0": 5,
+   "weekend": 1,
+   "arrivals": 4812
+  },
+  {
+   "k": 28,
+   "start": "2019-01-28T05:00:00",
+   "hours": 20.0,
+   "hour0": 5,
+   "weekend": 0,
+   "arrivals": 8307
+  },
+  {
+   "k": 29,
+   "start": "2019-01-29T05:00:00",
+   "hours": 20.02,
+   "hour0": 5,
+   "weekend": 0,
+   "arrivals": 9406
+  },
+  {
+   "k": 30,
+   "start": "2019-01-30T05:00:00",
+   "hours": 20.01,
+   "hour0": 5,
+   "weekend": 0,
+   "arrivals": 9582
+  },
+  {
+   "k": 31,
+   "start": "2019-01-31T05:00:00",
+   "hours": 19.0,
+   "hour0": 5,
+   "weekend": 0,
+   "arrivals": 9542
+  }
+ ],
+ "results": {
+  "logged": {
+   "segments": 32,
+   "vehicles": 222159,
+   "mean_delay_s": 40.631,
+   "tram_delay_s": 29.65,
+   "trams": 16479,
+   "groups": {
+    "sg1": {
+     "n": 87891,
+     "mean_s": 61.64,
+     "p95_s": 265.9
+    },
+    "sg2": {
+     "n": 23542,
+     "mean_s": 35.7,
+     "p95_s": 87.0
+    },
+    "sg3": {
+     "n": 10122,
+     "mean_s": 20.61,
+     "p95_s": 44.2
+    },
+    "sg4": {
+     "n": 33518,
+     "mean_s": 24.94,
+     "p95_s": 58.0
+    },
+    "sg5": {
+     "n": 54484,
+     "mean_s": 26.1,
+     "p95_s": 63.6
+    },
+    "sg6": {
+     "n": 12602,
+     "mean_s": 23.91,
+     "p95_s": 48.0
+    }
+   },
+   "trams_by_direction": {
+    "S-N tram": {
+     "n": 8214,
+     "mean_s": 34.84,
+     "p95_s": 51.1
+    },
+    "N-S tram": {
+     "n": 8265,
+     "mean_s": 24.5,
+     "p95_s": 26.2
+    }
+   },
+   "inside_at_end": 29,
+   "inside_at_end_share": 0.0001,
+   "info": {
+    "overflow_steps": 0
+   },
+   "seconds": 41
+  },
+  "actuated": {
+   "segments": 32,
+   "vehicles": 222150,
+   "mean_delay_s": 25.749,
+   "tram_delay_s": 34.48,
+   "trams": 16479,
+   "groups": {
+    "sg1": {
+     "n": 87885,
+     "mean_s": 29.39,
+     "p95_s": 74.9
+    },
+    "sg2": {
+     "n": 23542,
+     "mean_s": 30.91,
+     "p95_s": 72.5
+    },
+    "sg3": {
+     "n": 10121,
+     "mean_s": 18.78,
+     "p95_s": 52.1
+    },
+    "sg4": {
+     "n": 33516,
+     "mean_s": 21.74,
+     "p95_s": 59.2
+    },
+    "sg5": {
+     "n": 54482,
+     "mean_s": 21.2,
+     "p95_s": 57.9
+    },
+    "sg6": {
+     "n": 12604,
+     "mean_s": 26.63,
+     "p95_s": 60.5
+    }
+   },
+   "trams_by_direction": {
+    "S-N tram": {
+     "n": 8214,
+     "mean_s": 45.57,
+     "p95_s": 74.1
+    },
+    "N-S tram": {
+     "n": 8265,
+     "mean_s": 23.46,
+     "p95_s": 23.8
+    }
+   },
+   "inside_at_end": 38,
+   "inside_at_end_share": 0.0002,
+   "info": {
+    "max_wait_s": 124.0,
+    "shield_forced": 9263,
+    "overrides": 112851,
+    "conflicts": 0,
+    "illegal": 0,
+    "env_n_exit": 222823,
+    "arrivals_held_steps": 0,
+    "not_pushed": 0,
+    "env_delay_s": 25.721
+   },
+   "seconds": 238
+  },
+  "january_fixed": {
+   "segments": 32,
+   "vehicles": 222158,
+   "mean_delay_s": 30.189,
+   "tram_delay_s": 34.1,
+   "trams": 16479,
+   "groups": {
+    "sg1": {
+     "n": 87890,
+     "mean_s": 36.64,
+     "p95_s": 94.7
+    },
+    "sg2": {
+     "n": 23541,
+     "mean_s": 32.14,
+     "p95_s": 78.0
+    },
+    "sg3": {
+     "n": 10124,
+     "mean_s": 20.58,
+     "p95_s": 55.1
+    },
+    "sg4": {
+     "n": 33516,
+     "mean_s": 26.64,
+     "p95_s": 64.2
+    },
+    "sg5": {
+     "n": 54484,
+     "mean_s": 24.32,
+     "p95_s": 61.9
+    },
+    "sg6": {
+     "n": 12603,
+     "mean_s": 24.08,
+     "p95_s": 56.8
+    }
+   },
+   "trams_by_direction": {
+    "S-N tram": {
+     "n": 8214,
+     "mean_s": 44.81,
+     "p95_s": 73.1
+    },
+    "N-S tram": {
+     "n": 8265,
+     "mean_s": 23.46,
+     "p95_s": 23.7
+    }
+   },
+   "inside_at_end": 30,
+   "inside_at_end_share": 0.0001,
+   "info": {
+    "max_wait_s": 122.0,
+    "shield_forced": 10077,
+    "overrides": 30571,
+    "conflicts": 0,
+    "illegal": 0,
+    "env_n_exit": 222831,
+    "arrivals_held_steps": 0,
+    "not_pushed": 0,
+    "env_delay_s": 30.156
+   },
+   "seconds": 235
+  },
+  "r1_sample": {
+   "segments": 32,
+   "vehicles": 222151,
+   "mean_delay_s": 20.835,
+   "tram_delay_s": 30.04,
+   "trams": 16479,
+   "groups": {
+    "sg1": {
+     "n": 87886,
+     "mean_s": 21.73,
+     "p95_s": 62.3
+    },
+    "sg2": {
+     "n": 23542,
+     "mean_s": 27.28,
+     "p95_s": 66.5
+    },
+    "sg3": {
+     "n": 10123,
+     "mean_s": 13.5,
+     "p95_s": 41.1
+    },
+    "sg4": {
+     "n": 33517,
+     "mean_s": 17.11,
+     "p95_s": 52.7
+    },
+    "sg5": {
+     "n": 54482,
+     "mean_s": 17.0,
+     "p95_s": 52.6
+    },
+    "sg6": {
+     "n": 12601,
+     "mean_s": 34.96,
+     "p95_s": 81.4
+    }
+   },
+   "trams_by_direction": {
+    "S-N tram": {
+     "n": 8214,
+     "mean_s": 36.51,
+     "p95_s": 71.1
+    },
+    "N-S tram": {
+     "n": 8265,
+     "mean_s": 23.62,
+     "p95_s": 24.8
+    }
+   },
+   "inside_at_end": 37,
+   "inside_at_end_share": 0.0002,
+   "info": {
+    "max_wait_s": 129.0,
+    "shield_forced": 126085,
+    "overrides": 157490,
+    "conflicts": 0,
+    "illegal": 0,
+    "env_n_exit": 222824,
+    "arrivals_held_steps": 0,
+    "not_pushed": 0,
+    "env_delay_s": 20.814
+   },
+   "seconds": 735
+  },
+  "r1_argmax": {
+   "segments": 32,
+   "vehicles": 222155,
+   "mean_delay_s": 20.627,
+   "tram_delay_s": 30.02,
+   "trams": 16479,
+   "groups": {
+    "sg1": {
+     "n": 87887,
+     "mean_s": 20.77,
+     "p95_s": 61.4
+    },
+    "sg2": {
+     "n": 23542,
+     "mean_s": 28.58,
+     "p95_s": 70.0
+    },
+    "sg3": {
+     "n": 10123,
+     "mean_s": 14.94,
+     "p95_s": 47.1
+    },
+    "sg4": {
+     "n": 33517,
+     "mean_s": 16.72,
+     "p95_s": 52.7
+    },
+    "sg5": {
+     "n": 54485,
+     "mean_s": 16.57,
+     "p95_s": 52.9
+    },
+    "sg6": {
+     "n": 12601,
+     "mean_s": 37.26,
+     "p95_s": 85.0
+    }
+   },
+   "trams_by_direction": {
+    "S-N tram": {
+     "n": 8214,
+     "mean_s": 36.46,
+     "p95_s": 71.1
+    },
+    "N-S tram": {
+     "n": 8265,
+     "mean_s": 23.62,
+     "p95_s": 24.8
+    }
+   },
+   "inside_at_end": 33,
+   "inside_at_end_share": 0.0001,
+   "info": {
+    "max_wait_s": 137.0,
+    "shield_forced": 131512,
+    "overrides": 138169,
+    "conflicts": 0,
+    "illegal": 0,
+    "env_n_exit": 222828,
+    "arrivals_held_steps": 0,
+    "not_pushed": 0,
+    "env_delay_s": 20.606
+   },
+   "seconds": 519
+  }
+ },
+ "gate": {
+  "1_skill_vs_logged": 0.4872,
+  "1_skill_vs_actuated": 0.1908,
+  "2_p95_minus_logged_by_group_s": {
+   "sg1": -203.6,
+   "sg2": -20.5,
+   "sg3": -3.1,
+   "sg4": -5.3,
+   "sg5": -11.0,
+   "sg6": 33.4
+  },
+  "3_tram_vs_logged": 0.0132,
+  "4_inside_at_end_minus_logged": 0.0001,
+  "pass": {
+   "1": true,
+   "2": false,
+   "3": true,
+   "4": true
+  },
+  "passes": false,
+  "day_block_95ci": {
+   "resamples": 4000,
+   "day_segments": 32,
+   "skill_vs_logged": [
+    0.3939,
+    0.5564
+   ],
+   "skill_vs_actuated": [
+    0.1728,
+    0.2051
+   ],
+   "tram_vs_logged": [
+    -0.003,
+    0.028
+   ],
+   "tram_vs_actuated": [
+    -0.1417,
+    -0.1165
+   ]
+  }
+ },
+ "seconds": 133
+}

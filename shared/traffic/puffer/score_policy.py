@@ -26,13 +26,13 @@ _P = {}
 
 
 def episode(job):
-    weights, seed, mode = job
+    weights, seed, mode, tc = job
     if weights not in _P:
         _P[weights] = MinGRUPolicy(weights)
     pol = _P[weights]
     pol.reset()
     rng = np.random.default_rng(seed) if mode == "sample" else None
-    env = spenv.Env(seed=seed)
+    env = spenv.Env(seed=seed, tram_checkin_m=tc)
     o, m = env.reset()
     while True:
         o, m, r, d = env.step(pol.act(o, m, rng))
@@ -54,17 +54,20 @@ def main():
     ap.add_argument("--name", required=True)
     ap.add_argument("--episodes", type=int, default=1024)
     ap.add_argument("--seeds", choices=("val", "train"), default="val")
+    ap.add_argument("--tram-checkin", type=float, default=0.0, help="shield tram priority, m (0 = r1's env)")
     a = ap.parse_args()
     S = VAL_S if a.seeds == "val" else TRAIN_S
     w = str(Path(a.weights).resolve())
     spenv.lib()
     t0 = time.time()
     out = {"policy": a.name, "weights": Path(a.weights).name, "n_weights": MinGRUPolicy(w).n_weights,
-           "seeds": f"{S} * {MULT} + i, i < {a.episodes}", "runtime": "numpy (mingru_np.py)"}
+           "seeds": f"{S} * {MULT} + i, i < {a.episodes}", "runtime": "numpy (mingru_np.py)",
+           "tram_checkin_m": a.tram_checkin}
     with Pool(14) as pool:
         for mode in ("sample", "argmax"):
-            out[mode] = summary(pool.map(episode, [(w, S * MULT + i, mode) for i in range(a.episodes)]))
-    if a.seeds == "val" and a.episodes == 1024:
+            out[mode] = summary(pool.map(episode, [(w, S * MULT + i, mode, a.tram_checkin)
+                                                   for i in range(a.episodes)]))
+    if a.seeds == "val" and a.episodes == 1024 and a.tram_checkin == 0.0:   # PufferLib's eval ran in r1's env
         pe = json.loads((HERE / "rungs" / "val_go_nogo.json").read_text(encoding="utf-8"))["val"].get(a.name)
         if pe:
             out["pufferlib_eval_same_episodes"] = {k: pe[k] for k in ("delay_s", "tram_delay_s", "max_wait_s",
@@ -72,7 +75,8 @@ def main():
             se = out["sample"]["delay_s_se"]
             out["parity_delay_gap_in_se"] = round(abs(out["sample"]["delay_s_episode_mean"] - pe["delay_s"]) / se, 2)
     out["seconds"] = round(time.time() - t0)
-    path = HERE / "rungs" / f"{a.name}_numpy_{a.seeds}.json"
+    path = HERE / "rungs" / (f"{a.name}_numpy_{a.seeds}" + (f"_checkin{a.tram_checkin:g}" if a.tram_checkin else "")
+                             + ".json")
     path.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(out, indent=1))
 

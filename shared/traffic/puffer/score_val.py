@@ -8,8 +8,8 @@ episodes PufferLib runs when its env seed is S: env i starts from seed S * 10000
 This is not the spec's val1 bank (whole simulated intersection-days, not built yet), and not the exam: February is
 not read. The policy's numbers come from PufferLib's eval (--puffer-eval FILE, its printed output).
 
-    python score_val.py [--episodes 1024] [--puffer-eval eval_r1.txt]
-Writes rungs/val_go_nogo.json.
+    python score_val.py [--episodes 1024] [--puffer-eval eval_r1.txt] [--tram-checkin 220 --out val_shield2]
+Writes rungs/val_go_nogo.json (the go/no-go, with the shield r1 trained under: --tram-checkin 0) or rungs/<out>.json.
 """
 from __future__ import annotations
 
@@ -41,8 +41,8 @@ def make(name, gap, scale):
 
 
 def episode(job):
-    name, gap, scale, seed = job
-    env = spenv.Env(seed=seed)
+    name, gap, scale, seed, tc = job
+    env = spenv.Env(seed=seed, tram_checkin_m=tc)
     ctl = make(name, gap, scale)
     o, m = env.reset()
     while True:
@@ -96,27 +96,30 @@ def main():
     ap.add_argument("--episodes", type=int, default=1024)
     ap.add_argument("--puffer-eval", default=None)
     ap.add_argument("--policy-name", default="r1")
+    ap.add_argument("--tram-checkin", type=float, default=0.0, help="shield tram priority, m (0 = r1's env)")
+    ap.add_argument("--out", default="val_go_nogo")
     a = ap.parse_args()
+    tc = a.tram_checkin
     spenv.lib()                                  # build once, before the workers start
     t0 = time.time()
     out = {"what": "first go/no-go: controllers on held-out simulated one-hour episodes (generator g1, physics p1)",
            "physics": spenv.lib().spx_physics().decode(),
            "train_seeds": f"{TRAIN_S} * {MULT} + i, i < {TUNE_EPISODES} (tuning)",
-           "val_seeds": f"{VAL_S} * {MULT} + i, i < {a.episodes}",
+           "val_seeds": f"{VAL_S} * {MULT} + i, i < {a.episodes}", "tram_checkin_m": tc,
            "january_timings_s": {"min_green": B.MIN_GREEN, "max_green": B.MAX_GREEN,
                                  "median_green": B.MEDIAN_GREEN, "tram_max": B.TRAM_MAX}}
     with Pool(14) as pool:
         tune = {}
         for g in GAPS:
             for sc in MAX_SCALES:
-                rows = pool.map(episode, [("actuated", g, sc, TRAIN_S * MULT + i) for i in range(TUNE_EPISODES)])
+                rows = pool.map(episode, [("actuated", g, sc, TRAIN_S * MULT + i, tc) for i in range(TUNE_EPISODES)])
                 tune[(g, sc)] = summary(rows)["delay_s_episode_mean"]
         best = min(tune, key=tune.get)
         out["actuated_tuning_train_delay_s"] = {f"gap {g} s, max x{sc}": v for (g, sc), v in tune.items()}
         out["actuated_gap_s"], out["actuated_max_scale"] = best
         res = {}
         for name in ("actuated", "january_fixed", "hold"):
-            rows = pool.map(episode, [(name, best[0], best[1], VAL_S * MULT + i) for i in range(a.episodes)])
+            rows = pool.map(episode, [(name, best[0], best[1], VAL_S * MULT + i, tc) for i in range(a.episodes)])
             res[name] = summary(rows)
     out["val"] = res
     if a.puffer_eval:
@@ -138,7 +141,7 @@ def main():
             # same episodes? Throughput is set mostly by demand, which the seed fixes
             out["same_episodes_check_throughput_veh_h"] = [pe["throughput"], act["throughput_veh_h"]]
     out["seconds"] = round(time.time() - t0)
-    path = HERE / "rungs" / "val_go_nogo.json"
+    path = HERE / "rungs" / f"{a.out}.json"
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(path)

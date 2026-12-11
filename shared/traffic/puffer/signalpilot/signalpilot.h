@@ -59,6 +59,7 @@ void puf_init(Env *env, Dict *kwargs) {
     c.soft_cap_s = dict_get(kwargs, "soft_cap_s");
     c.max_wait_s = dict_get(kwargs, "max_wait_s");
     c.max_wait_tram_s = dict_get(kwargs, "max_wait_tram_s");
+    c.tram_checkin_m = dict_get(kwargs, "tram_checkin_m");
     env->num_agents = 1;
     env->agents[0].policy = 0;
     env->agents[0].action_mask = NULL;

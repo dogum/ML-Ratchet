@@ -83,9 +83,9 @@ def run_logged(seg):
     return sim.records(), {"overflow_steps": sim.overflow}
 
 
-def controller(name, seed, weights):
+def controller(name, seed, weights, act=(6.0, 3.0)):
     if name == "actuated":
-        return B.Actuated(gap=6.0, max_scale=3.0)
+        return B.Actuated(gap=act[0], max_scale=act[1])
     if name == "january_fixed":
         return B.JanuaryFixed()
     if weights not in _POL:
@@ -96,12 +96,12 @@ def controller(name, seed, weights):
     return lambda env, mask: pol.act(env.obs, mask, rng)
 
 
-def run_env(seg, name, weights):
-    env = spenv.Env(seed=seg["k"], episode_s=seg["n"], hour=seg["hour0"], weekend=seg["weekend"])
+def run_env(seg, name, weights, tc=0.0, act=(6.0, 3.0)):
+    env = spenv.Env(seed=seg["k"], episode_s=seg["n"], hour=seg["hour0"], weekend=seg["weekend"], tram_checkin_m=tc)
     env.set_external(True)
     o, m = env.reset()
     env.obs = o
-    ctl = controller(name, 1000 + seg["k"], weights)
+    ctl = controller(name, 1000 + seg["k"], weights, act)
     arr = np.ascontiguousarray(seg["arr"].astype(ts.ARR_DTYPE))
     p, held = 0, 0
     for k in range(seg["n"]):
@@ -123,9 +123,9 @@ def run_env(seg, name, weights):
 
 
 def job(x):
-    seg, name, weights = x
+    seg, name, weights, tc, act = x
     t0 = time.time()
-    recs, info = run_logged(seg) if name == "logged" else run_env(seg, name, weights)
+    recs, info = run_logged(seg) if name == "logged" else run_env(seg, name, weights, tc, act)
     arr = seg["arr"]
     grp = np.array([m["group"] for m in site().moves])
     ff = np.array([free_flow(m, k, v) for m, k, v in zip(recs["move"], recs["kind"], recs["v0f"])])
@@ -211,7 +211,15 @@ def main():
     ap.add_argument("--weights", default=str(HERE.parent / "work" / "puffer" / "r1" / "r1.bin"))
     ap.add_argument("--name", default="r1")
     ap.add_argument("--segments", type=int, default=0, help="first N segments only (a quick look; not the gate)")
+    ap.add_argument("--tram-checkin", type=float, default=0.0, help="shield tram priority, m (0 = r1's env)")
+    ap.add_argument("--out", default=None, help="record name (default devgate_<name>)")
+    ap.add_argument("--actuated-from", default="val_go_nogo",
+                    help="the score_val record whose actuated tuning (train seeds) to use; match --tram-checkin")
     a = ap.parse_args()
+    vr = json.loads((HERE / "rungs" / f"{a.actuated_from}.json").read_text(encoding="utf-8"))
+    if float(vr.get("tram_checkin_m", 0.0)) != a.tram_checkin:
+        raise SystemExit(f"rungs/{a.actuated_from}.json was tuned with a different --tram-checkin")
+    act = (float(vr["actuated_gap_s"]), float(vr["actuated_max_scale"]))
     t0 = time.time()
     segs = segments()
     if a.segments:
@@ -222,13 +230,15 @@ def main():
     w = str(Path(a.weights).resolve())
     names = ["logged", "actuated", "january_fixed", f"{a.name}_sample", f"{a.name}_argmax"]
     with Pool(14) as pool:
-        rows = pool.map(job, [(s, nm, w) for nm in names for s in segs], chunksize=1)
+        rows = pool.map(job, [(s, nm, w, a.tram_checkin, act) for nm in names for s in segs], chunksize=1)
     gnames = site().groups
     res = {nm: pool_results([r for r in rows if r["name"] == nm], gnames) for nm in names}
     out = {"what": "dev gate: controllers on January's real demand, rebuilt from the loops with the twin's rules",
            "rule": "rungs/devgate_rule.md (written before the gate was built or run)",
            "data": "ETH Zurich intersection, January 2019 (dev) only; aggregates only",
            "physics": spenv.lib().spx_physics().decode(), "policy_weights": Path(a.weights).name,
+           "tram_checkin_m": a.tram_checkin, "actuated_gap_s": act[0], "actuated_max_scale": act[1],
+           "actuated_tuning_from": f"rungs/{a.actuated_from}.json",
            "segments": [{"k": s["k"], "start": s["start"], "hours": round(s["n"] / 3600, 2), "hour0": s["hour0"],
                          "weekend": s["weekend"], "arrivals": int(len(s["arr"]))} for s in segs],
            "results": res}
@@ -236,7 +246,8 @@ def main():
         out["gate"] = gate(res, f"{a.name}_sample")
         out["gate"]["day_block_95ci"] = bootstrap(rows, names, f"{a.name}_sample")
     out["seconds"] = round(time.time() - t0)
-    path = HERE / "rungs" / (f"devgate_{a.name}.json" if not a.segments else f"devgate_{a.name}_quick.json")
+    name = a.out or f"devgate_{a.name}"
+    path = HERE / "rungs" / (f"{name}.json" if not a.segments else f"{name}_quick.json")
     path.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(path)
     for nm, r in res.items():

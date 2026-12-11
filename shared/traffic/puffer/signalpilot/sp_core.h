@@ -52,6 +52,8 @@ typedef struct {
     double soft_cap_s;
     double max_wait_s;      /* shield: longest a called car, bike or pedestrian group waits */
     double max_wait_tram_s; /* shield: longest a calling tram waits */
+    double tram_checkin_m;  /* shield: southbound tram priority from this far before the line (d1: 220 m); 0 = off
+                             * (r1 trained and was scored with it off) */
 } SPConfig;
 
 typedef struct {
@@ -85,6 +87,7 @@ typedef struct {
     int called[SP_N_GROUPS];
     double wait[SP_N_GROUPS];      /* s called and not green */
     unsigned int calls;            /* on-call groups with a request (trams) */
+    unsigned int checkin;          /* tram groups whose southbound tram is within cfg.tram_checkin_m of the line */
     /* step outputs */
     float obs[SP_OBS_SIZE];
     unsigned char mask[SP_N_ACT];
@@ -122,6 +125,7 @@ static void sp_default_config(SPConfig *c) {
     c->scale_lo = SP_SCALE_LO; c->scale_hi = SP_SCALE_HI;
     c->crawl_v = 2.0; c->w_queue = 0.01; c->w_cap = 0.1; c->soft_cap_s = 90.0;
     c->max_wait_s = 120.0; c->max_wait_tram_s = 90.0;
+    c->tram_checkin_m = 220.0;
 }
 
 static SPEnv *sp_alloc(void) {
@@ -169,7 +173,7 @@ static void sp_reset(SPEnv *e) {
     memset(e->onset, 0, sizeof(e->onset));
     e->hist_pos = 0;
     for (g = 0; g < SP_N_GROUPS; g++) { e->called[g] = SP_RECALL[g]; e->wait[g] = 0.0; }
-    e->calls = 0;
+    e->calls = 0; e->checkin = 0;
     memset(&e->ep, 0, sizeof(e->ep));
     e->reward = 0.0f; e->done = 0; e->queued = 0;
     e->rec_seen = 0;
@@ -235,11 +239,36 @@ static double sp_settle_bound(const SPEnv *e, unsigned int want) {
     return t + 1.0;
 }
 
+static int sp_tram_priority(SPEnv *e, int request) {
+    /* The real controller's tram priority. In January a southbound tram reaching d2 (50 m before the line) found sg12
+     * already green 87 % of the time, and 95 % waited at most 5 s: the controller sees it at d1, 220 m up. Once a
+     * southbound tram is within cfg.tram_checkin_m, the shield gets a stage that serves its group (the one serving
+     * most other called groups) and keeps it until the tram has crossed. Northbound trams stand at a platform over
+     * their loop while they call, so pre-empting on that call would waste the green: they keep the maximum wait. */
+    int g, k, h, best = -1, best_n = -1;
+    if (!e->checkin) return request;
+    for (g = 0; g < SP_N_GROUPS; g++) if ((e->checkin >> g) & 1u) break;
+    if ((e->P.stage_groups[e->Z.stage] >> g) & 1u) {                 /* served now: keep it */
+        if (request >= 0 && !((e->P.stage_groups[request] >> g) & 1u)) { e->ep.shield_forced++; return -1; }
+        return request;
+    }
+    if (request >= 0 && ((e->P.stage_groups[request] >> g) & 1u)) return request;
+    for (k = 0; k < e->P.n_stages; k++) {
+        int cnt = 0;
+        if (!((e->P.stage_groups[k] >> g) & 1u)) continue;
+        for (h = 0; h < SP_N_GROUPS; h++) if (((e->P.stage_groups[k] >> h) & 1u) && e->called[h]) cnt++;
+        if (cnt > best_n) { best_n = cnt; best = k; }
+    }
+    if (best >= 0) { e->ep.shield_forced++; return best; }
+    return request;
+}
+
 static int sp_shield_request(SPEnv *e, int request) {
     /* 1. the most overdue called group, if any is past its maximum wait and the request does not serve it;
      * 2. a requested transition that does not serve a called group and would still be running when that group
      *    reaches its maximum wait is refused (held): the shield could not act until it settled, and serving the
-     *    group would then take a second transition (Codex review of PR 41: 159 s against a 153 s bound) */
+     *    group would then take a second transition (Codex review of PR 41: 159 s against a 153 s bound);
+     * 3. otherwise southbound tram priority (sp_tram_priority), its own requests passing the same check as 2 */
     int g, k, worst = -1, best = -1, best_n = -1;
     double over = 0.0;
     if (e->Z.target != e->Z.stage) return request;          /* a transition is running: nothing to change yet */
@@ -250,6 +279,7 @@ static int sp_shield_request(SPEnv *e, int request) {
     if (worst < 0) {
         unsigned int want;
         double settle;
+        request = sp_tram_priority(e, request);
         if (request < 0 || request == e->Z.stage) return request;
         want = e->P.stage_groups[request] & (~e->P.on_call | e->calls);
         settle = -1.0;
@@ -297,14 +327,20 @@ static void sp_read_loops(SPEnv *e) {
 static void sp_update_calls(SPEnv *e) {
     TSSim *S = e->S;
     int g, m, i;
-    unsigned int calls = 0;
+    unsigned int calls = 0, checkin = 0;
     for (m = 0; m < SP_N_MOVES; m++) {   /* tram request: a tram on its approach that has not crossed the line */
         int lane = S->c.move_from[m], grp = S->c.move_group[m];
         if (SP_MOVE_KIND[m] != 2 || grp < 0) continue;
-        for (i = 0; i < S->lane_n[lane]; i++)
-            if (S->veh[S->lane_veh[lane][i]].move == m) { calls |= 1u << grp; break; }
+        for (i = 0; i < S->lane_n[lane]; i++) {
+            const TSVeh *v = &S->veh[S->lane_veh[lane][i]];
+            if (v->move != m) continue;
+            calls |= 1u << grp;
+            if (m == SP_MOVE_TRAM_S && e->cfg.tram_checkin_m > 0.0 && S->c.lane_len[lane] - v->s <= e->cfg.tram_checkin_m)
+                checkin |= 1u << grp;
+        }
     }
     e->calls = calls;
+    e->checkin = checkin;
     for (g = 0; g < SP_N_GROUPS; g++) {
         int green = S->sig[g] == TS_GREEN;
         if (sp_is_tram_group(e, g)) e->called[g] = (int)((calls >> g) & 1u);
