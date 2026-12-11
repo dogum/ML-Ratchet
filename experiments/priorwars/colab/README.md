@@ -10,9 +10,8 @@ Runs `ROUND2_PREREG.md` on one Colab A100 (80 GB). Only after the owner has appr
 from google.colab import drive; drive.mount('/content/drive')
 !git clone -q -b claude/gpu-priorwars-r2-transit-sweep https://github.com/dogum/ML-Ratchet.git /content/mlr
 %cd /content/mlr
-!bash experiments/priorwars/colab/setup.sh /content/drive/MyDrive/priorwars_round2_inputs.zip /content/drive/MyDrive/priorwars_runs
-!source experiments/priorwars/colab/env.sh && cd experiments/priorwars && PW_PROFILE=round2 bash run_round2.sh
-!source experiments/priorwars/colab/env.sh && cd experiments/priorwars && PW_PROFILE=round1rerun bash run_round2.sh
+
+!bash experiments/priorwars/colab/run_all.sh        # or step by step: setup.sh, then run_round2.sh per profile
 ```
 
 `setup.sh` checks every file against `MANIFEST.json` and ends with `check_inputs.py`, which must list all six models.
