@@ -165,6 +165,7 @@ WaterSim, the shared water platform's simulator (shared/water/watersim): four lu
 - Capacity: 128 units with longer training, or an ensemble of seeds, judged on larger frozen sets (decisions near ±0.01 are noise).
 - Narrower bands: a calibration that can also narrow (a rule change) or a log-space quantile head.
 - Re-run every exam with Daymet or NLDAS forcing to separate method skill from ERA5-Land bias; out-of-domain exams on CAMELS-GB, -CL, -BR and -AUS (attributes already in shared/water).
+- A nowcast with data assimilation (from the River Bake-off, 23 Nov 2026; was backlog river-twin): a 32-member EnKF on WaterSim HBV beat this nowcast at 1 day on main (NSE 0.599 vs 0.569) and tied on recent (0.615 vs 0.591); it tied at 3 days on main, lost on recent (−0.024), and trailed at 7 days (−0.021 tie, −0.044 loss). Next: a lead gate between the two, or the EnKF's analysed stores as LSTM inputs (docs/experiments/bakeoff-river.md).
 
 ## Files
 

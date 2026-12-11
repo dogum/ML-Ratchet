@@ -444,7 +444,7 @@ function drawAuditStrip(body) {
   $$('.tile', body).forEach(b => b.onclick = () => { S.auditSel = b.dataset.m; setPage('audits'); });
 }
 function drawPipeline(body) {
-  const st = ['done', 'in-progress', 'checked', 'candidate', 'blocked'];
+  const st = ['in-progress', 'checked', 'candidate', 'blocked'];  // finished experiments move to backlog.yaml `run`
   const KC = { model: 'var(--ink-2)', platform: 'var(--sel)', method: 'var(--brand)', data: 'var(--tie)' };
   const by = d3.group(D.backlog, b => b.status);
   body.innerHTML = `<div class="pipe" style="display:grid;grid-template-columns:repeat(${st.length},minmax(0,1fr));gap:8px">${st.map(s => `<div><div class="kick">${s.replace('-', ' ')} · ${(by.get(s) || []).length}</div>${(by.get(s) || []).map(b => `<div title="${esc(b.question || '')}" style="font-size:12px;margin-top:5px;display:flex;gap:6px;align-items:baseline"><i style="width:7px;height:7px;border-radius:50%;flex:none;background:${KC[b.kind] || 'var(--ink-3)'}"></i><span>${esc(b.name)}</span></div>`).join('')}</div>`).join('')}</div>

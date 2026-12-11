@@ -431,7 +431,6 @@ export const LENSES: Lens[] = [
 /** Section 10: a first learner for each new-model idea in docs/backlog.yaml (keyed by its id). */
 export const BACKLOG_FIT: Record<string, { f: string[]; why: string }> = {
   dispatchnet: { f: ['gnn', 'diffsim'], why: 'The transmission network is a graph, and the task is a decision: train through the dispatch cost, grade on EIA-930 generation and prices.' },
-  roomsense: { f: ['cnn1d', 'anchor'], why: 'An impulse response is a 1-D signal; Sabine’s law is the classical estimate to correct.' },
   spinnet: { f: ['symbolic', 'gbm'], why: 'Drag and Magnus force give the flight equations; a handful of tracked numbers per pitch is a small table.' },
   spinrock: { f: ['sets', 'flow'], why: 'Sparse, irregular survey points are a set of (time, magnitude, geometry) items, and spin and pole solutions often have several modes.' },
   spectranet: { f: ['cnn1d', 'anchor'], why: 'A spectrum is a 1-D signal; a non-negative fit to HITRAN line lists is the classical estimate to correct.' },

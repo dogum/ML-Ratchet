@@ -127,6 +127,9 @@ export interface Idea {
   data: string; data_url: string; exam: string; status: string; note?: string;
 }
 export const getBacklog = (): Idea[] => read<{ ideas: Idea[] }>(join(REPO_ROOT, 'docs', 'backlog.yaml')).ideas;
+/** backlog.yaml `run`: finished experiments, out of the backlog, each with its write-up (a repository path). */
+export interface Run extends Idea { writeup: string }
+export const getRun = (): Run[] => read<{ run?: Run[] }>(join(REPO_ROOT, 'docs', 'backlog.yaml')).run ?? [];
 /** Only the ideas for new models (no platform, data or method items). */
 export const getModelIdeas = (): Idea[] => getBacklog().filter((i) => (i.kind ?? 'model') === 'model');
 

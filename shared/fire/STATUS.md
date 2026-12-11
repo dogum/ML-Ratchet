@@ -373,4 +373,4 @@ changed.
 - The same gap shows in FireDetective's dev twins (growth on 91 % of half-days against 50 %) and in FirePilot's
   uncalibrated replays (3.9×). Persistence (stalls, burnout, night recovery) is the known missing piece; p2 did not add
   it, and the 36× was not re-measured under p2.
-- Backlog: `firesim-growth` (docs/backlog.yaml).
+- Backlog: `firesim-growth` (docs/backlog.yaml), merged into `firesim-p2` on 11 Dec 2026.
