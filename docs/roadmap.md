@@ -38,9 +38,11 @@ Where the collection goes next, beyond each model's own next rungs (in its `mode
   Storm Uri alone, and lost ground on the exam (15 Nov 2026).
 - **Commit every split as a file.** The 15 Nov 2026 pass could not rebuild TransitNet's v1.0 split or QuakeNet's dev
   events from today's catalogues (one v1.0 TransitNet exam planet now lands in dev), and SwellCast's dev storms had to
-  be recovered from a results file. Each needs a frozen, committed list before its next rung can be judged.
+  be recovered from a results file. SwellCast's are now committed (`models/swellcast/training/dev_storms_v1.json`,
+  15 Nov 2026). TransitNet and QuakeNet still need a frozen, committed list before their next rung can be judged.
 - **Unique case keys in every scorer.** HybridPilot's exam held two trips under one id and graded them against each
-  other's baselines (found and corrected 15 Nov 2026); scorers now refuse duplicate keys.
+  other's baselines (found and corrected 15 Nov 2026). HybridPilot's scorer now refuses duplicate keys
+  (`models/hybridpilot/training/evaluate.py`); a shared check in `mlratchet` is still to do (checked 11 Dec 2026).
 
 ## The vehicle platform
 
