@@ -382,3 +382,36 @@ def test_feeder_follower_sees_a_rear_overhanging_from_across_the_stop_line(ts):
         assert len(sim.records()) == 2, dt
         assert worst > 0.0, (dt, worst)
         assert sim.counters()["min_gap"] <= worst + 0.5, (dt, worst, sim.counters()["min_gap"])
+
+
+def test_admission_waits_for_a_rear_still_over_the_entry_point(ts):
+    """A vehicle longer than its entry lane still covers the entry point after its front has moved on (across the stop
+    line, or from a short feeder onto a flare). The next arrival must wait outside until that rear has cleared. Codex
+    review of PR 41: on a 20 m approach a 36 m tram at 0.302 of the limit and a car 5 s behind it under continuous green
+    gave min_gap -20.25 m; the car was admitted inside the tram's rear."""
+    from trafficsim import sites
+    v = 50 / 3.6
+    fork = ts.Site(name="short feeder", groups=["a", "b"], lanes=[
+        {"name": "feed", "kind": sites.FEED, "len": 10.0, "vmax": v},
+        {"name": "in_a", "kind": sites.APPROACH, "len": 60.0, "vmax": v, "up": 0},
+        {"name": "in_b", "kind": sites.APPROACH, "len": 60.0, "vmax": v, "up": 0},
+        {"name": "out_a", "kind": sites.EXIT, "len": 100.0, "vmax": v},
+        {"name": "out_b", "kind": sites.EXIT, "len": 100.0, "vmax": v}],
+        moves=[{"name": "a", "from": 1, "to": 3, "group": 0, "box": 15.0},
+               {"name": "b", "from": 2, "to": 4, "group": 1, "box": 15.0}])
+    cases = [(sites.single_lane(l_in=20.0), 0, 0), (fork, 0, 1)]   # a 20 m approach; a 10 m feeder ahead of a split
+    for site, m_tram, m_car in cases:
+        for dt in (2.0, 5.0, 10.0):
+            sim = ts.Sim(site)
+            cmd = np.zeros((400, len(site.groups)), int)
+            for m in {m_tram, m_car}:
+                g = site.moves[m]["group"]
+                sim.force_signal(g, ts.GREEN)
+                cmd[:, g] = 1
+            sim.add_arrivals(ts.arrivals(np.array([0.0]), m_tram, ts.P1_CLASSES[ts.TRAM], v0f=0.302))
+            sim.add_arrivals(ts.arrivals(np.array([dt]), m_car, ts.P1_CLASSES[ts.CAR]))
+            sim.run(cmd, record_det=False)
+            c = sim.counters()
+            assert len(sim.records()) == 2, (site.name, dt)
+            assert c["min_gap"] > 0.0, (site.name, dt, c["min_gap"])
+            assert c["ledger_ok"] == 1 and c["emergency"] == 0, (site.name, dt, c)

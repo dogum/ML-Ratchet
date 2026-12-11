@@ -239,6 +239,9 @@ static void ts_force_signal(TSSim *S, int g, int state) { S->sig[g] = state; S->
 
 /* ------------------------------------------------------------------ one substep */
 
+static int ts_crossing_rear(const TSSim *S, int lane, double *rear, double *vrear);
+static int ts_feed_rear(const TSSim *S, int feed, double *rear, double *vrear);
+
 static void ts_admit(TSSim *S) {
     /* Move due arrivals onto their approach lanes, in time order. Blocked ones stay queued (outside the network,
      * keeping their scheduled time, so the wait counts as delay); one blocked lane does not block others. */
@@ -247,21 +250,30 @@ static void ts_admit(TSSim *S) {
     for (i = 0; i < n; i++) {
         int k = (S->arr_head + i) % TS_MAX_ARR;
         TSArrival a = S->arr[k];
-        int lane = S->c.move_from[a.move], slot = TS_MAX_VEH, ok = 1;
-        if (S->c.lane_up[lane] >= 0) lane = S->c.lane_up[lane];   /* p1: a flare's single lane comes first */
+        int lane = S->c.move_from[a.move], slot = TS_MAX_VEH, ok = 1, fed = 0, have = 0;
+        double gap = 0.0, vlead = 0.0;
+        if (S->c.lane_up[lane] >= 0) { lane = S->c.lane_up[lane]; fed = 1; }   /* p1: a flare's single lane first */
         double vin = a.v0f * S->c.lane_vmax[lane];
         if (a.t > S->t || S->n_waiting_lane[lane] > 0) ok = 0;   /* not due, or an earlier one on this lane waits */
+        /* what the new vehicle (front at s = 0) would follow: the lane's last vehicle; on an empty lane, the rear of a
+         * vehicle longer than the lane that has moved on but still reaches back over the entry point (Codex review of
+         * PR 41: on a 20 m approach a 36 m tram's rear still covered the entry after its front crossed the stop line,
+         * and a car was admitted inside it). Its rear is in this lane's coordinates and may be negative. */
         if (ok && S->lane_n[lane] > 0) {
             TSVeh *tail = &S->veh[S->lane_veh[lane][S->lane_n[lane] - 1]];
-            double gap = tail->s - tail->len;
+            gap = tail->s - tail->len; vlead = tail->v; have = 1;
+        } else if (ok) {
+            have = fed ? ts_feed_rear(S, lane, &gap, &vlead) : ts_crossing_rear(S, lane, &gap, &vlead);
+        }
+        if (have) {
             if (gap < a.s0 + vin * a.T * 0.5) ok = 0;
-            if (vin > tail->v + 2.0) vin = tail->v + 2.0;
-            if (ok) {   /* p1: and no faster than lets it follow the tail within its comfortable braking */
+            if (vin > vlead + 2.0) vin = vlead + 2.0;
+            if (ok) {   /* p1: and no faster than lets it follow that within its comfortable braking */
                 TSVeh nv;
                 memset(&nv, 0, sizeof(nv));
                 nv.a = a.a; nv.b = a.b; nv.T = a.T; nv.s0 = a.s0; nv.v = vin;
-                while (nv.v > tail->v && ts_idm(&nv, a.v0f * S->c.lane_vmax[lane], gap, nv.v - tail->v) < -a.b)
-                    nv.v = nv.v - 0.5 > tail->v ? nv.v - 0.5 : tail->v;
+                while (nv.v > vlead && ts_idm(&nv, a.v0f * S->c.lane_vmax[lane], gap, nv.v - vlead) < -a.b)
+                    nv.v = nv.v - 0.5 > vlead ? nv.v - 0.5 : vlead;
                 vin = nv.v;
             }
         }
