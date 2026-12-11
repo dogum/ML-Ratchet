@@ -17,7 +17,11 @@ demand_model = demand_model
 # other output equals 1.1.  Read once at import.
 # "1.3" (opt-in, 11 Dec 2026): 1.2 plus NESO's GB inertia level in generate_states' GB states (generator.py,
 # data/gb_inertia_v1_3.json, fitted on the dev years 2019 and 2021); every other value, and every ERCOT state, is 1.1's.
-# generate_states(..., version=) and market.rt_scarcity(..., version=) also take the version per call.
+# "1.4" (opt-in, 11 Dec 2026): 1.3 plus a coal commitment model in dispatch (coal self-committed, coal offers indexed
+# to the delivered gas price, EIA-860 out-of-service coal units idle; data/coal_commitment_v1_4.json, theta fitted on
+# the dev years 2019 and 2021); fleets without coal units, generate_states and market equal 1.3's.
+# generate_states(..., version=), market.rt_scarcity(..., version=) and dispatch(..., version=) also take the version
+# per call.
 PHYSICS_VERSION = physics_version()
 __all__ = ["Network", "load_matpower", "powerflow", "dc_powerflow", "ac_powerflow", "dc_opf", "dispatch",
            "frequency_event", "make_system_state", "renewables", "demand", "demand_model", "fit_demand",

@@ -123,6 +123,21 @@ From `checks/*.json`; re-run `checks/run_all.sh` after any change.
   (physics i2) needs a 1.3 bank, frozen set and re-score. GridPulse's sampler is unchanged by 1.3 (its wrapper sets
   inertia itself, same states to 1e-15); its frozen set moves only if it swaps its train-year NESO draw for GridSim's
   law. The level is 2019-2021's, not year-aware.
+- **Coal and gas commitment (physics 1.4, opt-in, 11 Dec 2026; P1 row 1, backlog `gridsim-v2`).** Measured on dev
+  first (MILP, 1.1): economic coal −50.0 % / −7.2 % (2019 / 2021), calibrated +6.8 % / +17.7 % (+18.4 % without
+  Uri). Real coal follows net load, not gas: the same 5-13 GW by net-load decile in both years while Henry Hub rose
+  from $2.56 to $3.89/MMBtu. Under 1.4 `dispatch` self-commits coal, offers it at its heat-rate curve × θ × the
+  delivered gas price (θ = 0.540, LP fit on 2019 and 2021 with Uri excluded: `checks/fit_coal_commitment.py`,
+  `gridsim/data/coal_commitment_v1_4.json`), sets its committed minimum to pmin × availability, and idles units
+  EIA-860 reports out of service (J T Deely, 840 MW, 2019-2022). MILP result: coal −2.1 % / +1.5 % (+2.4 % without
+  Uri), gas +1.2 % / −1.1 %; each year's θ on the other year: coal −4.7 % / +4.3 %, gas +2.3 % / −2.4 %; CO2 +0.1 %
+  / −1.4 % vs CAMPD (`checks/coal_commitment.json`). Delivered coal prices from EIA-923 could not be the fix: costs
+  are withheld for the merchant coal plants. PlantDetective's DP was not used (one unit against known prices; the
+  gap was the offer level). Default 1.1 byte-identical (19 snapshot outputs against the pre-change code); under 1.4
+  states and market equal 1.3, coal-free fleets dispatch as 1.1. Tests: `tests/test_gridsim_coal_commitment.py`.
+  Not done: the "done when" on training-input years (their targets may not be read; the cross-dev-year check stands
+  in); monthly coal in late 2021 (+10 to +31 %); Gibbons Creek in 2019; no model uses 1.4 (BatteryPilot's
+  `pricesim` does not follow it). LIMITS.md A.
 - **Not done:** everything else in P1-P3.
 
 ## 4. Prioritised work list

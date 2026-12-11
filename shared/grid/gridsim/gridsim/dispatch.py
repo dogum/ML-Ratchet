@@ -270,7 +270,7 @@ def dispatch(fleet, demand_MW, wind_cf=None, solar_cf=None, prices=None, network
              hydro_MW=None, outages="expected", seed=0, lookahead_h=12, offers=None, voll=9000.0,
              region=None, n_clusters=None, cluster=True, mip_gap=0.005, time_limit=60.0, storage_end="cyclic",
              verbose=False, ordc=None, start_state=None, must_run=("nuclear",), hr_source="eia923",
-             offer_adders=None, pricing="relaxed", soft_history=False):
+             offer_adders=None, pricing="relaxed", soft_history=False, version=None, coal=None):
     """Hourly unit commitment / economic dispatch.
 
     fleet: DataFrame or list of contract generator specs (or a path); filtered to units online in the period.
@@ -300,6 +300,17 @@ def dispatch(fleet, demand_MW, wind_cf=None, solar_cf=None, prices=None, network
     offer_adders: dict tech -> $/MWh added to that technology's marginal (and no-load) cost (dev-year calibration).
     must_run: technologies whose available units are always committed (at least at pmin); default nuclear only.
     Adding 'coal_steam' reproduces the self-commitment of US coal units (see LIMITS).
+    version: GridSim physics version for this call (default $GRIDSIM_PHYSICS, "1.1"). From "1.4" (opt-in) coal_steam
+        units follow a coal commitment model: (1) self-committed whenever available (must-run at pmin); (2) offers =
+        their own heat-rate curve x theta x the capacity-weighted delivered gas price of the fleet's gas units that day
+        + VOM, instead of x their own coal price (fuel use, fuel cost and CO2 still use the coal price); (3) a
+        committed unit's minimum output is pmin x its expected availability; (4) units EIA-860 reports out of service
+        (OS/OA) at the end of both the previous and the current year are unavailable. Parameters:
+        data/coal_commitment_v1_4.json (theta fitted on the dev years 2019 and 2021 by checks/fit_coal_commitment.py).
+        Fleets without coal units dispatch exactly as in 1.1. (The argument selects the coal model only; outage
+        defaults follow $GRIDSIM_PHYSICS and are the same in 1.1 to 1.4.)
+    coal: None (the version's model), False (off), True (on with the packaged parameters) or a dict (on, packaged
+        parameters updated with theta, self_commit, pmin_availability, out_of_service; used by the fit).
     Returns a DispatchResult.
     """
     t0 = time.time()
@@ -317,6 +328,14 @@ def dispatch(fleet, demand_MW, wind_cf=None, solar_cf=None, prices=None, network
     units = merge_combined_cycles(units)
     cf = CompiledFleet(units, n_clusters=n_clusters, cluster=cluster and network is None)
     cf.must_run = np.isin(cf.tech, list(must_run or ()))
+    cm = coal_model(version, coal)                               # physics 1.4 coal commitment (None: off)
+    is_coal = cf.tech == "coal_steam"
+    if cm is not None and (offer_adders or {}).get("coal_steam"):
+        import warnings
+        warnings.warn("dispatch: a coal_steam offer adder on top of the 1.4 coal model (its theta was fitted without "
+                      "one); use coal=False for 1.1's calibrated configuration")
+    if cm is not None and cm.get("self_commit", True):
+        cf.must_run = cf.must_run | is_coal
     C, K = cf.C, cf.K
 
     def _s(x):
@@ -363,10 +382,14 @@ def dispatch(fleet, demand_MW, wind_cf=None, solar_cf=None, prices=None, network
         fpc[:, j] = fp[c["members"]].values @ w / w.sum()
     day_of = ((times.tz_localize(None) if times.tz else times).normalize())
     day_idx = np.searchsorted(days.values, day_of.values)
+    # fuel price used in the offers: the fuel price itself, except under the 1.4 coal model (coal offers follow gas)
+    fpo = fpc if cm is None else coal_offer_prices(cf, fpc, cm)
 
     navail, derate = availability(cf, times, mode="expected" if outages == "none" else outages, seed=seed)
     if outages == "none":
         derate = np.ones_like(derate)
+    if cm is not None and cm.get("out_of_service"):
+        navail = coal_out_of_service(cf, times, navail, cm["out_of_service"])
     pmax_eff = cf.pmax[None, :] * derate                         # (N, C)
     if reserves == "auto":
         big = np.where(navail > 0, cf.pmax[None, :], 0).max(1)
@@ -385,8 +408,10 @@ def dispatch(fleet, demand_MW, wind_cf=None, solar_cf=None, prices=None, network
     eta_c = eta_d = np.sqrt(eta)
 
     res = DispatchResult(times, cf, method)
+    if cm is not None:
+        res.coal_model = dict(cm)
     if method == "merit":
-        _merit(res, cf, D - imp - fixed, wind_av, solar_av, hyd, navail, pmax_eff, fpc[day_idx], offers_)
+        _merit(res, cf, D - imp - fixed, wind_av, solar_av, hyd, navail, pmax_eff, fpo[day_idx], offers_)
         res.finish(D, imp, fixed, fixed_MW, wind_av, solar_av, R, fpc[day_idx], time.time() - t0)
         return res
 
@@ -416,8 +441,12 @@ def dispatch(fleet, demand_MW, wind_cf=None, solar_cf=None, prices=None, network
           nav = navail[hrs].T                                         # (C, T)
           pmx = pmax_eff[hrs].T
           pmn = np.minimum(cf.pmin[:, None], pmx)
+          if cm is not None and cm.get("pmin_availability"):
+              # 1.4: a self-committed coal unit's expected minimum output is its availability x pmin (a unit on
+              # outage makes nothing), not pmin in every hour
+              pmn = np.where(is_coal[:, None], np.minimum(cf.pmin[:, None] * derate[hrs].T, pmx), pmn)
           wid = cf.widths[:, :, None] * ((pmx - pmn) / np.maximum(cf.pmax - cf.pmin, 1e-6)[:, None])[:, None, :]
-          price_f = fpc[day_idx[hrs]].T                               # (C, T)
+          price_f = fpo[day_idx[hrs]].T                               # (C, T)
           adder = np.array([float((offer_adders or {}).get(t, 0.0)) for t in cf.tech])
           noload = cf.Fmin[:, None] * price_f + (cf.vom + adder)[:, None] * pmn
           mc = cf.ihr[:, :, None] * price_f[:, None, :] + (cf.vom + adder)[:, None, None]
@@ -640,6 +669,65 @@ def dispatch(fleet, demand_MW, wind_cf=None, solar_cf=None, prices=None, network
     return res
 
 
+GAS_TECHS = ("gas_cc", "gas_ct", "gas_steam", "gas_ice")
+
+
+def coal_model(version=None, coal=None):
+    """The coal commitment parameters a dispatch call uses, or None (model off).
+    coal=None: the physics version's model (on from 1.4: data/coal_commitment_v1_4.json); False: off; True: on with
+    the packaged parameters whatever the version; a dict: on, the packaged parameters updated with it (the fit passes
+    theta, self_commit, pmin_availability, out_of_service)."""
+    import json
+    import os
+    from .fleet import coal_params, COAL_FILE
+    if coal is False:
+        return None
+    if coal is None:
+        return coal_params(version)
+    p = dict(json.load(open(COAL_FILE))["params"]) if os.path.exists(COAL_FILE) else {}
+    if coal is not True:
+        p.update(coal)
+    if "theta" not in p:
+        raise ValueError(f"coal model: no theta ({COAL_FILE} missing and none given)")
+    return p
+
+
+def coal_offer_prices(cf, fpc, cm):
+    """Physics 1.4: the fuel price each cluster offers at (days x clusters). Coal clusters offer at theta x the
+    capacity-weighted delivered gas price of the fleet's gas clusters that day (their own heat-rate curves and VOM
+    unchanged); every other cluster offers at its own fuel price. A fleet without gas units keeps its coal price."""
+    gas = np.isin(cf.tech, GAS_TECHS)
+    coal = cf.tech == "coal_steam"
+    out = np.array(fpc, float, copy=True)
+    if gas.any() and coal.any():
+        w = cf.n[gas] * cf.pmax[gas]
+        gref = fpc[:, gas] @ w / w.sum()
+        out[:, coal] = float(cm["theta"]) * gref[:, None]
+    return out
+
+
+def coal_out_of_service(cf, times, navail, oos):
+    """Physics 1.4: coal units that EIA-860 reports out of service (OS or OA) at the end of both the previous and the
+    current year are unavailable in that year. oos: {unit id: [years]} (data/coal_commitment_v1_4.json). Returns a
+    copy of navail (hours x clusters) with those units removed from their cluster's count."""
+    tt = pd.DatetimeIndex(times)
+    yr = (tt.tz_convert("UTC") if tt.tz is not None else tt).year.values
+    tn = (tt.tz_localize(None) if tt.tz is not None else tt).values
+    out = np.array(navail, float, copy=True)
+    for j, c in enumerate(cf.clusters):
+        if c["tech"] != "coal_steam":
+            continue
+        for k, uid in enumerate(c["ids"]):
+            years = oos.get(str(uid))
+            if not years:
+                continue
+            on, rt = c["online"][k], c["retired"][k]
+            live = (pd.isna(on) | (on <= tn)) & (pd.isna(rt) | (rt > tn))
+            m = np.isin(yr, list(years)) & live
+            out[m, j] = np.maximum(out[m, j] - 1, 0)
+    return out
+
+
 def _merit(res, cf, net_load, wind, solar, hydro, navail, pmax_eff, fprice, offers):
     """Hourly merit order: renewables first (curtailed if net load < 0), then thermal by full-load marginal cost,
     nuclear must-run.  Fully vectorised."""
@@ -689,6 +777,7 @@ class DispatchResult:
         self._merit_ihr = None
         self.line_flow_MW = None
         self.lmp = None
+        self.coal_model = None          # physics 1.4 coal commitment parameters used, if any
 
     def finish(self, D, imp, fixed, fixed_MW, wind_av, solar_av, R, fprice, wall, derate=None, navail=None):
         cf = self.cf

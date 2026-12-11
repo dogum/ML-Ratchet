@@ -122,6 +122,7 @@ ratchet decisions in order. `splits.json` never changes.
 | 1.1 | default | outage rates from sources published before 2023; DemandCast, PlantDetective and GridPulse use it |
 | 1.2 | opt-in (`GRIDSIM_PHYSICS=1.2`) | 1.1 plus real-time scarcity the day-ahead market cannot see; everything else bit-identical to 1.1; BatteryPilot v1.3 uses it |
 | 1.3 | opt-in (`GRIDSIM_PHYSICS=1.3`) | 1.2 plus NESO's GB inertia level in `generate_states` (GB states only, fitted on dev 2019 and 2021); everything else bit-identical to 1.2; no model uses it yet |
+| 1.4 | opt-in (`GRIDSIM_PHYSICS=1.4`) | 1.3 plus a coal commitment model in `dispatch` (coal self-committed, coal offers indexed to the delivered gas price, EIA-860 out-of-service coal idle; theta fitted on dev 2019 and 2021); fleets without coal, states and market bit-identical to 1.3; no model uses it yet |
 
 ## 11 Dec 2026: GridSim 1.3, NESO's GB inertia level (opt-in)
 
@@ -157,3 +158,90 @@ moves GridPulse's fix into GridSim. Nothing changes unless a caller asks for 1.3
   and then it must be rebuilt and re-scored. The data: NESO inertia and generation mix were fetched with
   `scripts/neso_fetch.py inertia` and `genmix` (10 + 6 API queries, about 10 MB, git-ignored); only 2019 and 2021
   were read. Check: `shared/grid/checks/check_gb_inertia.py` (`gb_inertia.json`); fit: `checks/fit_gb_inertia.py`.
+
+## Coal and gas commitment (11 Dec 2026)
+
+GridSim's ERCOT coal and gas output was off by year: coal −43 % to +28 % against EIA-930 (backlog `gridsim-v2`,
+HANDOFF P1). Physics 1.4 fixes it behind an opt-in version (`GRIDSIM_PHYSICS=1.4`, or `dispatch(..., version='1.4')`).
+Nothing changes unless a caller asks for 1.4.
+
+- **The gap, on dev, measured first.** MILP, full years, physics 1.1, observed nuclear fixed, against EIA-930
+  (`shared/grid/checks/coal_commitment.json`). The ERCOT fleet was rebuilt here with CAMPD unit data from the dev
+  years only, so the numbers differ slightly from v1.0's.
+
+  | Config (1.1) | 2019 coal | 2019 gas | 2021 coal | 2021 gas | 2021 coal, no Uri | 2021 gas, no Uri |
+  |---|---|---|---|---|---|---|
+  | economic | −50.0 % | +21.9 % | −7.2 % | +2.9 % | −6.8 % | +2.8 % |
+  | calibrated (coal must-run, −5.73 $/MWh fitted on 2019) | +6.8 % | −2.7 % | +17.7 % | −8.4 % | +18.4 % | −8.9 % |
+
+  Uri means Winter Storm Uri, 8 to 24 Feb 2021 (UTC). Real coal: 78.2 TWh in 2019, 75.1 TWh in 2021 (71.7 without
+  Uri). Real gas: 180.9 and 164.0 TWh.
+- **Why.** GridSim offers coal at its delivered coal price, so coal follows gas. Henry Hub averaged $2.56/MMBtu in
+  2019 and $3.89 in 2021. Real coal does not follow gas. By net-load decile it is nearly the same in both years: 5.5 to
+  12.7 GW in 2019, 5.1 to 11.3 GW in 2021 (Uri excluded). Better coal prices cannot fix this. EIA-923 withholds the delivered coal
+  cost of the merchant plants (Limestone, W A Parish, Martin Lake, Coleto Creek, Oak Grove, Twin Oaks, Sandy Creek).
+  Only Fayette ($1.61-1.73/MMBtu), San Miguel ($2.74-3.12) and J K Spruce ($1.92-1.94) report one. The rest get a
+  rolling or state average ($1.77 in 2019, $2.17 in 2021). PlantDetective's self-commitment DP schedules one unit
+  against a known price. It fixes when a unit runs, not what it offers, so it was not used.
+- **The fix.** Under 1.4, coal units:
+  1. are self-committed whenever available (must-run at pmin);
+  2. offer at their own heat-rate curve × θ × the capacity-weighted delivered gas price of the fleet's gas units that
+     day, plus VOM. Fuel use, fuel cost and CO2 stay at the coal price;
+  3. make at least pmin × their expected availability when committed;
+  4. are unavailable in a year if EIA-860 reports them out of service (OS or OA) at the end of that year and the year
+     before. In ERCOT this is J T Deely 1 and 2 (840 MW), OS 2018-2022, with no CAMPD output in 2019 or 2021.
+     Under calibrated 1.1 (LP) the simulation ran Deely for 3.6 TWh in 2019 and 5.0 TWh in 2021.
+
+  Only θ is fitted. The status table uses EIA-860 report years up to 2022 only.
+- **Fit** (`checks/fit_coal_commitment.py`). LP dispatch, full years, Uri excluded, θ from 0.50 to 0.58 (10 runs,
+  8 min on 4 cores). Per-year fits: θ = 0.530 on 2019 and 0.551 on 2021. Pooled over both years: θ = 0.540, which
+  ships (`gridsim/data/coal_commitment_v1_4.json`). LP and MILP agree: at θ = 0.54 the 2019 coal error is −2.1 % in
+  both.
+- **Result on dev.** MILP, full years (`checks/check_coal_commitment.py`):
+
+  | Run | 2019 coal | 2019 gas | 2021 coal | 2021 gas | 2021 coal, no Uri | 2021 gas, no Uri |
+  |---|---|---|---|---|---|---|
+  | 1.4, θ = 0.540 (pooled) | −2.1 % | +1.2 % | +1.5 % | −1.1 % | +2.4 % | −1.5 % |
+  | 1.4, θ fitted on the other year | −4.7 % | +2.3 % | +3.4 % | −2.0 % | +4.3 % | −2.4 % |
+
+  The target was within about 10 %. Each year's θ, scored on the other year, stays within 4.7 %.
+- **Other measures.**
+  - Coal by net-load decile, 2021: 4.9 to 11.5 GW (real 5.1 to 11.3). Under calibrated 1.1 it was 7.2 to 12.2 GW.
+  - Hourly coal correlation rises from 0.80 to 0.84 (2019) and from 0.62 to 0.74 (2021, no Uri).
+  - CO2 against CAMPD: +0.1 % (2019) and −1.4 % (2021).
+  - The 2019 minimum inertia is 125 GW·s (reported 134.6). Hours below 150 GW·s: 245 (reported 79; calibrated 1.1
+    323).
+  - Prices barely move. The 2019 mean is $23.6/MWh against $22.9 under calibrated 1.1 (real DAM mean $37.6).
+  - A MILP year takes 9-12 min instead of 13-21 (fewer coal commitment decisions).
+- **What it does not fix.**
+  - Monthly coal still misses. 2019 months run −10 % to +16 %. 2021 months run −14 % to +31 %: February is −32 % (the
+    Uri month), and October to December are +10 % to +31 %. Late 2021 was a time of coal conservation (low stockpiles,
+    rail limits), which the model does not have.
+  - θ describes behaviour, not a cost: ERCOT coal offered as if its fuel cost 0.54 × delivered gas.
+  - Gibbons Creek (470 MW) made nothing in 2019. EIA-860 reported it operating until it retired on 1 Oct 2019, so the
+    status rule cannot catch it. That is about 2 TWh of simulated 2019 coal (2.6 % of the year's coal).
+  - The HANDOFF "done when" asks for training-input years. Their targets may not be read, so only the cross-year dev
+    check was run.
+  - Everything is in `gridsim/LIMITS.md` A.
+- **Default unchanged.** Physics 1.1 is byte-identical to the code before this change, checked by a snapshot
+  comparison against a copy of the package taken first. 19 outputs compared, every array byte for byte:
+  - an ERCOT dev week with merit, LP and MILP, under the economic and calibrated configurations;
+  - a 72 h MILP with random outages;
+  - a synthetic fleet with merit, LP and MILP;
+  - a 3-bus network case with LP and MILP;
+  - `generate_states` (default and 1.3), `market` (default and 1.3), the calibration file and the outage defaults.
+
+  Under 1.4, `generate_states` and `market` equal 1.3's. A fleet without coal units dispatches exactly as under 1.1,
+  and `dispatch(..., coal=False)` equals 1.1. Tests: `tests/test_gridsim_coal_commitment.py`.
+- **Not done.**
+  - No model uses 1.4. PlantDetective, BatteryPilot (whose `pricesim` has its own dispatch engine and does not follow
+    1.4), GridPulse and DemandCast keep their pins.
+  - DispatchNet's precondition (backlog) is met on dev only.
+- **Data.** Fetched into the git-ignored grid root, dev years only for targets:
+  - EIA-930 BALANCE 2019 and 2021;
+  - CAMPD Texas hourly 2019 and 2021;
+  - ERCOT DAM 2019 and 2021;
+  - PUDL EIA-860/923 tables, Henry Hub daily and RTS-GMLC.
+
+  No host was blocked. Check: `checks/check_coal_commitment.py` (`coal_commitment.json`, 31 min on 4 cores). Fit:
+  `checks/fit_coal_commitment.py`. Both are wired into `checks/run_all.py` as long checks.

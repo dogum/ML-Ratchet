@@ -85,16 +85,37 @@ OUTAGE_DEFAULTS["1.2"] = dict(OUTAGE_DEFAULTS["1.1"])
 # data/gb_inertia_v1_3.json, fitted on the dev years 2019 and 2021). Outage defaults, dispatch and frequency
 # calibration are still 1.1's; ERCOT states are unchanged.
 OUTAGE_DEFAULTS["1.3"] = dict(OUTAGE_DEFAULTS["1.1"])
+# 1.4 (11 Dec 2026, opt-in): 1.3 plus a coal commitment model in dispatch (coal self-committed when available, coal
+# offers indexed to the delivered gas price, EIA-860 out-of-service coal units idle; COAL_FILE, theta fitted on the
+# dev years 2019 and 2021). Outage defaults, the frequency calibration and generate_states are still 1.3's.
+OUTAGE_DEFAULTS["1.4"] = dict(OUTAGE_DEFAULTS["1.1"])
+COAL_VERSIONS = ("1.4",)                   # physics versions in which dispatch uses the coal commitment model
+COAL_FILE = os.path.join(HERE, "data", "coal_commitment_v1_4.json")
 
 
 def calibration_path(version=None):
     """The dev-calibration file of a physics version: data/calibration.json (1.0), data/calibration_v1_1.json (1.1,
-    1.2 and 1.3: they change no dispatch or frequency value; 1.2's RT scarcity parameters are in
-    data/rt_scarcity_v1_2.json, 1.3's GB inertia law in data/gb_inertia_v1_3.json)."""
+    1.2, 1.3 and 1.4: they change no value in it; 1.2's RT scarcity parameters are in data/rt_scarcity_v1_2.json,
+    1.3's GB inertia law in data/gb_inertia_v1_3.json, 1.4's coal commitment in data/coal_commitment_v1_4.json; the
+    file's ERCOT coal adder belongs to 1.1's 'calibrated' configuration, which 1.4's coal model replaces)."""
     v = version or physics_version()
-    if v in ("1.2", "1.3"):
+    if v in ("1.2", "1.3", "1.4"):
         v = "1.1"
     return os.path.join(HERE, "data", "calibration.json" if v == "1.0" else f"calibration_v{v.replace('.', '_')}.json")
+
+
+def coal_model_enabled(version=None):
+    """True if dispatch uses physics 1.4's coal commitment model for this version ($GRIDSIM_PHYSICS by default)."""
+    return (version or physics_version()) in COAL_VERSIONS
+
+
+def coal_params(version=None):
+    """Physics 1.4's coal commitment parameters (dict: theta, self_commit, pmin_availability, ...) if the model is on
+    for this version, else None."""
+    if not coal_model_enabled(version):
+        return None
+    d = json.load(open(COAL_FILE))
+    return dict(d["params"])
 
 
 def calibration(version=None):
@@ -103,7 +124,7 @@ def calibration(version=None):
 
 
 def physics_version():
-    """The GridSim physics version in use: $GRIDSIM_PHYSICS ("1.0", "1.1", "1.2" or "1.3"), default "1.1"."""
+    """The GridSim physics version in use: $GRIDSIM_PHYSICS ("1.0", "1.1", "1.2", "1.3" or "1.4"), default "1.1"."""
     v = os.environ.get("GRIDSIM_PHYSICS", "1.1")
     if v not in OUTAGE_DEFAULTS:
         raise ValueError(f"GRIDSIM_PHYSICS={v!r}: known versions {sorted(OUTAGE_DEFAULTS)}")

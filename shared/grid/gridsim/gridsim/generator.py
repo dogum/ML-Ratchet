@@ -44,7 +44,7 @@ from .frequency import make_system_state, SYSTEMS, TECH_DYN, IBR_TECHS, inertia_
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GB_INERTIA_FILE = os.path.join(HERE, "data", "gb_inertia_v1_3.json")
-GB_INERTIA_VERSIONS = ("1.3",)            # physics versions in which GB states take NESO's dev-year inertia level
+GB_INERTIA_VERSIONS = ("1.3", "1.4")     # physics versions in which GB states take NESO's dev-year inertia level
 SYNC_TECHS = frozenset(TECH_DYN) - IBR_TECHS   # synchronous technologies (the same 13 as GridPulse's gpsim.SYNC)
 _GB_STREAM = 1303                         # tag of 1.3's own random stream (the scatter z)
 
@@ -187,7 +187,7 @@ def generate_states(n=1000, seed=0, systems=("ERCO", "GB"), ibr_share=(0.0, 0.85
     version: GridSim physics version for this call (default $GRIDSIM_PHYSICS, "1.1"). From "1.3" (opt-in) each GB
     state is rescaled to NESO's dev-year inertia level (rescale_inertia to gb_inertia_target at the state's demand and
     IBR share; module docstring). The scatter comes from its own random stream, so every other value, and every
-    ERCOT state, equals 1.1's."""
+    ERCOT state, equals 1.1's. 1.4 gives the same states as 1.3 (its coal model acts only in dispatch)."""
     rng = np.random.default_rng(seed)
     gb_level = gb_inertia_enabled(version)
     if gb_level:

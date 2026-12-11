@@ -16,6 +16,9 @@ GRID = ROOT / "shared" / "grid"
 sys.path.insert(0, str(GRID / "gridsim"))
 sys.path.insert(0, str(GRID))
 HAVE_DATA = (GRID / "data" / "proc" / "fleet" / "fleet_ERCO.parquet").exists()
+# a partial data root (e.g. only the ERCOT dispatch inputs) has the fleet but not the frequency event tables
+HAVE_EVENTS = HAVE_DATA and all((GRID / "data" / "proc" / "frequency" / f).exists()
+                                for f in ("gb_events.parquet", "ercot_events.parquet"))
 
 
 def test_frozen_splits_unchanged():
@@ -75,7 +78,7 @@ def test_dc_and_ac_powerflow_on_a_three_bus_case():
     assert 0 < float(np.sum(ac["losses_MW"])) < 10
 
 
-@pytest.mark.skipif(not HAVE_DATA, reason="grid data not present (mlratchet data grid)")
+@pytest.mark.skipif(not HAVE_EVENTS, reason="grid data not present (mlratchet data grid)")
 def test_griddata_reads_the_frozen_dev_sets():
     import griddata as gd
     assert len(gd.events("GB", split="dev")) == 4

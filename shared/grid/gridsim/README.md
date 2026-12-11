@@ -155,6 +155,7 @@ only ERCOT has been checked against reality.
 | `1.1` | **the default.** Outage defaults from pre-2023 sources; dispatch and frequency re-calibrated on dev (`data/calibration_v1_1.json`) |
 | `1.2` | opt-in (15 Nov 2026): 1.1 plus real-time scarcity the day-ahead market cannot see (`gridsim.market`, parameters `data/rt_scarcity_v1_2.json`, fitted on the training-input years 2018, 2020, 2022 only). Every other output equals 1.1: same outage defaults, same calibration file, and `market` returns zeros under 1.0 and 1.1 (`checks/rt_scarcity.json`, `identity`) |
 | `1.3` | opt-in (11 Dec 2026): 1.2 plus NESO's GB inertia level in `generate_states` (GB states only; law `data/gb_inertia_v1_3.json`, fitted on the dev years 2019 and 2021 only by `checks/fit_gb_inertia.py`). Each GB state's synchronous H and `H_extra_MWs` are scaled by one factor, as GridPulse's wrapper does. Every other value of every state, and every ERCOT state, equals 1.1 (`checks/gb_inertia.json`, `identity`) |
+| `1.4` | opt-in (11 Dec 2026): 1.3 plus a coal commitment model in `dispatch` (coal units only; `data/coal_commitment_v1_4.json`, theta fitted on the dev years 2019 and 2021 only by `checks/fit_coal_commitment.py`). Coal is self-committed when available, offers at theta = 0.54 x the delivered gas price (its own heat-rate curve and VOM), makes at least pmin x its expected availability, and is idle in years EIA-860 reports it out of service. A fleet without coal, `generate_states` and `market` equal 1.3; `dispatch(..., coal=False)` equals 1.1 (`checks/coal_commitment.json`, `identity`) |
 
 ```python
 from gridsim import market                        # GRIDSIM_PHYSICS=1.2, or pass version='1.2'
@@ -176,6 +177,23 @@ stream: an ordinary least-squares fit of E/D on s over the 35,040 NESO dev half 
 GENERATION, s = (wind + embedded wind + solar + imports) / GENERATION). Paired against the same half hours: median
 ratio 1.003, MdAPE 5.6 % (law alone 3.8 %); each dev year's fit scored on the other: median ratio 1.012 and 1.003.
 It is a level fix, not a commitment model (LIMITS.md, 13).
+
+```python
+from gridsim import dispatch                      # GRIDSIM_PHYSICS=1.4, or pass version='1.4'
+r = dispatch(fleet, demand, wind_MW=w, solar_MW=s, method='milp', version='1.4')
+r.coal_model                                      # the coal parameters used (None under 1.1-1.3)
+dispatch(fleet, demand, version='1.4', coal=False)                 # 1.1's dispatch, exactly
+dispatch(fleet, demand, coal=dict(theta=0.55, out_of_service={}))  # the model on with other parameters
+```
+
+The coal model (physics 1.4): under 1.1 ERCOT coal follows the gas price, because coal offers at its delivered coal
+price (2019 economic -50 %, 2021 -7 %; 1.1's calibrated configuration +7 % and +18 %). Real ERCOT coal by net-load
+decile is the same in both dev years (2019: 5.5 to 12.7 GW; 2021: 5.0 to 11.3 GW), although delivered gas doubled.
+Under 1.4 coal units offer at their own heat-rate curve x theta x the capacity-weighted delivered gas price of the
+fleet's gas units that day (+ VOM), so the coal/gas order no longer flips with the gas price; fuel use, fuel cost and
+CO2 stay at the coal price. Only theta is fitted (LP scan, Uri excluded): 0.530 on 2019, 0.551 on 2021, 0.540
+pooled (shipped). Each year's theta scored on the other year (LP): coal +4.3 % (2021) and -4.8 % (2019), gas -2.4 % and
++2.3 %. It is a behavioural offer, not a fuel cost (LIMITS.md, A).
 
 The process: an unforecast scarcity event starts in an hour with probability r0 x M[month] x g(z) x k(DA), where z
 is the day-ahead demand-forecast miss in standard units (g = exp(0.57 z)) and k = exp(2.28 (rank - 0.5) + 1.32 level)
@@ -266,6 +284,7 @@ load damping 0.5-2) with labels (inertia, IBR share, headroom, FFR, loss).
 | `demand.json` | weather-driven ERCOT demand, fit 2018-19, test 2021 (Uri week excluded) and 2022 | MAPE 3.8 % / 4.3 % (bias -3.4 % in 2022); ERCOT's own day-ahead forecast 2.4 / 2.8 % |
 | `rt_scarcity.json` (physics 1.2) | the RT scarcity process alone (200 draws per year, driven by the year's real demand-forecast misses and DA prices) vs the real HB_HUBAVG RT - DA spread; fit on 2018/2020/2022, checked on dev 2019 and 2021 | hours with RT - DA > $100 per year: sim mean 106-125 vs real 87 / 81 / 165 (train) and 117 / 104 vs 108 / 99 (dev 2019 / 2021 without Uri; 224 with Uri); share of the spike $ in the day's 3 dearest DA hours: sim 0.50-0.57 vs real 0.53-0.73 (train), 0.57 / 0.51 vs 0.86 / 0.62 (dev; first fit 0.21-0.24); hour-of-day profile corr 0.79-0.89 (train), 0.82 / 0.89 (dev); month profile corr 0.23-0.78 (train), 0.94 / 0.72 (dev) |
 | `gb_inertia.json` (physics 1.3) | GB states under 1.1 and 1.3 at the IBR share of 1,000 NESO dev half hours (500 per dev year) vs NESO outturn inertia per MW of demand; the four GB dev events; 1.3 vs 1.1 identity | inertia per MW, sim / NESO median ratio: 1.1 0.698 (MdAPE 30.2 %), 1.3 1.003 (MdAPE 5.6 %); 2019 / 2021: 1.1 0.687 / 0.704, 1.3 1.000 / 1.011; dev events: law vs NESO −3.4 % (9 Aug), +4.8 % (3 Dec), −6.8 % (11 Jul), −4.7 % (1 Jul); scale factor p5/p50/p95 1.12/1.44/1.83; only GB inertia changes |
+| `coal_commitment.json` (physics 1.4) | ERCOT dev years 2019 and 2021, MILP, full years: 1.1 economic, 1.1 calibrated, 1.4, and 1.4 with θ fitted on the other dev year, vs EIA-930 coal and gas (with and without Uri), CAMPD CO2, DAM prices, reported inertia; 1.4 vs 1.3/1.1 identity | coal / gas, 2019 and 2021 (no Uri): 1.1 economic −50.0 / +21.9 % and −6.8 / +2.8 %; 1.1 calibrated +6.8 / −2.7 % and +18.4 / −8.9 %; 1.4 (θ 0.540) −2.1 / +1.2 % and +2.4 / −1.5 %; θ from the other year −4.7 / +2.3 % and +4.3 / −2.4 %; hourly coal r 0.84 / 0.74 (1.1 calibrated 0.80 / 0.62); CO2 +0.1 / −1.4 %; 2019 inertia min 125 GW s (reported 134.6), 245 h < 150 GW s (79) |
 | `generator.json` | 2,000 generated states and 40 generated fleets vs real ranges | inertia per MW demand p5/p50/p95 2.1/4.6/7.1 s (ERCOT 2019 min 4.6 s, GB 9 Aug 7.2 s); RoCoF at t=0 = formula to 2e-15; UFLS in 13 % (60 Hz) / 5 % (50 Hz) of random events; heat rates inside the ERCOT EIA-923 spread |
 
 Dev calibration (all in `gridsim/data/calibration.json`, fitted on dev data of `splits.json` only): ERCOT coal
@@ -298,7 +317,8 @@ shared with other jobs).
 gridsim/        the package: network.py, fleet.py, dispatch.py, frequency.py, renewables.py, demand.py, generator.py,
                 market.py (physics 1.2 RT scarcity), data/calibration.json (dev-year ERCOT dispatch calibration;
                 1.1: calibration_v1_1.json), data/rt_scarcity_v1_2.json (train-year fit, checks/fit_rt_scarcity.py),
-                data/gb_inertia_v1_3.json (physics 1.3 GB inertia law, dev-year fit, checks/fit_gb_inertia.py)
+                data/gb_inertia_v1_3.json (physics 1.3 GB inertia law, dev-year fit, checks/fit_gb_inertia.py),
+                data/coal_commitment_v1_4.json (physics 1.4 coal model, dev-year fit, checks/fit_coal_commitment.py)
 refdata/        (git-ignored; `mlratchet data grid` restores it) matpower/ (IEEE + ACTIVSg cases), fuel/ (EIA-923 monthly receipts via PUDL, Henry Hub daily),
                 hr/unit_heat_rates.parquet (EIA-923 fuel and generation per generator, via PUDL)
 tools/          build_heat_rates.py
@@ -308,7 +328,8 @@ demo.py         one ERCOT day + one frequency event -> demo_day.png
                 check_network_dispatch.py, check_frequency_analytic.py, check_frequency_events.py,
                 check_frequency_dev_events.py, check_andes.py, check_renewables.py, check_demand.py, check_generator.py,
                 calibrate_ercot.py, check_ercot_dispatch.py, summarize_ercot.py, check_ercot_inertia.py, check_speed.py,
-                fit_rt_scarcity.py, check_rt_scarcity.py, fit_gb_inertia.py, check_gb_inertia.py;
+                fit_rt_scarcity.py, check_rt_scarcity.py, fit_gb_inertia.py, check_gb_inertia.py,
+                fit_coal_commitment.py, check_coal_commitment.py;
                 make_tables.py prints the tables above; out/ has hourly ERCOT runs and figures
 ```
 

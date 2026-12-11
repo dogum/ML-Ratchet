@@ -131,3 +131,16 @@ The 22 Nov item above is fixed behind an opt-in physics version. The default (1.
   wrapper rescale moved into GridSim, with a dev-year law in place of its train-year draw.
 - Dev result: median ratio 1.003, MdAPE 5.6 %. Not a physical commitment fix (see HANDOFF.md and LIMITS.md 13).
 - No model uses it yet: LawFinder's inertia ladder and GridPulse's frozen set are still to re-score.
+
+## 2026-12-11 — GridSim 1.4: coal and gas commitment (opt-in)
+
+The coal/gas gap of HANDOFF P1 is fixed on the dev years behind an opt-in physics version. The default (1.1) is
+unchanged, byte for byte.
+
+- Measured on dev first (MILP, 1.1): coal −50.0 % / −7.2 % (economic, 2019 / 2021), +6.8 % / +17.7 % (calibrated).
+- `GRIDSIM_PHYSICS=1.4` (or `dispatch(..., version='1.4')`) self-commits coal and offers it at θ = 0.540 × the
+  delivered gas price, fitted on 2019 and 2021 with Winter Storm Uri excluded. Units EIA-860 reports out of service
+  are idle.
+- Dev result (MILP): coal −2.1 % / +1.5 % (+2.4 % without Uri), gas +1.2 % / −1.1 %. Each year's θ on the other
+  year: coal −4.7 % / +4.3 %. Target was about 10 %.
+- Left: monthly coal in late 2021 (+10 to +31 %), no training-input-year check, no model uses 1.4 yet (LIMITS.md A).

@@ -16,6 +16,32 @@ A. **Coal versus gas is the main dispatch error, and it flips sign with the gas 
    self-commitment, captive lignite mines and contracts in cheap-gas years, and coal conservation in 2022 (rail and
    supply shortages). **The 2019 calibration does not transfer to 2022.** Treat coal/gas splits as uncertain to about
    ±25-45 % per year. Hourly shape is good for gas (hourly r 0.97-0.99) but weaker for coal (r 0.5-0.8).
+   *11 Dec 2026: physics 1.4 (opt-in) closes the annual gap on the dev years.* Measured first under 1.1 (MILP, full
+   years, fleet rebuilt from dev-year CAMPD): economic coal −50.0 % (2019) and −7.2 % (2021), calibrated +6.8 % and
+   +17.7 % (+18.4 % without Uri). Real coal by net-load decile is the same in both years (5.5-12.7 GW and
+   5.1-11.3 GW) while Henry Hub rose from $2.56 to $3.89/MMBtu. Under 1.4 coal is self-committed, offers at its
+   own heat-rate curve × θ × the delivered gas price (θ = 0.540, fitted on 2019 and 2021 with Uri excluded), makes
+   at least pmin × availability, and is idle in years EIA-860 reports it out of service. Result (MILP): coal −2.1 % /
+   +1.5 % (+2.4 % without Uri), gas +1.2 % / −1.1 % (−1.5 %); θ fitted on one dev year and scored on the other:
+   coal −4.7 % and +4.3 %, gas +2.3 % and −2.4 % (`checks/coal_commitment.json`). Hourly coal r 0.84 / 0.74. What
+   it does not fix:
+   (a) θ is behavioural, not a cost. EIA-923 withholds delivered coal costs for the merchant plants (Limestone,
+   W A Parish, Martin Lake, Coleto Creek, Oak Grove, Twin Oaks, Sandy Creek), so their real fuel prices cannot be
+   used, and nothing says θ holds outside 2019-2021.
+   (b) Monthly coal still misses by −14 % to +31 % in 2021: Uri February −32 %, October-December +10 % to +31 %
+   (coal conservation in late 2021 is not modelled). 2019 months: −10 % to +16 %.
+   (c) Gibbons Creek (470 MW) made nothing in 2019, but EIA-860 says it operated until 1 Oct 2019: about 2 TWh of
+   simulated coal the status rule cannot remove.
+   (d) The out-of-service table reads EIA-860 report years up to 2022 only, so units idled during 2023-2026 are not
+   in it.
+   (e) The HANDOFF "done when" asks for training-input years (2018, 2020, 2022). Their targets were not read, so the
+   only out-of-sample check is across the two dev years.
+   (f) Hours below 150 GW·s of inertia in 2019: 245 against 79 reported (calibrated 1.1: 323); the minimum is 125
+   GW·s against 134.6.
+   (g) BatteryPilot's `pricesim` has its own dispatch engine and does not follow 1.4. Under 1.4 it reads 1.1's
+   calibration (coal must-run and the −5.73 $/MWh adder).
+   (h) A coal offer adder on top of the 1.4 model double-counts; `dispatch` warns. Use `coal=False` for 1.1's
+   calibrated configuration.
 B. **CO2 is better than the fuel split** because coal and gas errors partly cancel: −15 % (2019 economic), −1 %
    (2019 calibrated), +0.3 % / +1.8 % (2022) vs CAMPD for ERCOT plants; hourly r 0.93-0.98. CAMPD covers fossil units
    ≥ 25 MW; small engines and biomass are excluded from both sides.

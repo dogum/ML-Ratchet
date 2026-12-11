@@ -124,7 +124,7 @@ def test_environment_switch(monkeypatch):
     a = generator.generate_states(3, seed=2, systems=("GB",))
     b = generator.generate_states(3, seed=2, systems=("GB",), version="1.3")
     assert a[0] == b[0] and a[2].equals(b[2])
-    monkeypatch.setenv("GRIDSIM_PHYSICS", "1.4")
+    monkeypatch.setenv("GRIDSIM_PHYSICS", "9.9")
     with pytest.raises(ValueError):
         fleet.physics_version()
 
