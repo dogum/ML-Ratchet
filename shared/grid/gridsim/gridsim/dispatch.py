@@ -237,7 +237,9 @@ def _solve(A, c, lb, ub, integ, rlo, rhi, mip=True, mip_gap=0.005, time_limit=60
         r = milp(c, constraints=LinearConstraint(A, rlo, rhi), integrality=integ, bounds=Bounds(lb, ub),
                  options=dict(mip_rel_gap=mip_gap, time_limit=time_limit))
         x = r.x
-        info["status"] = r.message
+        # same status word as highspy, so the caller's "Optimal" check works without highspy too
+        info["status"] = "Optimal" if r.success else r.message
+        info["solver_message"] = r.message
         info["obj"] = r.fun
         lb2, ub2 = lb.copy(), ub.copy()
         fix = np.where(integ > 0)[0] if fix_idx is None else fix_idx
@@ -255,7 +257,8 @@ def _solve(A, c, lb, ub, integ, rlo, rhi, mip=True, mip_gap=0.005, time_limit=60
     b_ub = np.r_[rhi[up], -rlo[lo_]]
     r = linprog(c, A_ub=A_ub, b_ub=b_ub, A_eq=A[eq], b_eq=rlo[eq], bounds=list(zip(lb2, ub2)), method="highs")
     if x is None:
-        x = r.x; info["status"] = r.message; info["obj"] = r.fun
+        x = r.x; info["status"] = "Optimal" if r.success else r.message; info["obj"] = r.fun
+        info["solver_message"] = r.message
     y = np.zeros(A.shape[0])
     y[eq] = r.eqlin.marginals
     yy = np.zeros(A.shape[0]); yy[np.where(up)[0]] = r.ineqlin.marginals[:up.sum()]

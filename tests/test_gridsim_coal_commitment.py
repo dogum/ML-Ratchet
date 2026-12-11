@@ -26,11 +26,8 @@ HAVE_ERCOT = all(p.exists() for p in (GRID / "data" / "proc" / "fleet" / "fleet_
                                       GRID / "data" / "proc" / "eia930" / "ba" / "ERCO.parquet",
                                       GRID / "gridsim" / "refdata" / "fuel"))
 CHECK = GRID / "checks" / "coal_commitment.json"
-try:                                    # LP/MILP dispatch needs highspy: the scipy fallback's status is never "Optimal"
-    import highspy  # noqa: F401
-    METHODS = ["merit", "lp"]
-except ImportError:
-    METHODS = ["merit"]
+# LP dispatch runs with highspy or, since 11 Dec 2026, through the scipy fallback (its status was never "Optimal")
+METHODS = ["merit", "lp"]
 
 
 @pytest.fixture(autouse=True)
@@ -192,3 +189,13 @@ def test_ercot_dev_day_out_of_service_and_identity():
     assert deely and float(b.p[:, deely].sum()) == 0.0 and float(must.p[:, deely].sum()) > 0
     coal = b.cf.tech == "coal_steam"
     assert b.p[:, coal].sum() < must.p[:, coal].sum()
+
+
+def test_scipy_fallback_solves_lp(monkeypatch):
+    """Without highspy, LP dispatch used to fail every day: the scipy fallback reported scipy's message, not "Optimal"."""
+    import importlib
+    D = importlib.import_module("gridsim.dispatch")     # the module; `gridsim.dispatch` the attribute is the function
+    monkeypatch.setattr(D, "_HAVE_HIGHSPY", False)
+    fl = _fleet(coal=False)
+    r = D.dispatch(fl, _demand(fl, hours=24), method="lp")
+    assert np.isfinite(r.price).all() and float(np.asarray(r.shed).sum()) == 0.0

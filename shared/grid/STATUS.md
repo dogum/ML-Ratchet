@@ -144,3 +144,8 @@ unchanged, byte for byte.
 - Dev result (MILP): coal −2.1 % / +1.5 % (+2.4 % without Uri), gas +1.2 % / −1.1 %. Each year's θ on the other
   year: coal −4.7 % / +4.3 %. Target was about 10 %.
 - Left: monthly coal in late 2021 (+10 to +31 %), no training-input-year check, no model uses 1.4 yet (LIMITS.md A).
+
+- 11 Dec 2026: without `highspy`, every LP and MILP `dispatch` failed: the scipy fallback in `dispatch._solve`
+  reported scipy's message as the status, and the caller accepts only "Optimal". The fallback now reports "Optimal"
+  when scipy succeeds (its message is kept as `solver_message`). Nothing changes where `highspy` is installed; the
+  LP tests now also run without it (`test_scipy_fallback_solves_lp`).
