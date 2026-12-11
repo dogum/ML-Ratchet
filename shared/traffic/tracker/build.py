@@ -103,15 +103,16 @@ PLAN = [
      "r1 (PufferLib defaults, 50M steps, 324 s): 14.3 s delay against actuated 20.5 s, skill 0.30 on 1,024 "
      "held-out simulated hours. Passed the go/no-go; trams 8 % slower, worst wait 6 s longer. r2 (shield v2) and r3 "
      "(v2 + a 60 s wait penalty), owner-approved 11 Dec: skill 0.25 and 0.16 vs v2 actuated on the val hours; both "
-     "fail the dev gate. r4 (r3's recipe under shield v3): skill 0.17 vs v3 actuated; fails the dev gate by 0.2 s",
-     "puffer/rungs/r4.json"),
+     "fail the dev gate. r4 (r3's recipe under shield v3): skill 0.17 vs v3 actuated; fails the dev gate by 0.2 s. "
+     "r5 (penalty from 45 s): skill 0.03; fails on sg2, sg3 and trams", "puffer/rungs/r5.json"),
     (5, "Dev gate on January: beat logged timing and actuated; p95 wait margin", "The ratchet", "failing",
      "Built and run on 616 h of January's real demand (rule written first). r1 fails 2 of 4: southbound trams wait "
      "(+18.5 % tram delay vs the logged timing, limit 10 %) and south cars are starved (p95 +29.7 s, limit 10 s), "
      "though mean delay is 31 % below actuated. Under shield v2 its trams pass (+1.3 %) and south cars still fail "
      "(+33.4 s). r2 fails on south cars (+29.9 s); r3 gets them to +10.6 s but northbound trams make it +12.5 %. "
      "Under shield v3 (northbound priority) r3 and r4 pass trams and miss south cars by 0.3 and 0.2 s (p95 limit "
-     "58.0 s). Next step is the owner's call", "puffer/rungs/devgate_r4.json"),
+     "58.0 s). r5's 45 s penalty fixes sg6 (+3.4 s) but fails sg2 (+19.1 s), sg3 (+15.9 s) and trams (+10.4 %). "
+     "Next step is the owner's call", "puffer/rungs/devgate_r5.json"),
     (6, "Scaffold models/signalpilot, model.yaml, ratchet.yaml ladder", "SignalPilot v1", "not started", "", ""),
     (6, "numpy export and checkpoint parity", "Guardrails", "partial",
      "r1 in numpy (mingru_np.py, 116,736 weights; the 50 k budget was lifted): 14.43 +/- 0.08 s vs PufferLib's 14.34 s "
@@ -309,12 +310,14 @@ def main():
              "r2_sample": "r2 (sampled)", "r2_argmax": "r2 (argmax)",
              "r3_sample": "r3 (sampled; 60 s wait penalty)", "r3_argmax": "r3 (argmax; 60 s wait penalty)",
              "r4_sample": "r4 (sampled; 60 s penalty, trained under v3)",
-             "r4_argmax": "r4 (argmax; 60 s penalty, trained under v3)"}
+             "r4_argmax": "r4 (argmax; 60 s penalty, trained under v3)",
+             "r5_sample": "r5 (sampled; 45 s penalty)", "r5_argmax": "r5 (argmax; 45 s penalty)"}
     gate_rows = []
     for fname, shield in (("devgate_r1.json", "v1: wait cap only (r1's env)"), ("devgate_r1_shield2.json", "v2: tram priority"),
                           ("devgate_r2.json", "v2: tram priority"), ("devgate_r3.json", "v2: tram priority"),
                           ("devgate_r3_shield3.json", "v3: both tram directions"),
-                          ("devgate_r4.json", "v3: both tram directions")):
+                          ("devgate_r4.json", "v3: both tram directions"),
+                          ("devgate_r5.json", "v3: both tram directions")):
         dg = json.loads((rungs / fname).read_text(encoding="utf-8"))
         lg = dg["results"]["logged"]
         for k, r in dg["results"].items():
@@ -322,7 +325,7 @@ def main():
                 continue                               # the logged replay has no env shield: listed once
             if fname in ("devgate_r2.json", "devgate_r3.json") and not k.startswith(("r2", "r3")):
                 continue                               # their baselines are the same runs as devgate_r1_shield2's
-            if fname == "devgate_r4.json" and not k.startswith("r4"):
+            if fname in ("devgate_r4.json", "devgate_r5.json") and not k.startswith(("r4", "r5")):
                 continue                               # its baselines are the same runs as devgate_r3_shield3's
             w = max((r["groups"][g]["p95_s"] - lg["groups"][g]["p95_s"], g) for g in lg["groups"])
             gate_rows.append({"controller": label[k], "shield": "none" if k == "logged" else shield,
@@ -336,7 +339,8 @@ def main():
                                         "puffer/rungs/devgate_r2.json", "puffer/rungs/devgate_r3.json",
                                         "puffer/rungs/devgate_rule.md", "puffer/rungs/shield2_rule.md",
                                         "puffer/rungs/r2_r3_rule.md", "puffer/rungs/devgate_r3_shield3.json",
-                                        "puffer/rungs/devgate_r4.json", "puffer/rungs/r4_rule.md"))
+                                        "puffer/rungs/devgate_r4.json", "puffer/rungs/r4_rule.md",
+                                        "puffer/rungs/devgate_r5.json", "puffer/rungs/r5_rule.md"))
 
     for name, (rows, m) in files.items():
         (OUT / f"{name}.json").write_text(json.dumps({"rows": rows, "meta": m}, indent=0) + "\n",

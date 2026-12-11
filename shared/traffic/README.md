@@ -10,7 +10,8 @@ south approach's cars wait to cut everyone else's delay. The tram half was the e
 spec's tram priority. With it (shield v2), r1's trams pass and its south cars still fail. Two more rungs trained
 under v2 fail too: r2 still starves the south cars; r3 nearly fixes them but slows northbound trams. Shield v3 adds
 northbound tram priority. Under it r3 and a new rung, r4, pass three of the gate's four tests and miss the fourth by
-0.3 and 0.2 s on the south cars. February has not been read, and nothing here drives a real signal.
+0.3 and 0.2 s on the south cars. r5, with the wait penalty from 45 s, fixes the south cars but fails on two other
+groups and trams. February has not been read, and nothing here drives a real signal.
 
 ```
 trafficdata/   the real data: fetch, loader, the data gate (GATE.md), site_zurich.json, splits.json, SOURCES.md
@@ -450,6 +451,31 @@ r4_rule.md`):
 Records: `puffer/rungs/r4.json`, `r4_numpy_val_checkin220_north20.json`, `r3_numpy_val_checkin220_north20.json`,
 `devgate_r4.json`, `devgate_r3_shield3.json`, `val_shield3.json`. The checkpoint stays in `work/`.
 
+### r5: the wait penalty from 45 s (11 Dec 2026)
+
+The owner approved one more run after r4 missed by 0.2 s. The rule was committed first (`puffer/rungs/r5_rule.md`):
+r4 with the reward's wait penalty starting at 45 s instead of 60 s, one run, judged by the same gate under shield
+v3. It is also the first rung trained with the corrected queue count (+0.1 %). **It fails, by more than r4.**
+
+| Under shield v3 | Val: delay (s/veh) | Val: mean worst wait (s) | January: delay (s/veh) | January: skill vs actuated | January: trams vs logged | January: p95 vs logged, worst groups (s) | Dev gate |
+|---|---|---|---|---|---|---|---|
+| Actuated | 22.74 | 84.6 | 26.9 | 0 | +5.4 % | sg6 +13.6 | would fail 2 |
+| r4 (penalty from 60 s) | 18.94 | 64.9 | 21.4 | 0.20 | +5.3 % | sg6 +10.2 | fails 2 by 0.2 s |
+| r5 (penalty from 45 s) | 22.12 | 62.4 | 26.1 | 0.03 | +10.4 % | sg2 +19.1, sg3 +15.9; sg6 +3.4 | **fails 2 and 3** |
+
+- **The south cars are fixed, and the cost lands elsewhere.** sg6's 95th percentile falls to 51.4 s (limit 58.0 s).
+  But sg2 rises to 106.1 s (logged 87.0 s) and sg3 to 60.1 s (logged 44.2 s), and northbound trams to 41.5 s, so
+  trams fail at +10.4 % (interval 9.3-11.4 %).
+- **Most of the lead is gone.** Skill over actuated is 0.03 on the val hours and on January (interval -0.01 to
+  0.06). The shield overrides 4.8 % of its steps on the val hours (r4: 2.7 %).
+- It learned more slowly (72 s at about 8 M steps; r4 39 s) and was still improving at 50 M steps (22.7, 22.5,
+  22.2 s), so this run says less about a 45 s cap than r4's said about 60 s.
+- numpy and PufferLib agree (22.12 and 22.05 s, 0.3 standard errors).
+- The rule says what happens now: r5 is logged as a failure, and nothing more trains without the owner.
+
+Records: `puffer/rungs/r5.json`, `r5_numpy_val_checkin220_north20.json`, `devgate_r5.json`. The checkpoint stays in
+`work/`.
+
 ## TrafficSim, physics p0.2
 
 Two code reviews on 6 Dec 2026 changed p0. Every check below was re-run on p0.2.
@@ -539,9 +565,9 @@ What it says, largest first:
 - A within-January holdout for p1; the merge braking, lockstep discharge and night d5 gap (`P1_PLAN.md`).
 - Full-intersection SUMO scenarios; macOS and browser determinism.
 - The env's other baselines (Webster, max-pressure), generators g2 and g3, the val1 bank.
-- A policy that passes the dev gate. r1-r4 fail it. The closest, r4 and r3 under shield v3, pass three tests and
-  miss the fourth on the south approach's cars by 0.2-0.3 s (p95 58.2-58.3 s against a 58.0 s limit). The next
-  step is the owner's call.
+- A policy that passes the dev gate. r1-r5 fail it. The closest, r4 and r3 under shield v3, pass three tests and
+  miss the fourth on the south approach's cars by 0.2-0.3 s (p95 58.2-58.3 s against a 58.0 s limit). r5's lower
+  wait penalty overshoots. The next step is the owner's call.
 - The browser build (emscripten is not installed) and the site instrument.
 - SignalPilot itself: no model folder, no banks, no MinGRU layer in `site/src/lib/nn` (numpy has one:
   `puffer/mingru_np.py`), no exam.
