@@ -69,7 +69,7 @@ def params(gap, max_scale):
 
 def episode(job):
     seed, horizon, par = job
-    cfg = spenv.default_config(tram_checkin_m=0.0)   # r1's env: the tripwire was run against r1
+    cfg = spenv.default_config(tram_checkin_m=0.0, tram_north_m=0.0)   # r1's env: the tripwire was run against r1
     st, info = spenv.SPStats(), (C.c_long * 3)()
     t0 = time.time()
     lib().spo_run(C.byref(cfg), seed, horizon, (C.c_double * 6)(*par), C.byref(st), info)

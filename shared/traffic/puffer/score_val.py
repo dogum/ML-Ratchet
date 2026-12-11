@@ -41,8 +41,8 @@ def make(name, gap, scale):
 
 
 def episode(job):
-    name, gap, scale, seed, tc = job
-    env = spenv.Env(seed=seed, tram_checkin_m=tc)
+    name, gap, scale, seed, tc, tn = job
+    env = spenv.Env(seed=seed, tram_checkin_m=tc, tram_north_m=tn)
     ctl = make(name, gap, scale)
     o, m = env.reset()
     while True:
@@ -97,29 +97,30 @@ def main():
     ap.add_argument("--puffer-eval", default=None)
     ap.add_argument("--policy-name", default="r1")
     ap.add_argument("--tram-checkin", type=float, default=0.0, help="shield tram priority, m (0 = r1's env)")
+    ap.add_argument("--tram-north", type=float, default=0.0, help="shield v3 northbound priority, m (0 = off, r1-r3)")
     ap.add_argument("--out", default="val_go_nogo")
     a = ap.parse_args()
-    tc = a.tram_checkin
+    tc, tn = a.tram_checkin, a.tram_north
     spenv.lib()                                  # build once, before the workers start
     t0 = time.time()
     out = {"what": "first go/no-go: controllers on held-out simulated one-hour episodes (generator g1, physics p1)",
            "physics": spenv.lib().spx_physics().decode(),
            "train_seeds": f"{TRAIN_S} * {MULT} + i, i < {TUNE_EPISODES} (tuning)",
-           "val_seeds": f"{VAL_S} * {MULT} + i, i < {a.episodes}", "tram_checkin_m": tc,
+           "val_seeds": f"{VAL_S} * {MULT} + i, i < {a.episodes}", "tram_checkin_m": tc, "tram_north_m": tn,
            "january_timings_s": {"min_green": B.MIN_GREEN, "max_green": B.MAX_GREEN,
                                  "median_green": B.MEDIAN_GREEN, "tram_max": B.TRAM_MAX}}
     with Pool(14) as pool:
         tune = {}
         for g in GAPS:
             for sc in MAX_SCALES:
-                rows = pool.map(episode, [("actuated", g, sc, TRAIN_S * MULT + i, tc) for i in range(TUNE_EPISODES)])
+                rows = pool.map(episode, [("actuated", g, sc, TRAIN_S * MULT + i, tc, tn) for i in range(TUNE_EPISODES)])
                 tune[(g, sc)] = summary(rows)["delay_s_episode_mean"]
         best = min(tune, key=tune.get)
         out["actuated_tuning_train_delay_s"] = {f"gap {g} s, max x{sc}": v for (g, sc), v in tune.items()}
         out["actuated_gap_s"], out["actuated_max_scale"] = best
         res = {}
         for name in ("actuated", "january_fixed", "hold"):
-            rows = pool.map(episode, [(name, best[0], best[1], VAL_S * MULT + i, tc) for i in range(a.episodes)])
+            rows = pool.map(episode, [(name, best[0], best[1], VAL_S * MULT + i, tc, tn) for i in range(a.episodes)])
             res[name] = summary(rows)
     out["val"] = res
     if a.puffer_eval:

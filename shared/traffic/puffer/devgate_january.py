@@ -96,8 +96,9 @@ def controller(name, seed, weights, act=(6.0, 3.0)):
     return lambda env, mask: pol.act(env.obs, mask, rng)
 
 
-def run_env(seg, name, weights, tc=0.0, act=(6.0, 3.0)):
-    env = spenv.Env(seed=seg["k"], episode_s=seg["n"], hour=seg["hour0"], weekend=seg["weekend"], tram_checkin_m=tc)
+def run_env(seg, name, weights, tc=0.0, act=(6.0, 3.0), tn=0.0):
+    env = spenv.Env(seed=seg["k"], episode_s=seg["n"], hour=seg["hour0"], weekend=seg["weekend"], tram_checkin_m=tc,
+                    tram_north_m=tn)
     env.set_external(True)
     o, m = env.reset()
     env.obs = o
@@ -123,9 +124,9 @@ def run_env(seg, name, weights, tc=0.0, act=(6.0, 3.0)):
 
 
 def job(x):
-    seg, name, weights, tc, act = x
+    seg, name, weights, tc, act, tn = x
     t0 = time.time()
-    recs, info = run_logged(seg) if name == "logged" else run_env(seg, name, weights, tc, act)
+    recs, info = run_logged(seg) if name == "logged" else run_env(seg, name, weights, tc, act, tn)
     arr = seg["arr"]
     grp = np.array([m["group"] for m in site().moves])
     ff = np.array([free_flow(m, k, v) for m, k, v in zip(recs["move"], recs["kind"], recs["v0f"])])
@@ -219,13 +220,14 @@ def main():
     ap.add_argument("--name", default="r1")
     ap.add_argument("--segments", type=int, default=0, help="first N segments only (a quick look; not the gate)")
     ap.add_argument("--tram-checkin", type=float, default=0.0, help="shield tram priority, m (0 = r1's env)")
+    ap.add_argument("--tram-north", type=float, default=0.0, help="shield v3 northbound priority, m (0 = off, r1-r3)")
     ap.add_argument("--out", default=None, help="record name (default devgate_<name>)")
     ap.add_argument("--actuated-from", default="val_go_nogo",
                     help="the score_val record whose actuated tuning (train seeds) to use; match --tram-checkin")
     a = ap.parse_args()
     vr = json.loads((HERE / "rungs" / f"{a.actuated_from}.json").read_text(encoding="utf-8"))
-    if float(vr.get("tram_checkin_m", 0.0)) != a.tram_checkin:
-        raise SystemExit(f"rungs/{a.actuated_from}.json was tuned with a different --tram-checkin")
+    if float(vr.get("tram_checkin_m", 0.0)) != a.tram_checkin or float(vr.get("tram_north_m", 0.0)) != a.tram_north:
+        raise SystemExit(f"rungs/{a.actuated_from}.json was tuned with a different shield")
     act = (float(vr["actuated_gap_s"]), float(vr["actuated_max_scale"]))
     t0 = time.time()
     segs = segments()
@@ -237,14 +239,14 @@ def main():
     w = str(Path(a.weights).resolve())
     names = ["logged", "actuated", "january_fixed", f"{a.name}_sample", f"{a.name}_argmax"]
     with Pool(14) as pool:
-        rows = pool.map(job, [(s, nm, w, a.tram_checkin, act) for nm in names for s in segs], chunksize=1)
+        rows = pool.map(job, [(s, nm, w, a.tram_checkin, act, a.tram_north) for nm in names for s in segs], chunksize=1)
     gnames = site().groups
     res = {nm: pool_results([r for r in rows if r["name"] == nm], gnames) for nm in names}
     out = {"what": "dev gate: controllers on January's real demand, rebuilt from the loops with the twin's rules",
            "rule": "rungs/devgate_rule.md (written before the gate was built or run)",
            "data": "ETH Zurich intersection, January 2019 (dev) only; aggregates only",
            "physics": spenv.lib().spx_physics().decode(), "policy_weights": Path(a.weights).name,
-           "tram_checkin_m": a.tram_checkin, "actuated_gap_s": act[0], "actuated_max_scale": act[1],
+           "tram_checkin_m": a.tram_checkin, "tram_north_m": a.tram_north, "actuated_gap_s": act[0], "actuated_max_scale": act[1],
            "actuated_tuning_from": f"rungs/{a.actuated_from}.json",
            "segments": [{"k": s["k"], "start": s["start"], "day": s["day"], "hours": round(s["n"] / 3600, 2), "hour0": s["hour0"],
                          "weekend": s["weekend"], "arrivals": int(len(s["arr"]))} for s in segs],

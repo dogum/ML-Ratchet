@@ -54,6 +54,8 @@ typedef struct {
     double max_wait_tram_s; /* shield: longest a calling tram waits */
     double tram_checkin_m;  /* shield: southbound tram priority from this far before the line (d1: 220 m); 0 = off
                              * (r1 trained and was scored with it off) */
+    double tram_north_m;    /* shield v3: northbound tram priority once released from its platform and within this far
+                             * of the line (the platform is 5 m before it); 0 = off (r1-r3 trained with it off) */
 } SPConfig;
 
 typedef struct {
@@ -87,7 +89,7 @@ typedef struct {
     int called[SP_N_GROUPS];
     double wait[SP_N_GROUPS];      /* s called and not green */
     unsigned int calls;            /* on-call groups with a request (trams) */
-    unsigned int checkin;          /* tram groups whose southbound tram is within cfg.tram_checkin_m of the line */
+    unsigned int checkin;          /* tram groups with a tram checked in for priority (sp_tram_priority) */
     /* step outputs */
     float obs[SP_OBS_SIZE];
     unsigned char mask[SP_N_ACT];
@@ -126,6 +128,7 @@ static void sp_default_config(SPConfig *c) {
     c->crawl_v = 2.0; c->w_queue = 0.01; c->w_cap = 0.1; c->soft_cap_s = 90.0;
     c->max_wait_s = 120.0; c->max_wait_tram_s = 90.0;
     c->tram_checkin_m = 220.0;
+    c->tram_north_m = 20.0;
 }
 
 static SPEnv *sp_alloc(void) {
@@ -247,26 +250,34 @@ static double sp_settle_bound(const SPEnv *e, unsigned int want) {
     return t + 1.0;
 }
 
+static int sp_popcount(unsigned int x) { int n = 0; while (x) { n += (int)(x & 1u); x >>= 1; } return n; }
+
 static int sp_tram_priority(SPEnv *e, int request) {
-    /* The real controller's tram priority. In January a southbound tram reaching d2 (50 m before the line) found sg12
-     * already green 87 % of the time, and 95 % waited at most 5 s: the controller sees it at d1, 220 m up. Once a
-     * southbound tram is within cfg.tram_checkin_m, the shield gets a stage that serves its group (the one serving
-     * most other called groups) and keeps it until the tram has crossed. Northbound trams stand at a platform over
-     * their loop while they call, so pre-empting on that call would waste the green: they keep the maximum wait. */
-    int g, k, h, best = -1, best_n = -1;
-    if (!e->checkin) return request;
-    for (g = 0; g < SP_N_GROUPS; g++) if ((e->checkin >> g) & 1u) break;
-    if ((e->P.stage_groups[e->Z.stage] >> g) & 1u) {                 /* served now: keep it */
-        if (request >= 0 && !((e->P.stage_groups[request] >> g) & 1u)) { e->ep.shield_forced++; return -1; }
+    /* The real controller's tram priority (the spec: "the shield enforces tram priority as the real controller does").
+     * v2, southbound: in January a southbound tram reaching d2 (50 m before the line) found sg12 already green 87 % of
+     * the time, and 95 % waited at most 5 s: the controller sees it at d1, 220 m up. It checks in within
+     * cfg.tram_checkin_m of the line.
+     * v3, northbound: these stand at a platform 5 m before the line, over their loop, so their call says nothing about
+     * when they leave. When one left the platform in January (the end of its d7 pulse), sg11 was already green 59 % of
+     * the time and 95 % waited at most 19 s. It checks in once released and within cfg.tram_north_m of the line.
+     * While a tram is checked in, the shield keeps a stage that serves as many checked-in trams as any stage does, or
+     * asks for the one that does (most other called groups first), until the trams have crossed. With one southbound
+     * tram this is exactly v2. */
+    unsigned int want = e->checkin;
+    int k, h, best = -1, best_s = -1, best_n = -1, cur_s;
+    if (!want) return request;
+    for (k = 0; k < e->P.n_stages; k++) {
+        int sv = sp_popcount(e->P.stage_groups[k] & want), cnt = 0;
+        if (!sv) continue;
+        for (h = 0; h < SP_N_GROUPS; h++) if (((e->P.stage_groups[k] >> h) & 1u) && e->called[h]) cnt++;
+        if (sv > best_s || (sv == best_s && cnt > best_n)) { best_s = sv; best_n = cnt; best = k; }
+    }
+    cur_s = sp_popcount(e->P.stage_groups[e->Z.stage] & want);
+    if (cur_s == best_s) {                                          /* served as well as it can be now: keep it */
+        if (request >= 0 && sp_popcount(e->P.stage_groups[request] & want) < cur_s) { e->ep.shield_forced++; return -1; }
         return request;
     }
-    if (request >= 0 && ((e->P.stage_groups[request] >> g) & 1u)) return request;
-    for (k = 0; k < e->P.n_stages; k++) {
-        int cnt = 0;
-        if (!((e->P.stage_groups[k] >> g) & 1u)) continue;
-        for (h = 0; h < SP_N_GROUPS; h++) if (((e->P.stage_groups[k] >> h) & 1u) && e->called[h]) cnt++;
-        if (cnt > best_n) { best_n = cnt; best = k; }
-    }
+    if (request >= 0 && sp_popcount(e->P.stage_groups[request] & want) == best_s) return request;
     if (best >= 0) { e->ep.shield_forced++; return best; }
     return request;
 }
@@ -276,7 +287,7 @@ static int sp_shield_request(SPEnv *e, int request) {
      * 2. a requested transition that does not serve a called group and would still be running when that group
      *    reaches its maximum wait is refused (held): the shield could not act until it settled, and serving the
      *    group would then take a second transition (Codex review of PR 41: 159 s against a 153 s bound);
-     * 3. otherwise southbound tram priority (sp_tram_priority), its own requests passing the same check as 2 */
+     * 3. otherwise tram priority (sp_tram_priority), its own requests passing the same check as 2 */
     int g, k, worst = -1, best = -1, best_n = -1;
     double over = 0.0;
     if (e->Z.target != e->Z.stage) return request;          /* a transition is running: nothing to change yet */
@@ -344,6 +355,9 @@ static void sp_update_calls(SPEnv *e) {
             if (v->move != m) continue;
             calls |= 1u << grp;
             if (m == SP_MOVE_TRAM_S && e->cfg.tram_checkin_m > 0.0 && S->c.lane_len[lane] - v->s <= e->cfg.tram_checkin_m)
+                checkin |= 1u << grp;
+            if (m == SP_MOVE_TRAM_N && e->cfg.tram_north_m > 0.0 && S->c.lane_len[lane] - v->s <= e->cfg.tram_north_m
+                    && !sp_held(S, v))
                 checkin |= 1u << grp;
         }
     }
