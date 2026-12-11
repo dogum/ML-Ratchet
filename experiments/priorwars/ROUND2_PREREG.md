@@ -155,6 +155,11 @@ there needed 36.5 GiB for 13 columns at 8,192 rows (`ROUND2_READINESS.md`).
   `training/`, run unchanged apart from the sandbox paths), in folders of their own. `$PW_WORK_<ID>` points the adapter
   there (`pw_paths.model_work`), and EnergyNet's adapter then imports v1.0's code as round 1 did. Today's code in the
   repository is a later version and would build different features.
+- EnergyNet's exam baselines (`exam_ved.parquet`) came from v1.0's `exam.py`, which also scores EnergyNet on the exam.
+  `make_energynet_baselines.py` writes only the columns the adapter reads (trip id, the label, VSP and class-median
+  estimates from the trip metadata, the physics estimate from the features); it reads no truth and scores nothing.
+- The inputs reach Colab as one zip (`colab/make_bundle.py`, 452 MB, sha256 per file in its `MANIFEST.json`);
+  `colab/setup.sh` checks every file and rewrites the Windows paths in the v1.0 code to the clone's.
 - RoadSim, RoadData (EnergyNet) and BuildingSim, BuildingData (BuildingDetective) are their v1.0 release zips. Real
   vehicle trips come from this machine's RoadData rebuild of 13 Nov; real BDG2 meters from the BuildingData v1.0 zip.
 
