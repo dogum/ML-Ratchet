@@ -2,7 +2,7 @@
 
 Method experiment C1 for ML Ratchet, run again with the limits of the first run's machine removed.
 
-**Status: draft, written 7 Dec 2026. Nothing has been run.** The owner reads and edits this file first. A round-2 run
+**Status: approved by the owner on 11 Dec 2026, before any round-2 fit.** Drafted 7 Dec 2026; section 7 added 10-11 Dec 2026 after the inputs were rebuilt. No exam has been predicted or scored. A round-2 run
 copies it to `WORK/PREREG.md` (`run_round2.sh`), appends one section per model from that model's dev and frozen-sim
 tuning, and freezes the file with `freeze.py` before that model's exam is predicted. From then on text is only
 appended, as in round 1.
@@ -99,9 +99,9 @@ G-sim cannot be told apart from a change in the bank. So:
 - If a bank has to be regenerated, the write-up says which, and that model's G-sim and G-sim+dev rows are marked
   "new bank".
 
-## 7. Amendments of 10 Dec 2026 (draft, written before any round-2 fit)
+## 7. Amendments of 10-11 Dec 2026 (written before any round-2 fit; approved with this file)
 
-Written after the checks in `ROUND2_READINESS.md`. The owner approves these with the rest of this file.
+Written after the checks in `ROUND2_READINESS.md`. The owner approved these with the rest of this file on 11 Dec 2026.
 
 **7.1 Every input is rebuilt.** The 18-19 Nov workspaces are gone: the cloud sandbox was reset on 28 Nov. Only its
 release zips survive, and they hold no bank and no feature file. So each model's banks, frozen simulated set and real
