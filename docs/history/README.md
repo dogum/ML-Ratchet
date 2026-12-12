@@ -38,3 +38,4 @@ Each model's own build notes are in `models/<id>/NOTEBOOK.md`. The vehicle platf
 - **29 Nov 2026.** Added `ideas-2026-11-29.md` and `repo-notes-2026-11-29.md` from the Water Temperature Dial round, with
   the same neutral wording and page links replaced by site paths or each model's `lab/` folder. The ideas file records
   the open question the Dial raised (fine-tuned sibling ladders beside the sim-only ones), which is not a decision.
+| `deleted-branches-2026-12-12.md` | The 36 merged remote branches deleted on 12 Dec 2026, each with its tip commit and pull request, so any can be restored. |
