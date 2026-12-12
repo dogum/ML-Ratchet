@@ -149,3 +149,20 @@ unchanged, byte for byte.
   reported scipy's message as the status, and the caller accepts only "Optimal". The fallback now reports "Optimal"
   when scipy succeeds (its message is kept as `solver_message`). Nothing changes where `highspy` is installed; the
   LP tests now also run without it (`test_scipy_fallback_solves_lp`).
+
+## 2026-12-12 — GridSim 1.5: scarcity pricing in dispatch (opt-in)
+
+The scarcity gap of HANDOFF P1 is mostly closed on the dev years behind an opt-in physics version. The default (1.1)
+is unchanged, byte for byte; 1.3 and 1.4 too.
+
+- The target is day-ahead: the ERCOT checks compare with DAM HB_HUBAVG. Nothing was downloaded.
+- Measured on dev first (MILP, 1.4): hours above $1,000 0 / 0 against 35 / 3 real (2019 / 2021 without Winter Storm
+  Uri); above $200 32 / 17 against 119 / 39.
+- `GRIDSIM_PHYSICS=1.5` (or `dispatch(..., version='1.5')`) adds ERCOT's ORDC adder to the dispatch price from each
+  hour's available reserve, after the dispatch. VOLL, X and the 2019-2020 shifts are ERCOT's rules; μ 3,250 MW and
+  σ 2,250 MW are fitted on 2019 and 2021 with Uri excluded. Quantities equal 1.4's.
+- Dev result (MILP): above $1,000 39 / 2 (+11 % / −33 %), above $200 124 / 46, hourly Pearson r 0.311 → 0.513 and
+  0.411 → 0.697. Each year's fit on the other: 45 / 1. Target was ±25 % and timing up: 2019 passes, 2021 without
+  Uri is one hour short.
+- Left: Uri (21 against 160 hours; r falls 0.384 → 0.206 with it), forced-outage events, post-2021 ORDC rules, no
+  model uses 1.5 yet (LIMITS.md C).

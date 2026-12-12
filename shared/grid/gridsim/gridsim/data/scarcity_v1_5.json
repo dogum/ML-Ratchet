@@ -1,0 +1,465 @@
+{
+ "version": "1.5",
+ "fitted": "2026-12-12",
+ "fitted_on": "ERCOT day-ahead HB_HUBAVG prices and EIA-930 ERCO hourly inputs of the dev years [2019, 2021] only (splits.json), Winter Storm Uri (2021-02-08 to 2021-02-24 UTC) excluded; training-input, exam and reserve years unused",
+ "script": "shared/grid/checks/fit_scarcity.py",
+ "model": "price = lambda + max(VOLL - lambda, 0) x LOLP(R - X); LOLP(x) = 1 - Phi((x - mu - S sigma) / sigma) for x > 0, 1 for x <= 0; S = ERCOT's shifts (shift_sd); R = dispatched reserve (dispatch.ordc_reserve, kind \"reserve\"); computed after the dispatch (not co-optimised), as ERCOT's ORDC until Dec 2025; quantities unchanged",
+ "params": {
+  "mu_MW": 3250.0,
+  "sigma_MW": 2250.0,
+  "X_MW": 2000.0,
+  "reserve": "available",
+  "shift_sd": [
+   [
+    "2019-03-01T00:00:00-06:00",
+    0.25
+   ],
+   [
+    "2020-03-01T00:00:00-06:00",
+    0.5
+   ]
+  ]
+ },
+ "fit": {
+  "loss": "sum over {hours above $1,000, hours above $200} of log((sim + 5) / (real + 5))^2, per year; pooled = sum of the two years",
+  "grid_mu_MW": [
+   -6000.0,
+   6000.0,
+   250.0
+  ],
+  "grid_sigma_MW": [
+   250.0,
+   10000.0,
+   250.0
+  ],
+  "voll": 9000.0,
+  "X_MW": 2000.0,
+  "method": "milp (relaxed pricing), observed nuclear, EIA-923 fuel prices, expected outages, physics 1.4 quantities"
+ },
+ "by_reserve_definition": {
+  "available": {
+   "pooled": {
+    "mu_MW": 3250.0,
+    "sigma_MW": 2250.0,
+    "loss": 0.05027373854684458,
+    "score": {
+     "2019": {
+      "h1000_sim": 39,
+      "h200_sim": 124,
+      "h1000_real": 35,
+      "h200_real": 119,
+      "loss": 0.010646717587135842,
+      "corr": 0.51282774662583,
+      "mean_sim": 37.35754859386261,
+      "mean_real": 37.638992478157355
+     },
+     "2021": {
+      "h1000_sim": 2,
+      "h200_sim": 46,
+      "h1000_real": 3,
+      "h200_real": 39,
+      "loss": 0.03962702095970874,
+      "corr": 0.6966342640331118,
+      "mean_sim": 39.08646046058238,
+      "mean_real": 34.01025447307562
+     }
+    }
+   },
+   "by_year": {
+    "2019": {
+     "mu_MW": 3000.0,
+     "sigma_MW": 2250.0,
+     "loss": 0.0037061745298910586,
+     "score": {
+      "h1000_sim": 33,
+      "h200_sim": 115,
+      "h1000_real": 35,
+      "h200_real": 119,
+      "loss": 0.0037061745298910586,
+      "corr": 0.5017410864083475,
+      "mean_sim": 35.25083058391974,
+      "mean_real": 37.638992478157355
+     }
+    },
+    "2021": {
+     "mu_MW": 3750.0,
+     "sigma_MW": 2000.0,
+     "loss": 0.01835915076444817,
+     "score": {
+      "h1000_sim": 2,
+      "h200_sim": 38,
+      "h1000_real": 3,
+      "h200_real": 39,
+      "loss": 0.01835915076444817,
+      "corr": 0.698437723838573,
+      "mean_sim": 38.92637616240535,
+      "mean_real": 34.01025447307562
+     }
+    }
+   },
+   "cross_year": {
+    "fit2019_on2021": {
+     "mu_MW": 3000.0,
+     "sigma_MW": 2250.0,
+     "h1000_sim": 1,
+     "h200_sim": 37,
+     "h1000_real": 3,
+     "h200_real": 39,
+     "loss": 0.08492508666482239,
+     "corr": 0.6801084878837373,
+     "mean_sim": 38.71248463746482,
+     "mean_real": 34.01025447307562
+    },
+    "fit2021_on2019": {
+     "mu_MW": 3750.0,
+     "sigma_MW": 2000.0,
+     "h1000_sim": 45,
+     "h200_sim": 118,
+     "h1000_real": 35,
+     "h200_real": 119,
+     "loss": 0.049858609306668605,
+     "corr": 0.5056440285838729,
+     "mean_sim": 38.91664170579639,
+     "mean_real": 37.638992478157355
+    }
+   },
+   "cross_year_loss": 0.13478369597149098
+  },
+  "online_quickstart": {
+   "pooled": {
+    "mu_MW": 1500.0,
+    "sigma_MW": 750.0,
+    "loss": 0.33349614201268885,
+    "score": {
+     "2019": {
+      "h1000_sim": 23,
+      "h200_sim": 85,
+      "h1000_real": 35,
+      "h200_real": 119,
+      "loss": 0.22991925129470223,
+      "corr": 0.30657606623512196,
+      "mean_sim": 30.773054573186077,
+      "mean_real": 37.638992478157355
+     },
+     "2021": {
+      "h1000_sim": 6,
+      "h200_sim": 37,
+      "h1000_real": 3,
+      "h200_real": 39,
+      "loss": 0.1035768907179866,
+      "corr": 0.4615899310418643,
+      "mean_sim": 39.50602181716598,
+      "mean_real": 34.01025447307562
+     }
+    }
+   },
+   "by_year": {
+    "2019": {
+     "mu_MW": 1250.0,
+     "sigma_MW": 1000.0,
+     "loss": 0.0050887308336515285,
+     "score": {
+      "h1000_sim": 34,
+      "h200_sim": 111,
+      "h1000_real": 35,
+      "h200_real": 119,
+      "loss": 0.0050887308336515285,
+      "corr": 0.3678932858756077,
+      "mean_sim": 33.43515510277824,
+      "mean_real": 37.638992478157355
+     }
+    },
+    "2021": {
+     "mu_MW": 250.0,
+     "sigma_MW": 1250.0,
+     "loss": 0.019806592011898196,
+     "score": {
+      "h1000_sim": 2,
+      "h200_sim": 41,
+      "h1000_real": 3,
+      "h200_real": 39,
+      "loss": 0.019806592011898196,
+      "corr": 0.5260512479347124,
+      "mean_sim": 38.96935936271728,
+      "mean_real": 34.01025447307562
+     }
+    }
+   },
+   "cross_year": {
+    "fit2019_on2021": {
+     "mu_MW": 1250.0,
+     "sigma_MW": 1000.0,
+     "h1000_sim": 12,
+     "h200_sim": 53,
+     "h1000_real": 3,
+     "h200_real": 39,
+     "loss": 0.6444878581561958,
+     "corr": 0.49808560900643356,
+     "mean_sim": 40.926624293921705,
+     "mean_real": 34.01025447307562
+    },
+    "fit2021_on2019": {
+     "mu_MW": 250.0,
+     "sigma_MW": 1250.0,
+     "h1000_sim": 3,
+     "h200_sim": 83,
+     "h1000_real": 35,
+     "h200_real": 119,
+     "loss": 2.707901496305678,
+     "corr": 0.3769586266669642,
+     "mean_sim": 27.463815990654933,
+     "mean_real": 37.638992478157355
+    }
+   },
+   "cross_year_loss": 3.3523893544618737
+  }
+ },
+ "without_shift": {
+  "available": {
+   "pooled": {
+    "mu_MW": 4250.0,
+    "sigma_MW": 2250.0,
+    "loss": 0.19783703585168702,
+    "score": {
+     "2019": {
+      "h1000_sim": 54,
+      "h200_sim": 142,
+      "h1000_real": 35,
+      "h200_real": 119,
+      "loss": 0.1800064030354426,
+      "corr": 0.5313620863396077,
+      "mean_sim": 41.75719075243978,
+      "mean_real": 37.638992478157355
+     },
+     "2021": {
+      "h1000_sim": 2,
+      "h200_sim": 39,
+      "h1000_real": 3,
+      "h200_real": 39,
+      "loss": 0.017830632816244415,
+      "corr": 0.6891909370429758,
+      "mean_sim": 38.889397140449994,
+      "mean_real": 34.01025447307562
+     }
+    }
+   },
+   "by_year": {
+    "2019": {
+     "mu_MW": 3250.0,
+     "sigma_MW": 2500.0,
+     "loss": 0.0026955178313022607,
+     "score": {
+      "h1000_sim": 33,
+      "h200_sim": 120,
+      "h1000_real": 35,
+      "h200_real": 119,
+      "loss": 0.0026955178313022607,
+      "corr": 0.5171084129384492,
+      "mean_sim": 35.25804129006174,
+      "mean_real": 37.638992478157355
+     }
+    },
+    "2021": {
+     "mu_MW": 5250.0,
+     "sigma_MW": 1750.0,
+     "loss": 0.0005285179482037545,
+     "score": {
+      "h1000_sim": 3,
+      "h200_sim": 38,
+      "h1000_real": 3,
+      "h200_real": 39,
+      "loss": 0.0005285179482037545,
+      "corr": 0.7072472752862187,
+      "mean_sim": 39.00528608711641,
+      "mean_real": 34.01025447307562
+     }
+    }
+   },
+   "cross_year": {
+    "fit2019_on2021": {
+     "mu_MW": 3250.0,
+     "sigma_MW": 2500.0,
+     "h1000_sim": 0,
+     "h200_sim": 30,
+     "h1000_real": 3,
+     "h200_real": 39,
+     "loss": 0.27327187677587034,
+     "corr": 0.6371759623123454,
+     "mean_sim": 38.318278736434095,
+     "mean_real": 34.01025447307562
+    },
+    "fit2021_on2019": {
+     "mu_MW": 5250.0,
+     "sigma_MW": 1750.0,
+     "h1000_sim": 66,
+     "h200_sim": 137,
+     "h1000_real": 35,
+     "h200_real": 119,
+     "loss": 0.3476195057521375,
+     "corr": 0.5325525955410818,
+     "mean_sim": 48.8583713119076,
+     "mean_real": 37.638992478157355
+    }
+   },
+   "cross_year_loss": 0.6208913825280078
+  },
+  "online_quickstart": {
+   "pooled": {
+    "mu_MW": 1500.0,
+    "sigma_MW": 1000.0,
+    "loss": 0.11407248942259891,
+    "score": {
+     "2019": {
+      "h1000_sim": 34,
+      "h200_sim": 111,
+      "h1000_real": 35,
+      "h200_real": 119,
+      "loss": 0.0050887308336515285,
+      "corr": 0.36789168233402814,
+      "mean_sim": 33.43760279458993,
+      "mean_real": 37.638992478157355
+     },
+     "2021": {
+      "h1000_sim": 6,
+      "h200_sim": 43,
+      "h1000_real": 3,
+      "h200_real": 39,
+      "loss": 0.10898375858894739,
+      "corr": 0.5029091348247684,
+      "mean_sim": 39.590236614374405,
+      "mean_real": 34.01025447307562
+     }
+    }
+   },
+   "by_year": {
+    "2019": {
+     "mu_MW": 1500.0,
+     "sigma_MW": 1000.0,
+     "loss": 0.0050887308336515285,
+     "score": {
+      "h1000_sim": 34,
+      "h200_sim": 111,
+      "h1000_real": 35,
+      "h200_real": 119,
+      "loss": 0.0050887308336515285,
+      "corr": 0.36789168233402814,
+      "mean_sim": 33.43760279458993,
+      "mean_real": 37.638992478157355
+     }
+    },
+    "2021": {
+     "mu_MW": 1250.0,
+     "sigma_MW": 1000.0,
+     "loss": 0.019994744670915086,
+     "score": {
+      "h1000_sim": 2,
+      "h200_sim": 37,
+      "h1000_real": 3,
+      "h200_real": 39,
+      "loss": 0.019994744670915086,
+      "corr": 0.5041913864135273,
+      "mean_sim": 38.70584637171624,
+      "mean_real": 34.01025447307562
+     }
+    }
+   },
+   "cross_year": {
+    "fit2019_on2021": {
+     "mu_MW": 1500.0,
+     "sigma_MW": 1000.0,
+     "h1000_sim": 6,
+     "h200_sim": 43,
+     "h1000_real": 3,
+     "h200_real": 39,
+     "loss": 0.10898375858894739,
+     "corr": 0.5029091348247684,
+     "mean_sim": 39.590236614374405,
+     "mean_real": 34.01025447307562
+    },
+    "fit2021_on2019": {
+     "mu_MW": 1250.0,
+     "sigma_MW": 1000.0,
+     "h1000_sim": 18,
+     "h200_sim": 92,
+     "h1000_real": 35,
+     "h200_real": 119,
+     "loss": 0.36654013509028416,
+     "corr": 0.3522967481337608,
+     "mean_sim": 29.80897382383344,
+     "mean_real": 37.638992478157355
+    }
+   },
+   "cross_year_loss": 0.47552389367923154
+  }
+ },
+ "by_year": {
+  "2019": {
+   "mu_MW": 3000.0,
+   "sigma_MW": 2250.0,
+   "loss": 0.0037061745298910586,
+   "score": {
+    "h1000_sim": 33,
+    "h200_sim": 115,
+    "h1000_real": 35,
+    "h200_real": 119,
+    "loss": 0.0037061745298910586,
+    "corr": 0.5017410864083475,
+    "mean_sim": 35.25083058391974,
+    "mean_real": 37.638992478157355
+   },
+   "reserve": "available"
+  },
+  "2021": {
+   "mu_MW": 3750.0,
+   "sigma_MW": 2000.0,
+   "loss": 0.01835915076444817,
+   "score": {
+    "h1000_sim": 2,
+    "h200_sim": 38,
+    "h1000_real": 3,
+    "h200_real": 39,
+    "loss": 0.01835915076444817,
+    "corr": 0.698437723838573,
+    "mean_sim": 38.92637616240535,
+    "mean_real": 34.01025447307562
+   },
+   "reserve": "available"
+  }
+ },
+ "cross_year": {
+  "fit2019_on2021": {
+   "mu_MW": 3000.0,
+   "sigma_MW": 2250.0,
+   "h1000_sim": 1,
+   "h200_sim": 37,
+   "h1000_real": 3,
+   "h200_real": 39,
+   "loss": 0.08492508666482239,
+   "corr": 0.6801084878837373,
+   "mean_sim": 38.71248463746482,
+   "mean_real": 34.01025447307562
+  },
+  "fit2021_on2019": {
+   "mu_MW": 3750.0,
+   "sigma_MW": 2000.0,
+   "h1000_sim": 45,
+   "h200_sim": 118,
+   "h1000_real": 35,
+   "h200_real": 119,
+   "loss": 0.049858609306668605,
+   "corr": 0.5056440285838729,
+   "mean_sim": 38.91664170579639,
+   "mean_real": 37.638992478157355
+  }
+ },
+ "notes": [
+  "X, VOLL and the shift schedule are ERCOT protocol values for 2019-2021, not fitted. From 2022 the PUCT changed the ORDC again (higher X, lower cap); those rules are not in the schedule, so a year after 2021 is priced with the 2020-2021 curve.",
+  "The adder does not change quantities, so the fit is exact on one MILP run per year.",
+  "BatteryPilot (models/batterypilot/training/pricesim.py) has the same curve on its own reserve (available thermal capacity minus output, no commitment): mu -4,000 MW, sigma 5,000 MW fitted to RT statistics. Copied as an idea; nothing is imported from models/."
+ ],
+ "wall_s": {
+  "2019": 921.2,
+  "2021": 815.7,
+  "total": 925.6
+ }
+}

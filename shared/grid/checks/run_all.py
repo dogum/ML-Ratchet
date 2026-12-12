@@ -45,6 +45,10 @@ CHECKS = [
     # the check scores it with the MILP (8 dev years, ~2.5 h single thread; `--jobs 4` by hand takes ~45 min)
     ('fit_coal_commitment', ['fit_coal_commitment.py'], [], False, True),
     ('coal_commitment', ['check_coal_commitment.py'], ['coal_commitment.json'], False, True),
+    # physics 1.5 scarcity pricing (ORDC adder in dispatch): the fit rewrites gridsim/data/scarcity_v1_5.json (2 MILP
+    # dev years, ~25 min single thread), the check scores it (2 MILP dev years, ~25 min; `--jobs 2` by hand ~15 min)
+    ('fit_scarcity', ['fit_scarcity.py'], [], False, True),
+    ('scarcity', ['check_scarcity.py'], ['scarcity.json'], False, True),
     ('calibrate_ercot', ['calibrate_ercot.py'], [], False, True),
     ('ercot_2019', ['check_ercot_dispatch.py', '2019', 'calibrated', 'merit', 'economic'], ['ercot_dispatch_2019.json'], False, True),
     ('ercot_2022', ['check_ercot_dispatch.py', '2022', 'calibrated', 'merit', 'economic'], ['ercot_dispatch_2022.json'], False, True),

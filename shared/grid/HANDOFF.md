@@ -138,6 +138,20 @@ From `checks/*.json`; re-run `checks/run_all.sh` after any change.
   Not done: the "done when" on training-input years (their targets may not be read; the cross-dev-year check stands
   in); monthly coal in late 2021 (+10 to +31 %); Gibbons Creek in 2019; no model uses 1.4 (BatteryPilot's
   `pricesim` does not follow it). LIMITS.md A.
+- **Scarcity pricing in dispatch (physics 1.5, opt-in, 12 Dec 2026; P1 row 2, backlog `gridsim-v2`).** The target
+  is day-ahead: the checks compare with ERCOT DAM HB_HUBAVG. Measured on dev first (MILP, 1.4): hours above $1,000
+  0 / 0 against 35 / 3 real (2019 / 2021 without Uri), above $200 32 / 17 against 119 / 39, maximum $276 / $289.
+  Under 1.5 `dispatch` adds ERCOT's ORDC adder to the solved price, max(VOLL − λ, 0) × LOLP(R − X), from each hour's
+  available reserve, after the dispatch (not co-optimised, so quantities equal 1.4's). VOLL $9,000, X 2,000 MW and
+  the PUCT's 0.25σ shifts of Mar 2019 and Mar 2020 are protocol values; μ 3,250 MW and σ 2,250 MW are fitted on dev
+  with Uri excluded (`checks/fit_scarcity.py`, `gridsim/data/scarcity_v1_5.json`). MILP result
+  (`checks/scarcity.json`): above $1,000 39 / 2 (+11 % / −33 %), above $200 124 / 46, Pearson r 0.311 → 0.513 and
+  0.411 → 0.697; each year's fit on the other: 45 / 1. With Uri: 21 against 160 hours, r 0.384 → 0.206. Default 1.1
+  byte-identical (471 snapshot outputs under 1.1, 1.3 and 1.4 against the pre-change code); under 1.5 states, market
+  and quantities equal 1.4, `scarcity=False` equals 1.4. Tests: `tests/test_gridsim_scarcity.py`. Not done: 2021
+  without Uri is one hour short of ±25 % (15 Jun 2021 peaks at $1,208 against $1,489); Uri; heights follow net load,
+  not forced outages (4-5 Mar 2019 peaks at $5,758 against $675); post-2021 ORDC rules; no model uses 1.5
+  (BatteryPilot's `pricesim` has its own ORDC). LIMITS.md C.
 - **Not done:** everything else in P1-P3.
 
 ## 4. Prioritised work list

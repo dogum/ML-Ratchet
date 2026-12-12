@@ -20,6 +20,9 @@ demand_model = demand_model
 # "1.4" (opt-in, 11 Dec 2026): 1.3 plus a coal commitment model in dispatch (coal self-committed, coal offers indexed
 # to the delivered gas price, EIA-860 out-of-service coal units idle; data/coal_commitment_v1_4.json, theta fitted on
 # the dev years 2019 and 2021); fleets without coal units, generate_states and market equal 1.3's.
+# "1.5" (opt-in, 12 Dec 2026): 1.4 plus scarcity pricing in dispatch: an ORDC price adder from each hour's dispatched
+# reserve (data/scarcity_v1_5.json, mu and sigma fitted on the dev years 2019 and 2021); quantities, generate_states
+# and market equal 1.4's, only prices move.
 # generate_states(..., version=), market.rt_scarcity(..., version=) and dispatch(..., version=) also take the version
 # per call.
 PHYSICS_VERSION = physics_version()

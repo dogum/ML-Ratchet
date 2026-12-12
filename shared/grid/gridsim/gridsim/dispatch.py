@@ -273,7 +273,7 @@ def dispatch(fleet, demand_MW, wind_cf=None, solar_cf=None, prices=None, network
              hydro_MW=None, outages="expected", seed=0, lookahead_h=12, offers=None, voll=9000.0,
              region=None, n_clusters=None, cluster=True, mip_gap=0.005, time_limit=60.0, storage_end="cyclic",
              verbose=False, ordc=None, start_state=None, must_run=("nuclear",), hr_source="eia923",
-             offer_adders=None, pricing="relaxed", soft_history=False, version=None, coal=None):
+             offer_adders=None, pricing="relaxed", soft_history=False, version=None, coal=None, scarcity=None):
     """Hourly unit commitment / economic dispatch.
 
     fleet: DataFrame or list of contract generator specs (or a path); filtered to units online in the period.
@@ -314,6 +314,15 @@ def dispatch(fleet, demand_MW, wind_cf=None, solar_cf=None, prices=None, network
         defaults follow $GRIDSIM_PHYSICS and are the same in 1.1 to 1.4.)
     coal: None (the version's model), False (off), True (on with the packaged parameters) or a dict (on, packaged
         parameters updated with theta, self_commit, pmin_availability, out_of_service; used by the fit).
+        From "1.5" (opt-in) the coal model is 1.4's and the prices also carry an ORDC scarcity adder (see scarcity).
+    scarcity: physics 1.5's ORDC price adder. None (the version's: on from 1.5, data/scarcity_v1_5.json, mu and sigma
+        fitted on the dev years 2019 and 2021 by checks/fit_scarcity.py), False (off), True (on with the packaged
+        parameters) or a dict (on, packaged parameters updated with it). The adder is computed from each hour's
+        dispatched reserve after the dispatch, as ERCOT's ORDC was until Dec 2025: price = energy price +
+        max(VOLL - energy price, 0) x LOLP(reserve - X), LOLP(x) = 1 - Phi((x - mu - S sigma) / sigma), 1 for x <= 0,
+        S = ERCOT's 2019-2020 rightward shifts (ordc_reserve, ordc_shift, ordc_adder). Quantities are those of the
+        same call without it; res.energy_price, res.ordc_adder and res.ordc_reserve_MW report the parts. (Not to be
+        confused with `ordc`, the reserve shortage blocks inside the optimisation, which are unchanged.)
     Returns a DispatchResult.
     """
     t0 = time.time()
@@ -339,6 +348,7 @@ def dispatch(fleet, demand_MW, wind_cf=None, solar_cf=None, prices=None, network
                       "one); use coal=False for 1.1's calibrated configuration")
     if cm is not None and cm.get("self_commit", True):
         cf.must_run = cf.must_run | is_coal
+    sm = scarcity_model(version, scarcity)                       # physics 1.5 ORDC price adder (None: off)
     C, K = cf.C, cf.K
 
     def _s(x):
@@ -416,6 +426,8 @@ def dispatch(fleet, demand_MW, wind_cf=None, solar_cf=None, prices=None, network
     if method == "merit":
         _merit(res, cf, D - imp - fixed, wind_av, solar_av, hyd, navail, pmax_eff, fpo[day_idx], offers_)
         res.finish(D, imp, fixed, fixed_MW, wind_av, solar_av, R, fpc[day_idx], time.time() - t0)
+        if sm is not None:
+            _apply_scarcity(res, sm, cf, navail, pmax_eff, hcap, Pst, voll)
         return res
 
     NW = None
@@ -669,7 +681,25 @@ def dispatch(fleet, demand_MW, wind_cf=None, solar_cf=None, prices=None, network
     res.final_state = state
     res.finish(D, imp, fixed, fixed_MW, wind_av, solar_av, R, fpc[day_idx], time.time() - t0, derate=derate,
                navail=navail)
+    if sm is not None:
+        _apply_scarcity(res, sm, cf, navail, pmax_eff, hcap, Pst, voll)
     return res
+
+
+def _apply_scarcity(res, sm, cf, navail, pmax_eff, hcap, Pst, voll):
+    """Physics 1.5: add the ORDC adder to the solved prices. Quantities are not touched: like ERCOT's ORDC from 2014
+    until real-time co-optimisation (Dec 2025), the adder is computed from the dispatched reserve after the energy
+    dispatch, not co-optimised with it. res.energy_price keeps the energy price (1.4's price)."""
+    Rv = ordc_reserve(cf, res.u, res.p, navail, pmax_eff, res.hydro, hcap, res.dis, res.ch, Pst,
+                      kind=sm.get("reserve", "available"))
+    a = ordc_adder(Rv, res.price, sm, voll, shift=ordc_shift(res.times, sm))
+    res.energy_price = res.price.copy()
+    res.ordc_reserve_MW = Rv
+    res.ordc_adder = a
+    res.price = res.price + a
+    if res.lmp is not None:
+        res.lmp = res.lmp + a[:, None]          # one system-wide adder, as ERCOT's
+    res.scarcity_model = dict(sm)
 
 
 GAS_TECHS = ("gas_cc", "gas_ct", "gas_steam", "gas_ice")
@@ -731,6 +761,86 @@ def coal_out_of_service(cf, times, navail, oos):
     return out
 
 
+QUICK_START = ("gas_ct", "gas_ice", "oil")   # offline units that start within the hour (ERCOT's offline reserve)
+
+
+def scarcity_model(version=None, scarcity=None):
+    """The ORDC parameters a dispatch call uses, or None (adder off).
+    scarcity=None: the physics version's model (on from 1.5: data/scarcity_v1_5.json); False: off; True: on with the
+    packaged parameters whatever the version; a dict: on, the packaged parameters updated with it (the fit passes
+    mu_MW and sigma_MW)."""
+    import json
+    import os
+    from .fleet import scarcity_params, SCARCITY_FILE
+    if scarcity is False:
+        return None
+    if scarcity is None:
+        return scarcity_params(version)
+    p = dict(json.load(open(SCARCITY_FILE))["params"]) if os.path.exists(SCARCITY_FILE) else {}
+    if scarcity is not True:
+        p.update(scarcity)
+    missing = [k for k in ("mu_MW", "sigma_MW", "X_MW") if k not in p]
+    if missing:
+        raise ValueError(f"scarcity model: no {missing} ({SCARCITY_FILE} missing and none given)")
+    return p
+
+
+def ordc_reserve(cf, u, p, navail, pmax_eff, hydro, hcap, dis, ch, Pst, kind="available"):
+    """Physics 1.5: each hour's operating reserve [MW] for the ORDC, from a dispatch solution.
+    available (what 1.5 ships, as BatteryPilot's reserve): every available thermal unit's derated capacity minus its
+        output (committed or not), plus hydro headroom (installed - output) and storage discharge headroom
+        (power - discharge + charge);
+    online_quickstart (ERCOT's own split, compared in the fit): headroom of committed thermal units (u x derated
+        pmax - output), plus the derated capacity of available but uncommitted quick-start units (QUICK_START), plus
+        the same hydro and storage terms. The MILP commits just enough for its own reserve requirement, so this
+        reserve tracks the requirement more than the system's tightness.
+    u, p, navail, pmax_eff are (hours, clusters); the rest (hours,)."""
+    u = np.asarray(u, float)
+    p = np.asarray(p, float)
+    cap = np.asarray(navail, float) * pmax_eff
+    other = np.clip(np.asarray(hcap, float) - hydro, 0, None) + np.clip(np.asarray(Pst, float) - dis + ch, 0, None)
+    if kind == "available":
+        return np.clip(cap - p, 0, None).sum(1) + other
+    if kind != "online_quickstart":
+        raise ValueError(f"ordc reserve kind {kind!r}")
+    on = np.minimum(u, navail)
+    head = np.clip(on * pmax_eff - p, 0, None).sum(1)
+    quick = np.isin(cf.tech, QUICK_START)
+    off = (np.clip(np.asarray(navail, float) - on, 0, None) * pmax_eff)[:, quick].sum(1)
+    return head + off + other
+
+
+def ordc_shift(times, sm):
+    """Physics 1.5: the ORDC's rightward shift S(t) in standard deviations at each hour, from the parameters'
+    shift_sd schedule [[start time, S], ...] (ERCOT: PUCT Project 48551, OBDRR011: 0.25 from 1 Mar 2019, a further
+    0.25 from 1 Mar 2020). 0 before the first entry or without a schedule."""
+    sched = sm.get("shift_sd") or []
+    t = pd.DatetimeIndex(times)
+    if t.tz is None:
+        t = t.tz_localize("UTC")
+    out = np.zeros(len(t))
+    for start, sv in sorted(sched, key=lambda e: pd.Timestamp(e[0])):
+        ts = pd.Timestamp(start)
+        ts = ts.tz_localize("UTC") if ts.tz is None else ts
+        out[t >= ts] = float(sv)
+    return out
+
+
+def ordc_adder(R, lam, sm, voll, shift=0.0):
+    """Physics 1.5: the ORDC price adder [$/MWh], as ERCOT's (and BatteryPilot's) operating reserve demand curve:
+    adder = max(VOLL - lambda, 0) x LOLP(R - X), LOLP(x) = 1 - Phi((x - mu - S sigma) / sigma) for x > 0 and 1 for
+    x <= 0. R: reserve [MW] (ordc_reserve), lam: the energy price [$/MWh], sm: dict mu_MW, sigma_MW, X_MW (optional
+    voll), shift: S per hour (ordc_shift) or a scalar. lambda + adder never exceeds VOLL where lambda <= VOLL."""
+    from scipy.special import ndtr
+    R = np.asarray(R, float)
+    x = R - float(sm["X_MW"])
+    sg = float(sm["sigma_MW"])
+    z = (x - float(sm["mu_MW"]) - np.asarray(shift, float) * sg) / sg
+    lolp = np.where(x <= 0, 1.0, 1.0 - ndtr(z))
+    v = float(sm.get("voll", voll))
+    return np.maximum(v - np.asarray(lam, float), 0.0) * lolp
+
+
 def _merit(res, cf, net_load, wind, solar, hydro, navail, pmax_eff, fprice, offers):
     """Hourly merit order: renewables first (curtailed if net load < 0), then thermal by full-load marginal cost,
     nuclear must-run.  Fully vectorised."""
@@ -781,6 +891,10 @@ class DispatchResult:
         self.line_flow_MW = None
         self.lmp = None
         self.coal_model = None          # physics 1.4 coal commitment parameters used, if any
+        self.scarcity_model = None      # physics 1.5 ORDC parameters used, if any; then also:
+        self.energy_price = None        #   the price before the ORDC adder (1.4's price)
+        self.ordc_adder = None          #   the adder [$/MWh] (price = energy_price + ordc_adder)
+        self.ordc_reserve_MW = None     #   the reserve it was computed from [MW]
 
     def finish(self, D, imp, fixed, fixed_MW, wind_av, solar_av, R, fprice, wall, derate=None, navail=None):
         cf = self.cf
@@ -867,6 +981,10 @@ class DispatchResult:
         df["inertia_MWs"] = self.inertia_MWs
         df["wind_avail_MW"] = self.wind_avail
         df["solar_avail_MW"] = self.solar_avail
+        if self.ordc_adder is not None:          # physics 1.5 only: the frame under 1.1-1.4 is unchanged
+            df["energy_price_$_per_MWh"] = self.energy_price
+            df["ordc_adder_$_per_MWh"] = self.ordc_adder
+            df["ordc_reserve_MW"] = self.ordc_reserve_MW
         return df
 
     def system_state(self, hour, region="ERCO", **kw):

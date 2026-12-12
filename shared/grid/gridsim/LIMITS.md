@@ -51,6 +51,33 @@ C. **Prices: shape right, scarcity wrong.** Median price $18.6 vs $20.5 (2019) a
    There is no ERCOT ORDC (only a 3-block reserve shortage curve), no forced outages at the real times, no bidding.
    The copper plate has no West Texas congestion. Mean prices are therefore too low ($30 vs $38 in 2019,
    $54 vs $64 in 2022).
+   *12 Dec 2026: physics 1.5 (opt-in) adds ERCOT's ORDC adder to the dispatch price.* These checks compare with the
+   day-ahead price (DAM HB_HUBAVG), so the target is day-ahead. Measured first under 1.4 (MILP, full years): hours
+   above $1,000 0 / 0 against 35 / 3 real (2019 / 2021 without Uri), above $200 32 / 17 against 119 / 39, maximum
+   $276 / $289. Under 1.5 the adder max(VOLL − λ, 0) × LOLP(R − X) is computed after the dispatch from each hour's
+   available reserve R (all available thermal headroom, committed or not, plus hydro and storage headroom). VOLL
+   $9,000, X 2,000 MW and the 0.25σ / 0.5σ shifts from 1 Mar 2019 / 1 Mar 2020 are ERCOT's rules; only μ 3,250 MW
+   and σ 2,250 MW are fitted (dev 2019 and 2021, Uri excluded). Result (MILP): above $1,000 39 / 2 (+11 % / −33 %),
+   above $200 124 / 46, hourly Pearson r 0.311 → 0.513 and 0.411 → 0.697, mean $37.4 / $39.1 against $37.6 / $34.0.
+   Each year's fit scored on the other: 45 / 1 hours above $1,000 (`checks/scarcity.json`). What it does not fix:
+   (a) Uri: 21 hours above $1,000 against 160, and with Uri the 2021 Pearson r falls from 0.384 to 0.206. 1.5 catches
+   the onset on 14-15 Feb, but EIA-930 demand during load shedding is the load served, and the fleet has no
+   cold-weather outages.
+   (b) 2021 without Uri is one hour short of the ±25 % band: the 15 Jun 2021 event is priced in the right hours but
+   peaks at $1,208 against $1,489. Every (μ, σ) on the fit grid that puts both years inside ±25 % gives 163-232 and
+   73-134 hours above $200 (real 119 and 39).
+   (c) Heights follow net load and expected availability, not forced outages: 4-5 Mar 2019 peaks at $5,758 (real
+   $675; 7 of 2019's 39 simulated hours above $1,000), 27 Jul 2021 at $1,093 (real $425).
+   (d) Not co-optimised, as ERCOT's ORDC was not before Dec 2025: commitment and output do not react to the adder and
+   equal 1.4's.
+   (e) The shift schedule ends with 2020's. From 2022 the PUCT raised X and lowered the cap; later years are priced
+   with the 2020-2021 curve.
+   (f) The adder applies to any fleet under 1.5 with ERCOT's parameters. Use `scarcity=False` for other systems.
+   (g) The real-time layer (I) is unchanged and was not re-checked on top of 1.5's day-ahead price.
+   (h) Without `highspy`, the scipy fallback prices MILP runs with integers fixed, whatever `pricing` says (older
+   than 1.5). The fit used `highspy` with relaxed pricing, the default.
+   (i) BatteryPilot's `pricesim` has its own ORDC (μ −4,000 MW, σ 5,000 MW, on its own reserve) and does not follow
+   1.5.
 D. **Outages are expected values** (seasonal derates from ERCOT GADS EAF), not the real outage timing. Real refuelling
    of nuclear is supplied as observed output in the checks; in pure-model runs nuclear is derated on average.
    **Note on data use:** the GADS availability figures came from Texas RE's 2024/2025 reports (published fleet-wide

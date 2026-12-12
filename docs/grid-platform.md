@@ -62,7 +62,8 @@ The simulator's measured gaps are its next rungs, each with a size and a "done w
   day-ahead by more than $100/MWh now come out about right (dev 2019 / 2021 without Uri: 117 / 104 simulated against
   108 / 99 real). It misses how tight a year is, has no Uri, spikes only upward, and has no CAISO fit (no CAISO prices
   before August 2023). On twins of dev 2019 it now under-rates the day-ahead optimiser (55 % of hindsight against 79 %
-  real).
+  real). Physics 1.5 (opt-in, 12 Dec 2026) adds ERCOT's ORDC adder to the dispatch price itself: dev hours above
+  $1,000 39 / 2 against 35 / 3 real (2019 / 2021 without Uri), up from 0 / 0, but Uri is still missed (below).
 - Too little inertia at low net load (2022 minimum 76 vs 115 GW·s).
 - Frequency response is fitted on one 2019 event: unfitted GB events come out about 30 % too deep, and the 2023-2025
   grids, with gigawatts of batteries, are stiffer than the simulator.
@@ -123,6 +124,7 @@ ratchet decisions in order. `splits.json` never changes.
 | 1.2 | opt-in (`GRIDSIM_PHYSICS=1.2`) | 1.1 plus real-time scarcity the day-ahead market cannot see; everything else bit-identical to 1.1; BatteryPilot v1.3 uses it |
 | 1.3 | opt-in (`GRIDSIM_PHYSICS=1.3`) | 1.2 plus NESO's GB inertia level in `generate_states` (GB states only, fitted on dev 2019 and 2021); everything else bit-identical to 1.2; no model uses it yet |
 | 1.4 | opt-in (`GRIDSIM_PHYSICS=1.4`) | 1.3 plus a coal commitment model in `dispatch` (coal self-committed, coal offers indexed to the delivered gas price, EIA-860 out-of-service coal idle; theta fitted on dev 2019 and 2021); fleets without coal, states and market bit-identical to 1.3; no model uses it yet |
+| 1.5 | opt-in (`GRIDSIM_PHYSICS=1.5`) | 1.4 plus ERCOT's ORDC scarcity adder on `dispatch` prices (computed after the dispatch from each hour's available reserve; μ and σ fitted on dev 2019 and 2021, VOLL, X and the 2019-2020 curve shifts from ERCOT's rules); quantities, states and market bit-identical to 1.4; no model uses it yet |
 
 ## 11 Dec 2026: GridSim 1.3, NESO's GB inertia level (opt-in)
 
@@ -245,3 +247,129 @@ Nothing changes unless a caller asks for 1.4.
 
   No host was blocked. Check: `checks/check_coal_commitment.py` (`coal_commitment.json`, 31 min on 4 cores). Fit:
   `checks/fit_coal_commitment.py`. Both are wired into `checks/run_all.py` as long checks.
+
+## Scarcity pricing in dispatch (12 Dec 2026)
+
+GridSim's dispatch almost never priced a scarcity hour: no hour above $1,000/MWh on the dev years (backlog
+`gridsim-v2`, HANDOFF P1 row 2). Physics 1.5 adds ERCOT's operating reserve demand curve (ORDC) to the dispatch price,
+behind an opt-in version (`GRIDSIM_PHYSICS=1.5`, or `dispatch(..., version='1.5')`). 1.5 stacks on 1.4. Nothing
+changes unless a caller asks for 1.5.
+
+- **What the target is measured on.** The ERCOT checks compare the dispatch price with ERCOT's day-ahead price
+  (DAM, HB_HUBAVG). The "119 real hours above $200" for 2019 in `LIMITS.md` C is the DAM count, exactly. So the
+  target here is day-ahead too. Real-time prices were not needed.
+- **The gap, on dev, measured first.** Physics 1.4, MILP, full years, against DAM HB_HUBAVG
+  (`shared/grid/checks/out/coal_<year>_1.4.parquet` from the 1.4 check, then confirmed by a fresh run):
+
+  | 1.4 | Hours > $200, sim / real | Hours > $1,000, sim / real | Max price, sim / real | Hourly Pearson r |
+  |---|---|---|---|---|
+  | 2019 | 32 / 119 | 0 / 35 | $276 / $5,008 | 0.311 |
+  | 2021, all | 55 / 214 | 0 / 160 | $321 / $8,995 | 0.384 |
+  | 2021, no Uri | 17 / 39 | 0 / 3 | $289 / $1,489 | 0.411 |
+
+  Uri means Winter Storm Uri, 8 to 24 Feb 2021 (UTC). The real 2019 hours above $1,000 fall on 7-26 Aug and on 5, 6
+  and 26 Sep. The three 2021 hours outside Uri are all on 15 Jun.
+- **Why.** The MILP prices energy plus a 3-block reserve shortage curve inside the optimisation. ERCOT in 2019-2021
+  added the ORDC adder to every real-time price, and day-ahead prices carried the expected adder. GridSim had no such
+  term.
+- **The fix.** Under 1.5, after the dispatch is solved:
+  1. each hour's reserve R is every available thermal unit's derated capacity minus its output (committed or not),
+     plus hydro headroom and storage discharge headroom (`ordc_reserve`, 'available', BatteryPilot's reserve,
+     copied as an idea; nothing is imported from `models/`);
+  2. price = energy price + max(VOLL − energy price, 0) × LOLP(R − X), with LOLP(x) = 1 − Φ((x − μ − Sσ)/σ) for
+     x > 0 and 1 for x ≤ 0 (`ordc_adder`);
+  3. VOLL $9,000/MWh, X 2,000 MW and the shift S are ERCOT's rules for 2019-2021, not fitted. The PUCT shifted the
+     curve right by 0.25σ from 1 Mar 2019 and by a further 0.25σ from 1 Mar 2020 (Project 48551, ERCOT OBDRR011)
+     (`ordc_shift`).
+
+  The adder is not co-optimised, as ERCOT's was not until real-time co-optimisation in Dec 2025. So commitment and
+  output are exactly 1.4's; only prices move. `res.energy_price`, `res.ordc_adder` and `res.ordc_reserve_MW` report
+  the parts, and the frame gets three extra columns under 1.5 only.
+- **Fit** (`checks/fit_scarcity.py`). One MILP run per dev year under 1.5 (the adder does not change quantities, so
+  one run serves every μ, σ). Grid search μ −6,000 to 6,000 MW and σ 250 to 10,000 MW in 250 MW steps, Uri
+  excluded. Loss: the squared log ratio of simulated to real hours above $1,000 and above $200 (+5 each). Two
+  reserve definitions were compared, with and without the shift:
+
+  | Reserve, shift | Pooled μ / σ (MW) | Pooled loss | 2019 h > $1,000 | 2021 no Uri h > $1,000 | 2019 r |
+  |---|---|---|---|---|---|
+  | available, shift (ships) | 3,250 / 2,250 | 0.050 | 39 / 35 | 2 / 3 | 0.513 |
+  | available, no shift | 4,250 / 2,250 | 0.198 | 54 / 35 | 2 / 3 | 0.531 |
+  | online + quick start, shift | 1,500 / 750 | 0.333 | 23 / 35 | 6 / 3 | 0.307 |
+  | online + quick start, no shift | 1,500 / 1,000 | 0.114 | 34 / 35 | 6 / 3 | 0.368 |
+
+  Online headroom alone does not tell scarce hours apart: the MILP commits just enough for its own reserve
+  requirement. Real spike hours sit at the 31st-39th percentile of online headroom, but at the 2nd-3rd of
+  online-plus-quick-start and the 2nd of available reserve. Per-year fits (available, shift): μ 3,000 / σ 2,250 MW
+  on 2019, μ 3,750 / σ 2,000 MW on 2021. Pooled ships (`gridsim/data/scarcity_v1_5.json`). The fit took about
+  15 min a year on one core.
+- **Result on dev.** MILP, full years (`checks/check_scarcity.py`, `scarcity.json`). Sim / real:
+
+  | Window | Run | h > $200 | h > $500 | h > $1,000 | h > $3,000 | Mean | Pearson r | Daily-max r |
+  |---|---|---|---|---|---|---|---|---|
+  | 2019 | 1.4 | 32 / 119 | 0 / 60 | 0 / 35 | 0 / 8 | $23.6 / $37.6 | 0.311 | 0.457 |
+  | 2019 | 1.5 | 124 / 119 | 67 / 60 | 39 / 35 | 8 / 8 | $37.4 / $37.6 | 0.513 | 0.498 |
+  | 2019 | 1.5, μ σ fitted on 2021 | 118 / 119 | | 45 / 35 | | $38.9 / $37.6 | 0.506 | |
+  | 2021, no Uri | 1.4 | 17 / 39 | 0 / 4 | 0 / 3 | 0 / 0 | $37.4 / $34.0 | 0.411 | 0.473 |
+  | 2021, no Uri | 1.5 | 46 / 39 | 11 / 4 | 2 / 3 | 0 / 0 | $39.1 / $34.0 | 0.697 | 0.757 |
+  | 2021, no Uri | 1.5, μ σ fitted on 2019 | 37 / 39 | | 1 / 3 | | $38.7 / $34.0 | 0.680 | |
+  | 2021, all | 1.4 | 55 / 214 | 0 / 167 | 0 / 160 | 0 / 126 | $39.2 / $145.7 | 0.384 | 0.374 |
+  | 2021, all | 1.5 | 108 / 214 | 37 / 167 | 21 / 160 | 8 / 126 | $48.3 / $145.7 | 0.206 | 0.500 |
+
+  Against the HANDOFF "done when" (hours above $1,000 within ±25 %, timing correlation up):
+  - 2019 passes: +11 % (each other year's fit: +29 %), Pearson r 0.311 → 0.513.
+  - 2021 without Uri misses by one hour: 2 against 3 (−33 %; the other year's fit gives 1). Hours above $200 are
+    +18 % (46 / 39), and Pearson r rises 0.411 → 0.697.
+  - 2021 with Uri fails: 21 against 160 hours, and Pearson r falls 0.384 → 0.206.
+
+  Timing beyond r: real hours above $200 that 1.5 also prices above $200 in the same hour: 2019 62 % (1.4: 14 %),
+  2021 without Uri 49 % (8 %). Within 2 hours: 87 % and 62 % (51 % and 41 %). Of 1.5's hours above $200, 60 % and
+  41 % are real ones. Six (μ, σ) pairs on the grid put both years' hours above $1,000 inside ±25 %, but every one
+  pushes hours above $200 to 163-232 in 2019 (real 119) and 73-134 in 2021 without Uri (real 39).
+
+  The LP gives the same picture in 3-4 min a year instead of about 15: hours above $1,000 39 and 2, above $200 124
+  and 46, Pearson r 0.513 and 0.698 (2019 and 2021 without Uri).
+
+  The 2021 miss is one event's height. On 15 Jun 2021 1.5 prices the right hours (13:00-18:00 CDT) but peaks at
+  $1,208 against $1,489, so one hour clears $1,000 instead of three. Its other hour above $1,000 is 27 Jul 2021, at a
+  higher net load (59.5 GW against 57.6), where the real price peaked at $425.
+- **What it does not fix.**
+  - **Uri.** 21 simulated hours above $1,000 against 160 real. 1.5 catches the onset (14-15 Feb UTC evening: sim
+    $4,200-6,300 against real $2,700-7,000) and fires 7 hours early on 12-13 Feb (real $116-266). Once load shedding
+    starts, EIA-930 demand is the load served, not the load shed, so the simulated reserve recovers while the real
+    price sat near $9,000 for days. The fleet also has no cold-weather outage model.
+  - **Forced outages.** Reserve comes from expected availability, so an event made by forced outages is priced by
+    net load only. That is the 15 Jun 2021 shortfall above, and 27 Jul 2021 the other way.
+  - **Event heights.** 4-5 Mar 2019 (a cold snap): 7 simulated hours above $1,000 (peak $5,758) where the real price
+    peaked at $675. Months in 2019, sim / real hours above $200: Mar 10 / 3, Jul 14 / 2, Aug 53 / 73, Sep 26 / 29,
+    Oct 18 / 11. Days above $1,000 overlap on 13-16 Aug and 5-6 Sep; 1.5 also spikes on 30 Jul, 5-6 and 12 Aug, 3 Sep
+    and 2, 4 and 5 Oct, and misses 7, 19-21 and 26 Aug and 26 Sep (local dates).
+  - **Rules after 2021.** From 2022 the PUCT raised X and lowered the cap. Those changes are not in the schedule, so a
+    later year is priced with the 2020-2021 curve.
+  - The adder is ERCOT's market rule with ERCOT-sized parameters, but it applies to any fleet under 1.5. Use
+    `scarcity=False` for other systems.
+  - The real-time layer (`market`, 1.2) is unchanged. It was fitted on real RT − DA spreads, where the real DA price
+    already held scarcity, so it is meant to stack on a DA price like 1.5's. That pairing was not re-checked.
+  - Without `highspy`, the scipy fallback prices MILP runs with integers fixed, whatever `pricing` says. The fit used
+    `highspy` with relaxed pricing (the default), so prices without `highspy` differ. This is older than 1.5.
+  - Everything is in `gridsim/LIMITS.md` C.
+- **Default unchanged.** Physics 1.1 is byte-identical to the code before this change, checked by a snapshot
+  comparison against a copy of the package taken first, under `GRIDSIM_PHYSICS` unset, `1.3` and `1.4`. 471 outputs
+  compared each time, every array byte for byte, 0 differing:
+  - an ERCOT dev week (12-18 Aug 2019) with merit, LP and MILP, under the economic and calibrated configurations and
+    under `version='1.4'`;
+  - a 72 h MILP with random outages;
+  - a synthetic fleet with merit, LP and MILP, default and 1.4;
+  - a 3-bus network case with LP and MILP;
+  - `generate_states` (default, 1.3, 1.4), `market` (default, 1.2, 1.3, 1.4), the calibration file, the outage
+    defaults 1.0-1.4 and the coal parameters.
+
+  Under 1.5, `generate_states`, `market` and every dispatch quantity equal 1.4's, and `dispatch(..., scarcity=False)`
+  equals 1.4. Tests: `tests/test_gridsim_scarcity.py` (LP and MILP also without `highspy`).
+- **Not done.**
+  - No model uses 1.5. BatteryPilot's `pricesim` has its own ORDC (μ −4,000 MW, σ 5,000 MW, fitted to RT
+    statistics) and does not follow 1.5. PlantDetective, GridPulse and DemandCast keep their pins.
+  - The "done when" for 2021 without Uri (one hour short) and for Uri.
+- **Data.** Nothing was downloaded: ERCOT DAM 2019 and 2021 and the 1.4 inputs were already in the git-ignored grid
+  root. `highspy` 1.16.1 (an optional dependency) was installed in the sandbox for the MILP runs. Check:
+  `checks/check_scarcity.py` (`scarcity.json`). Fit: `checks/fit_scarcity.py`. Both are wired into
+  `checks/run_all.py` as long checks.
