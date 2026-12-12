@@ -1,7 +1,9 @@
 """How bright the search measures the planted movers, against how bright they were planted.
 
-Usage (from experiments/blink): python -I pipeline/plant_photometry.py work/run/inject1 work/run/inject2 \\
+Usage (from experiments/blink): python -I pipeline/plant_photometry.py results/run1/plants/inject1 results/run1/plants/inject2 \\
                                        [--out results/run1/plant_photometry.json]
+(results/run1/plants/ keeps the two planted runs' injected, candidate and grid lists; the search's per-pixel maps
+stay in work/, outside git.)
 
 Same matching as completeness.py (within 3 px and 1.6 px/hr). For each found plant: measured minus planted F146
 magnitude. Plants are the measured average star shape, placed at sub-pixel positions by linear interpolation, so they

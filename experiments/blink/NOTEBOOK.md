@@ -292,3 +292,13 @@ Colours, first look (`pipeline/colors.py`)
   byte (sha256), the field page by version, the sandbox and run 1 report line for line. The working data does not:
   `work/` (26 GB: frames, cutouts, planted runs) is outside git by the repo's rules and lives only in the cloud
   workspace.
+
+## 2026-12-12, 22:40 UTC: keeping the working data
+
+- The planted runs' useful part is small: each run's injected list, candidate list and grid (62 KB per run). Copied
+  to `results/run1/plants/inject1` and `inject2`; `plant_photometry.py` reproduces `results/run1/plant_photometry.json`
+  exactly from them. The 160 MB per run of per-pixel search maps stays outside git; a rerun makes them again.
+- The cutouts (121 files, 690 MB, already compressed) can't go in git. The Google Drive connector in this session can
+  copy, rename, share and trash files but not create them, and Claude in Chrome was not reachable. Packed for a
+  later upload into 187 parts of 3,700,000 bytes with SHA-256 sums and a readme (outside the repo, in the cloud
+  workspace); the parts rebuild the archive byte for byte.

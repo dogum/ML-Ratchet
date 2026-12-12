@@ -71,7 +71,7 @@ python -I pipeline/curve_scan.py work/cutouts/wfi02_p2/mirror_977_561.npz   # ne
 python -I pipeline/field_summary.py pages/field    # catalogue, page data and images
 python -I pipeline/zeropoints.py                   # each detector's AB zero points, from the frames' own keywords
 python -I pipeline/photometry_check.py             # total magnitudes from the cutouts, with a fake mover beside each object
-python -I pipeline/plant_photometry.py work/run/inject1 work/run/inject2   # how bright the search reads planted movers
+python -I pipeline/plant_photometry.py results/run1/plants/inject1 results/run1/plants/inject2   # how bright the search reads planted movers
 python -I pipeline/count_slope.py                  # completeness on the real objects' scale, and the count slope
 python -I pipeline/colors.py                       # F106 and F158 magnitudes, near-infrared colours
 python -I pipeline/geometry.py pages/field/field.json results/geometry.json && python -I pipeline/field_summary.py pages/field
