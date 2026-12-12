@@ -42,7 +42,10 @@ Where the collection goes next, beyond each model's own next rungs (in its `mode
 - **Commit every split as a file.** The 15 Nov 2026 pass could not rebuild TransitNet's v1.0 split or QuakeNet's dev
   events from today's catalogues (one v1.0 TransitNet exam planet now lands in dev), and SwellCast's dev storms had to
   be recovered from a results file. SwellCast's are now committed (`models/swellcast/training/dev_storms_v1.json`,
-  15 Nov 2026). TransitNet and QuakeNet still need a frozen, committed list before their next rung can be judged.
+  15 Nov 2026). QuakeNet's are now committed too (`models/quakenet/training/split_v1.json`, 12 Dec 2026): replaying
+  the release's own seeded draws on today's USGS catalogue recovers all 40 dev and 1,734 exam events, and the lab page
+  pins 3,066 of the 3,105 exam records to one station (39 to a station and its co-located test station). TransitNet
+  still needs a frozen, committed list before its next rung can be judged.
 - ~~**Unique case keys in every scorer.**~~ Done 11 Dec 2026: `mlratchet.metrics.unique_keys` refuses a set whose case
   ids repeat, and `metrics.paired` lines up model and baseline results by key and refuses mismatched sets. The exam
   template and the agent brief use them. HybridPilot's exam held two trips under one id and graded them against each

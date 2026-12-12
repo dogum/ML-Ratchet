@@ -18,7 +18,7 @@ From 41 minutes of three-component ground velocity at a single seismic station, 
 | **Network** | 1-D residual CNN, 7 stride-2 blocks, 1.44 M parameters; β-NLL on Mw, distance, log depth; von Mises NLL on back-azimuth |
 | **Physics also enters** | only through the simulated training data |
 | **Real data's jobs** | backdrop, calibration, gate, error bars, exam (never training labels) |
-| **Dev set** | 74 records from 40 events (fixed seed) |
+| **Dev set** | 74 records from 40 events (fixed seed; listed in training/split_v1.json since 12 Dec 2026) |
 | **Exam** | 3,105 records from 1,734 events, M ≥ 5.5, 2012–2025, distance 25–95° |
 
 ## Run it

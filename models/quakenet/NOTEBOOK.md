@@ -182,3 +182,26 @@ magnitude cut was not recorded). Needed before the next QuakeNet rung: a decisio
 ## 27 Nov 2026 — audit resolution
 
 The two-reviewer audit (`docs/audits/`). The reader warns when the window around the pick is incomplete (a short trace read Mw 5.68 for 7.54) and refuses NaN inside the window.
+
+## 12 Dec 2026 — the v1.0 split, recovered and committed
+
+`training/split_v1.json` now lists the v1.0 split, and `realbank.py` reads it. Records of any event in neither list
+are marked `new` and enter no v1 step.
+
+- **Exam.** The lab page's 3,105 exam records give 1,733 distinct event keys (latitude, longitude, magnitude, depth,
+  rounded). Each matches an event in the USGS M5.5+ 2012–2025 catalogue fetched today (6,417 events, 5,997 with an
+  Mw-type magnitude, the same counts as on 15 Nov); 8 keys match two events.
+- **The original pick replays.** `fetch.jobs(seed=0)` on today's catalogue picks 1,800 events, and they contain an event
+  for all 1,733 keys. By chance alone about 30 % would be in the pick. The replay settles 7 of the 8 doubles; in the
+  eighth both events were picked and both are exam (1,734 exam events, as released).
+- **Dev.** `rng.choice(ids, 40)` picks positions that depend only on `len(ids)` = 1,774. Each of the 40 positions sits
+  between two sorted exam ids that bracket exactly one of the 66 picked non-exam events; the other 26 (no usable
+  record) all sit where no dev position is. So the 40 dev events are fixed, and the original draw on them plus the
+  exam gives the same 40 (`realbank.py` and `tests/test_quakenet_split.py` check it).
+- **Stations.** Each exam record's station is the IU/II station within 0.05° of the lab page's station coordinates
+  (EarthScope station list, fetched today): 3,066 records match one station, 39 match a station and its co-located
+  test station (II.BFO/XBFO, II.PFO/XPFO). The shipped example `us6000m0xl_IU_POHA` is in the list at 60.3°.
+- **Correction to 15 Nov.** That entry says the same seeded draw reaches only 20 of the exam's 1,680 event locations.
+  Today's replay reaches all of them, on a catalogue with the same counts. The cause of the 15 Nov number was not
+  recorded; chance alone would give about 500, so the matching step then was probably wrong, not the catalogue.
+  The 15 Nov conclusion (no dev gate, so no rung) no longer holds: the next rung can use these 40 dev events.
