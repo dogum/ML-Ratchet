@@ -86,14 +86,14 @@ v1.3.1 plans wear from temperatures known at issue. Status and the full list:
 1. **Six GB exam events** carry the same interconnector-ramp pattern as the corrected dev label. They are listed in
    `shared/grid/data/DATA.md` section 5; changing exam labels needs a documented decision, not a quiet fix.
 2. **The new-physics upstream items:** Dynamic Containment two-segment droop, year-aware priors, ORDC scarcity
-   pricing in core, the cold-outage curve, gas-turbine ambient derate, a day-ahead price generator, a self-commitment
+   pricing in core (in dispatch since physics 1.5, opt-in), the cold-outage curve, gas-turbine ambient derate, a day-ahead price generator, a self-commitment
    layer and DemandCast's building-stock demand model.
 3. **GridSim v2:** coal/gas commitment is closed on dev as opt-in physics 1.4 (11 Dec 2026; annual coal −2.1 % and
-   +1.5 % on 2019 and 2021, against +7 % and +18 % for 1.1 calibrated; late-2021 months still +10 to +31 %). Still
-   open: scarcity pricing in the dispatch
-   itself (54 hours above $200 against 238 real; physics 1.2 covers only the real-time layer, needs a CAISO fit and
-   year-to-year tightness, and under-rates the day-ahead optimiser on dev twins), low-net-load inertia and era-aware frequency response; one more region dispatched and
-   calibrated like ERCOT. Then every grid model's frozen set rebuilt and every rung re-scored, each with a published
+   +1.5 % on 2019 and 2021, against +7 % and +18 % for 1.1 calibrated; late-2021 months still +10 to +31 %).
+   Scarcity pricing in the dispatch is half closed as opt-in physics 1.5 (12 Dec 2026): ERCOT's ORDC adder after the
+   dispatch gives 39 hours above $1,000 against 35 real in 2019 (1.4: 0), but 2 against 3 in 2021 without Uri, and
+   Uri itself is still missed (21 of 160 hours). Still open: forced-outage price events, ERCOT's ORDC rules after 2021,
+   low-net-load inertia and era-aware frequency response; one more region dispatched and calibrated like ERCOT. Then every grid model's frozen set rebuilt and every rung re-scored, each with a published
    win/loss table. GB inertia is done in GridSim as opt-in physics 1.3 (11 Dec 2026): each GB state is rescaled to a
    NESO law fitted on dev 2019 and 2021, 1.003 of NESO on dev against 0.698 before. LawFinder's i2 ladder is the
    first re-score waiting on it.
@@ -101,7 +101,7 @@ v1.3.1 plans wear from temperatures known at issue. Status and the full list:
    open but other grids), CAISO prices before 2023-08, the 17 missing ERCOT monthly reports, CAMPD for more states
    than Texas.
 5. **DispatchNet,** a learned dispatcher graded on EIA-930 generation by fuel, real prices and speed. Its blocker, the
-   coal/gas gap, is closed on dev by physics 1.4; its teacher should run on 1.4.
+   coal/gas gap, is closed on dev by physics 1.4; its teacher should run on 1.4, or 1.5 if it is graded on prices.
 6. **A control-room page:** one ERCOT day with the demand forecast, the dispatch, a trip and a battery's response
    together.
 
