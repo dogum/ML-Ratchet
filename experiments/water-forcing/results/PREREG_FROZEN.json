@@ -1,0 +1,9 @@
+{
+ "file": "experiments/water-forcing/PREREG.md",
+ "sha256": "872b8ae25c870dca6a02eea38dab6039f336ff3aa8a33ca215a13dbd2b21b5d8",
+ "frozen": "2026-12-12",
+ "frozen_at_utc": "2026-12-12 03:44",
+ "git_head_at_freeze": "d780992e7201a1672bffc72a71ea757a98b038af",
+ "approval": "The owner approved all ten open decisions as recommended in PREREG.md section 0 and said go, in the session chat on 12 Dec 2026; relayed to the agent by the coordinator. Sections 2-9 do not change after this point.",
+ "code": {}
+}
