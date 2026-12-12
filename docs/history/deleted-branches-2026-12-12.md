@@ -2,13 +2,15 @@
 
 The owner asked to delete the remote branches already merged into `main`, keeping the five most recent merged ones,
 the unmerged ones and `main`. The cloud session that prepared this list could push only to its own branch (GitHub
-answered 403), so the deletion is run from the owner's machine, in a clone of the repository:
+answered 403), so the deletion is run from the owner's machine, in a clone that has this file (`main` once this
+branch is merged, or `claude/hopeful-keller-e2x7ot` before):
 
 ```bash
 git fetch origin
 sed -n 's/^| [0-9-]* | `\([^`]*\)`.*/\1/p' docs/history/deleted-branches-2026-12-12.md | xargs git push origin --delete
 ```
- Every branch below was merged (its tip is an ancestor of `main`) and has a pull request,
+
+Every branch below was merged (its tip is an ancestor of `main`) and has a pull request,
 so its commits are in `main` and GitHub can restore it from the pull request page ("Restore branch").
 To recreate one by hand: `git push origin <tip>:refs/heads/<branch>`.
 
