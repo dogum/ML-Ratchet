@@ -16,6 +16,7 @@ repository: paths, page links and "status" refer to the cloud sessions where the
 | `repo-notes-2026-11-22.md` | The repository notes as updated 22 Nov 2026: what was still to come into the repository, the B batch included. |
 | `quakenet-v2-status-2026-11-22.md`, `tsunaminet-status-2026-11-22.md`, `lawfinder-status-2026-11-22.md`, `airfoilnet-status-2026-11-22.md` | The B batch's four status notes as handed over with the release zips (22 Nov 2026). Each model's current record is its own folder. |
 | `ideas-2026-11-24.md` | Post-B-batch assessment (24 Nov 2026): unused learner families, verified cloud-container endpoint reachability (including Daymet v4, NGL IGS20, OpenSLR-28, Zenodo bridge SHM), BridgeSense selected, TreeTwin added to backlog, Rust/WASM deferred. |
+| `deleted-branches-2026-12-12.md` | The 36 merged remote branches deleted on 12 Dec 2026, each with its tip commit and pull request, so any can be restored. |
 
 ## Edits since
 
@@ -38,4 +39,3 @@ Each model's own build notes are in `models/<id>/NOTEBOOK.md`. The vehicle platf
 - **29 Nov 2026.** Added `ideas-2026-11-29.md` and `repo-notes-2026-11-29.md` from the Water Temperature Dial round, with
   the same neutral wording and page links replaced by site paths or each model's `lab/` folder. The ideas file records
   the open question the Dial raised (fine-tuned sibling ladders beside the sim-only ones), which is not a decision.
-| `deleted-branches-2026-12-12.md` | The 36 merged remote branches deleted on 12 Dec 2026, each with its tip commit and pull request, so any can be restored. |

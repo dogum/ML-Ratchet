@@ -1,7 +1,9 @@
 # Water forcing: how much of each exam gap is the ERA5-Land forcing? Pre-registration
 
-Status: **DRAFT for the owner, 11 Dec 2026. Not frozen. No exam row has been scored under any new forcing, and no
-statistic of any kind has been computed on an exam basin or in an exam window.** Backlog item: `water-forcing`.
+Status: **FROZEN 12 Dec 2026.** The owner answered the ten open decisions (all as recommended) and said go in the
+session chat on 12 Dec 2026, relayed to the agent by the coordinator. sha256 of this file in
+`results/PREREG_FROZEN.json`. Drafted 11 Dec 2026; until the freeze no exam row had been scored under any new forcing
+and no statistic of any kind had been computed on an exam basin or in an exam window. Backlog item: `water-forcing`.
 
 Nothing below runs until the owner (1) answers the open decisions, (2) says go in writing, and (3) the file is frozen
 (status line set to FROZEN, sha256 written to `results/PREREG_FROZEN.json`). After the freeze nothing in sections 2-9
@@ -9,18 +11,18 @@ may change.
 
 ## 0. Open decisions (owner)
 
-| # | Decision | Options | Recommendation and why |
-|---|---|---|---|
-| 1 | Recent exam (WY2016-23) | (a) leave out; (b) add CPC Unified gauge precipitation (P only) | **(a)**. CAMELS Daymet and NLDAS end on 2014-12-31. CPC needs a new download from NOAA PSL and basin averaging over the Caravan polygons; neither is built or checked. The 3 recent-exam FlowCast rows stay ERA5-Land only. |
-| 2 | Which products | Daymet, NLDAS, or both | **Both.** Daymet is the primary arm (more water where ERA5-Land is short). NLDAS is the replicate: its days line up with ERA5-Land's on 52 of 52 dev basins, Daymet's on 30 (section 11). |
-| 3 | Primary arm | D-PT (Daymet P and T only) or D-all (every variable, PET recomputed) | **D-PT.** PET stays ERA5-Land's own column, so the swap cannot also change the PET method. D-all is secondary. |
-| 4 | PET method in D-all | Caravan FAO-56 PM with (a) ERA5-Land net longwave or (b) FAO-56 eq. 39 net longwave | **(a).** On ERA5-Land's own inputs it reproduces Caravan's PET to a median 0.09 %. (b) alone raises PET by a median 8.6 % on the same inputs: a method change. Albedo 0.23 (FAO-56 reference) either way. |
-| 5 | Daymet day alignment | (a) CAMELS dates as they are; (b) shift Daymet by one day | **(a).** Daymet's rain falls one day later than ERA5-Land's in 22 of 52 dev basins, on the same day in 30. No single shift fits both groups, and a per-basin shift would be a choice made from data. N-PT is the aligned replicate. |
-| 6 | Baselines that use forcing | B-refit (GR4J recalibrated on the arm's forcing) and/or B-frozen (ERA5-Land-calibrated GR4J run on the arm's forcing) | **Both; B-refit is the headline.** A modeller with Daymet would recalibrate GR4J. The model cannot be retrained here, so B-refit is the harder test for it. B-frozen is the symmetric test (nothing re-fitted on either side). |
-| 7 | NLDAS diurnal range | (a) ERA5-Land's daily range around the NLDAS mean; (b) none (T_min = T_max) | **(a).** The CAMELS NLDAS files have tmax = tmin on every day in all 671 basins. Only FlowCast reads T_min and T_max. |
-| 8 | Optional arm D-lvl | include or not | **Include.** Daymet P rescaled per basin to ERA5-Land's mean over WY2000-08: Daymet's timing at ERA5-Land's level. It is the only way, with frozen weights, to separate "better timing" from "more water", which ERA5-tuned priors in both models react to (section 8). Costs about one more arm of compute. |
-| 9 | Class thresholds (section 7) | as written, or other values | As written: "method" needs the interval of the change to stay below half the gap. |
-| 10 | Models in scope | FlowCast, BasinDetective, SnowSense (as the backlog says) | As written. SnowSense has no ERA5-Land input (section 5.3). ReservoirPilot and StreamHeat are out of scope. |
+| # | Decision | Options | Recommendation and why | Owner's answer |
+|---|---|---|---|---|
+| 1 | Recent exam (WY2016-23) | (a) leave out; (b) add CPC Unified gauge precipitation (P only) | **(a)**. CAMELS Daymet and NLDAS end on 2014-12-31. CPC needs a new download from NOAA PSL and basin averaging over the Caravan polygons; neither is built or checked. The 3 recent-exam FlowCast rows stay ERA5-Land only. | as recommended (owner, 12 Dec 2026, session chat) |
+| 2 | Which products | Daymet, NLDAS, or both | **Both.** Daymet is the primary arm (more water where ERA5-Land is short). NLDAS is the replicate: its days line up with ERA5-Land's on 52 of 52 dev basins, Daymet's on 30 (section 11). | as recommended (owner, 12 Dec 2026, session chat) |
+| 3 | Primary arm | D-PT (Daymet P and T only) or D-all (every variable, PET recomputed) | **D-PT.** PET stays ERA5-Land's own column, so the swap cannot also change the PET method. D-all is secondary. | as recommended (owner, 12 Dec 2026, session chat) |
+| 4 | PET method in D-all | Caravan FAO-56 PM with (a) ERA5-Land net longwave or (b) FAO-56 eq. 39 net longwave | **(a).** On ERA5-Land's own inputs it reproduces Caravan's PET to a median 0.09 %. (b) alone raises PET by a median 8.6 % on the same inputs: a method change. Albedo 0.23 (FAO-56 reference) either way. | as recommended (owner, 12 Dec 2026, session chat) |
+| 5 | Daymet day alignment | (a) CAMELS dates as they are; (b) shift Daymet by one day | **(a).** Daymet's rain falls one day later than ERA5-Land's in 22 of 52 dev basins, on the same day in 30. No single shift fits both groups, and a per-basin shift would be a choice made from data. N-PT is the aligned replicate. | as recommended (owner, 12 Dec 2026, session chat) |
+| 6 | Baselines that use forcing | B-refit (GR4J recalibrated on the arm's forcing) and/or B-frozen (ERA5-Land-calibrated GR4J run on the arm's forcing) | **Both; B-refit is the headline.** A modeller with Daymet would recalibrate GR4J. The model cannot be retrained here, so B-refit is the harder test for it. B-frozen is the symmetric test (nothing re-fitted on either side). | as recommended (owner, 12 Dec 2026, session chat) |
+| 7 | NLDAS diurnal range | (a) ERA5-Land's daily range around the NLDAS mean; (b) none (T_min = T_max) | **(a).** The CAMELS NLDAS files have tmax = tmin on every day in all 671 basins. Only FlowCast reads T_min and T_max. | as recommended (owner, 12 Dec 2026, session chat) |
+| 8 | Optional arm D-lvl | include or not | **Include.** Daymet P rescaled per basin to ERA5-Land's mean over WY2000-08: Daymet's timing at ERA5-Land's level. It is the only way, with frozen weights, to separate "better timing" from "more water", which ERA5-tuned priors in both models react to (section 8). Costs about one more arm of compute. | as recommended (owner, 12 Dec 2026, session chat) |
+| 9 | Class thresholds (section 7) | as written, or other values | As written: "method" needs the interval of the change to stay below half the gap. | as recommended (owner, 12 Dec 2026, session chat) |
+| 10 | Models in scope | FlowCast, BasinDetective, SnowSense (as the backlog says) | As written. SnowSense has no ERA5-Land input (section 5.3). ReservoirPilot and StreamHeat are out of scope. | as recommended (owner, 12 Dec 2026, session chat) |
 
 ## 1. Question
 
