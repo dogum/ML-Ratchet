@@ -1,0 +1,40 @@
+{
+ "policy": "r4",
+ "weights": "r4.bin",
+ "n_weights": 116736,
+ "seeds": "9000 * 1000003 + i, i < 1024",
+ "runtime": "numpy (mingru_np.py)",
+ "tram_checkin_m": 220.0,
+ "tram_north_m": 20.0,
+ "sample": {
+  "episodes": 1024,
+  "delay_s_episode_mean": 18.936,
+  "delay_s_se": 0.131,
+  "delay_s_vehicle_weighted": 21.475,
+  "tram_delay_s": 20.413,
+  "stops_per_veh": 0.613,
+  "max_wait_s_mean": 64.94,
+  "max_wait_s_p95": 88.0,
+  "shield_share": 0.0265,
+  "override_share": 0.1305,
+  "throughput_veh_h": 315.702,
+  "conflicts": 0,
+  "illegal": 0
+ },
+ "argmax": {
+  "episodes": 1024,
+  "delay_s_episode_mean": 18.373,
+  "delay_s_se": 0.133,
+  "delay_s_vehicle_weighted": 20.967,
+  "tram_delay_s": 20.267,
+  "stops_per_veh": 0.583,
+  "max_wait_s_mean": 65.52,
+  "max_wait_s_p95": 86.0,
+  "shield_share": 0.0262,
+  "override_share": 0.0898,
+  "throughput_veh_h": 315.663,
+  "conflicts": 0,
+  "illegal": 0
+ },
+ "seconds": 100
+}

@@ -1,0 +1,21 @@
+# Every SignalPilot rung, kept or not, and why. Written by training/build_ladder.py from
+# shared/traffic/puffer/rungs/. Schema: mlratchet/schema/ratchet.schema.json
+model: signalpilot
+ladders:
+  - name: "SignalPilot"
+    objective: "Delay skill, 1 - D_policy / D_actuated, on the 1,024 frozen simulated val hours (shield v3)"
+    rule: "Keep if the skill beats actuated by more than 0.01 AND the January dev gate passes (shared/traffic/puffer/rungs/devgate_rule.md, written before r1)."
+    margin: 0.01
+    dev_gate: "On January's real demand in TrafficSim: beat the logged timing and actuated on mean delay; no group's p95 delay more than 10 s over the logged timing's; trams no more than 10 % slower; no more than 1 % more vehicles left inside"
+    frozen_sets: ["val1 (seeds 9000+), shield v1", "val1, shield v2", "val1, shield v3"]
+    scored_on: "val1, shield v3"
+    note: "Every rung re-scored under shield v3 (r1 and r2 trained under v1 and v2). Sampled actions throughout, as PufferLib's eval and the gate run them. The wait penalty's start was tried at 60, 45 and 52 s against January; r6's pass is partly chosen on January. Records: shared/traffic/puffer/rungs/."
+    columns_source: "January 2019 dev gate under shield v3 (616 hours of real demand), sampled actions"
+    columns: ["Jan delay (s/veh)", "Jan skill vs actuated", "Jan trams vs logged (%)", "Worst group p95 vs logged (s)", "Dev gate"]
+    rungs:
+      - {"id": "r1", "change": "PufferLib 5.0 defaults (MinGRU, 116,736 weights), shield v1, reward's wait penalty from 90 s", "sim": 0.208, "decision": "rejected", "why": "Fails the January dev gate: a group's p95 more than 10 s over logged (worst group sg6 +32.8 s).", "metrics": [21.35, 0.206, -4.0, "sg6 +32.8", "fails 2"]}
+      - {"id": "r2", "change": "r1 retrained under shield v2 (southbound tram priority from 220 m)", "sim": 0.26, "decision": "rejected", "why": "Fails the January dev gate: a group's p95 more than 10 s over logged (worst group sg6 +29.1 s).", "metrics": [19.78, 0.265, -1.5, "sg6 +29.1", "fails 2"]}
+      - {"id": "r3", "change": "r2 with the wait penalty from 60 s", "sim": 0.17, "decision": "rejected", "why": "Fails the January dev gate: a group's p95 more than 10 s over logged (worst group sg6 +10.3 s).", "metrics": [21.47, 0.202, 4.1, "sg6 +10.3", "fails 2"]}
+      - {"id": "r4", "change": "r3 retrained under shield v3 (northbound tram priority too)", "sim": 0.167, "decision": "rejected", "why": "Fails the January dev gate: a group's p95 more than 10 s over logged (worst group sg6 +10.2 s).", "metrics": [21.43, 0.204, 5.3, "sg6 +10.2", "fails 2"]}
+      - {"id": "r5", "change": "r4 with the wait penalty from 45 s and the corrected tram queue count", "sim": 0.027, "decision": "rejected", "why": "Fails the January dev gate: a group's p95 more than 10 s over logged; trams more than 10 % slower (worst group sg2 +19.1 s).", "metrics": [26.14, 0.029, 10.4, "sg2 +19.1", "fails 2, 3"]}
+      - {"id": "r6", "change": "r5 with the wait penalty from 52 s (the last value of this setting, said before training)", "sim": 0.116, "decision": "released", "why": "Passes all four January tests; skill 0.116 over actuated on the frozen set. The release choice, committed before the exam as the spec requires; ships with argmax actions (chosen on train seeds, rungs/r6_ship_rule.md). The exam has not run.", "metrics": [22.91, 0.149, 6.2, "sg6 +3.1", "pass"]}

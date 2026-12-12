@@ -1,0 +1,46 @@
+{
+ "policy": "r1",
+ "weights": "r1.bin",
+ "n_weights": 116736,
+ "seeds": "9000 * 1000003 + i, i < 1024",
+ "runtime": "numpy (mingru_np.py)",
+ "sample": {
+  "episodes": 1024,
+  "delay_s_episode_mean": 14.425,
+  "delay_s_se": 0.075,
+  "delay_s_vehicle_weighted": 15.606,
+  "tram_delay_s": 25.771,
+  "stops_per_veh": 0.497,
+  "max_wait_s_mean": 85.35,
+  "max_wait_s_p95": 93.0,
+  "shield_share": 0.0,
+  "override_share": 0.0916,
+  "throughput_veh_h": 316.249,
+  "conflicts": 0,
+  "illegal": 0
+ },
+ "argmax": {
+  "episodes": 1024,
+  "delay_s_episode_mean": 13.834,
+  "delay_s_se": 0.079,
+  "delay_s_vehicle_weighted": 15.075,
+  "tram_delay_s": 26.793,
+  "stops_per_veh": 0.472,
+  "max_wait_s_mean": 87.77,
+  "max_wait_s_p95": 95.0,
+  "shield_share": 0.0,
+  "override_share": 0.0797,
+  "throughput_veh_h": 316.322,
+  "conflicts": 0,
+  "illegal": 0
+ },
+ "pufferlib_eval_same_episodes": {
+  "delay_s": 14.34,
+  "tram_delay_s": 25.672,
+  "max_wait_s": 85.225,
+  "stops_per_veh": 0.495,
+  "throughput": 316.269
+ },
+ "parity_delay_gap_in_se": 1.13,
+ "seconds": 103
+}

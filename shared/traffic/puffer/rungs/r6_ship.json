@@ -1,0 +1,36 @@
+{
+ "what": "which actions r6 ships with, chosen as rungs/r6_ship_rule.md says (written before this was scored)",
+ "rule": "puffer/rungs/r6_ship_rule.md",
+ "train_hours": {
+  "seeds": "1000 * 1000003 + i, i < 1024",
+  "record": "puffer/rungs/r6_numpy_train_checkin220_north20.json",
+  "sample_delay_s": 20.136,
+  "sample_se": 0.16,
+  "argmax_delay_s": 19.837,
+  "argmax_se": 0.161,
+  "argmax_lower": true
+ },
+ "argmax_january_gate": {
+  "1_skill_vs_logged": 0.4385,
+  "1_skill_vs_actuated": 0.1522,
+  "2_p95_minus_logged_by_group_s": {
+   "sg1": -201.2,
+   "sg2": -21.5,
+   "sg3": -3.1,
+   "sg4": -11.8,
+   "sg5": -15.0,
+   "sg6": 2.7
+  },
+  "3_tram_vs_logged": 0.0449,
+  "4_inside_at_end_minus_logged": 0.0001,
+  "pass": {
+   "1": true,
+   "2": true,
+   "3": true,
+   "4": true
+  },
+  "passes": true
+ },
+ "argmax_january_gate_note": "devgate_rule.md's four tests on r6_argmax's own numbers in devgate_r6.json (gate() from devgate_january.py); point estimates, as the gate judges",
+ "ships": "argmax"
+}

@@ -1,0 +1,39 @@
+{
+ "what": "the reference's search horizon, chosen on 32 train-seed episodes by the training reward (return); horizon 0 is the tuned actuated controller alone",
+ "train_seeds": "1000 * 1000003 + i, i < 32",
+ "tram_checkin_m": 220.0,
+ "tram_north_m": 20.0,
+ "by_horizon_s": {
+  "0": {
+   "delay_s": 24.494,
+   "return": -79.84,
+   "s_per_episode": 0.1
+  },
+  "30": {
+   "delay_s": 16.195,
+   "return": -43.65,
+   "s_per_episode": 3.1
+  },
+  "60": {
+   "delay_s": 15.133,
+   "return": -42.11,
+   "s_per_episode": 6.1
+  },
+  "90": {
+   "delay_s": 14.68,
+   "return": -42.68,
+   "s_per_episode": 9.5
+  },
+  "120": {
+   "delay_s": 15.058,
+   "return": -43.73,
+   "s_per_episode": 12.9
+  },
+  "180": {
+   "delay_s": 15.851,
+   "return": -46.69,
+   "s_per_episode": 20.5
+  }
+ },
+ "chosen_horizon_s": 60
+}

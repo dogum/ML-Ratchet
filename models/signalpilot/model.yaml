@@ -1,0 +1,124 @@
+# The structured card for SignalPilot. README.md, the CLI and the website are generated from this file
+# and ratchet.yaml. Schema: mlratchet/schema/model.schema.json
+id: signalpilot
+name: SignalPilot
+version: "0.1"
+status: in-progress          # the candidate (r6) passed the January dev gate; the one exam on February has not run
+released: null
+order: 37
+platform: traffic
+domain: Traffic
+tags: [traffic signals, reinforcement learning, PufferLib, simulation, trams, control]
+accent: "#d97706"
+tagline: A learned signal controller for one real Zurich intersection, trained only in simulation.
+question: When should this traffic light change stage, using only what the real controller can see?
+question_short: "When should this light change? *(graded in simulation)*"
+disclaimer: >-
+  Graded in simulation only. SignalPilot has never driven a real signal, and the real controller was never replaced.
+  Its exam replays real demand in TrafficSim; undetected movements are simulated.
+summary: >-
+  SignalPilot decides every second whether to hold the current stage of a four-leg Zurich intersection or ask for
+  another one. It reads only the controller's own loop detectors, signal states and the clock. A shield in the
+  environment enforces intergreens, minimum greens, a maximum wait and tram priority. It learned only in TrafficSim,
+  a new traffic simulator calibrated on January 2019. On January's real demand, replayed in TrafficSim, the candidate
+  cuts mean delay to 22.8 s a vehicle, from 40.6 s under the logged timing and 26.9 s under actuated control. No
+  movement is more than 2.7 s worse off than under the logged timing at its 95th percentile. The one exam, on
+  February, has not run.
+
+reads: >-
+  Every second: the 10 loop detectors (occupied now, seconds since they last switched on and off, pulses in the
+  last 5, 15 and 60 s), the 12 signal groups (state and seconds in it), the current and requested stage and the time
+  in stage, the two tram call flags, the hour and whether it is a weekend. 137 numbers. Never queue lengths, vehicle
+  positions or future arrivals.
+returns:
+  - "An action each second: hold, or ask for one of the 5 stages (the shield in the environment may override it, and logs when it does)"
+  - The action probabilities and a value estimate (no error bars; it is a controller)
+
+physics:
+  summary: >-
+    TrafficSim (shared/traffic): every vehicle follows the Intelligent Driver Model in 0.1 s substeps along its
+    lane, through signal groups with intergreens, with loop detectors at the real positions. Physics p1 is
+    calibrated on January only: tram lanes and platforms, the east approach's flare, turning shares and the loop
+    reading.
+  simulator:
+    - IDM car-following (textbook car, a = 1 m/s²), bicycles and 36 m trams with platform stops, exact vehicle ledger
+    - The real site's 12 signal groups, 5 stages, intergreens and 10 loops at their stated distances (ETH Zurich dataset)
+    - "Training demand (generator g1): simulated intersection-hours, Poisson arrivals per movement at January's mean rate for that clock hour and day type, times one demand scale per hour drawn within January's 5-95 % range"
+    - "January's real demand rebuilt from that day's loops, for the twin test and the dev gate: 32 stretches, 616 hours, 239,384 arrivals"
+  checks:
+    - "Queue discharge vs the exact IDM ODE: 1,633.5 vs 1,646.8 veh/h (-0.8 %) (shared/traffic/checks)"
+    - "Webster's delay at v/c 0.30-0.85: +4.8 %, -1.0 %, -1.6 %, -4.6 %"
+    - "Eclipse SUMO 1.29 IDM on the same scenarios: flow -2.3 %, delay +1.1 % to -5.2 %"
+    - "Shield: 0 conflicting greens, 0 short intergreens and 0 short greens in 10^6 random-action steps"
+    - "January twin test (p1): every scored loop's pulses and occupancy, and the ATSPM measures, within tolerances written before the first run"
+    - "Determinism: one hash across MSVC, gcc and the Python harness"
+noise: "None injected: the real January loops set the demand ranges and calibrate the simulator; the policy sees simulated loops read the way the logged rows are."
+network: "PufferLib 5.0's default recurrent policy: linear encoder (137 -> 128), two MinGRU layers of 128, linear decoder to 6 action logits and a value; 116,736 weights; PufferLib's default trainer and hyperparameters, 50 million steps, 5.5 minutes on an RTX 3080"
+
+approach:
+  real_backdrop: false
+  physics_inputs: false
+  physics_anchor: "A safety shield in the environment (intergreens, minimum greens, maximum waits, tram priority) overrides any unsafe request; the policy only proposes"
+  real_data_roles: [calibration, gate, exam]
+
+data:
+  - name: ETH Zurich actuated-intersection dataset, January-February 2019, 1 s signals and loops (Data in Brief 2023, doi 10.1016/j.dib.2023.109117)
+    url: https://doi.org/10.3929/ethz-b-000556642
+    licence: "In Copyright - Non-Commercial Use Permitted (InC-NC): not redistributed here; fetch it with shared/traffic/trafficdata/fetch.py"
+    role: dev, exam
+  - name: Eclipse SUMO 1.29 (a check of TrafficSim, not data)
+    url: https://eclipse.dev/sumo/
+    licence: EPL-2.0
+    role: physics
+
+split:
+  dev: "January 2019 (the two January files): calibration, the twin test and the dev gate. Split by period; no day is in both."
+  exam: "February 2019 (the two February files, about 27 days): read once, by the exam, after the release choice is committed. Not read yet."
+
+exam:
+  short: "Not run yet: February 2019, once"
+  summary: >-
+    Not run. The exam replays February 2019's real demand in TrafficSim once, against the real controller's logged
+    timing, actuated, fixed-time, max-pressure and equal fixed splits, with day-block bootstrap intervals. It runs
+    only with the owner's go-ahead.
+  results:
+    - metric: "Mean control delay, February 2019 (not run)"
+      better: lower
+      model: "not run"
+      unit: s/veh
+      baselines:
+        - { name: "Logged February timing (the real controller)", kind: classical, value: "not run" }
+        - { name: "Equal fixed splits", kind: dumb, value: "not run" }
+      verdict: info
+      note: "Dev (January, not the exam): 22.8 s against 40.6 s for the logged timing and 26.9 s for actuated."
+
+wins: []
+losses: []
+limits:
+  - "Graded in simulation. Every number comes from TrafficSim replaying real demand; the real controller was never replaced."
+  - "52 s, the reward's wait cap, was the third value tried against January (60, 45, 52 s), so the January pass is partly chosen on January. February is the honest test."
+  - "Two of the four car approaches have no working loop; their demand is simulated from priors set on January."
+  - "TrafficSim p1 was calibrated on January and the twin test replays January, so most loops are partly fitted."
+  - "One intersection, two months of data, no out-of-site exam: no second site passed the data gate."
+next:
+  - "The exam on February 2019, once, with the owner's go-ahead"
+  - "The site instrument (\"Run the lights\") and a browser build of TrafficSim"
+  - "Action-by-action parity with PufferLib's own forward pass (today: matching delay on 1,024 val hours)"
+
+usage:
+  install: pip install numpy
+  demo: python demo.py
+  python: |
+    from signalpilot import SignalPilot, obs_names
+    sp = SignalPilot()          # r6's weights
+    sp.reset()                  # at the start of a run
+    action = sp.act(obs, mask)  # each second: 137 inputs, the env's action mask
+
+files:
+  inference: [signalpilot.py]
+  weights: [signalpilot_weights.npz]
+  demo: demo.py
+  examples: examples/
+  card: MODEL_CARD.md
+  notebook: NOTEBOOK.md
+demo_seconds: 5

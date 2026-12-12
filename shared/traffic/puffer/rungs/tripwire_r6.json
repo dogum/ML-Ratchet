@@ -1,0 +1,53 @@
+{
+ "what": "clairvoyant reference: rolling-horizon search from the tuned actuated controller, knowing the true future arrivals (signalpilot/sp_oracle.c)",
+ "rule": "rungs/tripwire_rule.md (written before the reference was built)",
+ "tram_checkin_m": 220.0,
+ "tram_north_m": 20.0,
+ "actuated_tuning_from": "rungs/val_shield3.json",
+ "horizon_s": 60,
+ "actuated_params": {
+  "min_green_ns": 6.0,
+  "min_green_ew": 14.0,
+  "max_green_ns": 51.0,
+  "max_green_ew": 48.0,
+  "tram_max": 33.0,
+  "gap": 8.0
+ },
+ "val_seeds": "9000 * 1000003 + i, i < 1024",
+ "oracle": {
+  "episodes": 1024,
+  "delay_s_episode_mean": 13.703,
+  "delay_s_se": 0.192,
+  "delay_s_vehicle_weighted": 17.884,
+  "tram_delay_s": 17.16,
+  "stops_per_veh": 0.436,
+  "max_wait_s_mean": 79.17,
+  "max_wait_s_p95": 103.8,
+  "shield_share": 0.0037,
+  "override_share": 0.1678,
+  "throughput_veh_h": 316.139,
+  "conflicts": 0,
+  "illegal": 0
+ },
+ "actuated_c": {
+  "episodes": 1024,
+  "delay_s_episode_mean": 22.741,
+  "delay_s_se": 0.239,
+  "delay_s_vehicle_weighted": 27.366,
+  "tram_delay_s": 20.294,
+  "stops_per_veh": 0.661,
+  "max_wait_s_mean": 84.64,
+  "max_wait_s_p95": 122.8,
+  "shield_share": 0.008,
+  "override_share": 0.0615,
+  "throughput_veh_h": 315.125,
+  "conflicts": 0,
+  "illegal": 0
+ },
+ "oracle_overruled_share": 0.0731,
+ "oracle_seconds_per_episode": 6.1,
+ "r6_delay_s": 20.048,
+ "r6_below_oracle": -0.463,
+ "tripwire_fires": false,
+ "seconds": 476
+}
