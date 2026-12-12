@@ -302,3 +302,8 @@ Colours, first look (`pipeline/colors.py`)
   copy, rename, share and trash files but not create them, and Claude in Chrome was not reachable. Packed for a
   later upload into 187 parts of 3,700,000 bytes with SHA-256 sums and a readme (outside the repo, in the cloud
   workspace); the parts rebuild the archive byte for byte.
+- The per-object image sets (`results/run1/assets.json`, `results/run2/*/assets.json`, `mirror_assets.json`; 5.4 MB)
+  were kept out of git. `field_summary.py` builds the field page's gallery from them, and they were made from full
+  frames that are gone, so they are now on the branch. The cutouts went to Greg as two zips (500 MiB per-file limit
+  for downloads from the chat). What stays only in the workspace: the search's per-pixel maps (a rerun makes them),
+  the downloaded frames (public), and the raw bucket headers (the manifest is on the branch).
