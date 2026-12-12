@@ -297,7 +297,7 @@ limits:
   - "Minimum up and down times (5th percentile of spells) are noisy targets. With the count skips, run-statistic error bars are too narrow (17-40% coverage of the 68% band in year windows)."
   - "The count skips help long windows and pooled records (starts per year from all years 23.3% -> 8.5%, median run 26% -> 9.8%) but not one month (median run 42.2% -> 45.1%)."
   - "Calibrated on 10 dev plants; ERCOT hub prices are used for every unit, including the SPP, MISO and El Paso ones; ramp truth is the observed 99th-percentile change, a lower bound on capability."
-  - "The exam fed 2023-2025 ERCOT hub prices (exam years) as optional context at test time; no choices were made from them. Training used only 2018/2020/2022 prices."
+  - "The exam fed 2023-2025 ERCOT hub prices (exam years) as optional context at test time; no choices were made from them. Training used only 2018/2020/2022 prices. Kept by the owner's decision of 12 Dec 2026: prices are an input anyone reading a plant's behaviour in those years would have, not the answer being graded."
   - "Bank v2 was built with GridSim physics 1.0. Its coal, CC, CT and gas-steam outage defaults came from 2024/2025 Texas RE data (exam period). They set the 69 GridSim-dispatched units and the prices behind 37 of 110 self-commitment shards (about 29% of frozen-set windows). Rebuilt with physics 1.1: frozen-set skill of R4 0.492 -> 0.501, R4's lead over a single network +0.025 -> +0.029 (margin 0.01), dev gate unchanged (0.215). No rung decision changes and the release stands."
   - "Self-committed units' outage ranges (EFOR 2-15%, planned 0-12% by technology) have no recorded source. Real units' EIA-860 facts come from the latest report (up to 2025); limiting them to reports up to 2022 moves the dev gate by 1e-6."
   - "Missing hours (audit, 25 Nov 2026; fixed 27 Nov 2026): a missing hour inside a run was read as a stop and a restart. Hiding one interior hour on each of 362 days of 6179_3 took predicted starts from 2.76 to 107.58 a year; run detection now bridges a missing stretch with running hours on both sides (6.42). None of the 407 exam unit files has a missing hour (CEMS fills them and flags them in meas), so the exam is unchanged."
@@ -305,7 +305,6 @@ next:
   - "Re-centre the combined-cycle and gas-turbine heat-rate priors with non-CAMPD evidence (EIA-860 combined-cycle configuration, turbine vintage and model), and make trust in EIA-923 learnable per technology (a skip that passes the dev gate)."
   - "Unit-specific prices (the ERCOT settlement point of the unit's node) and coal delivered prices from EIA-923 fuel receipts."
   - "Widen the run-statistic error bars honestly: the dev truth covers 2 years, the exam truth 8; fit the factors on dev windows scored against a truth that spans more than the window (for example 2019 windows against 2019+2021)."
-  - "Decide on the exam's price context: keep the 2023-2025 ERCOT prices as optional inputs, or restrict the context to pre-exam years and re-score."
   - "Upstream to GridSim: the self-commitment DP and CAMPD emulator as a 'unit behaviour' layer. GridSim physics 1.4
     (11 Dec 2026) fixed the annual coal level with a self-commitment offer rule instead (coal -2.1 % / +1.5 % on dev
     2019 / 2021); the DP would add unit-level start and stop timing."

@@ -168,7 +168,8 @@ What changed the picture:
   v1.0's twins machine-dependent); LoadCast banks are now deterministic; the four models' wrappers are in
   BuildingSim 1.0.1 behind flags.
 - **Decisions the owner may revisit:** FaultFinder v1.1 was released by its pre-fixed rule although the seen exam
-  showed AHU false alarms 33 -> 56 %; the fresh Nehasil exam then found it no better than v1.0. LoadCast's dev gate
+  showed AHU false alarms 33 -> 56 %; the fresh Nehasil exam then found it no better than v1.0 (decided 12 Dec 2026:
+  v1.1 stays, so the exam does not choose the release). LoadCast's dev gate
   compares 3-seed means with v1.0's single selected seed, so a rung needs about 3 points of dev gain to tie its own
   recipe; changing that is a rule change left to the owner.
 

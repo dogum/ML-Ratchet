@@ -107,8 +107,8 @@ BuildingSim 1.0.1 behind flags, tried four opt-in physics versions (1.1-1.4), re
 ThermoPilot v1.1, and froze and scored three fresh real exams (Nehasil, HEAPO, I-BLEND). After the model audits
 (27 Nov 2026), LoadCast v1.0.1 and a causal re-score of ThermoPilot changed no verdict. What is open, in order:
 
-1. **Owner decisions:** whether FaultFinder stays at v1.1 (the fresh exam found it no better than v1.0, with more
-   false alarms); whether LoadCast's dev gate should compare like with like (3-seed means against a 3-seed control,
+1. **Owner decisions:** FaultFinder stays at v1.1 (decided 12 Dec 2026; the fresh exam found it no better than
+   v1.0, with more false alarms, and reverting would let the exam choose). Still open: whether LoadCast's dev gate should compare like with like (3-seed means against a 3-seed control,
    not v1.0's single selected seed), logged as a rule change; a per-output dev gate for BuildingDetective (its
    composite let a 35 % worse floor-area reading pass).
 2. **Physics that still fails on dev:** steam and hot-water district plants that transfer between campuses; electric

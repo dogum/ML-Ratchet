@@ -281,3 +281,10 @@ The two-reviewer audit (`docs/audits/plantdetective-v1.1.md`) found that a missi
 restart: hiding one interior hour a day took 6179_3 from 2.76 to 107.58 predicted starts a year. Run detection now
 bridges a missing stretch with running hours on both sides (6.42 on the same test; 55086_101 87.74 vs 85.35; 8063_CT2
 27.95 vs 27.11). The site port follows. The 407 exam unit files have no missing hours, so the exam is unchanged.
+
+## 12 Dec 2026 — owner decision: the exam's price context stays
+
+The exam gave the network 2023-2025 ERCOT hub prices (the exam years) as optional context. Nothing was chosen from
+them, and training used only 2018, 2020 and 2022 prices. The owner decided to keep this as it is, documented on the
+card: prices are an input anyone reading a plant's behaviour in those years would have, not the label being graded.
+No re-score; the `next` item that asked for the decision is removed.
