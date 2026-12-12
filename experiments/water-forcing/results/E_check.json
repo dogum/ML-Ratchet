@@ -1,0 +1,102 @@
+{
+ "checked": "2026-12-12T05:16:24Z",
+ "tag": "E",
+ "dev": false,
+ "groups": {
+  "flowcast_summary": {
+   "pass": true,
+   "n_checked": 0,
+   "n_differ": 0,
+   "differences": [],
+   "note": "rescore_main_summary_2026-11-18.json, every number, tolerance 1e-6"
+  },
+  "flowcast_per_basin": {
+   "pass": false,
+   "n_checked": 6809,
+   "n_differ": 1,
+   "differences": [
+    {
+     "path": "camels_10023000/peak_abs_err_pct_median",
+     "shipped": 1329.2473,
+     "arm_E": 1329.247
+    }
+   ],
+   "note": "rescore_main_2026-11-18.json rows (4 decimals); tolerance 1.5e-4 after rounding"
+  },
+  "flowcast_peaks": {
+   "pass": true,
+   "n_checked": 31,
+   "n_differ": 0,
+   "differences": [],
+   "note": "rescore_recent_summary_2026-11-18.json peaks, main exam (val), point values, tolerance 1e-6; the shipped intervals there drew from a generator already used by the recent-exam rows"
+  },
+  "basindetective_rescore": {
+   "pass": true,
+   "n_checked": 0,
+   "n_differ": 0,
+   "differences": [],
+   "note": "exam_v11_rescore.json, every number, 1e-9 relative (rescore.py's tolerance)"
+  },
+  "basindetective_exam_json": {
+   "pass": false,
+   "n_checked": 0,
+   "n_differ": 2,
+   "differences": [
+    {
+     "path": "delta/d_logq/Budyko-Fu (w fitted on cal)/r2",
+     "shipped": 0.44741096350116616,
+     "arm_E": 0.4474108463618641
+    },
+    {
+     "path": "delta/d_rr/Budyko-Fu (w fitted on cal)/r2",
+     "shipped": 0.11001094622718433,
+     "arm_E": 0.11001093649354776
+    }
+   ],
+   "note": "exam_v11.json, every number, 1e-9 relative"
+  },
+  "basindetective_per_basin": {
+   "pass": false,
+   "n_checked": 37759,
+   "n_differ": 4,
+   "differences": [
+    {
+     "path": "camels_01123000/budyko_d_logq",
+     "shipped": -0.008928019,
+     "arm_E": -0.008927781
+    },
+    {
+     "path": "camels_11274630/budyko_d_logq",
+     "shipped": 0.3574019,
+     "arm_E": 0.3573983
+    },
+    {
+     "path": "camels_01123000/budyko_d_rr",
+     "shipped": -0.006170988,
+     "arm_E": -0.006170869
+    },
+    {
+     "path": "camels_11274630/budyko_d_rr",
+     "shipped": 0.01557183,
+     "arm_E": 0.01557159
+    }
+   ],
+   "note": "exam_v11_per_basin.csv (7 significant digits), 1e-6 relative"
+  },
+  "gr4j_calibration": {
+   "pass": true,
+   "n_checked": 619,
+   "n_differ": 0,
+   "differences": [],
+   "note": "calibrated GR4J NSE of the 619 exam basins against exam_v11_per_basin.csv (diagnostic for the parameters)"
+  },
+  "model_yaml": {
+   "pass": true,
+   "n_checked": 115,
+   "n_differ": 0,
+   "differences": [],
+   "note": "every in-scope baseline value in the two model.yaml files, rounded to its printed digits"
+  }
+ },
+ "pass": false
+}

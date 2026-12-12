@@ -1,0 +1,72 @@
+{
+ "tag": "E",
+ "arm": "E",
+ "baseline_mode": null,
+ "dev": false,
+ "forcing": "ERA5-Land (Caravan v1.6), as shipped",
+ "gr4j": "calibrated on this arm's forcing (run_gr4j.py)",
+ "flowcast_predictions": "this tag",
+ "collected": "2026-12-12T05:16:19Z",
+ "git": "81d6c0f64692 (uncommitted changes)",
+ "prereg_sha256": "872b8ae25c870dca6a02eea38dab6039f336ff3aa8a33ca215a13dbd2b21b5d8",
+ "run_arm_sha256": "470517cf95e3bf896d0ead340b328312a768c7d4755545707a12717c52ef5855",
+ "stages": {
+  "setup": {
+   "stage": "setup",
+   "finished": "2026-12-12T04:40:57Z",
+   "secs": 0.0
+  },
+  "coverage": {
+   "stage": "coverage",
+   "finished": "2026-12-12T04:41:50Z",
+   "secs": 52.7
+  },
+  "gr4j": {
+   "stage": "gr4j",
+   "finished": "2026-12-12T05:02:01Z",
+   "secs": 1211.1
+  },
+  "flow": {
+   "stage": "flow",
+   "finished": "2026-12-12T05:04:59Z",
+   "secs": 178.0
+  },
+  "peaks": {
+   "stage": "peaks",
+   "finished": "2026-12-12T05:05:21Z",
+   "secs": 21.7
+  },
+  "detective": {
+   "stage": "detective",
+   "finished": "2026-12-12T05:06:19Z",
+   "secs": 58.1
+  },
+  "bd": {
+   "stage": "bd",
+   "finished": "2026-12-12T05:11:02Z",
+   "secs": 283.2
+  },
+  "flowcast": {
+   "stage": "flowcast",
+   "finished": "2026-12-12T05:16:18Z",
+   "secs": 316.1
+  }
+ },
+ "files": [
+  "baselines_flow_val.csv",
+  "baselines_peaks_val.csv",
+  "bd_basins.csv",
+  "bd_exam.json",
+  "bd_rescore.json",
+  "coverage.json",
+  "detective_summary.json",
+  "flow_summary.json",
+  "flowcast_basins.csv",
+  "flowcast_nowcast_basins.csv",
+  "flowcast_peaks_basins.csv",
+  "flowcast_summary.json",
+  "gr4j_params.csv",
+  "peak_summary.json",
+  "manifest.json"
+ ]
+}

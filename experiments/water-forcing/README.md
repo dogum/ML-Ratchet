@@ -1,19 +1,31 @@
 # Water forcing: experiment files
 
 Backlog item `water-forcing`. Question: how much of each water model's exam gap is the method, and how much is the
-ERA5-Land forcing? Plan: re-score the main-exam rows of FlowCast and BasinDetective, models and baselines, with CAMELS
+ERA5-Land forcing? The main-exam rows of FlowCast and BasinDetective, models and baselines, re-scored with CAMELS
 basin-mean Daymet and NLDAS in place of ERA5-Land. Evaluation only; weights, verdicts, ratchets and splits do not change.
 
-Status (11 Dec 2026): **prepared, not scored.** `PREREG.md` is a DRAFT for the owner, with open decisions at the top.
-No exam row has been scored under a new forcing. Nothing here has read an exam basin or an exam window.
+Status (12 Dec 2026): plan frozen, code frozen, arm E scored, stopped at stop rule 2. The three comparisons the
+rule names pass (FlowCast main summary 337/337 numbers at 1e-6, BasinDetective `exam_v11_rescore.json` 535/535 at
+1e-9 relative, 115/115 `model.yaml` baseline values). The runner's stricter extra checks found one CSV rounding
+artefact and Budyko-Fu values at 2 of 619 basins that differ by 1e-7 to 4e-6, so `results/E_check.json` says
+`pass: false`. No forcing arm has run. The owner decides whether stop rule 2 is met; see `results/RUNLOG.md`.
 
 | Path | What it is |
 |---|---|
-| `PREREG.md` | the draft pre-registration: arms, rows and entry points, classes, stop rules, dev numbers |
-| `dev_check.py` | dev basins and non-exam years only: Daymet and NLDAS against ERA5-Land, runoff ratio, drift, PET method, model input pipelines (about 10 s) |
-| `dev_gr4j.py` | dev basins and non-exam years only: GR4J+snow calibrated on WY2001-08 and run on WY1982-88 under each arm (about 13 min) |
+| `PREREG.md` | the pre-registration, frozen 12 Dec 2026 (sha256 in `results/PREREG_FROZEN.json`) |
+| `run_arm.py` | the exam runner: one tag (arm and baseline mode) through every shipped entry point, `check-e` for stop rule 2, `--dev` for the runner check |
+| `analysis.py` | section 7 of the prereg: the paired bootstrap of E against each tag, the classes, the headline; writes `RESULTS.md` |
+| `RESULTS.md` | every row, arm and baseline mode: G_E, G_X, Δ, s, own change, intervals, class (generated) |
+| `fetch_nwm_main.py` | builds the NWM v3.0 stage for the main exam window only (October 1989 to October 1999), with the shipped `fetch_nwm.py` and `build_nwm.py` |
+| `dev_check.py`, `dev_gr4j.py` | dev basins and non-exam years only: the forcing products against ERA5-Land; GR4J+snow calibrated under each (prereg section 11) |
 | `check_default_identical.py` | the default `watersim.realdata` path against a `git archive` of a reference commit (byte hashes) |
-| `results/` | `dev_check.json`, `dev_check_basins.csv`, `dev_gr4j.json`, `dev_gr4j_basins.csv`, `default_identity.json` (no time series) |
+| `results/PREREG_FROZEN.json` | sha256 of `PREREG.md` at the freeze, the owner's approval note, and the sha256 of every runner file (frozen before any exam row) |
+| `results/RUNLOG.md` | every start, finish and crash of the runner and the analysis, with commit and hashes |
+| `results/dev_runner_check.json` | the runner check: all nine tags and the analysis on dev basins with exam-window values replaced |
+| `results/E_check.json` | stop rule 2: arm E against the shipped numbers |
+| `results/<tag>/` | per tag (E, and D-PT, N-PT, D-all, D-lvl, each `-refit` and `-frozen`): per-basin scores (no time series), the baseline and model summaries, GR4J parameters, coverage, `manifest.json` |
+| `results/analysis.json`, `results/pairs.csv` | every pair's numbers |
+| `results/dev_*.json`, `*.csv`, `default_identity.json` | the preparation's dev numbers (11 Dec) |
 
 Code outside this folder:
 - `shared/water/data/scripts/fetch_camels_forcing.py`: range-reads the two basin-mean forcing folders from the CAMELS
@@ -22,15 +34,23 @@ Code outside this folder:
 - `shared/water/watersim/watersim/camels_forcing.py`: the forcing switch (Daymet or NLDAS in the WaterData columns,
   PET by Caravan's own FAO-56 Penman-Monteith). `watersim.realdata.nonexam_forcing` and `random_forcing` take
   `forcing='daymet'|'nldas'`; the default stays `'era5land'`.
-- `tests/test_water_forcing.py`: synthetic tests of the switch; the real-file test skips when the data are absent.
+- `tests/test_water_forcing.py` (the switch) and `tests/test_water_forcing_runner.py` (runner and analysis, synthetic;
+  one test reads a dev basin and skips without the data).
 
-Run (data root in `$ML_RATCHET_WATER`, default `shared/water`):
+Run (data root in `$ML_RATCHET_WATER`, default `shared/water`; outputs of the runs under `work/water-forcing/`, git-ignored):
 
 ```bash
 python -I shared/water/data/build.py --only caravan          # ERA5-Land forcing and flow (about 25 GB stream)
 python -I shared/water/data/scripts/build_attributes.py
 python -I shared/water/data/build.py --only camels_forcing   # 290 MB read, 1,352 files, about 1.5 min
-python -I experiments/water-forcing/dev_check.py
-python -I experiments/water-forcing/dev_gr4j.py
-python -I experiments/water-forcing/check_default_identical.py
+python experiments/water-forcing/fetch_nwm_main.py           # NWM main window: 121 months, about 17 min
+python experiments/water-forcing/run_arm.py run --tag E --shards 4      # about 1 h on 4 cores
+python experiments/water-forcing/run_arm.py check-e                    # stop rule 2
+python experiments/water-forcing/run_arm.py run --tag D-PT-refit --shards 4   # and N-PT, D-all, D-lvl; about 1 h each
+python experiments/water-forcing/run_arm.py run --tag D-PT-frozen             # after E and D-PT-refit; about 15 min
+python experiments/water-forcing/analysis.py                            # about 10 min on 4 cores
 ```
+
+`run_arm.py` refuses an exam run if `PREREG.md` or a runner file differs from its frozen sha256, if the tag's
+`results/<tag>/` exists, or (forcing tags) before `results/E_check.json` passes. `--dev` runs the same stages on the 52
+dev basins with every exam-window value replaced (see the docstring); its output goes to `work/water-forcing-dev/`.
