@@ -34,8 +34,11 @@ Where the collection goes next, beyond each model's own next rungs (in its `mode
 - ~~**A reusable twin-test harness** in `mlratchet`~~, Done 24 Nov 2026: `mlratchet/twintest.py` (`twin_report`, `shap_twin_diff`, `shap_residual_gap`, `disagreement_detector`) with unit-grouped bootstrap CIs and cross-platform validation in [experiments/treetwin.md](experiments/treetwin.md).
 - ~~**Per-stratum σ widening**~~ Done 24 Nov 2026: `mlratchet/calibrate.py` (`conformal_quantile`, `MondrianConformal` with widen-only empirical-Bayes shrinkage toward the global quantile, `stratum_coverage`). In [experiments/treetwin.md](experiments/treetwin.md), shrunk Mondrian conformal cut worst-stratum exam under-coverage on all three tested neural incumbents (BuildingDetective RECS `15.3 -> 5.7 pp`, AirfoilNet `21.6 -> 4.7 pp`, EnergyNet `31.1 -> 27.0 pp`).
 - ~~**Saliency on real vs twin** inputs~~, Done 24 Nov 2026 for tabular models via exact path-dependent TreeSHAP in pure numpy (`mlratchet/gbm.py`, `mlratchet/twintest.py`) and TypeScript (`site/src/lib/nn/trees.ts`), replacing the placeholder chart on the Model families page with measured EnergyNet VED dev vs RoadSim attributions ([experiments/treetwin.md](experiments/treetwin.md)). Signal/image CNN saliency remains open.
-- **Gate each dev year separately.** BatteryPilot v1.3 passed a dev gate pooled over 2019 and 2021, carried by Winter
-  Storm Uri alone, and lost ground on the exam (15 Nov 2026).
+- ~~**Gate each dev year separately.**~~ A rule since 12 Dec 2026 (docs/method.md), with two more: like-with-like seeds and
+  each headline output on its own. BatteryPilot v1.3 had passed a dev gate pooled over 2019 and 2021, carried by
+  Winter Storm Uri alone, and lost ground on the exam (15 Nov 2026).
+- ~~**Calibration that can narrow.**~~ Allowed since 12 Dec 2026: `calibrate.scale_factor` and `calibrate.isotonic_map`,
+  fitted on dev only and logged as a rung.
 - **Commit every split as a file.** The 15 Nov 2026 pass could not rebuild TransitNet's v1.0 split or QuakeNet's dev
   events from today's catalogues (one v1.0 TransitNet exam planet now lands in dev), and SwellCast's dev storms had to
   be recovered from a results file. SwellCast's are now committed (`models/swellcast/training/dev_storms_v1.json`,
@@ -108,9 +111,8 @@ ThermoPilot v1.1, and froze and scored three fresh real exams (Nehasil, HEAPO, I
 (27 Nov 2026), LoadCast v1.0.1 and a causal re-score of ThermoPilot changed no verdict. What is open, in order:
 
 1. **Owner decisions:** FaultFinder stays at v1.1 (decided 12 Dec 2026; the fresh exam found it no better than
-   v1.0, with more false alarms, and reverting would let the exam choose). Still open: whether LoadCast's dev gate should compare like with like (3-seed means against a 3-seed control,
-   not v1.0's single selected seed), logged as a rule change; a per-output dev gate for BuildingDetective (its
-   composite let a 35 % worse floor-area reading pass).
+   v1.0, with more false alarms, and reverting would let the exam choose). LoadCast's gate compares like with like and BuildingDetective gates each headline output (both rules since
+   12 Dec 2026, docs/method.md); each is logged at the model's next rung.
 2. **Physics that still fails on dev:** steam and hot-water district plants that transfer between campuses; electric
    HVAC assignment (twins with electric heating stay too weather-sensitive); the heat-pump signature (RECS reader AUC
    0.56, HEAPO profile r 0.21); multi-zone; air-side fault detail (return fan, exhaust damper, chiller-off);
@@ -172,8 +174,8 @@ of `shared/fire/HANDOFF.md`):
 2. **Agriculture fuel** (LANDFIRE 93 burns) with ignition relocation to the nearest burnable cell, FireSize's biggest
    gain. The FEDS emulator merge is done: `firesim.feds`, with presets that reproduce FireCast's and FireDetective's
    own emulators exactly (11 Dec 2026).
-3. **FireCast's calibration rule:** a monotone (isotonic or beta) calibration fitted on dev, which needs a rule change
-   from widen-only, logged as a method decision. Its probabilities above 0.35 are over-confident.
+3. **FireCast's calibration:** a monotone calibration fitted on dev, allowed since 12 Dec 2026 (`calibrate.isotonic_map`).
+   Its probabilities above 0.35 are over-confident; the fit is FireCast's next rung.
 4. **Data** (backlog `fire-data`): FEMS 10-h stick samples and ICS-209-PLUS suppression records turned out to be
    public downloads (11 Dec 2026); the per-fire MTBS severity bundles are still an e-mail queue; larger replay windows
    are needed (45 of 48 replay fires hit the stored landscape edge).

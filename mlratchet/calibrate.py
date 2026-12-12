@@ -1,7 +1,9 @@
 """Honest error bars: widen-only calibration, finite-sample split conformal and Mondrian strata.
 
 The baseline rule used across the collection: fit ONE factor per output on the dev set only, so
-that the network's 68% bars cover 68% of dev residuals — never shrinking them (factor >= 1).
+that the network's 68% bars cover 68% of dev residuals. Until 12 Dec 2026 the factor could only
+widen (``widen_factor``, factor >= 1). Since then a model may also narrow, still fitted on dev only
+and logged as a rung (``scale_factor``; ``isotonic_map`` for probabilities); see docs/method.md.
 ``MondrianConformal`` extends that to per-stratum (Mondrian) split conformal calibration with
 optional empirical-Bayes shrinkage toward the global pooled quantile for small dev strata.
 """
@@ -34,6 +36,50 @@ def widen_factor(residual, sigma, target: float = ONE_SIGMA) -> float:
     if z.size == 0:
         return 1.0
     return float(max(1.0, np.quantile(z, target)))
+
+
+def scale_factor(residual, sigma, target: float = ONE_SIGMA) -> float:
+    """Factor ``f`` with ``coverage(residual, sigma, f) ~= target``, allowed to narrow (``f < 1``).
+
+    Fit on dev residuals only. Unlike ``widen_factor`` it is not floored at 1: bars that are too
+    wide on dev are narrowed (allowed since 12 Dec 2026, logged as a rung). Returns 1.0 with no data.
+    """
+    z = np.abs(np.asarray(residual, float)) / np.asarray(sigma, float)
+    z = z[np.isfinite(z)]
+    if z.size == 0:
+        return 1.0
+    return float(np.quantile(z, target))
+
+
+def isotonic_map(prob, outcome, weight=None):
+    """Monotone recalibration of probabilities, fitted on dev only (pool-adjacent-violators).
+
+    Returns ``(x, y)``: breakpoints (sorted raw probabilities) and the calibrated value at each.
+    Apply with ``np.interp(p, x, y)``, which a numpy-only model can do from two stored arrays
+    without importing ``mlratchet``. The map never reverses the ranking of the raw probabilities.
+    """
+    p = np.asarray(prob, float).ravel()
+    t = np.asarray(outcome, float).ravel()
+    w = np.ones_like(p) if weight is None else np.asarray(weight, float).ravel()
+    ok = np.isfinite(p) & np.isfinite(t) & np.isfinite(w) & (w > 0)
+    p, t, w = p[ok], t[ok], w[ok]
+    if p.size == 0:
+        return np.array([0.0, 1.0]), np.array([0.0, 1.0])
+    o = np.argsort(p, kind="mergesort")
+    p, t, w = p[o], t[o], w[o]
+    # blocks: [sum w*t, sum w, first index, last index]
+    vals, wts, lo, hi = [], [], [], []
+    for i in range(p.size):
+        vals.append(t[i] * w[i]); wts.append(w[i]); lo.append(i); hi.append(i)
+        while len(vals) > 1 and vals[-2] / wts[-2] > vals[-1] / wts[-1]:
+            v, ww, h = vals.pop(), wts.pop(), hi.pop(); lo.pop()
+            vals[-1] += v; wts[-1] += ww; hi[-1] = h
+    y = np.empty(p.size)
+    for v, ww, a_, b_ in zip(vals, wts, lo, hi):
+        y[a_:b_ + 1] = v / ww
+    x, idx = np.unique(p, return_index=True)          # one breakpoint per distinct raw value
+    yy = np.array([y[i:j].mean() for i, j in zip(idx, list(idx[1:]) + [p.size])])
+    return x, np.maximum.accumulate(yy)
 
 
 def conformal_quantile(

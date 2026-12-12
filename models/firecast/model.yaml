@@ -226,7 +226,7 @@ limits:
 help_wanted:
   - "Memory and cores: the p1 twin test stopped at 126 of 470 dev days (1.3-1.45 GB), the p1 bank at 35 of 72 shards, and a 12-member replay ensemble on crops over 500k cells needs more than 1.2 GB."
 next:
-  - "Reliability shape: a monotone (isotonic or beta) calibration on dev, which needs a method decision to replace the widen-only rule; or a distribution-matching term in training, since simulated growth is more predictable than real growth."
+  - "Reliability shape: a monotone calibration fitted on dev (allowed since 12 Dec 2026: mlratchet.calibrate.isotonic_map, applied as np.interp from two stored arrays); or a distribution-matching term in training, since simulated growth is more predictable than real growth."
   - "Finish twin p1 with lower memory (stream the dev cache), fit a p2 fire-age factor for days 1-10, then re-score r1 (the best rung on dev)."
   - "Wind-event nights and suppression: condition the night slow-down on gridMET night wind and RH, add a suppression-effort prior by region and size, and run the twin test by wind tercile."
   - "A lower threshold grid (0.03-0.10) and a 12 h product (the morning overpass as target)."

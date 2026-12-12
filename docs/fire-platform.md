@@ -288,7 +288,7 @@ No exam result was used to choose anything. What the build agents reported, as t
   This one physics change touches all four models. Then merge the FEDS emulator into `firesim.observe` and add
   agriculture fuel and ignition relocation (backlog `firesim-p2`).
 - **FireCast's calibration rule:** a monotone calibration on dev needs a rule change from widen-only, logged as a
-  method decision.
+  method decision. (Decided 12 Dec 2026: allowed, `mlratchet.calibrate.isotonic_map`; docs/method.md.)
 - **Data** (backlog `fire-data`): FEMS dead-fuel moisture (no public download found), ICS-209 suppression records, the
   per-fire MTBS severity mosaics (an e-mail queue), and larger replay windows.
 - **Not re-run here:** the dev replays and every model's training except FirePilot's v1.1 rung (no banks or checkpoints

@@ -171,7 +171,7 @@ What changed the picture:
   showed AHU false alarms 33 -> 56 %; the fresh Nehasil exam then found it no better than v1.0 (decided 12 Dec 2026:
   v1.1 stays, so the exam does not choose the release). LoadCast's dev gate
   compares 3-seed means with v1.0's single selected seed, so a rung needs about 3 points of dev gain to tie its own
-  recipe; changing that is a rule change left to the owner.
+  recipe; changing that is a rule change left to the owner (decided 12 Dec 2026: like with like, docs/method.md).
 
 ## Using it
 

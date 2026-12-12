@@ -199,3 +199,21 @@ def test_paired_lines_up_and_refuses_mismatched_sets():
     assert dict(zip(keys, m)) == {"x": 1, "y": 2} and dict(zip(keys, b)) == {"x": 10, "y": 20}
     with pytest.raises(ValueError, match="missing"):
         metrics.paired({"x": 1, "y": 2}, {"x": 1})
+
+
+def test_scale_factor_can_narrow_and_widen():
+    rng = np.random.default_rng(0)
+    r = rng.normal(0, 0.5, 4000)                     # bars of 1.0 are twice too wide
+    f = calibrate.scale_factor(r, np.ones_like(r))
+    assert 0.45 < f < 0.55 and calibrate.widen_factor(r, np.ones_like(r)) == 1.0
+    assert calibrate.scale_factor(rng.normal(0, 2, 4000), np.ones(4000)) > 1.8
+
+
+def test_isotonic_map_is_monotone_and_fixes_overconfidence():
+    rng = np.random.default_rng(1)
+    p = rng.uniform(0, 1, 5000)
+    y = (rng.uniform(0, 1, 5000) < 0.5 * p).astype(float)  # true rate is half the stated probability
+    x, m = calibrate.isotonic_map(p, y)
+    assert np.all(np.diff(x) > 0) and np.all(np.diff(m) >= 0)
+    assert abs(np.interp(0.8, x, m) - 0.4) < 0.06
+    assert np.allclose(calibrate.isotonic_map([0.2, 0.8], [0, 1])[1], [0, 1])

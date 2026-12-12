@@ -249,7 +249,7 @@ BuildingSim, the collection's building simulator (shared building platform, Phas
 
 ## Next rungs
 
-- Add a per-output dev gate on the headline real outputs (BDG2, RECS and CBECS floor area; RECS and CBECS heating type), each against its dev-fitted baseline, written down before the next rung.
+- Add a per-output dev gate on the headline real outputs (BDG2, RECS and CBECS floor area; RECS and CBECS heating type), each against its dev-fitted baseline, written down before the next rung. Now the collection's rule (docs/method.md, 12 Dec 2026).
 - Anchor on the dev-fitted baselines: predict the correction to the dev-fitted line or logistic model instead of the raw output, so the network has to add something real to win (the twin test shows its corrections point the right way but overshoot).
 - Physics v3 from the remaining twin gaps: real electricity is much less weather-sensitive than the twins (PRISM r² 0.07 vs 0.24); add a calibrated mix of meters serving unconditioned space or process load.
 - Heat-pump realism: backup strips, defrost, sizing and ResStock-like controls fitted on RECS and HUE dev, or WPuQ heat-pump homes as a dev set (done when RECS dev heat pump vs resistance AUC > 0.7).

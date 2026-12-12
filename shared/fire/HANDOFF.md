@@ -120,7 +120,7 @@ From `checks/*.json`.
   - Simulated AP 0.59 vs real dev 0.32.
   - LANDFIRE adds only 0.002–0.004 AP.
 - **Next:**
-  1. Monotone calibration on dev (needs a rule change from widen-only).
+  1. Monotone calibration on dev (needs a rule change from widen-only; allowed since 12 Dec 2026, docs/method.md).
   2. Finish twin p1 with less memory, then a p2 fire-age factor.
   3. Suppression and wind-night priors, with a twin test by wind tercile.
   4. Lower thresholds.
@@ -204,7 +204,8 @@ From `checks/*.json`.
    - *Status, 11 Dec 2026:* U1 was fixed in physics p2 on 22 Nov (`STATUS.md`). A persistence module is drafted, not calibrated and off by default: `firesim/persistence.py`. It covers night fine-fuel recovery, one WAF for every cell, ROS factors by fire age and at night, stalls and burnout. Off, `persistence.run()` is exactly `simulate()`. `CALIBRATION_NEEDS` lists the dev data each knob needs. Its half-day knobs chain 12-h segments, which lose sub-cell progress at each restart (8 % of a 24 h grass test fire's area); a solver-side fix waits for the next physics version. Details: `docs/fire-platform.md`, 11 Dec 2026.
 2. **Merge the FEDS emulator into `firesim.observe`,** and add agriculture fuel and ignition relocation.
    - *Status, 11 Dec 2026:* the FEDS emulator merge is done, opt-in. The code is in `firesim/feds.py`, reached by `observe(..., feds=...)` or `firesim.feds.perimeters()`. Presets `'firecast'` (the default) and `'firedetective'` reproduce each model's emulator bit for bit (`tests/test_firesim_observe_feds.py`). FireSim's default output is unchanged. The models were not rewired; that happens at their next retrain. Agriculture fuel and ignition relocation are not done. Differences and the choice of default: `docs/fire-platform.md`, 11 Dec 2026.
-3. **FireCast calibration rule change** (monotone, on dev), logged as a method decision.
+3. **FireCast calibration rule change** (monotone, on dev), logged as a method decision. *Decided 12 Dec 2026: allowed
+   (`mlratchet.calibrate.isotonic_map`, docs/method.md); the fit itself is FireCast's next rung.*
 4. **Data:**
    - FEMS dead-fuel moisture (help_wanted)
      - *Status, 11 Dec 2026:* fetched (public CSV) and checked in `checks/check_fems_moisture.py`, non-exam years only. On gridMET forcing FireSim's 10-h at 13 LST is 2.5 points drier than 6,157 real 10-h sticks; gridMET fm100 is 0.2 points drier. FireSim's 100-h equals fm100 on the same forcing, so the 2.4-point gap was the HRRR forcing. Details: `docs/fire-platform.md`, 11 Dec 2026.

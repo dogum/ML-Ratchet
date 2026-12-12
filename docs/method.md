@@ -63,6 +63,19 @@ decision was re-taken on val7; rung 6 passed on val7 and fell short on val8. `ml
 that had gained 55 points of glitch robustness. The rule was replaced, the rung re-judged, and both decisions are in
 the log.
 
+**Gate rules tightened on 12 Dec 2026** (the owner's decision; each applies from a model's next rung, and past
+decisions stand):
+
+- **Each dev year on its own.** Where dev spans more than one year or period, the rung must pass the gate in each,
+  not only pooled. BatteryPilot v1.3 passed a gate pooled over 2019 and 2021 on Winter Storm Uri alone, then lost
+  ground on the exam.
+- **Like with like.** A rung scored as a mean over several seeds is compared with the incumbent's recipe over the
+  same number of seeds, not with one selected seed. LoadCast's gate compared 3-seed means with v1.0's best seed, so
+  a rung needed about 3 points of dev gain just to tie its own recipe.
+- **Each headline output.** Where a model has several headline outputs, each must pass against its dev-fitted
+  baseline; a composite score cannot hide one output getting worse. BuildingDetective's composite let a 35 % worse
+  floor-area reading pass.
+
 ## 5. Calibrate the simulator on dev only
 
 The biggest wins came from plotting real dev data next to simulations of the same case, measuring the mismatch, and
@@ -85,8 +98,12 @@ Real data that was never used to choose anything. Report it honestly:
 
 - **Beside a classical method and a dumb baseline** (always guess the dev median, or the majority class). SwellCast
   loses to the median guess on distance and time, and the page says so.
-- **With error bars and their coverage.** Fit one widen-only factor per output on dev (`mlratchet.calibrate`), then
-  report what fraction of exam truths fall inside the 68% bars — 51% for QuakeNet depth is a finding, not a typo.
+- **With error bars and their coverage.** Fit one factor per output on dev (`mlratchet.calibrate`), then report what
+  fraction of exam truths fall inside the 68% bars — 51% for QuakeNet depth is a finding, not a typo. Until
+  12 Dec 2026 the factor could only widen. Since then it may also narrow (`calibrate.scale_factor`), and
+  probabilities may get a monotone map (`calibrate.isotonic_map`), still fitted on dev only and logged as a rung:
+  FlowCast's bands were wider than needed and FireCast's probabilities above 0.35 too high, and widening fixes
+  neither.
 - **Where it fails.** Never cherry-pick examples: demo examples are a fixed random draw within strata.
 
 ## Why bother
