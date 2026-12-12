@@ -1,0 +1,335 @@
+{
+ "title": "Blink: where it stands, where it could go",
+ "asof": "2026-12-12",
+ "lede": "One public night from the Roman Space Telescope gave us 118 faint bodies moving through the outer solar system, two coming the other way, and one that may be a Centaur. That's the start. This page says what exists on the branch today, what broke and got fixed along the way, and every road we can see from here, from a few commands on the Mac to a machine that watches the sky for us.",
+ "numbers": [
+  {
+   "n": "118",
+   "t": "moving bodies confirmed in one night, on all 18 detectors (0.28 square degrees)",
+   "hit": true
+  },
+  {
+   "n": "107",
+   "t": "distances from parallax; middle half 34–53 AU, median 41.7"
+  },
+  {
+   "n": "2",
+   "t": "bodies drifting the other way: P1 at 5.8 AU on an eccentric orbit, P2 at 4.1 AU, probably a Hilda"
+  },
+  {
+   "n": "1",
+   "t": "Centaur candidate, object 109: about 17 AU, tilted at least 17° (weak)"
+  },
+  {
+   "n": "12",
+   "t": "bodies at 26–35 AU in a field 0.2° from Neptune's L5 point"
+  },
+  {
+   "n": "28.3",
+   "t": "F146 AB magnitude where the search finds half of everything"
+  },
+  {
+   "n": "0.36",
+   "t": "count slope (0.32–0.40), close to JWST's 0.29"
+  },
+  {
+   "n": "0",
+   "t": "checked against known catalogues so far"
+  }
+ ],
+ "fixed": [
+  {
+   "t": "The search's brightness readout lost light",
+   "d": "Its median template kept part of each mover's own light, and its 4σ clip capped bright cores: 0.29 mag lost for most objects, up to 1.9 for the brightest. Re-measured with a template that leaves each object out; fake movers beside every object come back at 0.997."
+  },
+  {
+   "t": "The planted fakes were too broad",
+   "d": "Built from the average star shape and placed by linear interpolation, they read 0.64 mag faint where real objects read 0.29. The depth moved from 27.85 to 28.3 once that was accounted for."
+  },
+  {
+   "t": "One zero point for 18 detectors",
+   "d": "The frames' own keywords run 26.95–27.36 in F146. The sky, flat to 1% once each detector's own value is used, confirmed them."
+  },
+  {
+   "t": "A count slope that wasn't",
+   "d": "The first fit said 0.76, far steeper than JWST. It mixed the search's magnitudes with the fakes' scale. Fixed, it is 0.36."
+  },
+  {
+   "t": "P2's lost last stop",
+   "d": "A body 4 AU away bends off a straight line overnight. Stacking along curved tracks brought its last stop back at 50σ."
+  }
+ ],
+ "built": [
+  {
+   "t": "29 pipeline scripts",
+   "d": "range reads from the public bucket, search, vetting, confirmation, parallax, curved tracks, photometry, zero points, colours, count slope, pages"
+  },
+  {
+   "t": "5 pages",
+   "d": "the field, the guide, this roadmap, the run 1 report and the teaching sandbox; every one has its source on the branch"
+  },
+  {
+   "t": "3 pre-registrations",
+   "d": "rules written before each run's data: PREREG.md, PREREG_run2.md, PREREG_run3.md"
+  },
+  {
+   "t": "A notebook that says what failed",
+   "d": "NOTEBOOK.md logs every rung, the misses included"
+  }
+ ],
+ "rings": [
+  {
+   "id": 0,
+   "name": "This week",
+   "where": "on the Mac",
+   "span": "hours"
+  },
+  {
+   "id": 1,
+   "name": "Run 3",
+   "where": "on the CUDA box",
+   "span": "days"
+  },
+  {
+   "id": 2,
+   "name": "Quests",
+   "where": "the science",
+   "span": "weeks"
+  },
+  {
+   "id": 3,
+   "name": "A machine",
+   "where": "Blink on its own",
+   "span": "months"
+  }
+ ],
+ "quests": [
+  {
+   "id": "known",
+   "ring": 0,
+   "title": "Which ones are new?",
+   "short": "check all 118 against known objects",
+   "why": "Nothing has been checked against the catalogues yet: JPL's lookup service is blocked from the cloud workspace. The brightest few could be known from deep ground surveys; most are fainter than those reach.",
+   "first": "python pipeline/known_objects.py (one query to JPL's SB Identification service from Roman's own position; writes results/known_objects.json)",
+   "done": "Each object marked known, with its designation, or not known.",
+   "where": "Mac",
+   "state": "ready"
+  },
+  {
+   "id": "flagged",
+   "ring": 0,
+   "title": "Distances for the flagged nine",
+   "short": "curved tracks for the eleven with no distance yet",
+   "why": "Eleven objects have no parallax distance: nine faint at one stop, one at a detector edge, one inconsistent. Two were tried here (109 became the Centaur candidate); the other nine need their detectors' frames again.",
+   "first": "Download the frames for WFI01, 03, 06, 10, 12, 13 and 16, cut wider boxes with pipeline/cutouts.py --pad 40, then run pipeline/curve_scan.py on each.",
+   "done": "Each has a distance or a stated reason it can't have one.",
+   "where": "Mac",
+   "state": "ready"
+  },
+  {
+   "id": "keep",
+   "ring": 0,
+   "title": "Keep the working data",
+   "short": "copy cutouts and planted runs off the cloud",
+   "why": "The code and results live on the branch. The cutouts (659 MB) and the planted runs live only in the cloud workspace, which expires. Without them, every photometry rerun means downloading frames again.",
+   "first": "Copy work/cutouts and work/run to the Mac or the CUDA box.",
+   "done": "A second copy exists off the cloud.",
+   "where": "Any",
+   "state": "ready"
+  },
+  {
+   "id": "gpu",
+   "ring": 1,
+   "title": "A search on the GPU",
+   "short": "every path summed at once, checked against run 2",
+   "why": "Every path's sum is independent, which is what a GPU does thousands of at once. The RTX 3080 should turn 6 minutes per detector into well under one.",
+   "first": "Port search.py's shift-and-stack to CuPy or PyTorch; pass the gate in PREREG_run3: WFI07's significance map within 0.05σ of run 2 and the same candidates.",
+   "done": "The gate passes.",
+   "where": "CUDA box",
+   "state": "next"
+  },
+  {
+   "id": "run3",
+   "ring": 1,
+   "title": "Run 3: keep the light",
+   "short": "per-frame templates, fakes like real objects, every detector",
+   "why": "A template made from frames 40 minutes away no longer eats a mover's light; fakes built from each detector's own sharp PSF measure the depth truly, on all 18.",
+   "first": "Follow PREREG_run3.md as written.",
+   "done": "Depth measured on every detector; run 2's objects found again (95% or better), new ones confirmed.",
+   "where": "CUDA box",
+   "state": "next"
+  },
+  {
+   "id": "hildas",
+   "ring": 1,
+   "title": "The Hildas",
+   "short": "eastward paths up to 6.5″ an hour",
+   "why": "P2 was found at the very edge of the eastward grid. Hildas, the asteroids that ride in a 3:2 dance with Jupiter, cross this field at 2–6″ an hour, faster than anything run 2 searched eastward.",
+   "first": "Part of run 3: the eastward grid to 60 px/hr with trailed filters and curved-track confirmation.",
+   "done": "Every Hilda in the field down to the depth, with distances.",
+   "where": "CUDA box",
+   "state": "next"
+  },
+  {
+   "id": "trojans",
+   "ring": 2,
+   "title": "Neptune's Trojans?",
+   "short": "12 bodies near Neptune's L5 direction",
+   "why": "As Roman saw it that night, Neptune's trailing Lagrange point L5 was 0.2° from the field centre, and 12 objects sit at 26–35 AU. Trojans share Neptune's 165-year orbit. One night can't tell them from other bodies at that distance; a second look months later can, because Trojans keep pace with Neptune.",
+   "first": "Predict where each of the 12 would be in 2027 if it is a Trojan and if it isn't, and look for any Roman, JWST or ground data near those spots.",
+   "done": "Each of the 12 is called a Trojan, ruled out, or waiting on named data.",
+   "where": "Any",
+   "state": "needs data"
+  },
+  {
+   "id": "spin",
+   "ring": 2,
+   "title": "Light curves",
+   "short": "13.8 hours of frames: who is spinning?",
+   "why": "Every object has 120 frames spread over 13.8 hours. Splitting them into time bins could show the brightest ones flickering as they spin, and settle whether the odd F146 colours come from spin.",
+   "first": "Time-binned masked stacks for the 13 brighter than F146 26 (pipeline/colors.py already stacks each filter).",
+   "done": "A brightness-against-time curve for each, with periods where the data allow.",
+   "where": "Mac",
+   "state": "ready"
+  },
+  {
+   "id": "moons",
+   "ring": 2,
+   "title": "Moons",
+   "short": "look for close pairs around the brightest",
+   "why": "Many Kuiper belt objects come in pairs. At 44 AU a Roman pixel spans about 3,500 km, so a wide pair could show as a second, fainter source moving in step.",
+   "first": "Stack each bright object along its own track, subtract its PSF, and look at what is left.",
+   "done": "Each of the brightest checked, with the separation and brightness a companion would need to be seen.",
+   "where": "Mac",
+   "state": "idea"
+  },
+  {
+   "id": "ice",
+   "ring": 2,
+   "title": "Ice in the colours",
+   "short": "three filters around the 1.5 µm ice band",
+   "why": "F158 overlaps the strong 1.5 µm water-ice band; F106 sits where ice absorbs little. The first look gives F106 − F158 of −0.11 on average, about the Sun's. A cleaner test wants Roman's F129 and F184 too.",
+   "first": "Fake-mover checks in F106 and F158, then compare bodies by distance and orbit class.",
+   "done": "Colours with errors that include calibration, and a short list of odd ones.",
+   "where": "Mac",
+   "state": "idea"
+  },
+  {
+   "id": "zoo",
+   "ring": 2,
+   "title": "The inner zoo",
+   "short": "P1, P2, object 109 and whatever run 3 adds",
+   "why": "A comet-like body at 5.8 AU, a probable Hilda at 4.1 AU and a tilted Centaur candidate at 17 AU, all in one night. Each wants an orbit, and an orbit wants more nights.",
+   "first": "Curved-track distances for every eastward find in run 3; watch the bucket for revisits of this patch.",
+   "done": "Orbit classes with honest odds.",
+   "where": "Any",
+   "state": "needs data"
+  },
+  {
+   "id": "sizes",
+   "ring": 2,
+   "title": "Where the sizes break",
+   "short": "find the knee in the size distribution",
+   "why": "Counts climb by 10^0.36 per magnitude here and 10^0.29 in JWST's fainter search. Somewhere around this depth the climb is known to slow; with run 3's depth and per-detector completeness, this field can say where.",
+   "first": "Rerun pipeline/count_slope.py on run 3's catalogue and completeness.",
+   "done": "A slope on each side of a break, or a limit on where it can be.",
+   "where": "Any",
+   "state": "idea"
+  },
+  {
+   "id": "mainbelt",
+   "ring": 2,
+   "title": "The main-belt census",
+   "short": "fast trailed movers, maybe the biggest crowd here",
+   "why": "Main-belt asteroids cross this field at 7–20″ an hour and smear 5–15 px in every frame. Runs 1 and 2 didn't look for them. Finding them takes about 100 times the paths and trailed filters: a GPU job.",
+   "first": "Write its own pre-registration, then a trailed-path search on one detector.",
+   "done": "A count and size distribution of small asteroids at F146 28.",
+   "where": "CUDA box",
+   "state": "idea"
+  },
+  {
+   "id": "bulge",
+   "ring": 2,
+   "title": "The bulge movie",
+   "short": "program 1054: five weeks of the same fields",
+   "why": "Roman imaged the same bulge fields, 4–6° below the ecliptic, again and again from Sep 15 to Oct 20, in several filters. Bodies crossing them could be followed from night to night: orbits from Roman data alone. The catch is the crowd of stars.",
+   "first": "Pick one detector, difference its nights, and look for anything that moves between them.",
+   "done": "Linked detections across nights and a first orbit.",
+   "where": "CUDA box",
+   "state": "idea"
+  },
+  {
+   "id": "longshots",
+   "ring": 2,
+   "title": "Long shots",
+   "short": "the open-minded corner",
+   "why": "An interstellar visitor would move faster than escape speed at its distance. The parallax fit allows only bound orbits, so a fit pressed against that limit deserves a second look; object 100's curved-track fit was one, with a weak last stop. Anything drifting slower than 1 px an hour, beyond about 300 AU, is below the grid. And program 1086's Oct 9 tiling covers λ 307–311° in one pass.",
+   "first": "Flag every fit at the bound-orbit limit in each run; sketch what a slow-mover search would need.",
+   "done": "A logged answer for each, even if it is 'nothing there'.",
+   "where": "Any",
+   "state": "long shot"
+  },
+  {
+   "id": "watch",
+   "ring": 3,
+   "title": "Blink watches the bucket",
+   "short": "search new Roman data as it lands",
+   "why": "The public bucket keeps filling. A job that lists it, spots new exposures near the ecliptic, and runs the search and the pages would make every new night a new hunt.",
+   "first": "A daily diff of the bucket listing against bucket/manifests.",
+   "done": "A new ecliptic night searched without anyone asking.",
+   "where": "CUDA box",
+   "state": "idea"
+  },
+  {
+   "id": "mpc",
+   "ring": 3,
+   "title": "Tell the Minor Planet Center",
+   "short": "report tracklets so others can link them",
+   "why": "One-night tracklets become orbits when someone else's observations link to them. Reporting ours in the MPC's ADES format puts them where astronomers look.",
+   "first": "Check the MPC's rules for one-night tracklets from a space telescope; write an ADES exporter.",
+   "done": "Tracklets submitted and acknowledged.",
+   "where": "Any",
+   "state": "idea"
+  },
+  {
+   "id": "model",
+   "ring": 3,
+   "title": "A vetting model, the ML Ratchet way",
+   "short": "trained on fakes, examined on run 2",
+   "why": "ML Ratchet's rule: train only on simulations in real noise and grade on real data that never chose anything. Millions of fakes in real Roman frames for training; run 2's vetted and confirmed set as the final exam.",
+   "first": "Follow docs/agent-brief.md to start models/blink-vet with its first rung.",
+   "done": "A model that beats the hand-written vetting on the exam, or a logged reason it can't.",
+   "where": "CUDA box",
+   "state": "idea"
+  },
+  {
+   "id": "friends",
+   "ring": 3,
+   "title": "Others' telescopes",
+   "short": "Rubin, JWST, the ground",
+   "why": "The brightest of ours are near F146 24. Rubin's deep stacks or a large ground telescope could follow them; one day a JWST proposal could take spectra of the best.",
+   "first": "List the objects bright enough for each facility, with sky positions through 2027.",
+   "done": "A follow-up list someone could act on.",
+   "where": "Any",
+   "state": "long shot"
+  },
+  {
+   "id": "share",
+   "ring": 3,
+   "title": "A catalogue anyone can use",
+   "short": "positions, distances, brightness, colours, all public",
+   "why": "Everything here came from public data; the catalogue should go back out the same way, with a page and a way to reproduce every number.",
+   "first": "Freeze a version of the catalogue with its column notes and a citation.",
+   "done": "A tagged release people can download.",
+   "where": "Any",
+   "state": "idea"
+  }
+ ],
+ "rules": [
+  "Rules before data: every run is pre-registered.",
+  "Fakes measure everything: depth, distances, brightness.",
+  "A control that can't contain real objects counts the false alarms.",
+  "Log every rung, and say what failed."
+ ],
+ "page_url": "https://claude.ai/artifact/DzjkdeVvQ248Aj8DaUxAZi"
+}

@@ -80,6 +80,7 @@ coming back biased, and fixed. Running a second detector's download beside a sea
 ## Next
 
 The known-object check from a machine that can reach JPL; a wider eastward grid; a search template that keeps each
-mover's light (about 0.25 mag more depth); calibrated near-infrared colours; a vetting model trained only on
+mover's light (0.1–0.2 mag more depth; rules in PREREG_run3.md); calibrated near-infrared colours; a vetting model trained only on
 injections; and other Roman visits to this spot, for orbits. A plain-language guide to all of this:
-[How Blink works](https://claude.ai/artifact/JfYHyTQACm2u4RDY2JuZqJ) (source in `experiments/blink/pages/guide/`).
+[How Blink works](https://claude.ai/artifact/JfYHyTQACm2u4RDY2JuZqJ) (source in `experiments/blink/pages/guide/`); where it
+goes next: [the roadmap](https://claude.ai/artifact/DzjkdeVvQ248Aj8DaUxAZi) (`experiments/blink/ROADMAP.md`).

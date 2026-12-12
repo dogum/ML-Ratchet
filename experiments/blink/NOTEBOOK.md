@@ -276,3 +276,19 @@ Colours, first look (`pipeline/colors.py`)
   weak last stop holds. Kept flagged in the catalogue.
 - 100 (0.62″/hr west): scan peak 5.9σ, but the sideways null reaches 5.1 here; the three-stop fit runs into the
   bound-orbit limit. No distance.
+
+## 2026-12-12, 22:20 UTC: run 3's rules, a roadmap, and where the pages live
+
+- `PREREG_run3.md` written before any run-3 code exists: a template per frame from frames at least 40 minutes away
+  (8–15 frames each), fakes built from each detector's own 4×-sampled PSF and planted on all 18 detectors, each
+  detector's zero point, the eastward grid to 60 px/hr with trailed filters, curved-track confirmation for eastward
+  candidates, shuffled-time false alarms, and a gate: new code must reproduce run 2 on WFI07 first.
+- Expected depth gain revised from "about 0.25 mag" to 0.1–0.2 mag. The template's light loss (18% median) comes back
+  for bodies faster than about 4 px/hr, but a median of 8–15 frames is noisier than one of 23: noise per pixel rises
+  by about 3%. The planted runs will measure it.
+- `ROADMAP.md` and `pages/roadmap/` (built from `pages/roadmap/roadmap.json` by `pages/roadmap/build.py`), published at
+  https://claude.ai/artifact/DzjkdeVvQ248Aj8DaUxAZi.
+- Every published page has its source on the branch and matches the live version: the guide and the roadmap byte for
+  byte (sha256), the field page by version, the sandbox and run 1 report line for line. The working data does not:
+  `work/` (26 GB: frames, cutouts, planted runs) is outside git by the repo's rules and lives only in the cloud
+  workspace.

@@ -35,6 +35,7 @@ Run 2 is done: all 18 detectors of program 1083's night on the ecliptic (30 Sep 
 | Page | What it is | Live copy |
 |---|---|---|
 | `pages/field/index.html` | Whole field: detector map with every track, where the field points in the solar system, the parallax ruler and distances, brightness against completeness, a blinking gallery of all 118, the mirrored control, per-detector table, copyable catalogue. Needs its `field.json` and `img/` beside it (serve the folder: `python -m http.server`). | https://claude.ai/artifact/UWMnZsDBUFRfvk2jNYSC3d |
+| `pages/roadmap/index.html` | Status and roadmap: what exists, what broke and got fixed, and every next step as a star chart (this week on the Mac, run 3 on the CUDA box, science quests, a machine that watches the bucket). Built by `python3 pages/roadmap/build.py` from `pages/roadmap/roadmap.json`, which also writes `ROADMAP.md`. | https://claude.ai/artifact/DzjkdeVvQ248Aj8DaUxAZi |
 | `pages/guide/index.html` | How Blink works: the method from first principles, in plain language, with live pieces (brightness calculator, drift curve, a shift-and-stack demo, the threshold, the parallax ruler, the field's geometry), the timeline of this work, how sure each claim is, and which machine can run what. Built by `python pages/guide/build.py` from `pages/guide/guide_src.html` and the results; needs `img/` beside it. | https://claude.ai/artifact/JfYHyTQACm2u4RDY2JuZqJ |
 | `pages/sandbox.html` | Teaching sandbox: synthetic Roman and TESS frames, drag a path, sweep every path, read distance and size; map of the public bucket | https://claude.ai/artifact/ESpFEPFCMvTb9Qbw7E1df9 |
 | `pages/run1_report.html` | Run 1 report: detector map, three-epoch blinks of each object, controls, completeness, table | https://claude.ai/artifact/Sh422Rc9xgvGr6FpVdZR5c |
@@ -110,8 +111,8 @@ python pages/build_pages.py --report work/run/main/report_assets.json
   40 px/hr on WFI02 (and the rest) costs about 6 times the search time.
 - **A search that keeps its light.** The search's median template takes about a fifth of a slow mover's light, and
   its 4σ clip caps the bright ones. Giving each frame its own template, the median of frames taken at least 40
-  minutes earlier or later (by then a mover has moved on), would keep that light: about 0.25 mag more depth. It
-  needs a new pre-registration (PREREG_run3) and a rerun of all 18 detectors.
+  minutes earlier or later (by then a mover has moved on), would keep most of that light: 0.1–0.2 mag more depth,
+  after the noisier template. Written down as `PREREG_run3.md`, with fakes built like real objects on every detector.
 - **A vetting model.** Injected movers are labelled examples that never touch a real label; the 118 confirmed
   objects and the control peaks are the exam. The JWST team behind the deepest TNO survey so far used a network
   for the same job.

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blink roadmap</title>
+<meta name="claude:search" content="Status and roadmap of Blink, a search of public Roman Space Telescope data for faint moving bodies in the outer solar system: what has been found and fixed, and every next step from known-object checks to a GPU run 3, Neptune Trojans, Hildas, light curves and a machine that watches the bucket.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono&family=Literata:opsz,wght@7..72,600&display=swap">
+<style>
+/* VOICE   the field notebook again, looking forward: plain words, real numbers, honest odds, no hype
+   IDEA    a star chart of where Blink could go: the night's data at the centre, each road a star on an orbit,
+           nearer orbits sooner and turning faster, as orbits do
+   COLOUR  Blink's: white ground (night #0e1116), ink, carmine for what is ready, prussian for what you steer;
+           the chart itself is always a night plate
+   TYPE    Literata 600 for titles and figures, IBM Plex Sans for text, Plex Mono for commands */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#10131a,#e8eaee);--mute:light-dark(#575d68,#9ba2ad);--rule:light-dark(#e1e3e7,#272c34);--panel:light-dark(#f4f5f7,#151a21);--car:light-dark(#b3122a,#ff5a6e);--pru:light-dark(#1d4e89,#7fb2ff);--plate:#0b0e14;--plate-ink:#dfe5ee;--plate-mute:#8a94a6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Literata,Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);max-width:20ch}h2{font-size:clamp(26px,3.4vw,36px)}
+h3{font:600 17px/1.35 "IBM Plex Sans",system-ui,sans-serif;margin:0 0 4px}
+.band{padding:clamp(26px,4vw,52px) max(4vw,16px)}.wrap{max-width:1180px;margin:0 auto}.mute{color:var(--mute)}
+p{max-width:68ch}a{color:var(--pru)}code,.cmd{font:13.5px/1.5 "IBM Plex Mono",ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+button{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--pru);outline-offset:2px}
+.lede{font-size:18px;margin:.7em 0 0;max-width:66ch}
+/* chart */
+.chartrow{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:22px;margin-top:26px;align-items:stretch}
+@media(max-width:860px){.chartrow{grid-template-columns:1fr}}
+.plate{position:relative;background:var(--plate);border-radius:14px;overflow:hidden;min-height:420px;box-shadow:0 1px 0 rgba(255,255,255,.04) inset}
+@media(max-width:560px){.plate{min-height:420px}}
+.plate svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.plate text{font:12.5px "IBM Plex Sans",system-ui,sans-serif;fill:var(--plate-mute)}
+.plate .rname{fill:var(--plate-ink);font-weight:600}
+.plate .star{cursor:pointer}.plate .star:focus{outline:none}.plate .star:focus-visible .halo{stroke:#fff;stroke-width:2}
+.plate .lab{fill:var(--plate-ink);font-weight:500;paint-order:stroke;stroke:var(--plate);stroke-width:4px;pointer-events:none}
+.chips{position:absolute;left:12px;top:10px;display:flex;flex-wrap:wrap;gap:6px;z-index:2}
+.chips button{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:var(--plate-ink);border-radius:99px;padding:3px 11px;font-size:13px;cursor:pointer}
+.chips button[aria-pressed=true]{background:#dfe5ee;color:#0b0e14;border-color:#dfe5ee}
+.key{position:absolute;left:12px;bottom:10px;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--plate-mute);z-index:2}
+.key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+.card{background:var(--panel);border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:10px}
+.card .ring{font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+.card h3{font:600 26px/1.15 Literata,Georgia,serif;margin:0}
+.card p{margin:0}.card dl{margin:4px 0 0;display:grid;gap:8px}.card dt{font-size:13px;color:var(--mute)}.card dd{margin:0}
+.tag{display:inline-block;font-size:12.5px;border-radius:99px;padding:1px 9px;margin-right:6px;border:1px solid var(--rule)}
+.tag.ready{background:var(--car);color:#fff;border-color:var(--car)}.tag.next{background:#e8a33d;color:#1a1204;border-color:#e8a33d}
+.tag.idea{border-color:var(--pru);color:var(--pru)}.tag.long{border-color:#8e6fd1;color:#8e6fd1}.tag.data{border-style:dashed}
+.nav{display:flex;gap:8px;margin-top:auto}.nav button{background:none;border:1px solid var(--rule);border-radius:8px;padding:5px 12px;cursor:pointer;font-size:14px}
+/* status */
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 22px;margin-top:22px}
+@media(max-width:860px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.nums div{border-top:2px solid var(--rule);padding-top:10px}.nums b{display:block;font:600 34px/1 Literata,Georgia,serif;margin-bottom:6px}
+.nums .hit b{color:var(--car)}.nums span{font-size:14.5px;color:var(--mute)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:22px}@media(max-width:860px){.two{grid-template-columns:1fr}}
+.fixed{list-style:none;margin:0;padding:0;border-left:2px solid var(--car)}
+.fixed li{padding:0 0 14px 16px;position:relative}.fixed li::before{content:"";position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--car)}
+.built{list-style:none;margin:0;padding:0;display:grid;gap:12px}.built li{background:var(--panel);border-radius:10px;padding:12px 14px}
+/* roads list */
+.ringsec{margin-top:30px}.ringsec h3.rh{font:600 22px/1.2 Literata,Georgia,serif;margin:0 0 4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:12px}
+.q{border:1px solid var(--rule);border-radius:12px;padding:14px 16px;cursor:pointer;background:var(--bg);text-align:left;display:flex;flex-direction:column;justify-content:flex-start;width:100%}
+.q:hover{border-color:var(--mute)}.q h4{margin:2px 0 6px;font:600 17px/1.3 "IBM Plex Sans",system-ui,sans-serif}.q p{margin:0;font-size:15px;color:var(--mute)}
+.rules{counter-reset:r;list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:860px){.rules{grid-template-columns:1fr 1fr}}
+.rules li{counter-increment:r;border-top:2px solid var(--pru);padding-top:10px;font-size:15px}.rules li::before{content:counter(r);display:block;font:600 26px/1 Literata,Georgia,serif;color:var(--pru);margin-bottom:6px}
+footer{border-top:1px solid var(--rule)}footer ul{display:flex;flex-wrap:wrap;gap:8px 22px;list-style:none;padding:0;margin:10px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band" style="padding-bottom:8px">
+<div class="wrap">
+  <p class="mute" style="margin:0 0 10px;font-size:14px">Blink · status and roadmap · <span id="asof"></span></p>
+  <h1 id="title"></h1>
+  <p class="lede" id="lede"></p>
+  <div class="chartrow">
+    <div class="plate" id="plate">
+      <div class="chips" role="group" aria-label="Show roads for">
+        <button data-w="all" aria-pressed="true">All</button><button data-w="Mac" aria-pressed="false">Mac</button>
+        <button data-w="CUDA box" aria-pressed="false">CUDA box</button><button data-w="Any" aria-pressed="false">Any machine</button>
+      </div>
+      <svg id="chart" role="img" aria-label="Star chart of Blink's next steps: the September 30 night at the centre, four orbits for this week, run 3, quests and a machine; each step is a star you can select"></svg>
+      <div class="key" aria-hidden="true"><span><i style="background:#ff5a6e"></i>ready</span><span><i style="background:#e8a33d"></i>next</span><span><i style="background:#9ec5ff"></i>idea</span><span><i style="background:#c8cfdb"></i>needs data</span><span><i style="background:#b39ddb"></i>long shot</span></div>
+    </div>
+    <aside class="card" id="card" aria-live="polite"></aside>
+  </div>
+</div>
+</header>
+
+<section class="band" aria-labelledby="h-now">
+<div class="wrap">
+  <h2 id="h-now">Where it stands</h2>
+  <div class="nums" id="nums"></div>
+  <div class="two">
+    <div><h3 style="margin-bottom:12px">Fixed along the way</h3><ul class="fixed" id="fixed"></ul></div>
+    <div><h3 style="margin-bottom:12px">On the branch</h3><ul class="built" id="built"></ul></div>
+  </div>
+</div>
+</section>
+
+<section class="band" aria-labelledby="h-roads" style="padding-top:0">
+<div class="wrap">
+  <h2 id="h-roads">Every road, nearest first</h2>
+  <p class="mute">Select one to put it on the chart. "Ready" means it can start today; "needs data" waits on observations that don't exist yet.</p>
+  <div id="roads"></div>
+</div>
+</section>
+
+<section class="band" aria-labelledby="h-rules" style="padding-top:0">
+<div class="wrap">
+  <h2 id="h-rules">Rules that come along</h2>
+  <ol class="rules" id="rules"></ol>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+  <h3>The other pages</h3>
+  <ul>
+    <li><a href="https://claude.ai/artifact/JfYHyTQACm2u4RDY2JuZqJ">How Blink works</a></li>
+    <li><a href="https://claude.ai/artifact/UWMnZsDBUFRfvk2jNYSC3d">The whole field</a></li>
+    <li><a href="https://claude.ai/artifact/Sh422Rc9xgvGr6FpVdZR5c">Run 1 report</a></li>
+    <li><a href="https://claude.ai/artifact/ESpFEPFCMvTb9Qbw7E1df9">Teaching sandbox</a></li>
+    <li><a href="https://github.com/dogum/ml-ratchet/tree/blink/experiments/blink">The branch on GitHub</a></li>
+  </ul>
+</div>
+</footer>
+
+<script>
+const D = __DATA__;
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const svgEl = (t, a = {}, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const STATE = {ready: ['#ff5a6e', 'ready', 'ready'], next: ['#e8a33d', 'next', 'next'], idea: ['#9ec5ff', 'idea', 'idea'],
+               'needs data': ['#c8cfdb', 'needs data', 'data'], 'long shot': ['#b39ddb', 'long shot', 'long']};
+const RING = Object.fromEntries(D.rings.map(r => [r.id, r]));
+const Q = D.quests;
+
+// ---- text sections ----
+$('asof').textContent = 'as of ' + D.asof; $('title').textContent = D.title; $('lede').textContent = D.lede;
+$('nums').innerHTML = D.numbers.map(n => `<div class="${n.hit ? 'hit' : ''}"><b>${esc(n.n)}</b><span>${esc(n.t)}</span></div>`).join('');
+$('fixed').innerHTML = D.fixed.map(f => `<li><h3>${esc(f.t)}</h3><span class="mute" style="font-size:15px">${esc(f.d)}</span></li>`).join('');
+$('built').innerHTML = D.built.map(b => `<li><b>${esc(b.t)}</b><br><span class="mute" style="font-size:15px">${esc(b.d)}</span></li>`).join('');
+$('rules').innerHTML = D.rules.map(r => `<li>${esc(r)}</li>`).join('');
+$('roads').innerHTML = D.rings.map(r => `<div class="ringsec"><h3 class="rh">${esc(r.name)} <span class="mute" style="font:400 16px 'IBM Plex Sans',sans-serif">${esc(r.where)} · ${esc(r.span)}</span></h3>
+  <div class="cards">${Q.filter(q => q.ring === r.id).map(q => `<button class="q" data-id="${q.id}"><div><span class="tag ${STATE[q.state][2]}">${STATE[q.state][1]}</span><span class="tag">${esc(q.where)}</span></div><h4>${esc(q.title)}</h4><p>${esc(q.short)}</p></button>`).join('')}</div></div>`).join('');
+document.querySelectorAll('.q').forEach(b => b.addEventListener('click', () => { select(b.dataset.id); $('plate').scrollIntoView({behavior: 'smooth', block: 'start'}); }));
+
+// ---- the card ----
+let sel = null;
+function card(q) {
+  const r = RING[q.ring], st = STATE[q.state], i = Q.indexOf(q);
+  const cmd = /^(python|bash|npm|git) /.test(q.first);
+  $('card').innerHTML = `<div class="ring">${esc(r.name)} · ${esc(r.where)} · ${esc(r.span)}</div>
+    <h3>${esc(q.title)}</h3><div><span class="tag ${st[2]}">${st[1]}</span><span class="tag">${esc(q.where)}</span></div>
+    <p>${esc(q.why)}</p>
+    <dl><dt>First step</dt><dd class="${cmd ? 'cmd' : ''}">${esc(q.first)}</dd><dt>Done when</dt><dd>${esc(q.done)}</dd></dl>
+    <div class="nav"><button id="prev" aria-label="Previous road">← ${esc(Q[(i - 1 + Q.length) % Q.length].title)}</button><button id="next" aria-label="Next road">${esc(Q[(i + 1) % Q.length].title)} →</button></div>`;
+  $('prev').onclick = () => select(Q[(i - 1 + Q.length) % Q.length].id); $('next').onclick = () => select(Q[(i + 1) % Q.length].id);
+}
+
+// ---- the chart ----
+const svg = $('chart'); let W = 600, H = 420, stars = [], cx, cy, filt = 'all';
+const SPEED = [0.022, 0.014, 0.009, 0.006];          // radians per second: nearer orbits turn faster, as orbits do
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function rng(seed) { return () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296; }
+const FR = [0.2, 0.43, 0.67, 0.94];
+function geom(k) {   // the outer orbit fits the plate; narrow plates get rounder orbits
+  const f = FR[k], rx = f * (W / 2 - 14), ry = Math.min(rx * (W < 560 ? 0.86 : 0.44), f * (H / 2 - 44)); return [rx, ry];
+}
+function build() {
+  const box = $('plate').getBoundingClientRect(); W = Math.max(300, box.width); H = Math.max(320, box.height);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.replaceChildren(); cx = W * 0.5; cy = H * 0.54;
+  const r = rng(7); const bg = svgEl('g', {'aria-hidden': 'true'});
+  for (let i = 0; i < Math.round(W * H / 2400); i++) bg.appendChild(svgEl('circle', {cx: r() * W, cy: r() * H, r: r() < 0.08 ? 1.1 : 0.55, fill: '#fff', opacity: 0.15 + 0.35 * r()}));
+  svg.appendChild(bg);
+  D.rings.forEach((ring, k) => {
+    const [rx, ry] = geom(k);
+    svg.appendChild(svgEl('ellipse', {cx, cy, rx, ry, fill: 'none', stroke: 'rgba(223,229,238,.16)', 'stroke-dasharray': k ? '3 5' : null}));
+    svg.appendChild(svgEl('text', {x: cx, y: cy - ry - 7, 'text-anchor': 'middle', class: 'rname'}, ring.name));   // names stack up the top of the orbits
+  });
+  const core = svgEl('g', {'aria-hidden': 'true'});
+  core.appendChild(svgEl('circle', {cx, cy, r: 16, fill: 'url(#glow)'}));
+  core.appendChild(svgEl('circle', {cx, cy, r: 3.2, fill: '#fff'}));
+  core.appendChild(svgEl('text', {x: cx, y: cy + 26, 'text-anchor': 'middle', style: 'fill:#dfe5ee;font-size:12px;paint-order:stroke;stroke:#0b0e14;stroke-width:4px'}, W < 560 ? 'Sep 30' : 'Sep 30 night · 118 movers'));
+  const defs = svgEl('defs'); const gr = svgEl('radialGradient', {id: 'glow'});
+  gr.appendChild(svgEl('stop', {offset: '0', 'stop-color': '#fff', 'stop-opacity': '.55'})); gr.appendChild(svgEl('stop', {offset: '1', 'stop-color': '#fff', 'stop-opacity': '0'}));
+  defs.appendChild(gr); svg.appendChild(defs); svg.appendChild(core);
+  stars = [];
+  D.rings.forEach((ring, k) => {
+    const qs = Q.filter(q => q.ring === ring.id);
+    qs.forEach((q, j) => {
+      const g = svgEl('g', {class: 'star', tabindex: '0', role: 'button', 'aria-label': `${q.title}: ${STATE[q.state][1]}, ${q.where}`});
+      const halo = svgEl('circle', {r: 13, class: 'halo', fill: 'transparent', stroke: 'transparent'});
+      const glow = svgEl('circle', {r: 7, fill: STATE[q.state][0], opacity: 0.22});
+      const dot = svgEl('circle', {r: 3.6, fill: STATE[q.state][0]});
+      const lab = svgEl('text', {class: 'lab', 'text-anchor': 'middle', opacity: 0}, q.title);
+      g.append(halo, glow, dot, lab); svg.appendChild(g);
+      const s = {q, g, dot, glow, lab, k, a: (j / qs.length) * 2 * Math.PI + k * 0.9 + 0.4};
+      g.addEventListener('click', () => select(q.id)); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(q.id); } });
+      g.addEventListener('mouseenter', () => { s.hover = true; place(s); }); g.addEventListener('mouseleave', () => { s.hover = false; place(s); });
+      stars.push(s);
+    });
+  });
+  stars.forEach(place);
+}
+function place(s) {
+  const [rx, ry] = geom(s.k), x = cx + rx * Math.cos(s.a), y = cy + ry * Math.sin(s.a), front = Math.sin(s.a) > 0;
+  const on = filt === 'all' || s.q.where === filt, isSel = sel === s.q.id;
+  s.g.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)})`);
+  s.g.style.opacity = on ? (front ? 1 : 0.78) : 0.18;
+  s.dot.setAttribute('r', (isSel ? 5.4 : 3.6) * (front ? 1.08 : 0.92));
+  s.glow.setAttribute('r', isSel ? 14 : 7); s.glow.setAttribute('opacity', isSel ? 0.35 : 0.22);
+  const showLab = isSel || s.hover; s.lab.setAttribute('opacity', showLab ? 1 : 0);
+  s.lab.setAttribute('y', y < cy ? -14 : 22);
+  const tx = Math.min(Math.max(x, 70), W - 70) - x; s.lab.setAttribute('x', tx.toFixed(1));
+}
+function select(id) {
+  sel = id; const q = Q.find(x => x.id === id); card(q); stars.forEach(place);
+  const s = stars.find(x => x.q.id === id); if (s) svg.appendChild(s.g);              // selected star drawn on top
+}
+document.querySelectorAll('.chips button').forEach(b => b.addEventListener('click', () => {
+  filt = b.dataset.w; document.querySelectorAll('.chips button').forEach(x => x.setAttribute('aria-pressed', x === b)); stars.forEach(place);
+  const first = Q.find(q => filt === 'all' || q.where === filt); if (first && !(filt === 'all' || Q.find(q => q.id === sel).where === filt)) select(first.id);
+}));
+let last = performance.now();
+function tick(t) {
+  const dt = Math.min(0.05, (t - last) / 1000); last = t;
+  if (!document.hidden) stars.forEach(s => { if (!s.hover) s.a += SPEED[s.k] * dt; place(s); });
+  requestAnimationFrame(tick);
+}
+build(); select(Q.find(q => q.state === 'ready').id);
+addEventListener('resize', () => { clearTimeout(window._r); window._r = setTimeout(() => { build(); select(sel); }, 120); });
+if (!reduce) requestAnimationFrame(tick);
+</script>
+</body>
+</html>
