@@ -5,5 +5,43 @@
  "frozen_at_utc": "2026-12-12 03:44",
  "git_head_at_freeze": "d780992e7201a1672bffc72a71ea757a98b038af",
  "approval": "The owner approved all ten open decisions as recommended in PREREG.md section 0 and said go, in the session chat on 12 Dec 2026; relayed to the agent by the coordinator. Sections 2-9 do not change after this point.",
- "code": {}
+ "code": {
+  "run_arm.py": {
+   "sha256": "470517cf95e3bf896d0ead340b328312a768c7d4755545707a12717c52ef5855",
+   "frozen_at_utc": "2026-12-12T04:40:51Z"
+  },
+  "analysis.py": {
+   "sha256": "65385864f055eb124313f70f3a5e50dff4d4e829a982cbace1aae27306d54143",
+   "frozen_at_utc": "2026-12-12T04:40:51Z"
+  },
+  "fetch_nwm_main.py": {
+   "sha256": "b880e53715313302707440b37b6fed23fa8185ee645cfaa147d485f3d6ca9b9b",
+   "frozen_at_utc": "2026-12-12T04:40:51Z"
+  }
+ },
+ "code_note": "sha256 of every runner file, appended before any exam row was touched (after the dev runner check, results/dev_runner_check.json). run_arm.py refuses an exam run if a runner file differs. \"entry_points\" are the unchanged files the runner calls, recorded for reference (git HEAD 42e116b163cc).",
+ "entry_points": {
+  "shared/water/data/scripts/run_gr4j.py": "a02425c740c662a17cbd75c0413697b0149860044cfcfc60cf5619c8e56170c4",
+  "shared/water/data/scripts/run_baselines_flow.py": "ca1a04a2b5e3b93be45cf4e643ba3cc1cacffbc7db9d87093542a0240e092876",
+  "shared/water/data/scripts/run_baselines_peaks.py": "bbe75c103f178ac5ddfbe45769797cd55b07b9ae05228cf1bfb8fd3950a34497",
+  "shared/water/data/scripts/run_baselines_detective.py": "13e419ab6cacbb8d78723a79a116b8a3c9a3bfd82b4d09c81ba72b265d7f271c",
+  "shared/water/data/scripts/fetch_nwm.py": "35762a366e3e7ce1814410a3943414569ee4cd55f5a137dece79c62208d4553b",
+  "shared/water/data/scripts/build_nwm.py": "8b93a0baeb1f0facda34d644fa17ed67254863696e3f88198f3e4f510582f222",
+  "shared/water/waterdata/__init__.py": "f94a01d4ea3fad4baee72a326ed941fa0bd45795f5074b1ab709e34861753314",
+  "shared/water/waterdata/models.py": "a47df2d277bc35b88e73c51a17a6739ed6de428017b7cbcff90042bd34b53fc6",
+  "shared/water/waterdata/metrics.py": "2a3be8280b6ba5b0ae168bf57c413358b72ad4e69c9384e8b0df2daf86194732",
+  "shared/water/waterdata/signatures.py": "96a8febe6a3c30595b9f27d9f838c9d64b8839e0a3ad59e88316d230238b2f5a",
+  "shared/water/watersim/watersim/camels_forcing.py": "5fb0c11e4bb367383eaa59c6a4bee7195de889c1fe05295cd4d0726ab25dd180",
+  "models/flowcast/training/src/rescore_main.py": "9eba836613078ab6b7cb7e3fd52745223871862a6c977e084aa56431c1164a19",
+  "models/flowcast/training/src/rescore_recent.py": "2006308eeceadefad3b9288f48fd517535dd330e2ff840d89d0a823b8ddfe8bc",
+  "models/flowcast/flowcast.py": "f159be1f1ba9698b852bf0e33586d95091512055a4e4030d497115e2a357436e",
+  "models/flowcast/flowcast_weights.npz": "bbf1830f5ed5971e465fdb5db754cb2b2dd3ca34c66d2cf4edc5ec06f6dbe289",
+  "models/flowcast/flowcast_nowcast_weights.npz": "788db343064d80436c71f3bb73e3f909364e57e494c655906c7de81504c3b801",
+  "models/basindetective/training/exam_v11.py": "bba8a05efe31ea89a96cccd6019f3b710884d72be4d723cfa69e89006fbb9fe3",
+  "models/basindetective/training/rescore.py": "201b20b7cefcc33ba1a087a632a7f1c03229f3e6ed2847b6496fcf906de5eeff",
+  "models/basindetective/training/realfeats.py": "a75dd5d7752529bcf086b3d3fa77a09f0b70444116d3324ea1105c953bd78985",
+  "models/basindetective/training/exam.py": "ff379213c2b7d9a19384efdfef49bd2a6d6c93f66f702970f25d2666342bcdeb",
+  "models/basindetective/weights/basindetective_v1_1.npz": "bc59f9d6a06f07d12ce7c68a2065f4f5e7213011e98c6019a9091c663ac60d55",
+  "tests/test_water_forcing_runner.py": "73f102bbf0f663b3dc5ce6d009ec9cfec19b83428ddd75e95aecf7577a35e838"
+ }
 }

@@ -1,0 +1,272 @@
+{
+ "what": "Runner check of run_arm.py and analysis.py before the code freeze (PREREG section 6): every stage of all nine tags and the analysis, run end to end with --dev. No exam basin and no exam-window value entered any number.",
+ "date": "2026-12-12",
+ "design": {
+  "basins": "52 dev basins of splits.json; 13 (every 4th, sorted) play the exam basins, 39 the dev donors",
+  "windows": "every forcing, flow and NWIS-peak value dated 1988-10-01..1999-09-30 replaced by the value 12 years later (2000-10..2011-09); every value from 2014-10-01 on set missing",
+  "nwm": "stand-in: the dev basins' own remapped Caravan flow, lagged one day, x 0.9 (the real NWM main window is exam data)",
+  "not_exercised": [
+   "exam_v11.main's 619-basin assertion (the dev path calls the same steps without it)",
+   "rescore_main.exam_ids against splits.json (patched to the 13 basins)",
+   "real NWM values",
+   "regulation truths with < 2 positives among 13 basins (2 of 4 skipped in the bootstrap)"
+  ]
+ },
+ "per_tag": {
+  "E": {
+   "flowcast_median_nse": 0.4578,
+   "baseline_median_nse": {
+    "clim": 0.1046,
+    "gr4j": 0.6445,
+    "nn_dev": 0.3218,
+    "nn_k12": 0.4682,
+    "nwm": 0.5561,
+    "persist1": 0.5306
+   },
+   "gr4j_median_nse_cal_52": 0.6345,
+   "basindetective_rho_mean_flow_change": 0.511,
+   "basins_missing_forcing": 0,
+   "stage_secs": {
+    "setup": 9.8,
+    "coverage": 3.8,
+    "gr4j": 222.1,
+    "flow": 21.6,
+    "peaks": 2.2,
+    "detective": 6.9,
+    "bd": 126.8,
+    "flowcast": 8.0
+   }
+  },
+  "D-PT-refit": {
+   "flowcast_median_nse": 0.489,
+   "baseline_median_nse": {
+    "clim": 0.1046,
+    "gr4j": 0.7396,
+    "nn_dev": 0.5942,
+    "nn_k12": 0.5459,
+    "nwm": 0.5561,
+    "persist1": 0.5306
+   },
+   "gr4j_median_nse_cal_52": 0.7597,
+   "basindetective_rho_mean_flow_change": 0.6154,
+   "basins_missing_forcing": 0,
+   "stage_secs": {
+    "setup": 0.5,
+    "coverage": 10.1,
+    "gr4j": 118.2,
+    "flow": 15.7,
+    "peaks": 2.1,
+    "detective": 7.6,
+    "bd": 129.6,
+    "flowcast": 10.1
+   }
+  },
+  "D-PT-frozen": {
+   "flowcast_median_nse": 0.489,
+   "baseline_median_nse": {
+    "clim": 0.1046,
+    "gr4j": 0.5123,
+    "nn_dev": 0.3523,
+    "nn_k12": 0.3998,
+    "nwm": 0.5561,
+    "persist1": 0.5306
+   },
+   "gr4j_median_nse_cal_52": 0.6345,
+   "basindetective_rho_mean_flow_change": 0.6154,
+   "basins_missing_forcing": 0,
+   "stage_secs": {
+    "setup": 0.8,
+    "coverage": 8.0,
+    "gr4j": 12.7,
+    "flow": 23.2,
+    "peaks": 3.3,
+    "detective": 11.1,
+    "bd": 262.3,
+    "flowcast": 4.0
+   }
+  },
+  "N-PT-refit": {
+   "flowcast_median_nse": 0.5976,
+   "baseline_median_nse": {
+    "clim": 0.1046,
+    "gr4j": 0.7652,
+    "nn_dev": 0.4877,
+    "nn_k12": 0.5568,
+    "nwm": 0.5561,
+    "persist1": 0.5306
+   },
+   "gr4j_median_nse_cal_52": 0.7587,
+   "basindetective_rho_mean_flow_change": 0.4945,
+   "basins_missing_forcing": 0,
+   "stage_secs": {
+    "setup": 0.5,
+    "coverage": 10.3,
+    "gr4j": 88.5,
+    "flow": 15.9,
+    "peaks": 2.3,
+    "detective": 7.9,
+    "bd": 125.9,
+    "flowcast": 9.4
+   }
+  },
+  "N-PT-frozen": {
+   "flowcast_median_nse": 0.5976,
+   "baseline_median_nse": {
+    "clim": 0.1046,
+    "gr4j": 0.6699,
+    "nn_dev": 0.4712,
+    "nn_k12": 0.4911,
+    "nwm": 0.5561,
+    "persist1": 0.5306
+   },
+   "gr4j_median_nse_cal_52": 0.6345,
+   "basindetective_rho_mean_flow_change": 0.4945,
+   "basins_missing_forcing": 0,
+   "stage_secs": {
+    "setup": 0.9,
+    "coverage": 7.6,
+    "gr4j": 12.4,
+    "flow": 22.5,
+    "peaks": 3.2,
+    "detective": 11.3,
+    "bd": 270.0,
+    "flowcast": 1.9
+   }
+  },
+  "D-all-refit": {
+   "flowcast_median_nse": 0.478,
+   "baseline_median_nse": {
+    "clim": 0.1046,
+    "gr4j": 0.7464,
+    "nn_dev": 0.5755,
+    "nn_k12": 0.5008,
+    "nwm": 0.5561,
+    "persist1": 0.5306
+   },
+   "gr4j_median_nse_cal_52": 0.7351,
+   "basindetective_rho_mean_flow_change": 0.6758,
+   "basins_missing_forcing": 0,
+   "stage_secs": {
+    "setup": 0.5,
+    "coverage": 3.5,
+    "gr4j": 157.3,
+    "flow": 15.0,
+    "peaks": 2.2,
+    "detective": 7.3,
+    "bd": 124.4,
+    "flowcast": 8.6
+   }
+  },
+  "D-all-frozen": {
+   "flowcast_median_nse": 0.478,
+   "baseline_median_nse": {
+    "clim": 0.1046,
+    "gr4j": 0.4387,
+    "nn_dev": 0.3498,
+    "nn_k12": 0.4109,
+    "nwm": 0.5561,
+    "persist1": 0.5306
+   },
+   "gr4j_median_nse_cal_52": 0.6345,
+   "basindetective_rho_mean_flow_change": 0.6758,
+   "basins_missing_forcing": 0,
+   "stage_secs": {
+    "setup": 0.6,
+    "coverage": 7.8,
+    "gr4j": 12.1,
+    "flow": 22.5,
+    "peaks": 2.8,
+    "detective": 11.3,
+    "bd": 262.1,
+    "flowcast": 4.2
+   }
+  },
+  "D-lvl-refit": {
+   "flowcast_median_nse": 0.5423,
+   "baseline_median_nse": {
+    "clim": 0.1046,
+    "gr4j": 0.7779,
+    "nn_dev": 0.4901,
+    "nn_k12": 0.5469,
+    "nwm": 0.5561,
+    "persist1": 0.5306
+   },
+   "gr4j_median_nse_cal_52": 0.7563,
+   "basindetective_rho_mean_flow_change": 0.6154,
+   "basins_missing_forcing": 0,
+   "stage_secs": {
+    "setup": 0.4,
+    "coverage": 4.9,
+    "gr4j": 146.7,
+    "flow": 17.3,
+    "peaks": 2.1,
+    "detective": 8.8,
+    "bd": 126.0,
+    "flowcast": 9.4
+   },
+   "dlvl_k_median": 0.9173,
+   "dlvl_k_p10_p90": [
+    0.7589,
+    1.078
+   ]
+  },
+  "D-lvl-frozen": {
+   "flowcast_median_nse": 0.5423,
+   "baseline_median_nse": {
+    "clim": 0.1046,
+    "gr4j": 0.5306,
+    "nn_dev": 0.3883,
+    "nn_k12": 0.4256,
+    "nwm": 0.5561,
+    "persist1": 0.5306
+   },
+   "gr4j_median_nse_cal_52": 0.6345,
+   "basindetective_rho_mean_flow_change": 0.6154,
+   "basins_missing_forcing": 0,
+   "stage_secs": {
+    "setup": 0.9,
+    "coverage": 10.7,
+    "gr4j": 14.8,
+    "flow": 25.8,
+    "peaks": 2.8,
+    "detective": 13.4,
+    "bd": 267.2,
+    "flowcast": 1.6
+   },
+   "dlvl_k_median": 0.9173,
+   "dlvl_k_p10_p90": [
+    0.7589,
+    1.078
+   ]
+  }
+ },
+ "consistency": {
+  "D-PT": {
+   "frozen_flowcast_equals_refit": true,
+   "frozen_gr4j_params_equal_E": true,
+   "basindetective_predictions_equal_across_modes": true
+  },
+  "N-PT": {
+   "frozen_flowcast_equals_refit": true,
+   "frozen_gr4j_params_equal_E": true,
+   "basindetective_predictions_equal_across_modes": true
+  },
+  "D-all": {
+   "frozen_flowcast_equals_refit": true,
+   "frozen_gr4j_params_equal_E": true,
+   "basindetective_predictions_equal_across_modes": true
+  },
+  "D-lvl": {
+   "frozen_flowcast_equals_refit": true,
+   "frozen_gr4j_params_equal_E": true,
+   "basindetective_predictions_equal_across_modes": true
+  }
+ },
+ "e_check_dev": "run_arm.py check-e --dev ran every comparison group without error (every group differs, as it must: different basins and years)",
+ "analysis_dev": {
+  "pairs": 1128,
+  "secs": 30,
+  "note": "every row and baseline of PREREG section 5 for the eight forcing tags"
+ },
+ "timing_note": "GR4J+snow calibration took 10-29 s per basin (median 15 s) in a 4-process run on this 4-core machine; PREREG section 12's 3.6 s per calibration was wall time with parallel workers. A full refit of 671 basins is about 45 min on 4 cores."
+}
