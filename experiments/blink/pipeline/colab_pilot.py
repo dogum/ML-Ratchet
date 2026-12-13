@@ -14,6 +14,7 @@ import uuid
 
 WORK = Path("work/colab-pilot")
 LEDGER = WORK/"starting_balance"
+ACCRUED = WORK/"runtime_estimate"
 LIMIT = 12.0  # leave three units of the 15-unit allowance for reporting lag and shutdown
 MAX_SECONDS = 2700
 MAX_RATE = 16
@@ -90,7 +91,8 @@ def pilot(cli, gpu):
     if not LEDGER.exists():
         LEDGER.write_text(str(before))
     initial = float(LEDGER.read_text())
-    if before > initial or initial-before >= LIMIT-1:
+    estimate = float(ACCRUED.read_text()) if ACCRUED.exists() else 0.
+    if before > initial or max(initial-before, estimate) >= LIMIT-1:
         raise RuntimeError("Balance changed or insufficient pilot allowance")
     name = "blink-wfi02-" + uuid.uuid4().hex[:8]
     print("Starting", name, gpu, flush=True)
@@ -106,7 +108,7 @@ def pilot(cli, gpu):
             raise RuntimeError("Cannot isolate a single metered assignment")
         now = time.monotonic()
         peak = max(peak, rate)
-        seconds = allowance(initial, before, balance, peak, now-start)
+        seconds = allowance(initial, min(before, initial-estimate), balance, peak, now-start)
         deadline = min(deadline, now + seconds)
         print("elapsed %.0fs, %.2f units/hr, balance change %.2f, %.0fs left" %
               (now-start, rate, initial-balance, deadline-now), flush=True)
@@ -161,6 +163,10 @@ def pilot(cli, gpu):
                 if attempt == 2:
                     print("Check session status for", name, flush=True)
                 time.sleep(2)
+        # Account for elapsed time on all attempts even if the balance is delayed.
+        estimate += (time.monotonic()-start)*(peak+.01)/3600
+        ACCRUED.write_text(str(estimate))
+        print("Cumulative time-based estimate: %.3f units" % estimate, flush=True)
         balance, hourly, active = usage(cli)
         print("Final meter: %.2f units used, %.2f/hr, %d assignments" %
               (initial-balance, hourly, active), flush=True)
