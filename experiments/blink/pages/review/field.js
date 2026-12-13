@@ -101,7 +101,42 @@ $('pairs').onclick = event => {
   }
 };
 
+const controls = reports.flatMap(r => r.west_controls || []);
+function renderControls() {
+  $('controls').hidden = !controls.length;
+  $('crossings').innerHTML = controls.map((p,i) => {
+    const top = Math.max(2, Math.ceil(Math.max(...p.samples.map(row => row[2]))));
+    const x = t => 53 + t*29, y = d => 119 - 99*d/top;
+    let plot = text(53,12,'Path separation (px)','start');
+    for (const d of [0,1,top]) {
+      plot += line(53,y(d),459,y(d),'#a9b8ba', d === 1);
+      if (d !== 1 || top <= 6) plot += text(45,y(d)+4,d,'end');
+    }
+    for (const t of [0,2,4,6,8,10,12,14]) plot += text(x(t),137,t);
+    for (const [band,t,d] of p.samples) {
+      const color = band === 'F106' ? '#006663' : '#ab342b';
+      plot += circle(x(t),y(d),2.1,'fill="' + color + '"',band + ' · ' + fix(d,2,' px'));
+    }
+    plot += text(254,158,'Hours from F146 midpoint');
+    const name = p.run2_id ? label(p.run2_id) : '(' + p.x + ', ' + p.y + ')';
+    return '<div><div><button data-control="' + i + '">Inspect ' + p.det.toUpperCase() + ' · ' + name +
+      ' ↗</button><p>Shuffled peak at (' + p.control_x + ', ' + p.control_y + ') passed at ' +
+      fix(p.score,2,'σ') + '. The two paths came within one pixel in <b>' + p.within_one + ' of ' +
+      p.samples.length + '</b> shared exposures.</p><p class="fine">Teal shows F106 and red shows F158. ' +
+      'The dashed line marks one pixel.</p></div>' +
+      svg('Separation of the winning straight-line trials at each later exposure',168,plot) + '</div>';
+  }).join('');
+}
+$('crossings').onclick = event => {
+  const b = event.target.closest('[data-control]');
+  if (b) {
+    const pair = controls[b.dataset.control];
+    goSignals(pair.det, pair);
+  }
+};
+
 function renderField() {
+  renderControls();
   renderMotions();
   const rec = summary.recovery, totals = summary.totals, slope = summary.slope;
   metrics('fieldMetrics',[[reports.length+' / 18','Detectors processed'],[totals.real.west.confirmed,'West passed'],

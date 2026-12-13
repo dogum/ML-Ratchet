@@ -443,3 +443,13 @@ A post-run comparison using the WCS from F146 exposure 13 gives +0.9133″/h in 
 The catalogue predicts −2.48″/h. The opposite signs argue against identifying them by proximity.
 The comparison applies to all pairs within the original 8″ radius. No classification was changed.
 See `pipeline/run3_motion.py` and `results/run3/motion.json`.
+
+## 2026-12-13, 04:49 UTC · A surviving control
+
+The westward shuffled peak at WFI08 (699, 3266) passed the later test at 27.61σ. To see whether
+a real source could have contributed, evaluated both winning joint straight-line trials at the
+actual follow-up times. Relative to #2 the reference-pixel offset is (6, −3) + t (−1.2, 0.6)
+with t in hours. They cross five hours from the F146 midpoint. The paths are within one pixel
+in 17 of 48 F106 frames and none of the 48 F158 frames. This makes real-source contamination
+plausible. The shuffled count is retained exactly as observed. This is a post-run diagnostic,
+implemented by west_controls in pages/review/build.py, using the archived timing metadata.

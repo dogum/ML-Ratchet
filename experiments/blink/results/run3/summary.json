@@ -5,37 +5,40 @@
   "wfi03",
   "wfi04",
   "wfi05",
-  "wfi07"
+  "wfi06",
+  "wfi07",
+  "wfi08"
  ],
  "full_field": false,
  "totals": {
   "real": {
    "west": {
-    "peaks": 52,
-    "vetted": 42,
-    "confirmed": 41
+    "peaks": 65,
+    "vetted": 55,
+    "confirmed": 51
    },
    "east": {
-    "peaks": 339,
-    "vetted": 73,
+    "peaks": 406,
+    "vetted": 92,
     "confirmed": 16
    }
   },
   "shuffle": {
    "west": {
-    "peaks": 10,
-    "vetted": 4,
-    "confirmed": 0
+    "peaks": 13,
+    "vetted": 5,
+    "confirmed": 1
    },
    "east": {
-    "peaks": 164,
-    "vetted": 29,
+    "peaks": 188,
+    "vetted": 33,
     "confirmed": 0
    }
   }
  },
  "recovery": {
   "found": [
+   2,
    4,
    5,
    7,
@@ -44,7 +47,9 @@
    16,
    17,
    18,
+   19,
    20,
+   24,
    26,
    30,
    31,
@@ -53,16 +58,21 @@
    37,
    39,
    40,
+   41,
    44,
    45,
    47,
    48,
    51,
+   52,
    53,
    54,
+   55,
+   58,
    61,
    62,
    63,
+   66,
    68,
    70,
    73,
@@ -70,6 +80,7 @@
    79,
    83,
    87,
+   88,
    90,
    100,
    101,
@@ -81,7 +92,7 @@
    109
   ],
   "left": [],
-  "fraction": 0.975609756097561
+  "fraction": 0.98
  },
  "passes_95_percent": null,
  "slope": null,
@@ -384,6 +395,29 @@
    "mag_err": 0.060788774750251205,
    "nearest_arcsec": 224.04,
    "nearest_name": "(2012 QD71)"
+  },
+  {
+   "det": "wfi06",
+   "direction": "west",
+   "x": 1784,
+   "y": 1194,
+   "vx": -7.8,
+   "vy": 2.2,
+   "ra": 303.3705951609435,
+   "dec": -19.72407908164033,
+   "utc": "2026-09-30T17:24:54.276",
+   "nu": 6.929650760383399,
+   "confirm_nu": 8.36214311723719,
+   "distance_au": null,
+   "heliocentric_au": null,
+   "distance_at_bound": null,
+   "zero_point": 27.2793,
+   "stars": 5,
+   "aperture_fraction": 0.9102863880390865,
+   "mag": 28.132321575130717,
+   "mag_err": 0.17494552818603723,
+   "nearest_arcsec": 136.35,
+   "nearest_name": "305365 (2008 BA47)"
   },
   {
    "det": "wfi07",

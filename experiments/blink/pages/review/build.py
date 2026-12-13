@@ -1,5 +1,6 @@
 """Bundle small derived measurements for the local review UI. No server or external assets needed."""
 import json
+import math
 from pathlib import Path
 
 here = Path(__file__).resolve().parent
@@ -14,6 +15,46 @@ def pick(row, *keys):
     return {k: row[k] for k in keys}
 
 
+def location(check, hours):
+    """Winning joint straight-line trial in F146 reference pixels, as in confirm.py."""
+    x, y, vx, vy = check["confirm_track"]
+    return check["x"] + x + hours*(check["vx"] + vx), check["y"] + y + hours*(check["vy"] + vy)
+
+
+def west_controls(r):
+    """Post-run diagnostic. Reconstruct paths at the actual later exposure times."""
+    shuffled = [c for c in r["shuffle"]["west"]["checks"] if c["confirmed"]]
+    real = [c for c in r["real"]["west"]["checks"] if c["confirmed"]]
+    if not shuffled or not real:
+        return []
+    det = r["detector"]
+    def frames(band):
+        path = (f"results/run1/{band}_wfi07_meta.json" if det == "wfi07" else
+                f"results/run2/{det}/{band}_meta.json")
+        return read(path)["frames"]
+    search = frames("f146")
+    kept = r["setup"]["kept"]
+    epoch = sum(search[i]["mjd_mid"] for i in kept)/len(kept)
+    later = [(f["filter"], (f["mjd_mid"]-epoch)*24) for f in frames("confirm")]
+    pairs = []
+    for s in shuffled:
+        options = []
+        for c in real:
+            distances = [(b, t, math.dist(location(c, t), location(s, t))) for b, t in later
+                         if b in c["bands_used"] and b in s["bands_used"]]
+            if distances:
+                options.append((min(d for _, _, d in distances), c, distances))
+        if options:
+            _, c, series = min(options, key=lambda row: row[0])
+            obj = next(o for o in r["objects"] if o["direction"] == "west" and
+                       o["x"] == c["x"] and o["y"] == c["y"])
+            pairs.append(dict(det=det, direction="west", x=c["x"], y=c["y"], run2_id=obj.get("run2_id"),
+                              control_x=s["x"], control_y=s["y"], score=s["confirm_nu"],
+                              within_one=sum(d <= 1 for _, _, d in series),
+                              samples=[[b, round(t, 4), round(d, 4)] for b, t, d in series]))
+    return pairs
+
+
 def build():
     f = read("pages/field/field.json")
     j = read("results/known_objects.json")
@@ -24,7 +65,7 @@ def build():
                 epoch=j["epoch_utc"], reports=[])
     for path in sorted((base/"results/run3").glob("wfi[0-9][0-9].json")):
         r = json.loads(path.read_text())
-        report = dict(detector=r["detector"], recovery=r["recovery"], tracks=[])
+        report = dict(detector=r["detector"], recovery=r["recovery"], tracks=[], west_controls=west_controls(r))
         checks = path.with_name(path.stem + "_checks.json")
         if checks.exists():
             report["diagnostics"] = json.loads(checks.read_text())
