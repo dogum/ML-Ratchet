@@ -132,6 +132,15 @@ function showTrack() {
   ];
   if (t.profile) values.push(['Best trial', fix(t.distance_au,2,' AU')]);
   let notice = '';
+  if (t.nearest_arcsec <= BLINK.radius) {
+    notice += 'Near the predicted position of ' + esc(t.nearest_name) + '. A position alone cannot establish identity. ';
+    const pair = BLINK.motion?.find(p => p.det === t.det && p.direction === t.direction &&
+      p.x === t.x && p.y === t.y && p.name === t.nearest_name);
+    if (pair?.jpl_ra_dec_arcsec_hr) {
+      notice += 'Declination motion is ' + fix(pair.east_north_arcsec_hr[1],2,'″/h') +
+        ' for this track and ' + fix(pair.jpl_ra_dec_arcsec_hr[1],2,'″/h') + ' for JPL. ';
+    }
+  }
   if (t.distance_at_bound) notice += 'The peak hits the distance limit. The distance is unresolved. ';
   if (t.correction && t.correction.some(v => Math.abs(v) >= .6)) notice += 'Velocity reached the refinement limit. ';
   if (t.mag === null) {

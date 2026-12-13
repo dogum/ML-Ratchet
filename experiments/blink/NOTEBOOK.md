@@ -430,3 +430,16 @@ limit the queue to one detector ahead, and run independent later-frame checks co
 This changes scheduling only. Each completed report must pass both remote and local validation
 before inclusion in the review. The new field view maps the reported tracks, highlights earlier
 westward misses and exports both the per-detector comparison and the combined track list.
+
+## 2026-12-13, 04:28 UTC · First batch and a positional coincidence
+
+WFI01, 03, 04 and 05 took 611, 517, 481 and 552 seconds respectively on the L4 after setup.
+The intervals include waiting for any missing input frames, with prefetch within the batch.
+At six detectors the comparison covers 41 earlier eligible tracks. Forty returned. No shuffled
+track passed. WFI05 has a westward signal at (770, 2544) without a Run 2 association.
+
+The WFI04 track at (3470, 914) falls 4.1606″ from the JPL prediction for 810876 (2021 HX17).
+A post-run comparison using the WCS from F146 exposure 13 gives +0.9133″/h in declination.
+The catalogue predicts −2.48″/h. The opposite signs argue against identifying them by proximity.
+The comparison applies to all pairs within the original 8″ radius. No classification was changed.
+See `pipeline/run3_motion.py` and `results/run3/motion.json`.

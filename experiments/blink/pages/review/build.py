@@ -42,6 +42,12 @@ def build():
                                          null=c.get("null_p99", c.get("null_window_max_p99"))))
         data["reports"].append(report)
     data["summary"] = read("results/run3/summary.json") if data["reports"] else None
+    motion = base/"results/run3/motion.json"
+    data["motion"] = []
+    if motion.exists():
+        tracks = {(t["det"], t["direction"], t["x"], t["y"]) for r in data["reports"] for t in r["tracks"]}
+        data["motion"] = [p for p in json.loads(motion.read_text())["pairs"]
+                          if (p["det"], p["direction"], p["x"], p["y"]) in tracks]
     output = here/"data.js"
     output.write_text("const BLINK = " + json.dumps(data, separators=(",", ":"), allow_nan=False) + ";\n")
     print(len(matches), "catalogue checks,", len(data["reports"]), "Run 3 detectors")

@@ -18,10 +18,14 @@ function detectorRows() {
   });
 }
 
-function goSignals(detector) {
+function goSignals(detector, pair) {
   $('direction').value = '';
   $('detector').value = detector;
   renderReport();
+  if (pair) {
+    $('track').value = String(tracks().findIndex(t => t.direction === pair.direction && t.x === pair.x && t.y === pair.y));
+    showTrack();
+  }
   view('signals');
   $('signals').focus();
 }
@@ -67,7 +71,38 @@ function focusField() {
   for (const row of $('compare').rows) row.classList.toggle('active', row.dataset.det === name);
 }
 
+function renderMotions() {
+  const pairs = BLINK.motion || [];
+  $('motions').hidden = !pairs.length;
+  $('pairs').innerHTML = pairs.map((p, i) => {
+    const obj = p.east_north_arcsec_hr[1], jpl = p.jpl_ra_dec_arcsec_hr?.[1];
+    const limit = Math.max(1, Math.abs(obj), Math.abs(jpl || 0));
+    const names = ['Blink', 'JPL'];
+    const bars = [obj,jpl].map((v,k) => {
+      const y = 43 + k*29, end = 241 + 143*v/limit;
+      return text(48, y+4, names[k], 'end') + (Number.isFinite(v) ?
+        '<rect x="' + Math.min(end,241) + '" y="' + (y-7) + '" width="' + Math.abs(end-241) +
+        '" height="14" fill="' + (k ? '#ab342b' : '#006663') + '"/>' : '') +
+        text(480, y+4, (v > 0 ? '+' : '') + fix(v, 2, '″/h'), 'end');
+    }).join('');
+    const plot = text(98, 15, '← South', 'start') + text(384, 15, 'North →', 'end') +
+      text(241, 15, '0') + line(241, 23, 241, 85, '#586977') + bars;
+    return '<div><div><button data-pair="' + i + '">' + p.det.toUpperCase() + ' · (' + p.x +
+      ', ' + p.y + ') ↗</button><p>' + fix(p.separation_arcsec,2,'″') + ' from ' + esc(p.name) +
+      '</p></div>' + svg('Declination rate, Blink ' + fix(obj) + ' and JPL ' + fix(jpl) +
+      ' arcsec per hour', 90, plot) + '</div>';
+  }).join('');
+}
+$('pairs').onclick = event => {
+  const b = event.target.closest('[data-pair]');
+  if (b) {
+    const pair = BLINK.motion[b.dataset.pair];
+    goSignals(pair.det, pair);
+  }
+};
+
 function renderField() {
+  renderMotions();
   const rec = summary.recovery, totals = summary.totals, slope = summary.slope;
   metrics('fieldMetrics',[[reports.length+' / 18','Detectors processed'],[totals.real.west.confirmed,'West passed'],
     [totals.real.east.confirmed,'East passed'],[countPassed(totals.shuffle),'Shuffled passed']]);

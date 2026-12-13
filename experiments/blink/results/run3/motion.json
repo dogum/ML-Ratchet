@@ -1,0 +1,25 @@
+{
+ "post_hoc": true,
+ "radius_arcsec": 8.0,
+ "pairs": [
+  {
+   "det": "wfi04",
+   "direction": "east",
+   "x": 3470,
+   "y": 914,
+   "utc": "2026-09-30T17:24:54.276",
+   "name": "810876 (2021 HX17)",
+   "separation_arcsec": 4.1606,
+   "east_north_arcsec_hr": [
+    4.0486,
+    0.9133
+   ],
+   "jpl_ra_dec_arcsec_hr": [
+    8.47,
+    -2.48
+   ],
+   "wcs": "r0108301001001001001_0013_wfi04_f146_wcs.asdf",
+   "sha256": "010606751e77321daf5920970af4b4cea2300208c4909f465dce781822dff766"
+  }
+ ]
+}

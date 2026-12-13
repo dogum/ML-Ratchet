@@ -286,9 +286,15 @@ rules apply: no real labelled training example, never commit downloads, plain wr
 
 The [SB Identification query](https://ssd-api.jpl.nasa.gov/doc/sb_ident.html) used Roman’s heliocentric state at
 2026-09-30 17:24:54 UTC, a one-arcminute field margin, two-pass propagation and no magnitude cut.
-The second pass listed 103 predictions, 45 on detector footprints. No positional association within 8″ met the
-rule. The closest was #54 and 189674 at 14.68″, moving in opposite directions. The service returned rates
-in arcseconds per hour and no position errors. The nearest-neighbour distances use the field tangent plane.
+The second pass listed 103 predictions, 45 on detector footprints. None of the 120 Run 2 tracks met the 8″ rule. The closest was #54 and 189674 at 14.68″, moving in opposite directions. The service returned rates
+in arcseconds per hour and no position errors. The Run 2 distances use the field tangent plane.
+
+For Run 3 the separation is spherical. The [motion check](results/run3/motion.json) compares
+the angular rates for pairs within 8″. Rebuild it with `python -I pipeline/run3_motion.py --download`
+and then `python3 -I pages/review/build.py`. Only the central exposure's small WCS calibration
+is needed per affected detector. The check maps the vetted F146 velocity into local east and
+north over a one-minute interval and preserves JPL's RA and Dec rate columns. The review compares
+the signed declination rates. This is a follow-up check and does not change the search cuts.
 
 One slow westward prediction, [2020 KO54](https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=2020%20KO54), was
 75.9″ from #52. JPL had only 15 observations over 28 days. Its nominal position is poorly constrained.

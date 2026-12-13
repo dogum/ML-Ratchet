@@ -8,6 +8,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/"pipeline"))
 import run3_tables as t
+import run3_motion as motion
 
 
 def test_saved_decisions_and_exports(tmp_path, monkeypatch):
@@ -55,3 +56,15 @@ def test_recheck_thresholds_and_matches(monkeypatch):
     next(q for q in r["objects"] if q.get("run2_id") == "P1")["run2_id"] = "P2"
     with pytest.raises(ValueError, match="associations"):
         t.tables([r])
+
+
+def test_motion_units_and_sky_orientation():
+    def wcs(x, y):
+        return 303. + x/3600, -y/3600
+    source = dict(x=0, y=0, vx=2, vy=5, ra=303., dec=0.)
+    assert motion.sky_rate(wcs, source) == [2., -5.]
+    with pytest.raises(ValueError, match="Calibration"):
+        motion.sky_rate(wcs, dict(source, ra=304.))
+    # A non-coincidence should never ask for calibration data.
+    reference = dict(radius_arcsec=8, known=[dict(ra=303.01, dec=0.)])
+    assert not motion.screen([dict(objects=[source])], reference)["pairs"]
