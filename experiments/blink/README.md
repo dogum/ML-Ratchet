@@ -14,7 +14,7 @@ and 24 eastward tracks across all 18 detectors. Of those, 24 have no Run 2 count
 Three westward control tracks also passed with shuffled timestamps. All three came within
 one pixel of bright real tracks during confirmation. The sample needs follow-up before any discovery claims.
 
-[Open the interactive field review](pages/review/index.html) locally to see the sky map, inspect
+[Open the interactive field review](pages/review/index.html) locally, or [on claude.ai](https://claude.ai/artifact/2SMnmcgFzWZpWb3sFR7BbL), to see the sky map, inspect
 all three misses and compare the controls. The review also shows the one close JPL position
 and its conflicting direction of motion. See the [results and limits](RESULTS.md), [field summary](results/run3/summary.json),
 [141 tracks](results/run3/catalog.csv) and [118 recovery decisions](results/run3/recovery.csv).
@@ -52,18 +52,23 @@ Step through aligned stacks in three filters. Inspect the curved distance scans,
 recovery by speed, and real versus shuffled counts. [Field totals](pages/review/index.html#field)
 maps each detector, links missed IDs to their Run 2 images and compares sensitivity. Select a
 detector on the map and choose **View signals** to inspect its evidence. Use **Export CSV** for
-the current view or **All tracks** for the combined Run 3 catalogue. The JPL tab shows all 120
+the current view or **All tracks** for the combined Run 3 catalogue. On claude.ai the viewer blocks
+downloads, so there the same buttons copy the CSV to the clipboard. The JPL tab shows all 120
 earlier tracks, their nearest predictions, and the effect of varying the matching radius.
 Run `python3 -I pages/review/build.py` after updating the detector reports or JPL catalogue.
 The small bundle uses the existing images in `pages/field/img/`.
 
 | Page | What it is | Live copy |
 |---|---|---|
+| `pages/review/index.html` | Run 3 field review: each track's aligned stacks, the focal-plane map, depth curves, the controls and the JPL cross-check. `python3 -I pages/review/build.py` writes its `data.js`. Opens from disk. The live copy carries the 120 object images from `pages/field/img/` as its own files, under `field/`. | https://claude.ai/artifact/2SMnmcgFzWZpWb3sFR7BbL |
 | `pages/field/index.html` | Whole field: detector map with every track, where the field points in the solar system, the parallax ruler and distances, brightness against completeness, a blinking gallery of all 118, the mirrored control, per-detector table, copyable catalogue. Needs its `field.json` and `img/` beside it (serve the folder: `python -m http.server`). | https://claude.ai/artifact/UWMnZsDBUFRfvk2jNYSC3d |
 | `pages/roadmap/index.html` | Status and roadmap: what exists, what broke and got fixed, and every next step as a star chart (this week on the Mac, run 3 on the CUDA box, science quests, a machine that watches the bucket). Built by `python3 pages/roadmap/build.py` from `pages/roadmap/roadmap.json`, which also writes `ROADMAP.md`. | https://claude.ai/artifact/DzjkdeVvQ248Aj8DaUxAZi |
 | `pages/guide/index.html` | How Blink works: the method from first principles, in plain language, with live pieces (brightness calculator, drift curve, a shift-and-stack demo, the threshold, the parallax ruler, the field's geometry), the timeline of this work, how sure each claim is, and which machine can run what. Built by `python pages/guide/build.py` from `pages/guide/guide_src.html` and the results; needs `img/` beside it. | https://claude.ai/artifact/JfYHyTQACm2u4RDY2JuZqJ |
 | `pages/sandbox.html` | Teaching sandbox: synthetic Roman and TESS frames, drag a path, sweep every path, read distance and size; map of the public bucket | https://claude.ai/artifact/ESpFEPFCMvTb9Qbw7E1df9 |
 | `pages/run1_report.html` | Run 1 report: detector map, three-epoch blinks of each object, controls, completeness, table | https://claude.ai/artifact/Sh422Rc9xgvGr6FpVdZR5c |
+
+Links between pages point at the live copies. Links to data and notes open the file on GitHub's `blink` branch,
+so they also work from claude.ai, where a relative path to the repository has nothing to open.
 
 `pages/*_src.html` are the sources of the two single-file pages; `python pages/build_pages.py [--report <assets.json>]`
 injects their data. The field page's data and images come from `pipeline/field_summary.py`.

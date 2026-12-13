@@ -500,3 +500,17 @@ one pixel in 45 frames and one on WFI14 approached #1 in 12 frames. None was rem
 injection curves and measured magnitudes gave a slope of 0.404 for the 114 in-range westward
 signals. See [RESULTS.md](RESULTS.md) for counts, calibration limits and distance caveats.
 The field view now opens first and links the three misses and control paths to the data.
+
+## 2026-12-13, 12:47 UTC · Pages published
+
+Published the Run 3 field review at https://claude.ai/artifact/2SMnmcgFzWZpWb3sFR7BbL. Republished
+the roadmap, guide and field pages from branch 50c5ec9. Rebuilding the guide and roadmap from source
+reproduced the branch copies byte for byte before any link changed.
+
+Relative links to repository files have nothing to open on claude.ai. They now open the file on
+GitHub's `blink` branch. Links between pages use the live copies. The review's thumbnails live in
+`pages/field/img/`. Its live copy carries those 120 PNGs (2.9 MB) as its own files, under `field/`.
+The claude.ai viewer blocks downloads, so inside it the two CSV buttons copy to the clipboard. If the
+clipboard is refused, the CSV appears selected in a text box. Checked in headless Chromium, opened
+directly and inside a sandboxed frame: no console errors, no missing files, 18 detector rows copied,
+thumbnails loaded both ways.

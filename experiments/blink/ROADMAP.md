@@ -190,7 +190,7 @@ Everything here came from public data; the catalogue should go back out the same
 
 ## Pages
 
-- [Run 3 field review](pages/review/index.html)
+- Run 3 field review: https://claude.ai/artifact/2SMnmcgFzWZpWb3sFR7BbL (also opens from disk: pages/review/index.html)
 - How Blink works: https://claude.ai/artifact/JfYHyTQACm2u4RDY2JuZqJ
 - The whole field: https://claude.ai/artifact/UWMnZsDBUFRfvk2jNYSC3d
 - Run 1 report: https://claude.ai/artifact/Sh422Rc9xgvGr6FpVdZR5c

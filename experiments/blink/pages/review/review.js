@@ -1,5 +1,11 @@
 'use strict';
 const $ = id => document.getElementById(id);
+// Repository files open on GitHub, so the links also work in the copy published on claude.ai.
+const REPO = 'https://github.com/dogum/ML-Ratchet/blob/blink/experiments/blink/';
+// claude.ai shows the page in a sandboxed frame that blocks downloads. There the CSV buttons copy instead.
+const framed = (() => { try { return window.self !== window.top; } catch { return true; } })();
+// Object images live in the field page's folder. The published copy carries them as its own files under field/.
+const FIELD = framed ? 'field/' : '../field/';
 const fix = (x, digits = 2, suffix = '') => Number.isFinite(x) ? x.toFixed(digits) + suffix : '—';
 const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const label = id => Number.isInteger(id) ? '#' + id : id;
@@ -193,7 +199,8 @@ function renderReport() {
     (misses.length ? 'Missed ' + misses.join(', ') + '. ' : '') +
     (summary.full_field ? (summary.passes_95_percent ? 'The 95% test passed.' : 'The 95% test failed.') :
       'The 95% test and count slope await all detectors.') +
-    ' <a href="../../results/run3/' + r.detector + '.json">Detector data ↗</a> · <a href="../../results/run3/summary.json">Field totals ↗</a>';
+    ' <a href="' + REPO + 'results/run3/' + r.detector + '.json">Detector data ↗</a> · <a href="' + REPO +
+    'results/run3/summary.json">Field totals ↗</a>';
   listTracks();
   plotDepth();
 }
@@ -242,7 +249,7 @@ function showObject() {
   const o = object();
   const predicted = known.find(k => k.name === o.nearest_name);
   const rate = item => item.rate_arcsec_hr.map(v => fix(v, 2)).join(' / ');
-  $('objectInfo').innerHTML = '<div class="thumb"><img src="../field/' + esc(o.sprite) +
+  $('objectInfo').innerHTML = '<div class="thumb"><img src="' + FIELD + esc(o.sprite) +
     '" alt="Run 2 image of ' + label(o.id) + '"></div>' +
     '<div class="epochs" aria-label="Select epoch">' +
     ['F146','F106','F158','All'].map((s,i) => '<button aria-pressed="' + (i===3) +
@@ -285,7 +292,7 @@ function view(tab) {
   $('csv').title = {
     signals:'Export the selected detector and direction', field:'Export the detector comparison',
     catalog:'Export all Run 2 catalogue checks'
-  }[tab];
+  }[tab].replace('Export', framed ? 'Copy' : 'Export');
 }
 function saveCsv(all = false) {
   const catalog = !all && !$('lookup').hidden, field = !all && !$('overview').hidden;
@@ -295,6 +302,7 @@ function saveCsv(all = false) {
      'distance_au','distance_at_bound','run2_id','nearest_name','nearest_arcsec'];
   const quote = v => '"' + String(v ?? '').replaceAll('"','""') + '"';
   const csv = [keys.join(','), ...rows.map(r => keys.map(k => quote(r[k])).join(','))].join('\r\n');
+  if (framed) return copyCsv(csv, all ? $('allTracks') : $('csv'), rows.length);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
   a.download = all ? 'blink-all-tracks.csv' : field ? 'blink-detectors.csv' :
@@ -302,9 +310,34 @@ function saveCsv(all = false) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 500);
 }
+function copyCsv(csv, button, n) {
+  const name = button.dataset.label ??= button.textContent;
+  const flash = text => { button.textContent = text; setTimeout(() => { button.textContent = name; }, 2500); };
+  Promise.resolve().then(() => navigator.clipboard.writeText(csv)).then(() => flash('Copied ' + n + ' rows'), () => {
+    // Clipboard refused: show the CSV selected so it can be copied by hand.
+    flash('Copy blocked');
+    let box = $('csvbox');
+    if (!box) {
+      box = document.createElement('textarea');
+      box.id = 'csvbox';
+      box.readOnly = true;
+      box.rows = 8;
+      box.setAttribute('aria-label', 'CSV to copy');
+      box.style.cssText = 'width:100%;font:12px/1.4 var(--mono);margin:8px 0';
+    }
+    button.parentElement.after(box);
+    box.value = csv;
+    box.focus();
+    box.select();
+  });
+}
 
 for (const tab of ['signals','field','catalog']) $(tab).onclick = () => view(tab);
 $('csv').onclick = () => saveCsv();
+if (framed) {
+  $('csv').textContent = 'Copy CSV';
+  $('allTracks').textContent = 'Copy all tracks';
+}
 $('track').onchange = showTrack;
 $('detector').onchange = renderReport;
 $('direction').onchange = listTracks;
