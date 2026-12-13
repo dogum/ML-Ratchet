@@ -7,31 +7,33 @@
   "wfi05",
   "wfi06",
   "wfi07",
-  "wfi08"
+  "wfi08",
+  "wfi09",
+  "wfi10"
  ],
  "full_field": false,
  "totals": {
   "real": {
    "west": {
-    "peaks": 65,
-    "vetted": 55,
-    "confirmed": 51
+    "peaks": 90,
+    "vetted": 72,
+    "confirmed": 66
    },
    "east": {
-    "peaks": 406,
-    "vetted": 92,
-    "confirmed": 16
+    "peaks": 469,
+    "vetted": 105,
+    "confirmed": 17
    }
   },
   "shuffle": {
    "west": {
-    "peaks": 13,
-    "vetted": 5,
-    "confirmed": 1
+    "peaks": 17,
+    "vetted": 9,
+    "confirmed": 2
    },
    "east": {
-    "peaks": 188,
-    "vetted": 33,
+    "peaks": 212,
+    "vetted": 36,
     "confirmed": 0
    }
   }
@@ -42,20 +44,25 @@
    4,
    5,
    7,
+   8,
    9,
+   10,
    15,
    16,
    17,
    18,
    19,
    20,
+   23,
    24,
    26,
    30,
    31,
    32,
    33,
+   34,
    37,
+   38,
    39,
    40,
    41,
@@ -63,6 +70,7 @@
    45,
    47,
    48,
+   50,
    51,
    52,
    53,
@@ -76,23 +84,33 @@
    68,
    70,
    73,
+   75,
    78,
    79,
    83,
+   86,
    87,
    88,
    90,
+   92,
+   97,
    100,
    101,
    104,
+   106,
    107,
-   114
+   108,
+   110,
+   114,
+   117,
+   118
   ],
   "missed": [
+   99,
    109
   ],
   "left": [],
-  "fraction": 0.98
+  "fraction": 0.9696969696969697
  },
  "passes_95_percent": null,
  "slope": null,
@@ -464,6 +482,29 @@
    "mag_err": 0.24312466677515954,
    "nearest_arcsec": 116.19,
    "nearest_name": "404455 (2013 GB111)"
+  },
+  {
+   "det": "wfi09",
+   "direction": "east",
+   "x": 2726,
+   "y": 1885,
+   "vx": 44.4,
+   "vy": -9.8,
+   "ra": 303.5276888941678,
+   "dec": -19.836991949269496,
+   "utc": "2026-09-30T17:24:54.276",
+   "nu": 19.259645894484596,
+   "confirm_nu": 21.739244494481575,
+   "distance_au": 2.8209916972395366,
+   "heliocentric_au": 3.365199240372072,
+   "distance_at_bound": false,
+   "zero_point": 27.1992,
+   "stars": 7,
+   "aperture_fraction": 0.9094979058146924,
+   "mag": 26.976407203397073,
+   "mag_err": 0.06864959675492013,
+   "nearest_arcsec": 127.34,
+   "nearest_name": "(2004 DN69)"
   }
  ]
 }
