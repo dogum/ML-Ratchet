@@ -23,6 +23,7 @@ F=work/prep/f146_wfi07
 R=work/baseline/wfi07
 G=work/cuda/wfi07
 "$py" -I pipeline/prep_remote.py 1083 pipeline/lists/f146_wfi07.list "$F"
+"$py" -I pipeline/psf_width.py "$F"
 "$py" -I pipeline/search.py "$F" "$R"
 "$py" -I pipeline/vet.py "$F" "$R"
 "$py" -I pipeline/reference.py "$R" --out work/wfi07_cpu.json

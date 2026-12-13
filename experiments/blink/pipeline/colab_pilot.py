@@ -145,11 +145,11 @@ def pilot(cli, gpu):
                 except subprocess.TimeoutExpired:
                     measure()
         measure()
+        if status:
+            raise RuntimeError(f"Pilot command failed. Inspect {log}")
         for path in ("work/wfi07_cuda.json", "work/wfi07_cpu.json", "results/run3/wfi02.json"):
             command("download", "-s", name, "content/blink/"+path, str(WORK/(Path(path).name+".part")))
             (WORK/(Path(path).name+".part")).replace(WORK/Path(path).name)
-        if status:
-            raise RuntimeError(f"Pilot command failed. Inspect {log}")
     finally:
         if job and job.poll() is None:
             job.terminate()
