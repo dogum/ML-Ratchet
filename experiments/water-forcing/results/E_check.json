@@ -2,6 +2,14 @@
  "checked": "2026-12-12T05:16:24Z",
  "tag": "E",
  "dev": false,
+ "pass": true,
+ "pass_computed": false,
+ "owner_decision": {
+  "decided_utc": "2026-12-13T01:54:36Z",
+  "decision": "Stop rule 2 is met. The owner said so in the session chat: \"yes, treat rule 2 as met and run the test\".",
+  "reason": "The three comparisons PREREG section 9.2 names all pass (FlowCast rescore_main_summary_2026-11-18.json, every number at 1e-6; BasinDetective exam_v11_rescore.json, every number at 1e-9 relative; 115 of 115 in-scope model.yaml baseline values at their printed digits). The runner's three stricter extra groups are diagnostics: one FlowCast per-basin value written to CSV at 7 significant digits (1329.247; the work value 1329.24730213 rounds to the shipped 1329.2473), and Budyko-Fu values at 2 of 619 basins (1.2e-7 to 3.6e-6 absolute) with the two r2 values that follow from them (2.6e-7 and 8.8e-8 relative). Every forcing arm is compared with arm E as this runner computed it, so these never enter a comparison.",
+  "groups_unchanged": "The groups below are exactly as the runner wrote them; pass_computed keeps its verdict."
+ },
  "groups": {
   "flowcast_summary": {
    "pass": true,
@@ -97,6 +105,5 @@
    "differences": [],
    "note": "every in-scope baseline value in the two model.yaml files, rounded to its printed digits"
   }
- },
- "pass": false
+ }
 }
