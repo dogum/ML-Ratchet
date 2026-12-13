@@ -9,7 +9,6 @@ from scipy import ndimage as ndi
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/"pipeline"))
-import metal_stack
 import run3
 import run3_east as east
 import run3_physics as p
@@ -162,13 +161,14 @@ def test_partial_report_and_cleanup(tmp_path, monkeypatch):
     assert not x.exists() and other.exists()
 
 
-@pytest.mark.skipif(os.environ.get("BLINK_METAL") != "1", reason="requires Apple GPU and MLX")
-def test_metal_trails_against_direct_cpu_filter():
+@pytest.mark.skipif(os.environ.get("BLINK_TEST_GPU", os.environ.get("BLINK_METAL")) != "1",
+                    reason="requires a supported GPU")
+def test_gpu_trails_against_direct_cpu_filter():
     rng = np.random.default_rng(123)
     a, b = rng.normal(size=(6, 37, 48)).astype("f"), rng.uniform(.5, 2, (6, 37, 48)).astype("f")
     k = np.stack([p.kernel(psf(), [v, -5], 294) for v in (21, 32, 40, 55)]).astype("f")
     shifts = rng.integers(-3, 3, (len(k), len(a), 2))
-    nu, win, flux = metal_stack.stack(a, b, shifts, 10, 12, .01, k, batch=3)
+    nu, win, flux = search.accelerator.stack(a, b, shifts, 10, 12, .01, k, batch=3)
     # Compare interior pixels to filtering every exposure before shifting.
     ref = []
     for filt, offsets in zip(k, shifts):
@@ -179,3 +179,18 @@ def test_metal_trails_against_direct_cpu_filter():
         ref.append(sums[0]/np.sqrt(sums[1]))
     np.testing.assert_allclose(nu[:, 10:38], np.max(ref, 0), atol=5e-6)
     np.testing.assert_array_equal(win[:, 10:38], np.argmax(ref, 0))
+
+def test_colab_usage_limits():
+    import colab_pilot as colab
+    assert colab.parse_usage("Current balance: 25.00 compute units\nUsage rate: 9.50/hr\nActive assignments: 1") == (25, 9.5, 1)
+    with pytest.raises(RuntimeError):
+        colab.parse_usage("Sign in")
+    for rate in (0, 100, float("nan")):
+        with pytest.raises(RuntimeError):
+            colab.allowance(25, 25, 25, rate, 0)
+    assert colab.allowance(25, 25, 25, 1, 0) == colab.MAX_SECONDS
+    assert colab.allowance(25, 21, 20, 10, 1800) < 3*360
+    assert colab.allowance(25, 25, 12, 1, 2) < 0
+    assert colab.allowance(25, 25, 25, 1, colab.MAX_SECONDS) == 0
+    compile(colab.REMOTE, "timer", "exec")
+    compile(colab.JOB, "pilot", "exec")

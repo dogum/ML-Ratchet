@@ -1,6 +1,7 @@
 """Run 3 search on full F146 frames. All large arrays stay in work/. See PREREG_run3.md."""
 import argparse
 import json
+import os
 from pathlib import Path
 import sys
 import time
@@ -9,9 +10,16 @@ import numpy as np
 from scipy import ndimage as ndi
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import metal_stack
 from reference import compare, fingerprint
 from run3_physics import empirical_psf, grid, inject, kernel, planes, plants, registration, templates
+
+BACKEND = os.environ.get("BLINK_BACKEND", "metal")
+if BACKEND == "cuda":
+    import cuda_stack as accelerator
+elif BACKEND == "metal":
+    import metal_stack as accelerator
+else:
+    raise ValueError("BLINK_BACKEND must be metal or cuda")
 
 SIZE = 4088
 ROWS = 512
@@ -30,11 +38,11 @@ def save(path, data):
 
 
 def gate():
-    cpu, gpu = Path("work/baseline/wfi07"), Path("work/metal/wfi07")
-    if read(gpu/"grid.json").get("backend") != "metal" or read(cpu/"grid.json").get("backend", "cpu") != "cpu":
-        raise ValueError("Need independent Run 2 CPU and Metal WFI07 searches")
+    cpu, gpu = Path("work/baseline/wfi07"), Path("work")/BACKEND/"wfi07"
+    if read(gpu/"grid.json").get("backend") != BACKEND or read(cpu/"grid.json").get("backend", "cpu") != "cpu":
+        raise ValueError(f"Need independent Run 2 CPU and {BACKEND} WFI07 searches")
     compare(cpu)
-    return compare(gpu, cpu)
+    return dict(compare(gpu, cpu), backend=BACKEND)
 
 
 def inputs(det):
@@ -101,8 +109,8 @@ def load_planes(folder):
 
 
 def noise_sample(psi, phi, shifts, oy, h, floor, k):
-    # One path at a time. Same Metal operator, without the maximum over paths.
-    nu, _, _ = metal_stack.stack(psi, phi, shifts[None], oy, h, floor, k[None])
+    # One path at a time. Same GPU operator, without the maximum over paths.
+    nu, _, _ = accelerator.stack(psi, phi, shifts[None], oy, h, floor, k[None])
     v = nu[np.isfinite(nu)]
     if not len(v):
         raise ValueError("Empty noise probe")
@@ -150,7 +158,7 @@ def search(det, root, mode, direction):
             floor = .5*len(t)*nominal*np.sum(filters**2, axis=(1, 2))
             probes = [noise_sample(p, q, shifts[i], a-lo, b-a, floor[i], filters[i])
                       for i in (0, len(cells)//3, 2*len(cells)//3)]
-            score, index, _ = metal_stack.stack(p, q, shifts, a-lo, b-a, floor, filters)
+            score, index, _ = accelerator.stack(p, q, shifts, a-lo, b-a, floor, filters)
             del p, q
             np.savez(out/"pending.npz", score=score, index=index, probes=probes)
             (out/"pending.npz").replace(chunk)
@@ -172,6 +180,10 @@ def search(det, root, mode, direction):
 def run(det, root):
     parity = gate()
     root.mkdir(parents=True, exist_ok=True)
+    if (root/"gate.json").exists():
+        old = read(root/"gate.json")
+        if old.get("backend", "metal") != BACKEND or old["map_sha256"] != parity["map_sha256"]:
+            raise ValueError("GPU or WFI07 reference changed since the checkpoint")
     save(root/"gate.json", parity)
     for mode in MODES:
         prepare(det, root/("injected" if mode == "plants" else "frames"), mode == "plants")

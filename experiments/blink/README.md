@@ -122,6 +122,25 @@ sideways controls for eastward tracks, masked-aperture photometry, and 200 injec
 individual outcomes and speed bins. Completeness refers to finding a peak. A missing 50% crossing
 means that the planted range did not constrain it. See the dated [implementation notes](NOTEBOOK.md).
 
+## One-detector CUDA pilot
+
+`pipeline/colab_pilot.py` uses the [official Google Colab CLI](https://github.com/googlecolab/google-colab-cli)
+(tested CLI 0.8.1). Sign in locally with `colab usage`. With an idle paid account,
+`python -I pipeline/colab_pilot.py --start` provisions one L4 and **spends compute units**.
+The launcher packages the listed files from local Git HEAD, with no Drive mount, credentials or local
+frame arrays. The VM downloads the public WFI07 reference frames, runs the CPU and CUDA comparison
+and only then searches WFI02. The result files and usage ledger stay in ignored `work/colab-pilot/`.
+
+The client polls the rate and balance and stops on any unmetered or additional assignment. The working
+budget is 12 units including previous attempts recorded in the ledger. Local and remote timers allow
+at most 45 minutes, shortened for the measured rate. This leaves margin within 15 units. These are
+software controls, without a provider-side billing lock. Confirm shutdown with `colab usage`.
+Check the JSON outputs before incorporating them into the field summary.
+
+For a standalone NVIDIA host, install CuPy for the local CUDA toolkit. Use the same reference steps
+with `--cuda` and `work/cuda/wfi07` in place of the Apple options. Set `BLINK_BACKEND=cuda` for
+Run 3 and also `BLINK_TEST_GPU=1` for the GPU test. The full CPU map is required on that host.
+
 ## Rebuilding
 
 Run everything from this folder. Needs numpy, scipy, pillow, astropy, asdf, `roman_datamodels`, `gwcs` and lz4.
