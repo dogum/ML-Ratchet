@@ -9,19 +9,20 @@
   "wfi07",
   "wfi08",
   "wfi09",
-  "wfi10"
+  "wfi10",
+  "wfi11"
  ],
  "full_field": false,
  "totals": {
   "real": {
    "west": {
-    "peaks": 90,
-    "vetted": 72,
-    "confirmed": 66
+    "peaks": 99,
+    "vetted": 80,
+    "confirmed": 73
    },
    "east": {
-    "peaks": 469,
-    "vetted": 105,
+    "peaks": 493,
+    "vetted": 111,
     "confirmed": 17
    }
   },
@@ -32,7 +33,7 @@
     "confirmed": 2
    },
    "east": {
-    "peaks": 212,
+    "peaks": 215,
     "vetted": 36,
     "confirmed": 0
    }
@@ -66,6 +67,8 @@
    39,
    40,
    41,
+   42,
+   43,
    44,
    45,
    47,
@@ -80,14 +83,18 @@
    61,
    62,
    63,
+   64,
    66,
    68,
+   69,
    70,
    73,
    75,
+   76,
    78,
    79,
    83,
+   84,
    86,
    87,
    88,
@@ -96,6 +103,7 @@
    97,
    100,
    101,
+   102,
    104,
    106,
    107,
@@ -110,7 +118,7 @@
    109
   ],
   "left": [],
-  "fraction": 0.9696969696969697
+  "fraction": 0.9726027397260274
  },
  "passes_95_percent": null,
  "slope": null,
