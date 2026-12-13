@@ -390,3 +390,29 @@ records equal the archived list. The CUDA gate passed before opening the WFI02 f
 Compared the saved Mac and Colab CPU maps independently. Both have 16,508,218 valid pixels.
 Just one finite value differs, at (4025, 1188) by 1.19 × 10⁻⁷σ. RMS 2.93 × 10⁻¹¹σ. The distinct
 map hashes are correct. See `results/wfi07_hosts.json`, `wfi07_colab_cpu.json` and `wfi07_cuda.json`.
+
+## 2026-12-13, 03:08 UTC · WFI02 pilot and diagnostics
+
+WFI02 was selected because both of the original eastward detections are on it. This was the only
+new Run 3 detector searched on Colab. The successful session took about 28 minutes including
+provisioning and WFI07 parity. Public WFI02 frame preparation took about 12 minutes. Approximate
+times below sum the reported template and search-block timers. Different detectors, candidate
+counts, transfer rates and concurrent Mac work preclude a hardware-only comparison.
+
+| Detector | Template passes | Three west searches | Three east searches | Sum |
+|---|---:|---:|---:|---:|
+| WFI07 · M1 | 126.1 s | 98.9 s | 868.8 s | 1093.8 s |
+| WFI02 · L4 | 201.3 s | 31.9 s | 167.5 s | 400.7 s |
+
+WFI02 west went 3 → 2 → 2, east 35 → 11 → 5, shuffled west 2 → 1 → 0 and shuffled east
+8 → 1 → 0. P1 and P2 returned, with three additional eastward signals. The seven WFI02 starting
+positions are at least 219 px apart. All five eastward signals exceed 17σ in each later filter.
+Transferred the portable report and two parity records. Checked the CPU/GPU hashes, stamps, tests
+and all injection counts, and applied the same spherical JPL calculation as on WFI07. Confirmed
+that the Colab runtime was released.
+
+After the pilot, refetched only WFI02's F146 frames temporarily on the Mac. The small follow-up boxes
+reproduced the two recovered peak scores and showed #109 below threshold at 5.717σ. Twelve invalid
+aperture pixels explain the missing brightness at (2336, 2597). Released those local arrays too.
+No thresholds or classifications were changed. The two detectors were selected for specific checks,
+so the 11/12 recovery should not be extrapolated to the field. No additional detector was started.

@@ -133,6 +133,13 @@ function showTrack() {
   if (t.profile) values.push(['Best trial', fix(t.distance_au,2,' AU')]);
   let notice = '';
   if (t.distance_at_bound) notice += 'The peak hits the distance limit. The distance is unresolved. ';
+  if (t.correction && t.correction.some(v => Math.abs(v) >= .6)) notice += 'Velocity reached the refinement limit. ';
+  if (t.mag === null) {
+    const missing = report().diagnostics?.missing_magnitudes.find(q => q.x === t.x && q.y === t.y);
+    notice += missing?.invalid_pixels_in_aperture ?
+      'No magnitude. ' + missing.invalid_pixels_in_aperture + ' aperture pixels had no usable signal. ' :
+      'No reliable aperture magnitude. ';
+  }
   if (speed > 60) notice += 'The refined speed exceeds the search grid. ';
   if (t.profile && t.scores.slice(1).some(v => v === null || v < 3)) notice += 'One later filter is below 3σ. ';
   $('details').innerHTML = details(values) + (notice ? '<p class="notice">' + notice + '</p>' : '') +
@@ -162,8 +169,21 @@ function renderReport() {
   $('checks').innerHTML = '<table><thead><tr><th>Search</th><th>Peaks</th><th>Vetted</th><th>Passed</th></tr></thead><tbody>' +
     body.join('') + '</tbody></table><p class="fine">' + r.real.west.paths + ' westward and ' +
     r.real.east.paths.toLocaleString('en-US') + ' eastward paths per pixel.</p>';
-  $('coverage').innerHTML = (summary.full_field ? 'All detectors complete.' :
-    'Partial field. The 95% recovery test and count slope await all 18 detectors.') +
+  for (const m of r.diagnostics?.west.grid_maxima || []) {
+    if (!recovery.missed.includes(m.id)) continue;
+    const note = document.createElement('p');
+    note.className = 'notice';
+    note.textContent = 'The follow-up check at ' + label(m.id) + ' reached ' + fix(m.max_nu, 2, 'σ') +
+      ' across ' + r.diagnostics.west.paths + ' paths. The search required ' + r.diagnostics.west.threshold + 'σ.';
+    $('checks').append(note);
+  }
+  const misses = summary.recovery.missed.map(label);
+  const overall = summary.recovery.found.length;
+  $('coverage').innerHTML = 'Across ' + reports.length + ' of 18 detectors, recovered ' + overall + ' of ' +
+    (overall + misses.length) + ' eligible westward Run 2 tracks. ' +
+    (misses.length ? 'Missed ' + misses.join(', ') + '. ' : '') +
+    (summary.full_field ? (summary.passes_95_percent ? 'The 95% test passed.' : 'The 95% test failed.') :
+      'The 95% test and count slope await all detectors.') +
     ' <a href="../../results/run3/' + r.detector + '.json">Detector data ↗</a> · <a href="../../results/run3/summary.json">Field totals ↗</a>';
   listTracks();
   plotDepth();

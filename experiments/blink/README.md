@@ -8,7 +8,8 @@ Telescope's public calibrated frames. The search is classical: nothing here is t
 
 ## Run 3 · 13 December 2026 UTC
 
-The [preregistered search](PREREG_run3.md) now runs one detector at a time. See the
+The [preregistered search](PREREG_run3.md) has completed WFI07 on Metal and WFI02 on CUDA.
+The [interactive review](pages/review/index.html) opens directly in a browser. See the
 [partial results](RESULTS.md) and [machine-readable summary](results/run3/summary.json).
 The field verdict and count slope stay open through the last detector.
 
@@ -147,6 +148,22 @@ Check the JSON outputs before incorporating them into the field summary.
 For a standalone NVIDIA host, install CuPy for the local CUDA toolkit. Use the same reference steps
 with `--cuda` and `work/cuda/wfi07` in place of the Apple options. Set `BLINK_BACKEND=cuda` for
 Run 3 and also `BLINK_TEST_GPU=1` for the GPU test. The full CPU map is required on that host.
+
+### Rechecking the WFI02 miss
+
+The post-run diagnostic is optional. It requires only the 24 search exposures. From this directory,
+the following uses temporary storage and leaves a small `results/run3/wfi02_checks.json` file.
+
+```bash
+mkdir -p work
+D=$(mktemp -d work/wfi02-check.XXXXXX)
+sed 's/_wfi07_/_wfi02_/g' pipeline/lists/f146_wfi07.list > "$D/f146.list"
+python -I pipeline/prep_remote.py 1083 "$D/f146.list" "$D/f146"
+python -I pipeline/diagnose_wfi02.py "$D/f146"
+```
+
+The diagnostic leaves the frames in the new scratch directory for inspection. Once checked,
+the directory can be discarded. The test never promotes a sub-threshold object.
 
 ## Rebuilding
 

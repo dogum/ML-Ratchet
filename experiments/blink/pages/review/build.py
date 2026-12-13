@@ -25,6 +25,9 @@ def build():
     for path in sorted((base/"results/run3").glob("wfi[0-9][0-9].json")):
         r = json.loads(path.read_text())
         report = dict(detector=r["detector"], recovery=r["recovery"], tracks=[])
+        checks = path.with_name(path.stem + "_checks.json")
+        if checks.exists():
+            report["diagnostics"] = json.loads(checks.read_text())
         report["depth"] = {d: pick(val, "n", "found", "m50", "bins", "by_speed")
                            for d, val in r["completeness"].items()}
         for mode in ("real", "shuffle"):
@@ -35,7 +38,8 @@ def build():
             t = next(t for t in r["stamps"]["objects"] if t["direction"] == o["direction"] and (t["x"], t["y"]) == key)
             scores = [o["nu"]] + [(c["per_band"].get(b) or {}).get("nu") for b in ("F106", "F158")]
             report["tracks"].append(dict(o, scores=scores, images=t["images"], side=r["stamps"]["side"],
-                                         profile=c.get("scan"), null=c.get("null_p99", c.get("null_window_max_p99"))))
+                                         profile=c.get("scan"), correction=c.get("correction"),
+                                         null=c.get("null_p99", c.get("null_window_max_p99"))))
         data["reports"].append(report)
     data["summary"] = read("results/run3/summary.json") if data["reports"] else None
     output = here/"data.js"

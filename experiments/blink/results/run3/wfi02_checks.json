@@ -1,0 +1,51 @@
+{
+ "detector": "wfi02",
+ "post_hoc": true,
+ "west": {
+  "paths": 191,
+  "position_radius": 3,
+  "threshold": 6.5,
+  "min_weight_applied": false,
+  "scale": 1.101057767868042,
+  "grid_maxima": [
+   {
+    "id": 31,
+    "x": 329,
+    "y": 2329,
+    "vx": -7.2,
+    "vy": 3.2,
+    "max_nu": 22.97639274597168
+   },
+   {
+    "id": 100,
+    "x": 2122,
+    "y": 2549,
+    "vx": -4.0,
+    "vy": 2.4000000000000004,
+    "max_nu": 8.500657081604004
+   },
+   {
+    "id": 109,
+    "x": 2295,
+    "y": 1100,
+    "vx": -9.600000000000001,
+    "vy": 10.4,
+    "max_nu": 5.717118263244629
+   }
+  ]
+ },
+ "missing_magnitudes": [
+  {
+   "x": 2336,
+   "y": 2597,
+   "center": [
+    9.277902131753823,
+    8.833856899099798
+   ],
+   "flux_dn_s": null,
+   "error_dn_s": null,
+   "invalid_pixels_in_aperture": 12,
+   "invalid_pixels_in_stack": 12
+  }
+ ]
+}

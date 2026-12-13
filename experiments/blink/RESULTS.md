@@ -14,7 +14,43 @@ Times measure the search only. Acquisition, setup, vetting and confirmation are 
 | [Apple M1](results/wfi07_cpu.json) · [Metal](results/wfi07_metal.json) | 88.09 s | 51.64 s | 1.71× | 0σ |
 | [Colab](results/wfi07_colab_cpu.json) · [NVIDIA L4](results/wfi07_cuda.json) | 157.80 s | 57.41 s | 2.75× | 0σ |
 
-## Run 3 · partial field
+## Run 3 · two of 18 detectors
+
+The [live summary on disk](results/run3/summary.json) covers WFI07 and WFI02. The search
+recovered **11 of 12** earlier westward tracks (91.7%), both earlier eastward tracks and five
+additional eastward signals. None of the 55 shuffled peaks survived confirmation. With only
+two detectors, the 95% recovery verdict and the count slope are pending. The five signals are
+candidates for follow-up. Passing the cuts alone does not establish identity or orbital class.
+
+| Detector | West recovered | East confirmed | Shuffled confirmations | West plants | East plants | West 50% AB |
+|---|---:|---:|---:|---:|---:|---:|
+| WFI07 | 9 / 9 | 2 | 0 | 105 / 150 | 49 / 50 | 28.19 |
+| WFI02 | 2 / 3 | 5 | 0 | 108 / 150 | 50 / 50 | 28.25 |
+
+Both eastward injection sets are above 50% throughout the measured range. Depth by speed and
+individual planted movers are in the detector files. [Inspect the stacks and curves](pages/review/index.html).
+
+### WFI02 · Colab L4
+
+[WFI02](results/run3/wfi02.json) recovered #31 and #100. It also found P1 and P2, with combined
+later scores of 89.53σ and 91.96σ. Their best curved-track trial distances from Roman were 5.83
+and 3.29 AU. Those values are search parameters. Use the separate Run 2 astrometric fits for physical
+inference. The three other eastward signals are distinct from the earlier positions and from one another.
+
+| Eastward pixel (x, y) | F146 AB | F106 σ | F158 σ | Combined σ | Best trial from Roman, AU | Nearest JPL, arcsec |
+|---|---:|---:|---:|---:|---:|---:|
+| 2336, 2597 | unavailable | 57.90 | 65.53 | 87.44 | 3.16 | 100.76 |
+| 3120, 486 | 25.98 | 28.31 | 33.51 | 43.83 | 3.05 | 52.22 |
+| 151, 1696 | 26.94 | 19.19 | 17.37 | 25.88 | 2.82 | 161.09 |
+
+At (2336, 2597) the fitted velocity correction hit its limit and the fixed 3 px aperture contained
+12 pixels with no valid coverage. Its magnitude stays missing. A [post-run check](results/run3/wfi02_checks.json)
+also found that **#109 missed the 6.5σ peak cut**. Its strongest score over 191 paths and a ±3 px box
+was 5.72σ, even allowing all positive stack weights. The third westward peak, rejected in vetting,
+was at (2034, 3864), far from #109. The two recovered tracks reproduced their full-grid scores to
+within 0.00001σ. This check diagnoses the miss without identifying which change caused it.
+
+### WFI07 · Apple M1
 
 [WFI07](results/run3/wfi07.json) passed the [CPU / Metal comparison](results/wfi07_metal.json)
 with zero RMS difference. The new search recovered all nine Run 2 westward tracks on this detector.

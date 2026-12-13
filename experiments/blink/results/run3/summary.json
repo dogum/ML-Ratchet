@@ -1,30 +1,31 @@
 {
  "detectors": [
+  "wfi02",
   "wfi07"
  ],
  "full_field": false,
  "totals": {
   "real": {
    "west": {
-    "peaks": 13,
-    "vetted": 9,
-    "confirmed": 9
+    "peaks": 16,
+    "vetted": 11,
+    "confirmed": 11
    },
    "east": {
-    "peaks": 107,
-    "vetted": 21,
-    "confirmed": 2
+    "peaks": 142,
+    "vetted": 32,
+    "confirmed": 7
    }
   },
   "shuffle": {
    "west": {
-    "peaks": 3,
-    "vetted": 1,
+    "peaks": 5,
+    "vetted": 2,
     "confirmed": 0
    },
    "east": {
-    "peaks": 42,
-    "vetted": 5,
+    "peaks": 50,
+    "vetted": 6,
     "confirmed": 0
    }
   }
@@ -33,21 +34,94 @@
   "found": [
    5,
    9,
+   31,
    37,
    40,
    53,
    61,
    73,
    79,
+   100,
    104
   ],
-  "missed": [],
+  "missed": [
+   109
+  ],
   "left": [],
-  "fraction": 1.0
+  "fraction": 0.9166666666666666
  },
  "passes_95_percent": null,
  "slope": null,
  "unmatched": [
+  {
+   "det": "wfi02",
+   "direction": "east",
+   "x": 2336,
+   "y": 2597,
+   "vx": 59.400000000000006,
+   "vy": -5.4,
+   "ra": 303.22035743480075,
+   "dec": -19.846290838863617,
+   "utc": "2026-09-30T17:24:54.276",
+   "nu": 45.107990549351996,
+   "confirm_nu": 87.43956413685711,
+   "distance_au": 3.1636790021128154,
+   "heliocentric_au": 3.692098451350844,
+   "distance_at_bound": false,
+   "zero_point": 27.1396,
+   "stars": 7,
+   "aperture_fraction": 0.9042217567422997,
+   "mag": null,
+   "mag_err": null,
+   "nearest_arcsec": 100.76,
+   "nearest_name": "(2017 BN187)"
+  },
+  {
+   "det": "wfi02",
+   "direction": "east",
+   "x": 3120,
+   "y": 486,
+   "vx": 41.2,
+   "vy": -18.0,
+   "ra": 303.2561667771351,
+   "dec": -19.789486768234195,
+   "utc": "2026-09-30T17:24:54.276",
+   "nu": 38.37806256556168,
+   "confirm_nu": 43.83200184072776,
+   "distance_au": 3.0450578235496017,
+   "heliocentric_au": 3.577979322091587,
+   "distance_at_bound": false,
+   "zero_point": 27.1396,
+   "stars": 7,
+   "aperture_fraction": 0.8983994936129808,
+   "mag": 25.984244444532468,
+   "mag_err": 0.04862616651671196,
+   "nearest_arcsec": 52.22,
+   "nearest_name": "651102 (2012 VL83)"
+  },
+  {
+   "det": "wfi02",
+   "direction": "east",
+   "x": 151,
+   "y": 1696,
+   "vx": 37.6,
+   "vy": -19.8,
+   "ra": 303.1555686641332,
+   "dec": -19.808654913133836,
+   "utc": "2026-09-30T17:24:54.276",
+   "nu": 20.842191593486717,
+   "confirm_nu": 25.881486394972487,
+   "distance_au": 2.8209916972395366,
+   "heliocentric_au": 3.3606713638274326,
+   "distance_at_bound": false,
+   "zero_point": 27.1396,
+   "stars": 9,
+   "aperture_fraction": 0.921694781778169,
+   "mag": 26.94478910083908,
+   "mag_err": 0.10205606125594953,
+   "nearest_arcsec": 161.09,
+   "nearest_name": "(2017 BN187)"
+  },
   {
    "det": "wfi07",
    "direction": "east",
