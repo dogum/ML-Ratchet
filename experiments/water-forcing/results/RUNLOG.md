@@ -49,3 +49,4 @@ Written by `run_arm.py` (and `analysis.py`): every start, finish and crash, with
 - 2026-12-13T02:59:46Z exam D-lvl-refit: finished; output experiments/water-forcing/results/D-lvl-refit
 - 2026-12-13T02:59:51Z exam D-lvl-frozen: start, stages setup, coverage, gr4j, flow, peaks, detective, bd, flowcast, collect; git 1551c7cd5aea (uncommitted changes); PREREG 872b8ae25c870dca; run_arm.py 470517cf95e3bf89
 - 2026-12-13T03:09:30Z exam D-lvl-frozen: finished; output experiments/water-forcing/results/D-lvl-frozen
+- 2026-12-13T03:09:58Z exam analysis: start; git 936d59a6c036; PREREG 872b8ae25c870dca; run_arm.py 470517cf95e3bf89
