@@ -42,3 +42,5 @@ dd{overflow-wrap:anywhere}button:disabled{opacity:.55;cursor:default}
 #pairs>div,#crossings>div{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:16px;margin-top:18px}
 #pairs p,#crossings p{margin:4px}#pairs svg,#crossings svg{width:100%;max-width:550px}
 @media(max-width:700px){#pairs>div,#crossings>div{grid-template-columns:1fr}#pairs svg text,#crossings svg text{font-size:15px}}
+.miss{display:flex;align-items:baseline;gap:10px;margin:6px 0;font-size:14px}
+.miss button{min-width:50px;text-align:left}#verdict .miss span{color:var(--dim)}

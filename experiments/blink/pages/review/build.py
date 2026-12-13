@@ -55,11 +55,26 @@ def west_controls(r):
     return pairs
 
 
+def miss_note(old, west, diagnostics):
+    """Summarize only what the saved peak table and optional follow-up actually show."""
+    for check in diagnostics.get("west", {}).get("grid_maxima", []):
+        if check["id"] == old["id"] and check["max_nu"] < diagnostics["west"]["threshold"]:
+            return f'Follow-up maximum {check["max_nu"]:.2f}σ, below the 6.5σ threshold.'
+    close = [(peak, vet) for peak, vet in zip(west["candidates"], west["vetting"], strict=True)
+             if abs(peak["x"]-old["x"]) <= 3 and abs(peak["y"]-old["y"]) <= 3]
+    if not close:
+        return "No saved grid peak within ±3 pixels on both axes."
+    if len(close) == 1 and close[0][1]["template_sigma"] is None:
+        return f'{close[0][0]["nu"]:.2f}σ grid peak. The central template pixel was invalid.'
+    return "No passing track met both the position and velocity tolerances."
+
+
 def build():
     f = read("pages/field/field.json")
     j = read("results/known_objects.json")
     objects = {o["id"]: o for o in f["objects"]+f["prograde"]}
     matches = [dict(o, **pick(objects[o["id"]], "mag", "ra", "dec", "sprite", "tw", "th")) for o in j["objects"]]
+    west = {o["id"]: o for o in read("results/field_catalog.json")}
     data = dict(footprints=[pick(d, "det", "corners") for d in f["detectors"]], center=f["center"],
                 objects=matches, known=j["known"], query=j["query"]["url"], radius=j["radius_arcsec"],
                 epoch=j["epoch_utc"], reports=[])
@@ -69,6 +84,8 @@ def build():
         checks = path.with_name(path.stem + "_checks.json")
         if checks.exists():
             report["diagnostics"] = json.loads(checks.read_text())
+        report["miss_notes"] = {k: miss_note(west[k], r["real"]["west"], report.get("diagnostics", {}))
+                                for k in r["recovery"]["missed"]}
         report["depth"] = {d: pick(val, "n", "found", "m50", "bins", "by_speed")
                            for d, val in r["completeness"].items()}
         for mode in ("real", "shuffle"):

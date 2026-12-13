@@ -46,24 +46,33 @@ function focusField() {
     ['East 50% point',fix(selected.depth.east.m50,2,' AB')]
   ]) + '<p class="fine">A dash means the planted range did not bracket half recovery. Unmatched tracks still need follow-up.</p>';
   const lookup = new Map(reports.map(o => [o.detector,o]));
+  const signals = reports.flatMap(r => r.tracks);
+  const missing = objects.filter(o => summary.recovery.missed.includes(o.id));
+  const marks = [...signals, ...missing].map(point);
   const polygons = BLINK.footprints.map(d => {
     const det = d.det, report = lookup.get(det), pts = d.corners.map(project);
     const color = det === name ? '#205d5d' : report ? '#1d3648' : '#121f2d';
     const title = det.toUpperCase() + (report ? ' · ' + report.tracks.length + ' passed' : ' · pending');
-    const left = pts.reduce((a,b) => a[0]+a[1] < b[0]+b[1] ? a : b);
+    // Keep the detector number clear of tracks, even on the small-screen map.
+    const center = [0,1].map(i => pts.reduce((sum,p) => sum+p[i],0)/pts.length);
+    const corners = pts.map(p => p.map((v,i) => .62*v + .38*center[i]))
+      .sort(([a,b],[c,d]) => a+b-c-d);
+    const gap = p => Math.min(...marks.map(([x,y]) => Math.hypot((x-p[0])*.8, y-p[1])));
+    const pos = corners.find(p => gap(p) >= 15) ||
+      [...corners,center].sort((a,b) => gap(b)-gap(a))[0];
     const props = report ? 'class="sensor" tabindex="0" role="button" data-det="' + det +
       '" aria-label="' + title + '" aria-pressed="' + (det === name) + '"' : '';
     return '<g ' + props + '><title>' + title + '</title><polygon points="' + pts.join(' ') +
       '" fill="' + color + '" stroke="' + (det === name ? '#8ae3d0' : '#526674') +
       '" stroke-width="' + (det === name ? 2.5 : 1) + '"/><g fill="' + (report ? '#bdcdd7' : '#72818d') +
-      '">' + text(left[0]+14, left[1]+19, det.slice(-2)) + '</g></g>';
+      '">' + text(pos[0], pos[1]+5, det.slice(-2)) + '</g></g>';
   }).join('');
-  const stars = reports.flatMap(q => q.tracks).map(t => {
+  const stars = signals.map(t => {
     const [x,y] = point(t);
     if (t.direction === 'west') return circle(x, y, 3.7, 'fill="#8ae3d0" stroke="#132330"');
     return '<path d="M' + x + ',' + (y-6) + 'l5.5,6 -5.5,6 -5.5,-6z" fill="#ffb178" stroke="#132330"/>';
   }).join('');
-  const missed = objects.filter(o => summary.recovery.missed.includes(o.id)).map(o => {
+  const missed = missing.map(o => {
     const [x,y] = point(o);
     return '<path d="M'+(x-4)+','+(y-4)+'l8,8m-8,0l8,-8" stroke="#fff" stroke-width="2"/>';
   }).join('');
@@ -143,10 +152,14 @@ function renderField() {
     [totals.real.east.confirmed,'East passed'],[countPassed(totals.shuffle),'Shuffled passed']]);
   const verdict = summary.full_field ? (summary.passes_95_percent ? 'Passed' : 'Below target') : 'In progress';
   const recovery = fix(rec.fraction === null ? null : rec.fraction*100,1,'%');
-  const misses = rec.missed.map(id => '<button data-obj="'+id+'">'+label(id)+'</button>').join(' ');
+  const misses = rec.missed.map(id => {
+    const r = reports.find(q => q.recovery.missed.includes(id));
+    return '<div class="miss"><button data-obj="'+id+'">'+label(id)+'</button><span>' +
+      esc(r.miss_notes?.[id] || r.detector.toUpperCase()) + '</span></div>';
+  }).join('');
   $('verdict').innerHTML = '<h3>' + verdict + ' · ' + recovery + '</h3><p>' + rec.found.length +
     ' of ' + eligible(rec) + ' eligible westward tracks returned. ' + rec.left.length +
-    ' left the detector before confirmation.</p>' + (misses ? '<div>Inspect missed tracks ' + misses + '</div>' : '') +
+    ' left the detector before confirmation.</p>' + (misses ? '<div>Inspect missed tracks</div>' + misses : '') +
     '<p class="fine">The control shuffled exposure times and passed ' + countPassed(totals.shuffle) +
     ' of ' + (totals.shuffle.west.peaks+totals.shuffle.east.peaks) +
     ' peaks. One shuffle per detector gives a limited estimate of false alarms.</p>';
@@ -197,4 +210,5 @@ $('verdict').onclick = event => {
 };
 $('allTracks').onclick = () => saveCsv(true);
 $('field').disabled = !reports.length;
-if (reports.length && location.hash === '#field') view('field');
+if (reports.length && (location.hash === '#field' || (summary.full_field && !location.hash))) view('field');
+if (location.hash === '#catalog') view('catalog');
