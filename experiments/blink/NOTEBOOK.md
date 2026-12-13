@@ -307,3 +307,11 @@ Colours, first look (`pipeline/colors.py`)
   frames that are gone, so they are now on the branch. The cutouts went to Greg as two zips (500 MiB per-file limit
   for downloads from the chat). What stays only in the workspace: the search's per-pixel maps (a rerun makes them),
   the downloaded frames (public), and the raw bucket headers (the manifest is on the branch).
+
+## 2026-12-13, 02:01 UTC · Run 2 cutout recovery
+
+Both archives passed CRC and array checks. The 53 + 68 cutouts cover all 118 westward and two eastward
+objects on the 18 detectors. P2 has two box sizes. Each file contains 24 F146, 48 F106 and 48 F158 frames.
+The SHA-256 inventory is in `results/cutouts.json`. On an M1, running `photometry_check.py` from these files
+reproduced all 120 saved total magnitudes exactly and the same summary (844 reference stars, median masked
+injection recovery 0.997). The arrays stay in ignored storage.

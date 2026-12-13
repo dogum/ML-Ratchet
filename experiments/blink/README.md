@@ -54,6 +54,22 @@ injects their data. The field page's data and images come from `pipeline/field_s
 | `results/` | `field_catalog.csv/.json` (all 118; `mag` is the total F146 magnitude, `mag_search` the search's), `prograde_catalog.json`, `observer.json` (Roman's state per frame), `geometry.json`, `zeropoints.json`, `photometry_check.json`, `count_slope.json`, `colors.json`. |
 | `work/` | Downloads, frame arrays and cutouts (about 17 GB left after run 2). Ignored by git, rebuilt by the steps below. |
 
+## Restoring Run 2 cutouts
+
+From this directory with Python 3.11+ and NumPy, run the following with the two archives in order.
+
+```bash
+python -I pipeline/verify_cutouts.py /path/to/blink_cutouts_{1,2}_of_2.zip --restore
+cmp work/cutouts.json results/cutouts.json
+python -I pipeline/photometry_check.py --out work/photometry_check.json
+```
+
+The verifier checks both ZIP layers, catalogue positions, frame counts, registration and weights.
+It writes 121 files under the ignored `work/cutouts/` tree, including a wider second cutout for P2.
+The manifest records SHA-256 hashes. Existing files must match. Omit `--restore` to inspect the archives alone.
+The photometry step also uses SciPy and reproduces the total F146 magnitudes for 120 objects.
+Full-frame searches still require the original detector frames.
+
 ## Rebuilding
 
 Run everything from this folder. Needs numpy, scipy, pillow, astropy, asdf, `roman_datamodels`, `gwcs` and lz4.
