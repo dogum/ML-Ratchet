@@ -1,0 +1,22 @@
+{
+ "tag": "D-lvl-refit",
+ "window": [
+  "1980-10-01",
+  "2014-12-31"
+ ],
+ "n_days": 12510,
+ "n_basins": 671,
+ "n_exam_basins": 619,
+ "basins_with_missing_P_Tmean_PET": {},
+ "exam_basins_with_missing_P_Tmean_PET": [],
+ "flowcast_window": [
+  "1988-10-01",
+  "1999-10-01"
+ ],
+ "basins_with_missing_flowcast_inputs": {},
+ "dlvl_factor_median": 0.9130220368079816,
+ "dlvl_factor_p10_p90": [
+  0.7512309226283045,
+  1.0851826881792175
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "tag": "N-PT-refit",
+ "arm": "N-PT",
+ "baseline_mode": "refit",
+ "dev": false,
+ "forcing": "cf.forcing(b, s, e, source='nldas', swap='PT'); calls ending after 2014-12-31 end there",
+ "gr4j": "calibrated on this arm's forcing (run_gr4j.py)",
+ "flowcast_predictions": "this tag",
+ "collected": "2026-12-13T02:34:27Z",
+ "git": "1551c7cd5aea (uncommitted changes)",
+ "prereg_sha256": "872b8ae25c870dca6a02eea38dab6039f336ff3aa8a33ca215a13dbd2b21b5d8",
+ "run_arm_sha256": "470517cf95e3bf896d0ead340b328312a768c7d4755545707a12717c52ef5855",
+ "stages": {
+  "setup": {
+   "stage": "setup",
+   "finished": "2026-12-13T02:07:00Z",
+   "secs": 0.0
+  },
+  "coverage": {
+   "stage": "coverage",
+   "finished": "2026-12-13T02:07:41Z",
+   "secs": 41.5
+  },
+  "gr4j": {
+   "stage": "gr4j",
+   "finished": "2026-12-13T02:20:01Z",
+   "secs": 739.5
+  },
+  "flow": {
+   "stage": "flow",
+   "finished": "2026-12-13T02:22:38Z",
+   "secs": 157.8
+  },
+  "peaks": {
+   "stage": "peaks",
+   "finished": "2026-12-13T02:22:59Z",
+   "secs": 20.9
+  },
+  "detective": {
+   "stage": "detective",
+   "finished": "2026-12-13T02:24:10Z",
+   "secs": 70.8
+  },
+  "bd": {
+   "stage": "bd",
+   "finished": "2026-12-13T02:28:59Z",
+   "secs": 288.8
+  },
+  "flowcast": {
+   "stage": "flowcast",
+   "finished": "2026-12-13T02:34:26Z",
+   "secs": 327.2
+  }
+ },
+ "files": [
+  "baselines_flow_val.csv",
+  "baselines_peaks_val.csv",
+  "bd_basins.csv",
+  "bd_exam.json",
+  "bd_rescore.json",
+  "coverage.json",
+  "detective_summary.json",
+  "flow_summary.json",
+  "flowcast_basins.csv",
+  "flowcast_nowcast_basins.csv",
+  "flowcast_peaks_basins.csv",
+  "flowcast_summary.json",
+  "gr4j_params.csv",
+  "peak_summary.json",
+  "manifest.json"
+ ]
+}
