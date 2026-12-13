@@ -1,0 +1,14 @@
+{
+  "detector": "wfi07",
+  "frames": 23,
+  "paths": 191,
+  "candidates": 12,
+  "identical_to_archive": true,
+  "max_abs_delta_nu": 0.0,
+  "seconds": 157.80006766319275,
+  "nu_scale": 0.9623180031776428,
+  "valid_pixels": 16508218,
+  "map_sha256": "636ee3779428e518d1367175d8a362bd0a9827b333ffed4b4f383952ca540be7",
+  "candidates_sha256": "5c38ca5cfdbbdfb3c6a4fe6b07ac6482d543547bdb8a24661d1fe7468af2c6e5",
+  "vetted": 9
+}

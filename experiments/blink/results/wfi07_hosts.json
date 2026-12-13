@@ -1,0 +1,18 @@
+{
+  "detector": "wfi07",
+  "mac_cpu_sha256": "f1afa121dd7985446c0c5d8bbb95163a55fd2ff52e26ad74d24a010f4d5e19c5",
+  "colab_cpu_sha256": "636ee3779428e518d1367175d8a362bd0a9827b333ffed4b4f383952ca540be7",
+  "valid_pixels": 16508218,
+  "different_pixels": 1,
+  "rms": 2.9339992741051447e-11,
+  "max_abs_delta_pixel": 1.1920928955078125e-07,
+  "compared": "Mac and Colab CPU, Run 2 settings",
+  "differences": [
+    {
+      "x": 4025,
+      "y": 1188,
+      "mac": 1.2057172060012817,
+      "colab": 1.2057170867919922
+    }
+  ]
+}

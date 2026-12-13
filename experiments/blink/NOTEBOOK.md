@@ -377,3 +377,16 @@ are unchanged. Reassembled the same report from the retained small checkpoints a
 The portable check verifies the gate, control permutation, counts, confirmation rules, injection totals,
 images, photometry coverage and the Run 2 recovery inventory. The field test excludes detector exits
 from its denominator and withholds its verdict until all 118 tracks are accounted for.
+
+## 2026-12-13, 02:45 UTC · CUDA gate
+
+A first Colab setup attempt stopped before searching. The launcher needed the same
+`psf_width.py` step as the Mac reference. Added it and repeated the setup. Colab used an
+NVIDIA L4, CuPy 14.2.0 and CUDA runtime 13.2. The trailed-kernel test against the direct CPU
+filter passed before the reference search. The Run 2 CPU search took 157.80 s. CUDA took
+57.41 s and reproduced the CPU map bit for bit, including the invalid mask. All 12 candidate
+records equal the archived list. The CUDA gate passed before opening the WFI02 frames.
+
+Compared the saved Mac and Colab CPU maps independently. Both have 16,508,218 valid pixels.
+Just one finite value differs, at (4025, 1188) by 1.19 × 10⁻⁷σ. RMS 2.93 × 10⁻¹¹σ. The distinct
+map hashes are correct. See `results/wfi07_hosts.json`, `wfi07_colab_cpu.json` and `wfi07_cuda.json`.

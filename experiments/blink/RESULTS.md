@@ -3,6 +3,17 @@
 Numbers come from `results.json`, `results/field_catalog.csv`, `results/prograde_catalog.json` and the per-detector
 folders `results/run1/` (WFI07) and `results/run2/wfiNN/`. Page: `pages/field/index.html`.
 
+## Run 3 · GPU comparison
+
+Each GPU reproduced its host's full WFI07 significance map and the 12 archived Run 2 candidate
+records exactly. The [two CPU maps](results/wfi07_hosts.json) differ at a single pixel by 1.19 × 10⁻⁷σ.
+Times measure the search only. Acquisition, setup, vetting and confirmation are separate.
+
+| Environment | CPU | GPU | Speedup | Within-host RMS |
+|---|---:|---:|---:|---:|
+| [Apple M1](results/wfi07_cpu.json) · [Metal](results/wfi07_metal.json) | 88.09 s | 51.64 s | 1.71× | 0σ |
+| [Colab](results/wfi07_colab_cpu.json) · [NVIDIA L4](results/wfi07_cuda.json) | 157.80 s | 57.41 s | 2.75× | 0σ |
+
 ## Run 3 · partial field
 
 [WFI07](results/run3/wfi07.json) passed the [CPU / Metal comparison](results/wfi07_metal.json)

@@ -1,8 +1,8 @@
 # Blink: where it stands, where it could go
 
-As of 2026-12-12. Generated from `pages/roadmap/roadmap.json` by `pages/roadmap/build.py`; as a page with a star chart: https://claude.ai/artifact/DzjkdeVvQ248Aj8DaUxAZi.
+As of 2026-12-13. Generated from `pages/roadmap/roadmap.json` by `pages/roadmap/build.py`; as a page with a star chart: https://claude.ai/artifact/DzjkdeVvQ248Aj8DaUxAZi.
 
-One public night from the Roman Space Telescope gave us 118 faint bodies moving through the outer solar system, two coming the other way, and one that may be a Centaur. That's the start. This page says what exists on the branch today, what broke and got fixed along the way, and every road we can see from here, from a few commands on the Mac to a machine that watches the sky for us.
+Run 2 confirmed 118 westward tracks and two eastward tracks in one night of public Roman data. Run 3 is underway. The detector reports and interactive review separate tests already completed from questions that need the full field.
 
 ## Where it stands
 
@@ -17,10 +17,11 @@ One public night from the Roman Space Telescope gave us 118 faint bodies moving 
 
 ## On the branch
 
-- **29 pipeline scripts**: range reads from the public bucket, search, vetting, confirmation, parallax, curved tracks, photometry, zero points, colours, count slope, pages
-- **5 pages**: the field, the guide, this roadmap, the run 1 report and the teaching sandbox; every one has its source on the branch
+- **Resumable Run 3 pipeline**: per-frame templates, trailed filters, curved confirmation, shuffled controls, detector-specific photometry and artificial movers
+- **6 pages**: the field, guide, roadmap, Run 1 report, teaching sandbox and a new offline review of Run 3 and the JPL check
 - **3 pre-registrations**: rules written before each run's data: PREREG.md, PREREG_run2.md, PREREG_run3.md
 - **A notebook that says what failed**: NOTEBOOK.md logs every rung, the misses included
+- **Two GPU comparisons**: Metal and CUDA each reproduced their own CPU map and the same 12 archived WFI07 candidate records exactly
 
 ## Fixed along the way
 
@@ -55,28 +56,28 @@ All 121 archived cutouts were restored and the brightness measurements reproduce
 - First step: Use pipeline/verify_cutouts.py and compare its manifest with results/cutouts.json.
 - Done when: The backup matches all 121 SHA-256 hashes.
 
-### Run 3, on the CUDA box (days)
+### Run 3, on Metal or CUDA (days)
 
-**A search on the GPU** · next · CUDA box
+**Measure the cost per detector** · ready · Mac and Colab
 
-Every path's sum is independent, which is what a GPU does thousands of at once. The RTX 3080 should turn 6 minutes per detector into well under one.
+Metal and CUDA passed the WFI07 comparison with zero RMS error. The GPU handles only part of a detector run. Transfers, templates and confirmation also take time.
 
-- First step: Port search.py's shift-and-stack to CuPy or PyTorch; pass the gate in PREREG_run3: WFI07's significance map within 0.05σ of run 2 and the same candidates.
-- Done when: The gate passes.
+- First step: Compare the WFI07 Mac and WFI02 Colab pilots, accounting for setup, download time and differences in candidate counts.
+- Done when: A bounded plan for the remaining detectors with a disk and compute estimate.
 
-**Run 3: keep the light** · next · CUDA box
+**Run 3: keep the light** · next · Mac or CUDA
 
-A template made from frames 40 minutes away no longer eats a mover's light; fakes built from each detector's own sharp PSF measure the depth truly, on all 18.
+WFI07 recovered all nine previous westward tracks. The field result still needs independent injection tests and shuffled controls on every detector.
 
-- First step: Follow PREREG_run3.md as written.
+- First step: Resume the missing detectors with pipeline/run3.py and retain the portable report for each one.
 - Done when: Depth measured on every detector; run 2's objects found again (95% or better), new ones confirmed.
 
-**The Hildas** · next · CUDA box
+**The Hildas** · next · Mac or CUDA
 
 P2 was found at the very edge of the eastward grid. Hildas, the asteroids that ride in a 3:2 dance with Jupiter, cross this field at 2–6″ an hour, faster than anything run 2 searched eastward.
 
-- First step: Part of run 3: the eastward grid to 60 px/hr with trailed filters and curved-track confirmation.
-- Done when: Every Hilda in the field down to the depth, with distances.
+- First step: Inspect the eastward signals in pages/review. Treat distances at either scan edge as unresolved.
+- Done when: Report the eastward sample and its measured sensitivity. Classifying an orbit requires further observations.
 
 ### Quests, the science (weeks)
 
