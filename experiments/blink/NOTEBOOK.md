@@ -336,3 +336,20 @@ The only slow westward JPL prediction was 2020 KO54 on WFI08, 75.9″ from #52. 
 28-day arc in 2020. As a check on its uncertainty only, Horizons (DES=2020 KO54, Earth centre, JD
 2461314.225625 UT, quantities 36,37) gives formal 3σ semiaxes of 76,194″ and 1,448″. Those geocentric
 errors are not a Roman match radius. No discovery or association follows from this check.
+
+## 2026-12-13, 02:10 UTC · Gate and implementation choices before Run 3
+
+The Metal shift-and-stack (MLX 0.32.5 on Apple M1) with Run 2 settings took 51.64 s for WFI07.
+All 12 candidates, all finite pixels and the mask matched. RMS 0.0σ, identical map SHA-256.
+The CPU still does template subtraction, separable filtering, three noise probes and final peak readout.
+See `results/wfi07_metal.json`. The gate is rechecked locally before a new detector search.
+
+Keep the Run 2 Cartesian 0.8 px/h spacing on both grids. For equal exposures, apply each path's kernel
+after summing integer-shifted weighted differences and its square to shifted weights, with zero padding.
+Trails use the measured 4× star PSF on a 13×13 stamp. The minimum weight is half a full stack at median
+positive pixel weight times the squared kernel norm. Build the templates at the true times, then shuffle
+the search timestamps with NumPy default_rng(1083), the same permutation on both grids of a detector.
+One injected sky per detector uses seed 1083 + detector number. Recovery uses the Run 1 candidate rule
+(within 3 px and 1.6 px/h on each axis). Apply it to the old tracks after confirmation as well.
+Report 50% crossings by monotone bin fractions, leave unbracketed limits open. No new field slope or
+field recovery verdict before all detectors finish.

@@ -14,9 +14,14 @@ ap = argparse.ArgumentParser()
 ap.add_argument("prep"); ap.add_argument("out")
 ap.add_argument("--mirror", action="store_true", help="search the prograde half instead (false-alarm control)")
 ap.add_argument("--inject", type=int, default=0); ap.add_argument("--seed", type=int, default=1)
+ap.add_argument("--metal", action="store_true", help="Run 2 compatibility gate on Apple GPU")
 ap.add_argument("--rows", type=int, default=512); ap.add_argument("--strips", default="")
 a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True)
+if a.metal:
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import metal_stack
 
 # ---- fixed settings (PREREG.md) ----
 SIG, DV, HALF, SMIN, SMAX = 0.70, 0.8, math.radians(25), 1.0, 16.5
@@ -122,7 +127,11 @@ for y0 in starts:
     hc, oy = y1 - y0, y0 - r0
     bst = np.full((hc, W), -np.inf, np.float32); bi = np.zeros((hc, W), np.int16); bf = np.zeros((hc, W), np.float32)
     Psi = np.zeros((hc, W), np.float32); Phi = np.zeros((hc, W), np.float32)
+    if a.metal:
+        bst, bi, bf = metal_stack.stack(psi, phi, shifts, oy, hc, phimin)
     for c, sh in enumerate(shifts):
+        if a.metal and c not in probe:
+            continue
         Psi.fill(0); Phi.fill(0)
         for i in range(N):
             add_shift(Psi, psi[i], sh[i, 0], sh[i, 1], oy)
@@ -131,6 +140,8 @@ for y0 in starts:
         nu = np.where(good, Psi / np.sqrt(np.where(good, Phi, 1)), -np.inf).astype(np.float32)
         if c in probe:
             v = nu[good]; sd_samples.append(float(1.4826 * np.median(np.abs(v - np.median(v)))))
+        if a.metal:  # only the fixed noise probes above run on CPU
+            continue
         up = nu > bst
         bst[up] = nu[up]; bi[up] = c; bf[up] = (Psi[up] / Phi[up])
     best[y0:y1] = np.where(np.isfinite(bst), bst, np.nan); bidx[y0:y1] = bi; bflux[y0:y1] = bf / CFLUX
@@ -150,7 +161,7 @@ for y, x in sorted(zip(ys, xs), key=lambda p: -z[p]):
     cands.append(dict(x=int(x), y=int(y), nu=float(z[y, x]), vx=float(v[0]), vy=float(v[1]),
                       speed_arcsec_hr=float(math.hypot(*v) * 0.1089), flux=f, mag=float(ZP - 2.5 * math.log10(f)) if f > 0 else None))
 json.dump(cands, open(f"{a.out}/candidates.json", "w"), indent=1)
-json.dump(dict(paths=len(cells), dv=DV, smin=SMIN, smax=SMAX, half_angle_deg=25, mirror=a.mirror, frames=N, t_hours=t.tolist(),
+json.dump(dict(backend="metal" if a.metal else "cpu", paths=len(cells), dv=DV, smin=SMIN, smax=SMAX, half_angle_deg=25, mirror=a.mirror, frames=N, t_hours=t.tolist(),
                cells=cells.tolist(), nu_scale=snu, nu_scale_samples=sd_samples, cflux=CFLUX, margin=M, threshold=THRESH,
                seconds=time.time() - T0), open(f"{a.out}/grid.json", "w"), indent=1)
 print(f"done: {len(cells)} paths, nu scale {snu:.3f}, {len(cands)} peaks >= {THRESH}; {time.time() - T0:.0f}s")
