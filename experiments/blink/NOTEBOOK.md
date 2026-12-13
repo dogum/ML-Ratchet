@@ -453,3 +453,12 @@ with t in hours. They cross five hours from the F146 midpoint. The paths are wit
 in 17 of 48 F106 frames and none of the 48 F158 frames. This makes real-source contamination
 plausible. The shuffled count is retained exactly as observed. This is a post-run diagnostic,
 implemented by west_controls in pages/review/build.py, using the archived timing metadata.
+
+## 2026-12-13, 05:34 UTC · Interrupted stream
+
+The first L4 client lost its connection after validating WFI11. Shutdown succeeded. Seven reports
+remain. The wall clock advanced further than the client monotonic clock, and metered usage exceeded
+the time estimate. On restart use the larger of both clocks for elapsed time and carry the larger of
+the balance change and the local estimate into the next session. Save the digest beside each remote
+report so the client can check for completed results before shutting down after a stream failure.
+No changes to the search, thresholds or earlier reports.

@@ -82,3 +82,24 @@ def test_overlap_order(tmp_path, monkeypatch):
         assert events.index(d+" later") < events.index(d+" follow") < events.index(d+" saved")
         assert events.count(d+" follow") == 4
     assert events.index("wfi01 saved") < events.index("wfi03 search")
+
+
+def test_sleep_and_broken_stream(tmp_path, monkeypatch):
+    monkeypatch.setattr(field, "WORK", tmp_path)
+    session = field.Session("fake", "L4", dict(initial=50, accrued=0.))
+    session.wall_start -= 1200
+    assert 1200 <= session.elapsed() < 1210
+    accepted = []
+    monkeypatch.setattr(session, "measure", lambda: None)
+    monkeypatch.setattr(session, "download", lambda name: name)
+    def fetch(*args, **kwargs):
+        if "wfi12" in args[3]:
+            Path(args[-1]).write_text("a"*64)
+        else:
+            raise field.subprocess.CalledProcessError(1, "download")
+    monkeypatch.setattr(session, "command", fetch)
+    monkeypatch.setattr(field, "accept", lambda *args: accepted.append(args))
+    pending = {"wfi13", "wfi12", "wfi14"}
+    session.recover_finished(pending)
+    assert accepted == [("wfi12", "results/run3/wfi12.json", "a"*64, None)]
+    assert pending == {"wfi13", "wfi14"}

@@ -51,6 +51,8 @@ def batch(detectors):
                         task.result()
             run3.finish(det, False, checked=workers > 3)
             digest = fingerprint(run3.REPORTS/f"{det}.json")
+            # The exec stream may disconnect while the VM continues writing results.
+            (run3.REPORTS/f"{det}.sha256").write_text(digest)
             print("REPORT", det, digest, round(time.monotonic()-start, 1), flush=True)
             if i+1 < len(detectors):
                 first, later = pending

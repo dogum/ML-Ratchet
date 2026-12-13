@@ -112,19 +112,25 @@ class Session:
         self.log = self.folder/"runtime.log"
         self.rate = 0.
         self.start = time.monotonic()
+        self.wall_start = time.time()
         self.deadline = self.start + MAX_SECONDS
         self.gate = None
+
+    def elapsed(self):
+        # On some clients the monotonic clock pauses during sleep while the VM stays billable.
+        return max(time.monotonic()-self.start, time.time()-self.wall_start)
 
     def measure(self):
         current, rate, count = colab_pilot.usage(self.cli)
         if count != 1 or not 0 < rate <= MAX_RATE:
             raise RuntimeError("Expected one metered GPU assignment")
         now = time.monotonic()
+        elapsed = self.elapsed()
         self.rate = max(self.rate, rate)
-        seconds = remaining(self.meter["initial"], current, self.meter["accrued"], self.rate, now-self.start)
+        seconds = remaining(self.meter["initial"], current, self.meter["accrued"], self.rate, elapsed)
         self.deadline = min(self.deadline, now+seconds)
         print("elapsed %.0fs, %.2f units/hr, meter %.2f, %.0fs left" %
-              (now-self.start, rate, self.meter["initial"]-current, self.deadline-now), flush=True)
+              (elapsed, rate, self.meter["initial"]-current, self.deadline-now), flush=True)
         if self.deadline-now < 120:
             raise TimeoutError("Field budget or session time exhausted")
         return int(self.deadline-now)
@@ -155,6 +161,20 @@ class Session:
                 accept(det, self.download(f"results/run3/{det}.json"), digest, self.gate)
                 expected.remove(det)
 
+    def recover_finished(self, pending_reports):
+        """Try the file service once for any results absent from a broken exec stream."""
+        for det in sorted(pending_reports):
+            self.measure()
+            digest = self.folder/f"{det}.sha256"
+            try:
+                self.command("download", "-s", self.name, f"content/blink/results/run3/{det}.sha256",
+                             str(digest), timeout=20)
+            except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+                # Remote batches finish in order, so later reports cannot be ready yet.
+                break
+            accept(det, self.download(f"results/run3/{det}.json"), digest.read_text().strip(), self.gate)
+            pending_reports.remove(det)
+
     def execute(self, code, batch=()):
         pending_reports = set(batch)
         self.measure()
@@ -176,6 +196,8 @@ class Session:
                                 self.collect(pending_reports)
                     if pending_reports:
                         self.collect(pending_reports)
+                    if pending_reports:
+                        self.recover_finished(pending_reports)
                     if status or pending_reports:
                         raise RuntimeError(f"Inspect {self.log}, missing {sorted(pending_reports)}")
                 finally:
@@ -228,8 +250,9 @@ class Session:
             balance, rate, active = colab_pilot.usage(self.cli)
             if active or rate:
                 raise RuntimeError(f"Verify shutdown of {self.name} before continuing")
-            elapsed = time.monotonic()-self.start
-            self.meter["accrued"] += elapsed*((self.rate or MAX_RATE)+.05)/3600
+            elapsed = self.elapsed()
+            self.meter["accrued"] = max(self.meter["initial"]-balance,
+                                        self.meter["accrued"] + elapsed*((self.rate or MAX_RATE)+.05)/3600)
             self.meter["running"] = None
             save(LEDGER, self.meter)
             print("IDLE. Meter change %.2f units. Time estimate %.2f." %
@@ -248,6 +271,7 @@ def campaign(cli):
     meter = read(LEDGER) if LEDGER.exists() else dict(initial=before, accrued=0., running=None)
     if meter["running"] or before > meter["initial"] or max(meter["initial"]-before, meter["accrued"]) >= LIMIT-1:
         raise RuntimeError("Check field ledger and assignments before proceeding")
+    meter["accrued"] = max(meter["initial"]-before, meter["accrued"])
     for gpu in ("L4", "T4"):
         try:
             Session(cli, gpu, meter).run(todo, archive)
