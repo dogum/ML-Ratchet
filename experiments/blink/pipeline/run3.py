@@ -51,7 +51,7 @@ def stage(det, root, kind, download, reference=None):
         listing = root/f"{kind}.list"
         listing.write_text(names)
         extra = ["--f16", "--ref", reference] if reference else []
-        execute("pipeline/prep_remote.py", "1083", listing, dest, *extra)
+        execute("pipeline/prep_remote.py", "1083", listing, dest, "--workers", os.environ.get("BLINK_WORKERS", "3"), *extra)
         (dest/".run3-released").unlink(missing_ok=True)
     info = read(dest/"meta.json")
     if info["files"] != names.split() or len(info["frames"]) != count:
@@ -101,14 +101,8 @@ def release(det, folder):
         (base/".run3-released").write_text(det)
 
 
-def one(det, download, retain):
-    out = REPORTS/f"{det}.json"
+def prepare_search(det, download):
     root = WORK/det
-    if out.exists():
-        info = read(out)
-        run3_report.validate(info, det)
-        print(det, "already saved", flush=True)
-        return
     disk_check(8)
     if (root/".run3-released").exists():
         raise RuntimeError(f"{det} report is missing after cleanup. Restore it from Git or use a fresh work directory.")
@@ -118,12 +112,31 @@ def one(det, download, retain):
     prep, meta = stage(det, root, "f146", download)
     keep = registration(meta["frames"])
     ref = prep/"wcs"/meta["frames"][keep[0]]["file"].replace("_cal.", "_wcs.")
+    return ref
+
+
+def one(det, download, retain):
+    out = REPORTS/f"{det}.json"
+    root = WORK/det
+    if out.exists():
+        info = read(out)
+        run3_report.validate(info, det)
+        print(det, "already saved", flush=True)
+        return
+    ref = prepare_search(det, download)
     stage(det, root, "confirm", download, ref)
     disk_check(8)
     run3_search.run(det, root)
-    for mode in ("real", "shuffle"):
-        for d in DIRECTIONS:
-            follow(det, root, mode, d)
+    finish(det, retain)
+
+
+def finish(det, retain, *, checked=False):
+    root = WORK/det
+    out = REPORTS/f"{det}.json"
+    if not checked:
+        for mode in ("real", "shuffle"):
+            for d in DIRECTIONS:
+                follow(det, root, mode, d)
     if not (root/"photometry.json").exists():
         run3_measure.run(det, root)
     if not (root/"stamps.json").exists():

@@ -9,6 +9,7 @@ Usage:
 prep.py (search mode) or confirm_prep.py (confirmation mode).
 """
 import argparse, json, os, sys, warnings
+from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 
@@ -48,8 +49,20 @@ meta = {"program": a.program, "files": names, "bad_mask_bits": BAD, "frames": []
 ref = None
 if a.ref:
     rw = asdf.open(a.ref).tree["roman"]["wcs_l2"]; ref_sky = [rw(x, y) for x, y in grid]; meta["reference"] = os.path.basename(a.ref)
+def bounded_fetch(executor, filenames, workers):
+    """Keep frame order, but limit unconsumed arrays if one exposure stalls."""
+    source = iter(filenames)
+    pending = deque(executor.submit(fetch, name) for _, name in zip(range(workers), source))
+    while pending:
+        pair = pending.popleft().result()
+        name = next(source, None)
+        if name is not None:
+            pending.append(executor.submit(fetch, name))
+        yield pair
+
+
 with ThreadPoolExecutor(max_workers=a.workers) as ex:
-    for k, (name, arr) in enumerate(ex.map(fetch, names)):
+    for k, (name, arr) in enumerate(bounded_fetch(ex, names, a.workers)):
         sci = arr["data"].astype(np.float32); err = arr["err"].astype(np.float32); dq = arr["dq"]
         bad = ((dq & BAD) != 0) | ~np.isfinite(sci) | ~np.isfinite(err) | (err <= 0)
         wgt = np.where(bad, 0, 1.0 / np.maximum(err, 1e-6) ** 2).astype(np.float32); sci[bad] = 0
