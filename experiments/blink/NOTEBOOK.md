@@ -315,3 +315,11 @@ objects on the 18 detectors. P2 has two box sizes. Each file contains 24 F146, 4
 The SHA-256 inventory is in `results/cutouts.json`. On an M1, running `photometry_check.py` from these files
 reproduced all 120 saved total magnitudes exactly and the same summary (844 reference stars, median masked
 injection recovery 0.997). The arrays stay in ignored storage.
+
+## 2026-12-13, 02:04 UTC · WFI07 CPU reference
+
+On an Apple M1 (Python 3.12.13, NumPy 2.5.5, SciPy 1.18.1), range reads reproduced the archived
+bad-pixel bits, frame times, median skies, errors and masked fractions. Exposure 1 failed the unchanged
+registration cut. The 23-frame search tested 191 paths in 88.09 s. All 12 candidate records match the
+archive exactly and the same nine passed vetting. The original pixel map was never committed. The new
+one has 16,508,218 valid pixels and is the CPU comparison for Run 3. Hashes in `results/wfi07_cpu.json`.

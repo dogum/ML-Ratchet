@@ -70,6 +70,26 @@ The manifest records SHA-256 hashes. Existing files must match. Omit `--restore`
 The photometry step also uses SciPy and reproduces the total F146 magnitudes for 120 objects.
 Full-frame searches still require the original detector frames.
 
+## WFI07 reference for Run 3
+
+Install the dependencies below with Python 3.11 or newer. From `experiments/blink/` run
+
+```bash
+F=work/prep/f146_wfi07
+R=work/baseline/wfi07
+python -I pipeline/prep_remote.py 1083 pipeline/lists/f146_wfi07.list "$F"
+python -I pipeline/psf_width.py "$F"
+python -I pipeline/search.py "$F" "$R"
+python -I pipeline/vet.py "$F" "$R"
+python -I pipeline/reference.py "$R"
+```
+
+[CPU baseline](results/wfi07_cpu.json) records the full map hash and catalogue comparison.
+WFI07 is archived under `results/run1/` and was carried forward into Run 2.
+Keep the CPU arrays under `work/`. For the Run 3 gate use
+`python -I pipeline/reference.py NEW_RUN --cpu "$R"`. It requires identical valid pixels, an RMS
+difference at most 0.05σ and the exact candidate records, including their scores.
+
 ## Rebuilding
 
 Run everything from this folder. Needs numpy, scipy, pillow, astropy, asdf, `roman_datamodels`, `gwcs` and lz4.
