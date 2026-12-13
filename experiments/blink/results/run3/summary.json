@@ -1,5 +1,6 @@
 {
  "detectors": [
+  "wfi01",
   "wfi02",
   "wfi07"
  ],
@@ -7,40 +8,49 @@
  "totals": {
   "real": {
    "west": {
-    "peaks": 16,
-    "vetted": 11,
-    "confirmed": 11
+    "peaks": 27,
+    "vetted": 20,
+    "confirmed": 20
    },
    "east": {
-    "peaks": 142,
-    "vetted": 32,
-    "confirmed": 7
+    "peaks": 209,
+    "vetted": 47,
+    "confirmed": 9
    }
   },
   "shuffle": {
    "west": {
-    "peaks": 5,
+    "peaks": 6,
     "vetted": 2,
     "confirmed": 0
    },
    "east": {
-    "peaks": 50,
-    "vetted": 6,
+    "peaks": 85,
+    "vetted": 9,
     "confirmed": 0
    }
   }
  },
  "recovery": {
   "found": [
+   4,
    5,
    9,
+   16,
+   30,
    31,
+   32,
    37,
    40,
+   45,
+   51,
    53,
    61,
+   68,
+   70,
    73,
    79,
+   90,
    100,
    104
   ],
@@ -48,11 +58,57 @@
    109
   ],
   "left": [],
-  "fraction": 0.9166666666666666
+  "fraction": 0.9523809523809523
  },
  "passes_95_percent": null,
  "slope": null,
  "unmatched": [
+  {
+   "det": "wfi01",
+   "direction": "east",
+   "x": 661,
+   "y": 2880,
+   "vx": 54.800000000000004,
+   "vy": -20.2,
+   "ra": 303.1384449457238,
+   "dec": -19.990013476750402,
+   "utc": "2026-09-30T17:24:54.276",
+   "nu": 37.48113670850273,
+   "confirm_nu": 81.7175208100623,
+   "distance_au": 3.547995138803012,
+   "heliocentric_au": 4.063870300264161,
+   "distance_at_bound": false,
+   "zero_point": 26.9491,
+   "stars": 9,
+   "aperture_fraction": 0.9267720729605653,
+   "mag": null,
+   "mag_err": null,
+   "nearest_arcsec": 60.59,
+   "nearest_name": "796440 (2009 UT192)"
+  },
+  {
+   "det": "wfi01",
+   "direction": "east",
+   "x": 1402,
+   "y": 734,
+   "vx": 36.4,
+   "vy": -16.0,
+   "ra": 303.1739879486137,
+   "dec": -19.930549550128664,
+   "utc": "2026-09-30T17:24:54.276",
+   "nu": 21.377294784569848,
+   "confirm_nu": 29.876111249413523,
+   "distance_au": 3.0450578235496017,
+   "heliocentric_au": 3.576527762203125,
+   "distance_at_bound": false,
+   "zero_point": 26.9491,
+   "stars": 8,
+   "aperture_fraction": 0.9141663859299628,
+   "mag": 26.88951510915737,
+   "mag_err": 0.06264795836737194,
+   "nearest_arcsec": 53.22,
+   "nearest_name": "125356 (2001 VW62)"
+  },
   {
    "det": "wfi02",
    "direction": "east",
