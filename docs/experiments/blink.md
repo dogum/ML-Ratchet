@@ -28,8 +28,7 @@ across for albedos 0.16–0.04 (the search's own magnitudes; run 2 found they re
 over the bar, every one sitting on a real mover. Injected movers built from the measured PSF are recovered down to
 F146 ≈ 27.4 and half the time at 27.85.
 
-**What failed or is missing.** The known-object check could not run: JPL's identification service is unreachable
-from the cloud workspace. Exposure 1 was dropped for a 0.28 px registration offset. Roman's jump detection flags the
+**What failed or is missing.** The later field-wide JPL check includes these nine objects. Exposure 1 was dropped for a 0.28 px registration offset. Roman's jump detection flags the
 cores of bright movers, so they look like rings in single frames. Distances assume circular orbits.
 
 ## Verdict, run 2: the whole field
@@ -72,14 +71,13 @@ F146 23.8. Planted movers read 0.64 mag faint in the search, so for real objects
 With both fixed the slope is 0.36 (0.32–0.40), close to JWST's. A first look at near-infrared colours: F106 − F158
 for the 24 best-measured objects has median −0.11, about the Sun's.
 
-**What failed or is missing.** Known objects are still unchecked (JPL is unreachable from the workspace; the query
-is written). The first parallax pass rejected nearly every reference star on a χ² cut that bright stars always fail,
+**What failed or is missing.** A [JPL cross-check](../../experiments/blink/results/known_objects.json) found no match within 8″ for any of the 120 tracks. A short orbit arc can leave large position errors, so their discovery status remains open. The first parallax pass rejected nearly every reference star on a χ² cut that bright stars always fail,
 and planted copies were corrected for a registration error they never had; both were caught by the planted copies
 coming back biased, and fixed. Running a second detector's download beside a search ran the workspace out of memory.
 
 ## Next
 
-The known-object check from a machine that can reach JPL; a wider eastward grid; a search template that keeps each
+Orbits for the uncertain catalogue predictions, a wider eastward grid, a search template that keeps each
 mover's light (0.1–0.2 mag more depth; rules in PREREG_run3.md); calibrated near-infrared colours; a vetting model trained only on
 injections; and other Roman visits to this spot, for orbits. A plain-language guide to all of this:
 [How Blink works](https://claude.ai/artifact/JfYHyTQACm2u4RDY2JuZqJ) (source in `experiments/blink/pages/guide/`); where it

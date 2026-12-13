@@ -46,7 +46,7 @@ header h1{font-size:clamp(34px,5vw,52px);max-width:22ch}
     <span class="hit"><b>118</b>moving objects confirmed</span>
     <span><b>107</b>distances measured</span>
     <span><b>2</b>bodies drifting the other way</span>
-    <span><b>0</b>checked against known catalogues so far</span>
+    <span><b>120</b>tracks checked against JPL</span>
   </div>
 </div>
 </header>
@@ -367,7 +367,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
       <tr><td data-l="Claim">118 real moving objects</td><td data-l="Evidence">Each found twice, in different frames through different filters hours apart, at the predicted spot; random spots rarely pass 3.5σ, and every one is at 5σ or more. Noise that slipped past vetting never came back.</td><td data-l="How sure"><span class="chip c1">Very sure</span></td></tr>
       <tr><td data-l="Claim">They are far out, mostly 30–60 AU</td><td data-l="Evidence">Drift rates plus parallax; 78 of 107 rule out 5–15 AU at 3σ or more; planted copies come back unbiased.</td><td data-l="How sure"><span class="chip c1">Sure</span> <span class="chip c4">11 undecided</span></td></tr>
       <tr><td data-l="Claim">Each distance, to the stated range</td><td data-l="Evidence">Typical ranges ±10–30%; 81% of planted copies inside their ranges. 11 objects too faint at one stop, or too near an edge, get no distance.</td><td data-l="How sure"><span class="chip c2">Good, with error bars</span></td></tr>
-      <tr><td data-l="Claim">They are new discoveries</td><td data-l="Evidence">Not checked yet: JPL's lookup service is unreachable from the cloud workspace. The brightest few could be known from deep ground surveys; most are fainter than those reach.</td><td data-l="How sure"><span class="chip c4">Unknown</span></td></tr>
+      <tr><td data-l="Claim">They are new discoveries</td><td data-l="Evidence">No nominal JPL match within 8″ of 120 tracks. Some orbit predictions have large uncertainties.</td><td data-l="How sure"><span class="chip c4">Unknown</span></td></tr>
       <tr><td data-l="Claim">Some are Neptune Trojans</td><td data-l="Evidence">12 sit at the right distance, in the right place. A Trojan needs an orbit, and an orbit needs more nights.</td><td data-l="How sure"><span class="chip c3">Possible</span></td></tr>
       <tr><td data-l="Claim">P2 is a Hilda</td><td data-l="Evidence">Distance, speed and direction all fit, opposite Jupiter where Hildas gather. No orbit yet.</td><td data-l="How sure"><span class="chip c2">Probable</span></td></tr>
       <tr><td data-l="Claim">Each brightness, to about ±0.2 mag</td><td data-l="Evidence">Measured on stacks that leave each object out of its own sky picture; fakes planted beside every object come back at 1.00 of true, and their scatter sets the error bars.</td><td data-l="How sure"><span class="chip c2">Good</span></td></tr>
@@ -399,7 +399,7 @@ pre{background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding
 cd ML-Ratchet && git checkout blink && cd experiments/blink
 python3 -m pip install numpy
 python3 pipeline/known_objects.py --dry-run   # shows the JPL query it will send
-python3 pipeline/known_objects.py             # matches JPL's catalogue against all 118</pre>
+python3 pipeline/known_objects.py             # checks both directions against JPL</pre>
   <button class="copyb" id="copy">Copy commands</button><span id="copied" aria-live="polite"></span>
 </div>
 </section>

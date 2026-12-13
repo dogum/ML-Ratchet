@@ -176,7 +176,7 @@
   "direction": "east, steeply across the ecliptic",
   "note": "likely a main-belt asteroid near its turnaround; not classified"
  },
- "known_object_check": "not done: JPL sb_ident unreachable from the cloud workspace",
+ "known_object_check": "results/known_objects.json",
  "run2": {
   "field": "program 1083 ecliptic field, all 18 WFI detectors",
   "date": "2026-09-30/10-01",
@@ -282,7 +282,7 @@
    }
   ],
   "catalogue": "results/field_catalog.csv",
-  "known_objects": "not checked: pipeline/known_objects.py needs ssd-api.jpl.nasa.gov",
+  "known_objects": "results/known_objects.json",
   "photometry": {
    "method": "aperture r=3 px on F146 stacks with a template that leaves the object out; star correction to the 13x13 box",
    "file": "results/photometry_check.json",

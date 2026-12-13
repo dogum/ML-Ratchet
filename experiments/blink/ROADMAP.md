@@ -13,7 +13,7 @@ One public night from the Roman Space Telescope gave us 118 faint bodies moving 
 - **12** bodies at 26–35 AU in a field 0.2° from Neptune's L5 point
 - **28.3** F146 AB magnitude where the search finds half of everything
 - **0.36** count slope (0.32–0.40), close to JWST's 0.29
-- **0** checked against known catalogues so far
+- **120** tracks checked against JPL, zero nominal matches within 8″
 
 ## On the branch
 
@@ -34,12 +34,12 @@ One public night from the Roman Space Telescope gave us 118 faint bodies moving 
 
 ### This week, on the Mac (hours)
 
-**Which ones are new?** · ready · Mac
+**Which tracks could have uncertain orbits?** · ready · Mac
 
-Nothing has been checked against the catalogues yet: JPL's lookup service is blocked from the cloud workspace. The brightest few could be known from deep ground surveys; most are fainter than those reach.
+The JPL screen found zero nominal matches within 8″. The one slow westward prediction, 2020 KO54, has a short observation arc.
 
-- First step: python pipeline/known_objects.py (one query to JPL's SB Identification service from Roman's own position; writes results/known_objects.json)
-- Done when: Each object marked known, with its designation, or not known.
+- First step: Propagate the orbit covariance to Roman and compare the position and drift of each track.
+- Done when: A ranked list of possible associations with uncertainties.
 
 **Distances for the flagged nine** · ready · Mac
 
@@ -48,12 +48,12 @@ Eleven objects have no parallax distance: nine faint at one stop, one at a detec
 - First step: Download the frames for WFI01, 03, 06, 10, 12, 13 and 16, cut wider boxes with pipeline/cutouts.py --pad 40, then run pipeline/curve_scan.py on each.
 - Done when: Each has a distance or a stated reason it can't have one.
 
-**Keep the working data** · ready · Any
+**Verify a second cutout copy** · ready · Any
 
-The code and results live on the branch. The cutouts (659 MB) and the planted runs live only in the cloud workspace, which expires. Without them, every photometry rerun means downloading frames again.
+All 121 archived cutouts were restored and the brightness measurements reproduced. The two planted lists are in results/run1/plants.
 
-- First step: Copy work/cutouts and work/run to the Mac or the CUDA box.
-- Done when: A second copy exists off the cloud.
+- First step: Use pipeline/verify_cutouts.py and compare its manifest with results/cutouts.json.
+- Done when: The backup matches all 121 SHA-256 hashes.
 
 ### Run 3, on the CUDA box (days)
 

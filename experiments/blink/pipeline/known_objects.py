@@ -1,12 +1,12 @@
 """Known-object check: which catalogued small bodies were inside the searched detectors, as seen from Roman, and which
 of them are the objects Blink found.
 
-Run it on a machine that can reach ssd-api.jpl.nasa.gov (the cloud workspace that ran the search cannot). Needs only
+Run it on a machine that can reach ssd-api.jpl.nasa.gov. Needs only
 Python 3.9+ and numpy. Run from experiments/blink:
 
     python pipeline/known_objects.py                 # query JPL, write results/known_objects.json, print a summary
     python pipeline/known_objects.py --dry-run       # print the request URL and stop
-    python pipeline/known_objects.py --from-file results/sb_ident_response.json   # redo the matching offline
+    python pipeline/known_objects.py --from-file work/sb_ident_response.json   # redo the matching offline
 
 Inputs (both committed): pages/field/field.json (detector corners and the confirmed objects, with sky positions at three
 epochs) and results/observer.json (Roman's state per frame, from observer_state.py).
@@ -23,6 +23,8 @@ more than its quoted error.
 import argparse, json, math, re, sys, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timezone
 
+from pathlib import Path
+
 import numpy as np
 
 API = "https://ssd-api.jpl.nasa.gov/sb_ident.api"
@@ -30,7 +32,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--field", default="pages/field/field.json")
 ap.add_argument("--observer", default="results/observer.json")
 ap.add_argument("--out", default="results/known_objects.json")
-ap.add_argument("--raw", default="results/sb_ident_response.json", help="where to save the API's reply")
+ap.add_argument("--raw", default="work/sb_ident_response.json", help="where to save the API's reply")
 ap.add_argument("--from-file", help="use a saved API reply instead of querying")
 ap.add_argument("--radius", type=float, default=8.0, help="smallest match radius, arcsec")
 ap.add_argument("--margin", type=float, default=1.0, help="arcmin added around the field when asking JPL")
@@ -38,7 +40,7 @@ ap.add_argument("--dry-run", action="store_true")
 a = ap.parse_args()
 
 F = json.load(open(a.field)); O = json.load(open(a.observer))["frames"]
-objs = F["objects"]
+objs = F["objects"] + F.get("prograde", [])
 epoch = objs[0]["utc"] if objs else O[len(O) // 2]["utc"][:19]          # the F146 mid-time all positions refer to
 t_ep = datetime.fromisoformat(epoch).replace(tzinfo=timezone.utc)
 
@@ -96,6 +98,8 @@ tries = [("xobs-hel, position and velocity", {"xobs-hel": vec(list(helio_p) + li
          ("xobs (geocentric km, km/s)", {"xobs": vec(list(geo_p) + list(geo_v))})]
 url_of = lambda extra: API + "?" + urllib.parse.urlencode({**extra, **base}, safe=",:-_")
 
+if not objs or a.radius <= 0:
+    sys.exit("Need objects and a positive match radius")
 print(f"epoch {epoch} UTC; Roman heliocentric {np.round(helio_p, 6).tolist()} au, {np.linalg.norm(geo_p):,.0f} km from Earth")
 print(f"field box RA {base['fov-ra-lim']}, Dec {base['fov-dec-lim']}; {len(dets)} detectors, {len(objs)} confirmed objects")
 if a.dry_run:
@@ -105,12 +109,22 @@ if a.dry_run:
 
 reply, used = None, None
 if a.from_file:
-    reply = json.load(open(a.from_file)); used = reply.get("_query", {}).get("form", "saved reply")
+    reply = json.load(open(a.from_file))
+    used = None
+    for name, extra in tries:
+        k, v = next(iter(extra.items()))
+        values = [float(x) for x in reply.get("summary", {}).get(k, "").split(",") if x]
+        expected = [float(x) for x in v.split(",")]
+        if len(values) == len(expected) and np.allclose(values, expected, rtol=1e-10, atol=1e-12):
+            used = name
+            break
+    if used is None:
+        sys.exit("Saved query is not for this spacecraft state")
 else:
     for name, extra in tries:
         u = url_of(extra)
         try:
-            with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "blink-known-objects/1"}), timeout=300) as r:
+            with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "blink-known-objects/1"}), timeout=600) as r:
                 j = json.load(r)
         except urllib.error.HTTPError as e:
             print(f"[{name}] HTTP {e.code}: {e.read()[:400].decode('utf8', 'replace')}"); continue
@@ -119,16 +133,46 @@ else:
         if "error" in j or ("message" in j and "fields_second" not in j and "fields_first" not in j):
             print(f"[{name}] API said: {j.get('error') or j.get('message')}"); continue
         reply, used = j, name; reply["_query"] = dict(form=name, url=u, fetched_utc=datetime.now(timezone.utc).isoformat()[:19])
+        Path(a.raw).parent.mkdir(parents=True, exist_ok=True)
         json.dump(reply, open(a.raw, "w"), indent=1); print(f"[{name}] ok; reply saved to {a.raw}")
         break
 if reply is None:
     print("No form of the query worked. Paste the URLs from --dry-run into a browser to see JPL's message."); sys.exit(1)
 
-fields = reply.get("fields_second") or reply.get("fields_first") or []
-rows = reply.get("data_second_pass") or reply.get("data_first_pass") or []
+# Fail closed. A missing or truncated table must never look like an empty catalogue.
+if reply.get("signature", {}).get("version") != "1.1":
+    sys.exit("Check the SB Identification API version and column units")
+for k, expected in base.items():
+    if str(reply["summary"].get(k, "")).replace(" ", "_") != expected:
+        sys.exit(f"Query mismatch: {k}")
+fields = reply["fields_second"]
+rows = reply["data_second_pass"]
+if len(rows) != int(reply["n_second_pass"]) or any(len(r) != len(fields) for r in rows):
+    sys.exit("Incomplete second-pass data")
 col = lambda *keys: next((k for k, f in enumerate(fields) if all(s.lower() in f.lower() for s in keys)), None)
 iN, iRA, iDE, iV = col("name"), col("RA", "hh"), col("Dec", "dd"), col("magnitude")
 iRr, iDr, iEr, iEd = col("RA rate"), col("Dec rate"), col("error RA"), col("error Dec")
+
+
+if None in (iN, iRA, iDE):
+    sys.exit("Missing name or position column")
+
+
+def motion(row):
+    if iRr is None or iDr is None:
+        return None
+    rate = []
+    for i in (iRr, iDr):
+        if num(row[i]) is None:
+            return None
+        if '("/h)' in fields[i]:
+            factor = 1
+        elif "(deg/s)" in fields[i]:
+            factor = 3600 ** 2
+        else:
+            raise ValueError(f"Unknown rate unit: {fields[i]}")
+        rate.append(num(row[i]) * factor)
+    return rate
 
 
 def num(s):
@@ -149,53 +193,49 @@ def dec_deg(s):
 # our objects at the epoch, and their rates from the first to last epoch (arcsec/hr, RA rate includes cos Dec)
 ours = []
 for o in objs:
-    p0, p2, dt = o["sky"][0], o["sky"][2], o["taus"][2] - o["taus"][0]
+    # Two edge tracks lack the F158 position. Use the latest measured epoch.
+    last = max(i for i, p in enumerate(o["sky"]) if None not in p)
+    p0, p2, dt = o["sky"][0], o["sky"][last], o["taus"][last] - o["taus"][0]
     rr = (p2[0] - p0[0]) * math.cos(math.radians(p0[1])) * 3600 / dt; dr = (p2[1] - p0[1]) * 3600 / dt
-    ours.append(dict(id=o["id"], det=o["det"], xy=tan(o["ra"], o["dec"]), mag=o["mag"], r_au=o["r_au"], rate=(rr, dr)))
+    ours.append(dict(id=o["id"], det=o["det"], xy=tan(o["ra"], o["dec"]), rate=(rr, dr)))
 
 known, matches = [], {}
 for r in rows:
     ra, dec = ra_deg(r[iRA]), dec_deg(r[iDE]); xy = tan(ra, dec)
     det = next((n for n, poly in dets if inside(xy, poly)), None)
-    rate = None
-    if iRr is not None and num(r[iRr]) is not None:
-        rate = (num(r[iRr]) * 3600 * 3600, num(r[iDr]) * 3600 * 3600)                    # deg/s -> arcsec/hr
-    err = math.hypot(num(r[iEr]) or 0, num(r[iEd]) or 0) if iEr is not None else 0.0
+    rate = motion(r)
+    err = math.hypot(num(r[iEr]) or 0, num(r[iEd]) or 0) if None not in (iEr, iEd) else None
     best = min(ours, key=lambda q: math.dist(q["xy"], xy)) if ours else None
     sep = math.dist(best["xy"], xy) if best else None
     k = dict(name=r[iN].strip(), ra=round(ra, 6), dec=round(dec, 6), V=num(r[iV]) if iV is not None else None, det=det,
-             rate_arcsec_hr=[round(x, 3) for x in rate] if rate else None, pos_err_arcsec=round(err, 1),
+             rate_arcsec_hr=[round(x, 3) for x in rate] if rate else None, pos_err_arcsec=round(err, 1) if err is not None else None,
              in_search_space=bool(rate and 0.1 <= math.hypot(*rate) <= 1.9 and rate[0] < 0),  # slow and westward, like the search grid
              nearest_id=best["id"] if best else None, nearest_sep_arcsec=round(sep, 1) if sep is not None else None)
-    if best and sep <= max(a.radius, 3 * err):
-        k["match"] = best["id"]; matches.setdefault(best["id"], []).append(k)
-        if rate:
-            k["rate_diff_arcsec_hr"] = round(math.dist(rate, best["rate"]), 3)
+    # Retain every positional association, including ambiguous ones.
+    for q in ours:
+        d = math.dist(q["xy"], xy)
+        if d <= max(a.radius, 3 * (err or 0)):
+            matches.setdefault(q["id"], []).append(dict(name=k["name"], sep_arcsec=round(d, 3)))
+            k.setdefault("match_ids", []).append(q["id"])
     known.append(k)
 
 inside_k = [k for k in known if k["det"]]
-new = [q for q in ours if q["id"] not in matches]
-missed = [k for k in inside_k if "match" not in k and k["in_search_space"]]
-near = [k for k in inside_k if "match" not in k and k["nearest_sep_arcsec"] is not None and k["nearest_sep_arcsec"] <= 120]
-out = dict(epoch_utc=epoch, query=dict(form=used, url=reply.get("_query", {}).get("url"), signature=reply.get("signature")),
-           n_known_in_box=len(known), n_known_on_detectors=len(inside_k),
-           matched=[dict(id=i_, det=next(q["det"] for q in ours if q["id"] == i_), known=[k["name"] for k in ks],
-                         sep_arcsec=[k["nearest_sep_arcsec"] for k in ks], V=[k["V"] for k in ks]) for i_, ks in sorted(matches.items())],
-           not_in_catalogue=[dict(id=q["id"], det=q["det"], mag_f146=q["mag"], r_au=q["r_au"]) for q in new],
-           known_in_search_space_not_found=missed, near_misses=near, known=known)
-json.dump(out, open(a.out, "w"), indent=1)
-
-print(f"\nJPL lists {len(known)} catalogued bodies in the box, {len(inside_k)} on a searched detector "
-      f"({sum(k['in_search_space'] for k in inside_k)} slow and westward enough for the search grid).")
-print(f"Matched: {len(matches)} of our {len(ours)} objects.")
-for i_, ks in sorted(matches.items()):
-    q = next(q for q in ours if q["id"] == i_)
-    print(f"  #{i_:<3d} {q['det']}  F146 {q['mag']:.2f}  = {', '.join(k['name'] for k in ks)}  (sep {ks[0]['nearest_sep_arcsec']}\", V {ks[0]['V']})")
-print(f"Not in JPL's catalogue: {len(new)} of our objects" + (f" (#{', #'.join(str(q['id']) for q in new)})" if new else ""))
-if missed:
-    print(f"Known bodies on a detector, inside the search space, that we did not find: {len(missed)}")
-    for k in sorted(missed, key=lambda k: k["V"] or 99):
-        print(f"  {k['name']:<28s} {k['det']}  V {k['V']}  rate {k['rate_arcsec_hr']} arcsec/hr  nearest of ours {k['nearest_sep_arcsec']}\"")
-if near:
-    print(f"Near misses (unmatched, within 120\" of one of ours): {len(near)}; see {a.out}")
+checks = []
+for q in ours:
+    distances = [(math.dist(q["xy"], tan(ra_deg(r[iRA]), dec_deg(r[iDE]))), idx) for idx, r in enumerate(rows)]
+    distance, idx = min(distances, default=(None, None))
+    nearest = known[idx] if idx is not None else {}
+    checks.append(dict(id=q["id"], det=q["det"], rate_arcsec_hr=[round(x, 4) for x in q["rate"]],
+                       nearest_name=nearest.get("name"), sep_arcsec=round(distance, 3) if distance is not None else None,
+                       associations=matches.get(q["id"], [])))
+query = dict(form=used, url=url_of(dict(tries)[used]), signature=reply["signature"],
+             fetched_utc=reply.get("_query", {}).get("fetched_utc"), columns=fields)
+out = dict(epoch_utc=epoch, query=query, radius_arcsec=a.radius,
+           note="Nominal second-pass positions at one epoch. No positional match does not establish a discovery.",
+           n_known_in_box=len(known), n_known_on_detectors=len(inside_k), checked=len(checks), matched=len(matches),
+           objects=checks, known=known)
+Path(a.out).write_text(json.dumps(out, indent=1, allow_nan=False) + "\n")
+print(f"{len(known)} known in box, {len(inside_k)} on detectors, {len(matches)}/{len(ours)} positional matches.")
+for q in sorted(checks, key=lambda q: q["sep_arcsec"] or 0)[:5]:
+    print(q["id"], q["nearest_name"], q["sep_arcsec"], "arcsec")
 print(f"Wrote {a.out}")

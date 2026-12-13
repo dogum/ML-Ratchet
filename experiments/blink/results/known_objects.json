@@ -1,0 +1,2898 @@
+{
+ "epoch_utc": "2026-09-30T17:24:54",
+ "query": {
+  "form": "xobs-hel, position and velocity",
+  "url": "https://ssd-api.jpl.nasa.gov/sb_ident.api?xobs-hel=1.002401406065e%2B00,1.131409468486e-01,4.761650369738e-02,-2.337074379237e-03,1.563691269373e-02,6.793851634571e-03&obs-time=2026-09-30_17:24:54&fov-ra-lim=20-10-35.92,20-14-23.04&fov-dec-lim=M20-11-54.9,M19-35-33.7&two-pass=true&suppress-first-pass=true&mag-required=false",
+  "signature": {
+   "source": "NASA/JPL Small-Body Identification API",
+   "version": "1.1"
+  },
+  "fetched_utc": "2026-12-13T02:02:47",
+  "columns": [
+   "Object name",
+   "Astrometric RA (hh:mm:ss)",
+   "Astrometric Dec (dd mm'ss\")",
+   "Dist. from center RA (\")",
+   "Dist. from center Dec (\")",
+   "Dist. from center Norm (\")",
+   "Visual magnitude (V)",
+   "RA rate (\"/h)",
+   "Dec rate (\"/h)"
+  ]
+ },
+ "radius_arcsec": 8.0,
+ "note": "Nominal second-pass positions at one epoch. No positional match does not establish a discovery.",
+ "n_known_in_box": 103,
+ "n_known_on_detectors": 45,
+ "checked": 120,
+ "matched": 0,
+ "objects": [
+  {
+   "id": 1,
+   "det": "wfi14",
+   "rate_arcsec_hr": [
+    -0.7917,
+    -0.203
+   ],
+   "nearest_name": "805180 (2016 CY371)",
+   "sep_arcsec": 201.891,
+   "associations": []
+  },
+  {
+   "id": 2,
+   "det": "wfi08",
+   "rate_arcsec_hr": [
+    -0.811,
+    -0.1869
+   ],
+   "nearest_name": "(2020 KO54)",
+   "sep_arcsec": 110.168,
+   "associations": []
+  },
+  {
+   "id": 3,
+   "det": "wfi17",
+   "rate_arcsec_hr": [
+    -0.7801,
+    -0.1685
+   ],
+   "nearest_name": "336578 (2009 SB173)",
+   "sep_arcsec": 82.037,
+   "associations": []
+  },
+  {
+   "id": 4,
+   "det": "wfi01",
+   "rate_arcsec_hr": [
+    -0.7804,
+    -0.1692
+   ],
+   "nearest_name": "174510 (2003 BR68)",
+   "sep_arcsec": 33.852,
+   "associations": []
+  },
+  {
+   "id": 5,
+   "det": "wfi07",
+   "rate_arcsec_hr": [
+    -0.8004,
+    -0.2021
+   ],
+   "nearest_name": "236315 (2006 BJ34)",
+   "sep_arcsec": 30.071,
+   "associations": []
+  },
+  {
+   "id": 6,
+   "det": "wfi12",
+   "rate_arcsec_hr": [
+    -0.8793,
+    -0.3071
+   ],
+   "nearest_name": "(2019 RK87)",
+   "sep_arcsec": 131.26,
+   "associations": []
+  },
+  {
+   "id": 7,
+   "det": "wfi03",
+   "rate_arcsec_hr": [
+    -0.807,
+    -0.2125
+   ],
+   "nearest_name": "(2019 RK87)",
+   "sep_arcsec": 107.699,
+   "associations": []
+  },
+  {
+   "id": 8,
+   "det": "wfi09",
+   "rate_arcsec_hr": [
+    -0.8232,
+    -0.2004
+   ],
+   "nearest_name": "248371 (2005 QA180)",
+   "sep_arcsec": 178.66,
+   "associations": []
+  },
+  {
+   "id": 9,
+   "det": "wfi07",
+   "rate_arcsec_hr": [
+    -0.8157,
+    -0.1925
+   ],
+   "nearest_name": "273081 (2006 EP14)",
+   "sep_arcsec": 165.245,
+   "associations": []
+  },
+  {
+   "id": 10,
+   "det": "wfi09",
+   "rate_arcsec_hr": [
+    -0.7894,
+    -0.1767
+   ],
+   "nearest_name": "248371 (2005 QA180)",
+   "sep_arcsec": 136.187,
+   "associations": []
+  },
+  {
+   "id": 11,
+   "det": "wfi16",
+   "rate_arcsec_hr": [
+    -0.78,
+    -0.1339
+   ],
+   "nearest_name": "(2013 PH38)",
+   "sep_arcsec": 208.511,
+   "associations": []
+  },
+  {
+   "id": 12,
+   "det": "wfi15",
+   "rate_arcsec_hr": [
+    -0.7929,
+    -0.2462
+   ],
+   "nearest_name": "435428 (2008 CW39)",
+   "sep_arcsec": 162.605,
+   "associations": []
+  },
+  {
+   "id": 13,
+   "det": "wfi18",
+   "rate_arcsec_hr": [
+    -0.6892,
+    -0.2159
+   ],
+   "nearest_name": "544000 (2014 QY471)",
+   "sep_arcsec": 145.436,
+   "associations": []
+  },
+  {
+   "id": 14,
+   "det": "wfi14",
+   "rate_arcsec_hr": [
+    -0.566,
+    -0.1226
+   ],
+   "nearest_name": "311089 (2004 FJ13)",
+   "sep_arcsec": 177.583,
+   "associations": []
+  },
+  {
+   "id": 15,
+   "det": "wfi05",
+   "rate_arcsec_hr": [
+    -0.8097,
+    -0.1786
+   ],
+   "nearest_name": "(2012 QD71)",
+   "sep_arcsec": 203.895,
+   "associations": []
+  },
+  {
+   "id": 16,
+   "det": "wfi01",
+   "rate_arcsec_hr": [
+    -0.7758,
+    -0.1583
+   ],
+   "nearest_name": "125356 (2001 VW62)",
+   "sep_arcsec": 69.466,
+   "associations": []
+  },
+  {
+   "id": 17,
+   "det": "wfi03",
+   "rate_arcsec_hr": [
+    -0.7727,
+    -0.1996
+   ],
+   "nearest_name": "520366 (2014 HW162)",
+   "sep_arcsec": 122.046,
+   "associations": []
+  },
+  {
+   "id": 18,
+   "det": "wfi05",
+   "rate_arcsec_hr": [
+    -0.7959,
+    -0.207
+   ],
+   "nearest_name": "189674 (2001 SN22)",
+   "sep_arcsec": 104.02,
+   "associations": []
+  },
+  {
+   "id": 19,
+   "det": "wfi06",
+   "rate_arcsec_hr": [
+    -0.9325,
+    -0.0679
+   ],
+   "nearest_name": "(2019 RB43)",
+   "sep_arcsec": 114.539,
+   "associations": []
+  },
+  {
+   "id": 20,
+   "det": "wfi05",
+   "rate_arcsec_hr": [
+    -0.9108,
+    -0.3258
+   ],
+   "nearest_name": "637700 (2015 KW368)",
+   "sep_arcsec": 206.441,
+   "associations": []
+  },
+  {
+   "id": 21,
+   "det": "wfi15",
+   "rate_arcsec_hr": [
+    -0.7833,
+    -0.1947
+   ],
+   "nearest_name": "435428 (2008 CW39)",
+   "sep_arcsec": 144.185,
+   "associations": []
+  },
+  {
+   "id": 22,
+   "det": "wfi16",
+   "rate_arcsec_hr": [
+    -0.7778,
+    -0.1883
+   ],
+   "nearest_name": "(2013 PH38)",
+   "sep_arcsec": 233.897,
+   "associations": []
+  },
+  {
+   "id": 23,
+   "det": "wfi10",
+   "rate_arcsec_hr": [
+    -0.7955,
+    -0.1923
+   ],
+   "nearest_name": "174510 (2003 BR68)",
+   "sep_arcsec": 171.916,
+   "associations": []
+  },
+  {
+   "id": 24,
+   "det": "wfi08",
+   "rate_arcsec_hr": [
+    -0.7925,
+    -0.1773
+   ],
+   "nearest_name": "291055 (2005 YQ63)",
+   "sep_arcsec": 149.598,
+   "associations": []
+  },
+  {
+   "id": 25,
+   "det": "wfi12",
+   "rate_arcsec_hr": [
+    -0.778,
+    -0.2227
+   ],
+   "nearest_name": "(2021 PG41)",
+   "sep_arcsec": 60.982,
+   "associations": []
+  },
+  {
+   "id": 26,
+   "det": "wfi03",
+   "rate_arcsec_hr": [
+    -0.8465,
+    -0.3664
+   ],
+   "nearest_name": "520366 (2014 HW162)",
+   "sep_arcsec": 95.045,
+   "associations": []
+  },
+  {
+   "id": 27,
+   "det": "wfi15",
+   "rate_arcsec_hr": [
+    -0.7823,
+    -0.239
+   ],
+   "nearest_name": "58170 (1990 SB5)",
+   "sep_arcsec": 99.174,
+   "associations": []
+  },
+  {
+   "id": 28,
+   "det": "wfi18",
+   "rate_arcsec_hr": [
+    -0.8633,
+    -0.077
+   ],
+   "nearest_name": "(2019 SS247)",
+   "sep_arcsec": 165.307,
+   "associations": []
+  },
+  {
+   "id": 29,
+   "det": "wfi16",
+   "rate_arcsec_hr": [
+    -0.7841,
+    -0.234
+   ],
+   "nearest_name": "(2013 PH38)",
+   "sep_arcsec": 122.087,
+   "associations": []
+  },
+  {
+   "id": 30,
+   "det": "wfi01",
+   "rate_arcsec_hr": [
+    -0.7477,
+    -0.1291
+   ],
+   "nearest_name": "852216 (2008 SM62)",
+   "sep_arcsec": 179.831,
+   "associations": []
+  },
+  {
+   "id": 31,
+   "det": "wfi02",
+   "rate_arcsec_hr": [
+    -0.8041,
+    -0.1505
+   ],
+   "nearest_name": "(2017 BN187)",
+   "sep_arcsec": 139.675,
+   "associations": []
+  },
+  {
+   "id": 32,
+   "det": "wfi01",
+   "rate_arcsec_hr": [
+    -0.7859,
+    -0.2123
+   ],
+   "nearest_name": "(2022 UQ134)",
+   "sep_arcsec": 46.989,
+   "associations": []
+  },
+  {
+   "id": 33,
+   "det": "wfi03",
+   "rate_arcsec_hr": [
+    -0.795,
+    -0.2139
+   ],
+   "nearest_name": "520366 (2014 HW162)",
+   "sep_arcsec": 134.284,
+   "associations": []
+  },
+  {
+   "id": 34,
+   "det": "wfi09",
+   "rate_arcsec_hr": [
+    -0.7951,
+    -0.1902
+   ],
+   "nearest_name": "248371 (2005 QA180)",
+   "sep_arcsec": 90.344,
+   "associations": []
+  },
+  {
+   "id": 35,
+   "det": "wfi18",
+   "rate_arcsec_hr": [
+    -0.7716,
+    -0.2065
+   ],
+   "nearest_name": "816044 (2011 AV85)",
+   "sep_arcsec": 108.87,
+   "associations": []
+  },
+  {
+   "id": 36,
+   "det": "wfi12",
+   "rate_arcsec_hr": [
+    -0.9806,
+    0.0392
+   ],
+   "nearest_name": "(2021 PG41)",
+   "sep_arcsec": 23.786,
+   "associations": []
+  },
+  {
+   "id": 37,
+   "det": "wfi07",
+   "rate_arcsec_hr": [
+    -0.5972,
+    -0.1816
+   ],
+   "nearest_name": "236315 (2006 BJ34)",
+   "sep_arcsec": 150.97,
+   "associations": []
+  },
+  {
+   "id": 38,
+   "det": "wfi10",
+   "rate_arcsec_hr": [
+    -0.7943,
+    -0.1913
+   ],
+   "nearest_name": "649299 (2011 CW40)",
+   "sep_arcsec": 65.648,
+   "associations": []
+  },
+  {
+   "id": 39,
+   "det": "wfi05",
+   "rate_arcsec_hr": [
+    -0.7855,
+    -0.402
+   ],
+   "nearest_name": "689346 (2013 FW33)",
+   "sep_arcsec": 18.829,
+   "associations": []
+  },
+  {
+   "id": 40,
+   "det": "wfi07",
+   "rate_arcsec_hr": [
+    -0.7581,
+    -0.3243
+   ],
+   "nearest_name": "236315 (2006 BJ34)",
+   "sep_arcsec": 205.778,
+   "associations": []
+  },
+  {
+   "id": 41,
+   "det": "wfi08",
+   "rate_arcsec_hr": [
+    -0.7822,
+    -0.1787
+   ],
+   "nearest_name": "(2020 KO54)",
+   "sep_arcsec": 101.437,
+   "associations": []
+  },
+  {
+   "id": 42,
+   "det": "wfi11",
+   "rate_arcsec_hr": [
+    -0.9096,
+    -0.2322
+   ],
+   "nearest_name": "(2021 RB235)",
+   "sep_arcsec": 73.831,
+   "associations": []
+  },
+  {
+   "id": 43,
+   "det": "wfi11",
+   "rate_arcsec_hr": [
+    -0.7776,
+    -0.1975
+   ],
+   "nearest_name": "220677 (2004 RY218)",
+   "sep_arcsec": 110.533,
+   "associations": []
+  },
+  {
+   "id": 44,
+   "det": "wfi03",
+   "rate_arcsec_hr": [
+    -0.8913,
+    -0.5445
+   ],
+   "nearest_name": "630636 (2006 DY188)",
+   "sep_arcsec": 184.385,
+   "associations": []
+  },
+  {
+   "id": 45,
+   "det": "wfi01",
+   "rate_arcsec_hr": [
+    -0.5393,
+    -0.7106
+   ],
+   "nearest_name": "788342 (2016 UJ252)",
+   "sep_arcsec": 102.053,
+   "associations": []
+  },
+  {
+   "id": 46,
+   "det": "wfi13",
+   "rate_arcsec_hr": [
+    -0.7854,
+    -0.1975
+   ],
+   "nearest_name": "259234 (2003 BH51)",
+   "sep_arcsec": 129.251,
+   "associations": []
+  },
+  {
+   "id": 47,
+   "det": "wfi05",
+   "rate_arcsec_hr": [
+    -0.9217,
+    -0.3477
+   ],
+   "nearest_name": "248371 (2005 QA180)",
+   "sep_arcsec": 98.021,
+   "associations": []
+  },
+  {
+   "id": 48,
+   "det": "wfi03",
+   "rate_arcsec_hr": [
+    -0.7202,
+    -0.2277
+   ],
+   "nearest_name": "520366 (2014 HW162)",
+   "sep_arcsec": 128.248,
+   "associations": []
+  },
+  {
+   "id": 49,
+   "det": "wfi15",
+   "rate_arcsec_hr": [
+    -0.7795,
+    -0.2106
+   ],
+   "nearest_name": "58170 (1990 SB5)",
+   "sep_arcsec": 151.709,
+   "associations": []
+  },
+  {
+   "id": 50,
+   "det": "wfi10",
+   "rate_arcsec_hr": [
+    -0.7994,
+    -0.2154
+   ],
+   "nearest_name": "615549 (2003 TK48)",
+   "sep_arcsec": 146.993,
+   "associations": []
+  },
+  {
+   "id": 51,
+   "det": "wfi01",
+   "rate_arcsec_hr": [
+    -0.9384,
+    -0.7252
+   ],
+   "nearest_name": "852216 (2008 SM62)",
+   "sep_arcsec": 66.021,
+   "associations": []
+  },
+  {
+   "id": 52,
+   "det": "wfi08",
+   "rate_arcsec_hr": [
+    -0.8095,
+    -0.195
+   ],
+   "nearest_name": "637700 (2015 KW368)",
+   "sep_arcsec": 66.112,
+   "associations": []
+  },
+  {
+   "id": 53,
+   "det": "wfi07",
+   "rate_arcsec_hr": [
+    -0.8166,
+    -0.211
+   ],
+   "nearest_name": "404455 (2013 GB111)",
+   "sep_arcsec": 133.502,
+   "associations": []
+  },
+  {
+   "id": 54,
+   "det": "wfi05",
+   "rate_arcsec_hr": [
+    -0.8204,
+    -0.2715
+   ],
+   "nearest_name": "189674 (2001 SN22)",
+   "sep_arcsec": 14.681,
+   "associations": []
+  },
+  {
+   "id": 55,
+   "det": "wfi06",
+   "rate_arcsec_hr": [
+    -0.7505,
+    -0.2473
+   ],
+   "nearest_name": "630636 (2006 DY188)",
+   "sep_arcsec": 184.726,
+   "associations": []
+  },
+  {
+   "id": 56,
+   "det": "wfi13",
+   "rate_arcsec_hr": [
+    -0.8403,
+    -0.3775
+   ],
+   "nearest_name": "259234 (2003 BH51)",
+   "sep_arcsec": 201.773,
+   "associations": []
+  },
+  {
+   "id": 57,
+   "det": "wfi14",
+   "rate_arcsec_hr": [
+    -0.7818,
+    -0.1533
+   ],
+   "nearest_name": "805180 (2016 CY371)",
+   "sep_arcsec": 32.229,
+   "associations": []
+  },
+  {
+   "id": 58,
+   "det": "wfi08",
+   "rate_arcsec_hr": [
+    -0.8719,
+    -0.1923
+   ],
+   "nearest_name": "637700 (2015 KW368)",
+   "sep_arcsec": 153.536,
+   "associations": []
+  },
+  {
+   "id": 59,
+   "det": "wfi16",
+   "rate_arcsec_hr": [
+    -0.8288,
+    -0.3026
+   ],
+   "nearest_name": "(2013 PH38)",
+   "sep_arcsec": 51.499,
+   "associations": []
+  },
+  {
+   "id": 60,
+   "det": "wfi12",
+   "rate_arcsec_hr": [
+    -0.8086,
+    -0.2073
+   ],
+   "nearest_name": "200747 (2001 VB119)",
+   "sep_arcsec": 52.423,
+   "associations": []
+  },
+  {
+   "id": 61,
+   "det": "wfi07",
+   "rate_arcsec_hr": [
+    -0.8227,
+    -0.1762
+   ],
+   "nearest_name": "404455 (2013 GB111)",
+   "sep_arcsec": 159.097,
+   "associations": []
+  },
+  {
+   "id": 62,
+   "det": "wfi04",
+   "rate_arcsec_hr": [
+    -0.8613,
+    -0.3199
+   ],
+   "nearest_name": "81064 (2000 EG71)",
+   "sep_arcsec": 22.183,
+   "associations": []
+  },
+  {
+   "id": 63,
+   "det": "wfi05",
+   "rate_arcsec_hr": [
+    -0.9133,
+    -0.3408
+   ],
+   "nearest_name": "(2012 QD71)",
+   "sep_arcsec": 162.615,
+   "associations": []
+  },
+  {
+   "id": 64,
+   "det": "wfi11",
+   "rate_arcsec_hr": [
+    -0.7514,
+    -0.2164
+   ],
+   "nearest_name": "(2021 RB235)",
+   "sep_arcsec": 81.189,
+   "associations": []
+  },
+  {
+   "id": 65,
+   "det": "wfi13",
+   "rate_arcsec_hr": [
+    -0.7839,
+    -0.1975
+   ],
+   "nearest_name": "259234 (2003 BH51)",
+   "sep_arcsec": 280.916,
+   "associations": []
+  },
+  {
+   "id": 66,
+   "det": "wfi06",
+   "rate_arcsec_hr": [
+    -0.8924,
+    -0.2543
+   ],
+   "nearest_name": "248371 (2005 QA180)",
+   "sep_arcsec": 45.895,
+   "associations": []
+  },
+  {
+   "id": 67,
+   "det": "wfi17",
+   "rate_arcsec_hr": [
+    -0.7784,
+    -0.201
+   ],
+   "nearest_name": "(2010 TW75)",
+   "sep_arcsec": 153.913,
+   "associations": []
+  },
+  {
+   "id": 68,
+   "det": "wfi01",
+   "rate_arcsec_hr": [
+    -0.9305,
+    0.0366
+   ],
+   "nearest_name": "852216 (2008 SM62)",
+   "sep_arcsec": 19.077,
+   "associations": []
+  },
+  {
+   "id": 69,
+   "det": "wfi11",
+   "rate_arcsec_hr": [
+    -0.8292,
+    -0.2796
+   ],
+   "nearest_name": "(2021 RB235)",
+   "sep_arcsec": 142.144,
+   "associations": []
+  },
+  {
+   "id": 70,
+   "det": "wfi01",
+   "rate_arcsec_hr": [
+    -0.8042,
+    -0.1951
+   ],
+   "nearest_name": "125356 (2001 VW62)",
+   "sep_arcsec": 72.402,
+   "associations": []
+  },
+  {
+   "id": 71,
+   "det": "wfi15",
+   "rate_arcsec_hr": [
+    -0.78,
+    -0.2284
+   ],
+   "nearest_name": "58170 (1990 SB5)",
+   "sep_arcsec": 196.263,
+   "associations": []
+  },
+  {
+   "id": 72,
+   "det": "wfi17",
+   "rate_arcsec_hr": [
+    -0.8646,
+    -0.2745
+   ],
+   "nearest_name": "577936 (2013 TG113)",
+   "sep_arcsec": 61.926,
+   "associations": []
+  },
+  {
+   "id": 73,
+   "det": "wfi07",
+   "rate_arcsec_hr": [
+    -0.9047,
+    0.0842
+   ],
+   "nearest_name": "236315 (2006 BJ34)",
+   "sep_arcsec": 139.292,
+   "associations": []
+  },
+  {
+   "id": 74,
+   "det": "wfi16",
+   "rate_arcsec_hr": [
+    -0.7639,
+    -0.2146
+   ],
+   "nearest_name": "32271 (2000 PH4)",
+   "sep_arcsec": 86.691,
+   "associations": []
+  },
+  {
+   "id": 75,
+   "det": "wfi10",
+   "rate_arcsec_hr": [
+    -0.8239,
+    -0.1666
+   ],
+   "nearest_name": "311089 (2004 FJ13)",
+   "sep_arcsec": 192.752,
+   "associations": []
+  },
+  {
+   "id": 76,
+   "det": "wfi11",
+   "rate_arcsec_hr": [
+    -0.9093,
+    -0.494
+   ],
+   "nearest_name": "220677 (2004 RY218)",
+   "sep_arcsec": 144.546,
+   "associations": []
+  },
+  {
+   "id": 77,
+   "det": "wfi17",
+   "rate_arcsec_hr": [
+    -0.6822,
+    -0.1732
+   ],
+   "nearest_name": "(2010 TW75)",
+   "sep_arcsec": 134.993,
+   "associations": []
+  },
+  {
+   "id": 78,
+   "det": "wfi04",
+   "rate_arcsec_hr": [
+    -0.7932,
+    -0.2171
+   ],
+   "nearest_name": "507373 (2012 BG99)",
+   "sep_arcsec": 54.035,
+   "associations": []
+  },
+  {
+   "id": 79,
+   "det": "wfi07",
+   "rate_arcsec_hr": [
+    -0.8628,
+    -0.2354
+   ],
+   "nearest_name": "236315 (2006 BJ34)",
+   "sep_arcsec": 75.04,
+   "associations": []
+  },
+  {
+   "id": 80,
+   "det": "wfi17",
+   "rate_arcsec_hr": [
+    -0.7873,
+    -0.1879
+   ],
+   "nearest_name": "(2022 QE120)",
+   "sep_arcsec": 92.133,
+   "associations": []
+  },
+  {
+   "id": 81,
+   "det": "wfi12",
+   "rate_arcsec_hr": [
+    -0.7891,
+    -0.2311
+   ],
+   "nearest_name": "200747 (2001 VB119)",
+   "sep_arcsec": 34.765,
+   "associations": []
+  },
+  {
+   "id": 82,
+   "det": "wfi12",
+   "rate_arcsec_hr": [
+    -0.8591,
+    -0.2318
+   ],
+   "nearest_name": "184808 (2005 TX122)",
+   "sep_arcsec": 111.254,
+   "associations": []
+  },
+  {
+   "id": 83,
+   "det": "wfi05",
+   "rate_arcsec_hr": [
+    -0.7883,
+    -0.163
+   ],
+   "nearest_name": "689346 (2013 FW33)",
+   "sep_arcsec": 82.238,
+   "associations": []
+  },
+  {
+   "id": 84,
+   "det": "wfi11",
+   "rate_arcsec_hr": [
+    -0.9825,
+    0.0925
+   ],
+   "nearest_name": "220677 (2004 RY218)",
+   "sep_arcsec": 205.504,
+   "associations": []
+  },
+  {
+   "id": 85,
+   "det": "wfi12",
+   "rate_arcsec_hr": [
+    -0.8887,
+    -0.0572
+   ],
+   "nearest_name": "398855 (2013 CL50)",
+   "sep_arcsec": 41.592,
+   "associations": []
+  },
+  {
+   "id": 86,
+   "det": "wfi09",
+   "rate_arcsec_hr": [
+    -0.8054,
+    -0.2652
+   ],
+   "nearest_name": "(2004 DN69)",
+   "sep_arcsec": 183.507,
+   "associations": []
+  },
+  {
+   "id": 87,
+   "det": "wfi05",
+   "rate_arcsec_hr": [
+    -0.7916,
+    -0.1774
+   ],
+   "nearest_name": "189674 (2001 SN22)",
+   "sep_arcsec": 58.065,
+   "associations": []
+  },
+  {
+   "id": 88,
+   "det": "wfi06",
+   "rate_arcsec_hr": [
+    -0.7997,
+    -0.1899
+   ],
+   "nearest_name": "(2019 RB43)",
+   "sep_arcsec": 16.948,
+   "associations": []
+  },
+  {
+   "id": 89,
+   "det": "wfi18",
+   "rate_arcsec_hr": [
+    -0.7164,
+    -0.1906
+   ],
+   "nearest_name": "544000 (2014 QY471)",
+   "sep_arcsec": 67.89,
+   "associations": []
+  },
+  {
+   "id": 90,
+   "det": "wfi01",
+   "rate_arcsec_hr": [
+    -0.7915,
+    -0.1863
+   ],
+   "nearest_name": "852216 (2008 SM62)",
+   "sep_arcsec": 84.978,
+   "associations": []
+  },
+  {
+   "id": 91,
+   "det": "wfi16",
+   "rate_arcsec_hr": [
+    -0.5668,
+    -0.07
+   ],
+   "nearest_name": "(2013 PH38)",
+   "sep_arcsec": 171.467,
+   "associations": []
+  },
+  {
+   "id": 92,
+   "det": "wfi09",
+   "rate_arcsec_hr": [
+    -0.9166,
+    0.0405
+   ],
+   "nearest_name": "248371 (2005 QA180)",
+   "sep_arcsec": 187.305,
+   "associations": []
+  },
+  {
+   "id": 93,
+   "det": "wfi14",
+   "rate_arcsec_hr": [
+    -0.8998,
+    0.1702
+   ],
+   "nearest_name": "765874 (2014 BR77)",
+   "sep_arcsec": 260.816,
+   "associations": []
+  },
+  {
+   "id": 94,
+   "det": "wfi13",
+   "rate_arcsec_hr": [
+    -0.8044,
+    -0.0842
+   ],
+   "nearest_name": "(2025 EN15)",
+   "sep_arcsec": 94.14,
+   "associations": []
+  },
+  {
+   "id": 95,
+   "det": "wfi15",
+   "rate_arcsec_hr": [
+    -0.7451,
+    -0.223
+   ],
+   "nearest_name": "435428 (2008 CW39)",
+   "sep_arcsec": 214.046,
+   "associations": []
+  },
+  {
+   "id": 96,
+   "det": "wfi15",
+   "rate_arcsec_hr": [
+    -0.8835,
+    -0.4908
+   ],
+   "nearest_name": "435428 (2008 CW39)",
+   "sep_arcsec": 239.329,
+   "associations": []
+  },
+  {
+   "id": 97,
+   "det": "wfi10",
+   "rate_arcsec_hr": [
+    -0.9631,
+    0.1228
+   ],
+   "nearest_name": "832050 (2010 AG142)",
+   "sep_arcsec": 93.118,
+   "associations": []
+  },
+  {
+   "id": 98,
+   "det": "wfi14",
+   "rate_arcsec_hr": [
+    -0.804,
+    -0.215
+   ],
+   "nearest_name": "805180 (2016 CY371)",
+   "sep_arcsec": 26.882,
+   "associations": []
+  },
+  {
+   "id": 99,
+   "det": "wfi09",
+   "rate_arcsec_hr": [
+    -0.869,
+    -0.0852
+   ],
+   "nearest_name": "(2004 DN69)",
+   "sep_arcsec": 82.845,
+   "associations": []
+  },
+  {
+   "id": 100,
+   "det": "wfi02",
+   "rate_arcsec_hr": [
+    -0.5521,
+    -0.1819
+   ],
+   "nearest_name": "(2017 BN187)",
+   "sep_arcsec": 79.016,
+   "associations": []
+  },
+  {
+   "id": 101,
+   "det": "wfi05",
+   "rate_arcsec_hr": [
+    -0.825,
+    -0.3307
+   ],
+   "nearest_name": "189674 (2001 SN22)",
+   "sep_arcsec": 191.56,
+   "associations": []
+  },
+  {
+   "id": 102,
+   "det": "wfi11",
+   "rate_arcsec_hr": [
+    -0.7735,
+    -0.5877
+   ],
+   "nearest_name": "765874 (2014 BR77)",
+   "sep_arcsec": 186.933,
+   "associations": []
+  },
+  {
+   "id": 103,
+   "det": "wfi16",
+   "rate_arcsec_hr": [
+    -0.7583,
+    -0.2486
+   ],
+   "nearest_name": "442079 (2010 RA180)",
+   "sep_arcsec": 116.239,
+   "associations": []
+  },
+  {
+   "id": 104,
+   "det": "wfi07",
+   "rate_arcsec_hr": [
+    -0.8315,
+    -0.1748
+   ],
+   "nearest_name": "236315 (2006 BJ34)",
+   "sep_arcsec": 170.191,
+   "associations": []
+  },
+  {
+   "id": 105,
+   "det": "wfi12",
+   "rate_arcsec_hr": [
+    -0.8352,
+    -0.1879
+   ],
+   "nearest_name": "(2019 RK87)",
+   "sep_arcsec": 97.354,
+   "associations": []
+  },
+  {
+   "id": 106,
+   "det": "wfi10",
+   "rate_arcsec_hr": [
+    -0.7609,
+    -0.1882
+   ],
+   "nearest_name": "649299 (2011 CW40)",
+   "sep_arcsec": 202.767,
+   "associations": []
+  },
+  {
+   "id": 107,
+   "det": "wfi03",
+   "rate_arcsec_hr": [
+    -0.9309,
+    -0.1873
+   ],
+   "nearest_name": "630636 (2006 DY188)",
+   "sep_arcsec": 213.273,
+   "associations": []
+  },
+  {
+   "id": 108,
+   "det": "wfi10",
+   "rate_arcsec_hr": [
+    -0.9214,
+    -0.2805
+   ],
+   "nearest_name": "649299 (2011 CW40)",
+   "sep_arcsec": 165.393,
+   "associations": []
+  },
+  {
+   "id": 109,
+   "det": "wfi02",
+   "rate_arcsec_hr": [
+    -1.1766,
+    -0.8698
+   ],
+   "nearest_name": "651102 (2012 VL83)",
+   "sep_arcsec": 58.116,
+   "associations": []
+  },
+  {
+   "id": 110,
+   "det": "wfi10",
+   "rate_arcsec_hr": [
+    -0.8111,
+    -0.3529
+   ],
+   "nearest_name": "311089 (2004 FJ13)",
+   "sep_arcsec": 200.969,
+   "associations": []
+  },
+  {
+   "id": 111,
+   "det": "wfi15",
+   "rate_arcsec_hr": [
+    -0.7869,
+    -0.2049
+   ],
+   "nearest_name": "58170 (1990 SB5)",
+   "sep_arcsec": 156.926,
+   "associations": []
+  },
+  {
+   "id": 112,
+   "det": "wfi16",
+   "rate_arcsec_hr": [
+    -0.8231,
+    -0.1832
+   ],
+   "nearest_name": "376183 (2011 CS35)",
+   "sep_arcsec": 96.879,
+   "associations": []
+  },
+  {
+   "id": 113,
+   "det": "wfi13",
+   "rate_arcsec_hr": [
+    -0.7716,
+    -0.1852
+   ],
+   "nearest_name": "311089 (2004 FJ13)",
+   "sep_arcsec": 182.415,
+   "associations": []
+  },
+  {
+   "id": 114,
+   "det": "wfi04",
+   "rate_arcsec_hr": [
+    -0.8085,
+    -0.1835
+   ],
+   "nearest_name": "404455 (2013 GB111)",
+   "sep_arcsec": 169.938,
+   "associations": []
+  },
+  {
+   "id": 115,
+   "det": "wfi14",
+   "rate_arcsec_hr": [
+    -0.6342,
+    -0.195
+   ],
+   "nearest_name": "765874 (2014 BR77)",
+   "sep_arcsec": 278.336,
+   "associations": []
+  },
+  {
+   "id": 116,
+   "det": "wfi13",
+   "rate_arcsec_hr": [
+    -0.8908,
+    0.0749
+   ],
+   "nearest_name": "259234 (2003 BH51)",
+   "sep_arcsec": 220.12,
+   "associations": []
+  },
+  {
+   "id": 117,
+   "det": "wfi10",
+   "rate_arcsec_hr": [
+    -0.7859,
+    -0.203
+   ],
+   "nearest_name": "649299 (2011 CW40)",
+   "sep_arcsec": 70.648,
+   "associations": []
+  },
+  {
+   "id": 118,
+   "det": "wfi10",
+   "rate_arcsec_hr": [
+    -0.897,
+    -0.0651
+   ],
+   "nearest_name": "778317 (2010 FF4)",
+   "sep_arcsec": 185.623,
+   "associations": []
+  },
+  {
+   "id": "P1",
+   "det": "wfi02",
+   "rate_arcsec_hr": [
+    1.5387,
+    0.28
+   ],
+   "nearest_name": "852216 (2008 SM62)",
+   "sep_arcsec": 180.315,
+   "associations": []
+  },
+  {
+   "id": "P2",
+   "det": "wfi02",
+   "rate_arcsec_hr": [
+    2.0969,
+    0.8959
+   ],
+   "nearest_name": "(2017 BN187)",
+   "sep_arcsec": 171.497,
+   "associations": []
+  }
+ ],
+ "known": [
+  {
+   "name": "32271 (2000 PH4)",
+   "ra": 302.819,
+   "dec": -20.034583,
+   "V": 19.3,
+   "det": null,
+   "rate_arcsec_hr": [
+    12.29,
+    10.06
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 74,
+   "nearest_sep_arcsec": 86.7
+  },
+  {
+   "name": "58170 (1990 SB5)",
+   "ra": 302.9695,
+   "dec": -19.698472,
+   "V": 19.1,
+   "det": "wfi15",
+   "rate_arcsec_hr": [
+    28.47,
+    -1.35
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 27,
+   "nearest_sep_arcsec": 99.2
+  },
+  {
+   "name": "66213 (1999 CQ33)",
+   "ra": 303.360333,
+   "dec": -19.997222,
+   "V": 20.5,
+   "det": "wfi04",
+   "rate_arcsec_hr": [
+    12.51,
+    3.922
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 62,
+   "nearest_sep_arcsec": 103.7
+  },
+  {
+   "name": "81064 (2000 EG71)",
+   "ra": 303.359208,
+   "dec": -19.972194,
+   "V": 20.1,
+   "det": "wfi04",
+   "rate_arcsec_hr": [
+    35.7,
+    3.54
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 62,
+   "nearest_sep_arcsec": 22.2
+  },
+  {
+   "name": "81190 (2000 EY193)",
+   "ra": 303.346667,
+   "dec": -19.620639,
+   "V": 20.7,
+   "det": null,
+   "rate_arcsec_hr": [
+    13.91,
+    3.266
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 55,
+   "nearest_sep_arcsec": 296.6
+  },
+  {
+   "name": "125356 (2001 VW62)",
+   "ra": 303.158458,
+   "dec": -19.928222,
+   "V": 21.3,
+   "det": "wfi01",
+   "rate_arcsec_hr": [
+    6.456,
+    3.485
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 16,
+   "nearest_sep_arcsec": 69.5
+  },
+  {
+   "name": "134407 (1998 BV9)",
+   "ra": 303.595417,
+   "dec": -19.675583,
+   "V": 20.5,
+   "det": null,
+   "rate_arcsec_hr": [
+    9.376,
+    -0.383
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 86,
+   "nearest_sep_arcsec": 550.7
+  },
+  {
+   "name": "134932 (2001 BQ5)",
+   "ra": 302.789125,
+   "dec": -20.139972,
+   "V": 19.8,
+   "det": null,
+   "rate_arcsec_hr": [
+    17.01,
+    13.1
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 103,
+   "nearest_sep_arcsec": 336.4
+  },
+  {
+   "name": "156897 (2003 EY26)",
+   "ra": 303.010917,
+   "dec": -20.160222,
+   "V": 21.1,
+   "det": null,
+   "rate_arcsec_hr": [
+    14.77,
+    4.4
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 118,
+   "nearest_sep_arcsec": 603.5
+  },
+  {
+   "name": "173899 (2001 UG144)",
+   "ra": 302.953042,
+   "dec": -20.068611,
+   "V": 21.3,
+   "det": null,
+   "rate_arcsec_hr": [
+    9.208,
+    0.282
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 46,
+   "nearest_sep_arcsec": 279.7
+  },
+  {
+   "name": "174510 (2003 BR68)",
+   "ra": 303.126042,
+   "dec": -19.959917,
+   "V": 21.5,
+   "det": "wfi01",
+   "rate_arcsec_hr": [
+    10.16,
+    0.885
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 4,
+   "nearest_sep_arcsec": 33.9
+  },
+  {
+   "name": "184808 (2005 TX122)",
+   "ra": 303.111083,
+   "dec": -19.750111,
+   "V": 21.2,
+   "det": null,
+   "rate_arcsec_hr": [
+    12.4,
+    1.798
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 82,
+   "nearest_sep_arcsec": 111.3
+  },
+  {
+   "name": "189674 (2001 SN22)",
+   "ra": 303.344458,
+   "dec": -19.921167,
+   "V": 21.1,
+   "det": "wfi05",
+   "rate_arcsec_hr": [
+    16.76,
+    6.176
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 54,
+   "nearest_sep_arcsec": 14.7
+  },
+  {
+   "name": "200747 (2001 VB119)",
+   "ra": 303.078375,
+   "dec": -19.648083,
+   "V": 21.2,
+   "det": "wfi12",
+   "rate_arcsec_hr": [
+    22.7,
+    5.158
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 81,
+   "nearest_sep_arcsec": 34.8
+  },
+  {
+   "name": "206572 (2003 UK309)",
+   "ra": 302.8925,
+   "dec": -20.147639,
+   "V": 21.6,
+   "det": null,
+   "rate_arcsec_hr": [
+    14.07,
+    0.839
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 74,
+   "nearest_sep_arcsec": 517.6
+  },
+  {
+   "name": "220677 (2004 RY218)",
+   "ra": 303.0815,
+   "dec": -19.737444,
+   "V": 20.1,
+   "det": null,
+   "rate_arcsec_hr": [
+    8.994,
+    10.2
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 43,
+   "nearest_sep_arcsec": 110.5
+  },
+  {
+   "name": "236315 (2006 BJ34)",
+   "ra": 303.515125,
+   "dec": -20.104778,
+   "V": 20.7,
+   "det": "wfi07",
+   "rate_arcsec_hr": [
+    25.11,
+    2.456
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 5,
+   "nearest_sep_arcsec": 30.1
+  },
+  {
+   "name": "237684 (2001 TT134)",
+   "ra": 302.698208,
+   "dec": -20.152389,
+   "V": 21.2,
+   "det": null,
+   "rate_arcsec_hr": [
+    11.53,
+    10.97
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 103,
+   "nearest_sep_arcsec": 399.5
+  },
+  {
+   "name": "243047 (2006 XJ55)",
+   "ra": 303.011,
+   "dec": -20.0255,
+   "V": 20.9,
+   "det": null,
+   "rate_arcsec_hr": [
+    14.43,
+    -0.41
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 118,
+   "nearest_sep_arcsec": 289.4
+  },
+  {
+   "name": "244264 (2002 CE283)",
+   "ra": 303.551125,
+   "dec": -19.60975,
+   "V": 22.4,
+   "det": null,
+   "rate_arcsec_hr": [
+    10.08,
+    3.049
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 92,
+   "nearest_sep_arcsec": 682.3
+  },
+  {
+   "name": "248371 (2005 QA180)",
+   "ra": 303.433667,
+   "dec": -19.813694,
+   "V": 20.9,
+   "det": null,
+   "rate_arcsec_hr": [
+    10.92,
+    -4.981
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 66,
+   "nearest_sep_arcsec": 45.9
+  },
+  {
+   "name": "259234 (2003 BH51)",
+   "ra": 302.918042,
+   "dec": -20.036889,
+   "V": 20.9,
+   "det": null,
+   "rate_arcsec_hr": [
+    11.4,
+    5.473
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 46,
+   "nearest_sep_arcsec": 129.3
+  },
+  {
+   "name": "273081 (2006 EP14)",
+   "ra": 303.396542,
+   "dec": -20.153972,
+   "V": 21.8,
+   "det": "wfi07",
+   "rate_arcsec_hr": [
+    11.61,
+    2.023
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 9,
+   "nearest_sep_arcsec": 165.2
+  },
+  {
+   "name": "283734 (2002 VT147)",
+   "ra": 303.569125,
+   "dec": -20.043,
+   "V": 20.9,
+   "det": null,
+   "rate_arcsec_hr": [
+    8.941,
+    9.398
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 37,
+   "nearest_sep_arcsec": 165.5
+  },
+  {
+   "name": "286718 (2002 GL92)",
+   "ra": 302.817208,
+   "dec": -19.78375,
+   "V": 22.4,
+   "det": "wfi18",
+   "rate_arcsec_hr": [
+    12.02,
+    2.905
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 57,
+   "nearest_sep_arcsec": 250.9
+  },
+  {
+   "name": "291055 (2005 YQ63)",
+   "ra": 303.555792,
+   "dec": -20.014389,
+   "V": 22.5,
+   "det": null,
+   "rate_arcsec_hr": [
+    9.393,
+    2.835
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 24,
+   "nearest_sep_arcsec": 149.6
+  },
+  {
+   "name": "293330 (2007 DZ67)",
+   "ra": 303.08075,
+   "dec": -20.084278,
+   "V": 21.8,
+   "det": null,
+   "rate_arcsec_hr": [
+    8.921,
+    -0.517
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 118,
+   "nearest_sep_arcsec": 262.9
+  },
+  {
+   "name": "295639 (2008 SF256)",
+   "ra": 303.139208,
+   "dec": -20.173639,
+   "V": 22.1,
+   "det": null,
+   "rate_arcsec_hr": [
+    10.3,
+    2.239
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 45,
+   "nearest_sep_arcsec": 530.1
+  },
+  {
+   "name": "305365 (2008 BA47)",
+   "ra": 303.396958,
+   "dec": -19.752694,
+   "V": 21.9,
+   "det": "wfi06",
+   "rate_arcsec_hr": [
+    7.287,
+    3.607
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 19,
+   "nearest_sep_arcsec": 155.8
+  },
+  {
+   "name": "311089 (2004 FJ13)",
+   "ra": 302.944208,
+   "dec": -19.881389,
+   "V": 21.2,
+   "det": null,
+   "rate_arcsec_hr": [
+    11.5,
+    10.32
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 14,
+   "nearest_sep_arcsec": 177.6
+  },
+  {
+   "name": "322154 (2010 WY51)",
+   "ra": 302.667417,
+   "dec": -19.959333,
+   "V": 21.8,
+   "det": null,
+   "rate_arcsec_hr": [
+    13.11,
+    4.071
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 59,
+   "nearest_sep_arcsec": 112.9
+  },
+  {
+   "name": "322752 (2001 BN10)",
+   "ra": 302.900875,
+   "dec": -19.882667,
+   "V": 21.2,
+   "det": null,
+   "rate_arcsec_hr": [
+    13.77,
+    25.29
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 94,
+   "nearest_sep_arcsec": 126.7
+  },
+  {
+   "name": "336578 (2009 SB173)",
+   "ra": 302.745417,
+   "dec": -19.807694,
+   "V": 21.9,
+   "det": "wfi17",
+   "rate_arcsec_hr": [
+    14.83,
+    7.759
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 72,
+   "nearest_sep_arcsec": 71.1
+  },
+  {
+   "name": "337330 (2001 DC57)",
+   "ra": 302.898917,
+   "dec": -19.70175,
+   "V": 21.3,
+   "det": "wfi15",
+   "rate_arcsec_hr": [
+    28.86,
+    -2.677
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 13,
+   "nearest_sep_arcsec": 151.5
+  },
+  {
+   "name": "337592 (2001 SD350)",
+   "ra": 303.1465,
+   "dec": -19.608194,
+   "V": 21.9,
+   "det": null,
+   "rate_arcsec_hr": [
+    16.31,
+    7.34
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 105,
+   "nearest_sep_arcsec": 182.9
+  },
+  {
+   "name": "376183 (2011 CS35)",
+   "ra": 302.717125,
+   "dec": -20.061556,
+   "V": 21.0,
+   "det": null,
+   "rate_arcsec_hr": [
+    13.09,
+    11.86
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 112,
+   "nearest_sep_arcsec": 96.9
+  },
+  {
+   "name": "389837 (2012 PP23)",
+   "ra": 302.708875,
+   "dec": -20.104833,
+   "V": 21.4,
+   "det": null,
+   "rate_arcsec_hr": [
+    19.04,
+    11.82
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 103,
+   "nearest_sep_arcsec": 235.0
+  },
+  {
+   "name": "398855 (2013 CL50)",
+   "ra": 303.080042,
+   "dec": -19.632222,
+   "V": 21.4,
+   "det": "wfi12",
+   "rate_arcsec_hr": [
+    19.03,
+    -3.68
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 85,
+   "nearest_sep_arcsec": 41.6
+  },
+  {
+   "name": "404455 (2013 GB111)",
+   "ra": 303.416125,
+   "dec": -20.1,
+   "V": 21.9,
+   "det": "wfi07",
+   "rate_arcsec_hr": [
+    11.73,
+    -0.143
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 53,
+   "nearest_sep_arcsec": 133.5
+  },
+  {
+   "name": "407777 (2011 WL128)",
+   "ra": 303.340167,
+   "dec": -19.643139,
+   "V": 22.9,
+   "det": null,
+   "rate_arcsec_hr": [
+    8.03,
+    2.185
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 55,
+   "nearest_sep_arcsec": 217.2
+  },
+  {
+   "name": "435428 (2008 CW39)",
+   "ra": 302.9845,
+   "dec": -19.601611,
+   "V": 23.0,
+   "det": null,
+   "rate_arcsec_hr": [
+    11.21,
+    -2.573
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 21,
+   "nearest_sep_arcsec": 144.2
+  },
+  {
+   "name": "442079 (2010 RA180)",
+   "ra": 302.726208,
+   "dec": -20.075111,
+   "V": 20.9,
+   "det": null,
+   "rate_arcsec_hr": [
+    17.88,
+    2.261
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 103,
+   "nearest_sep_arcsec": 116.2
+  },
+  {
+   "name": "484740 (2008 YH71)",
+   "ra": 303.055958,
+   "dec": -19.656028,
+   "V": 23.2,
+   "det": "wfi12",
+   "rate_arcsec_hr": [
+    7.853,
+    2.664
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 81,
+   "nearest_sep_arcsec": 47.0
+  },
+  {
+   "name": "507373 (2012 BG99)",
+   "ra": 303.333583,
+   "dec": -20.017278,
+   "V": 23.3,
+   "det": "wfi04",
+   "rate_arcsec_hr": [
+    11.14,
+    4.292
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 78,
+   "nearest_sep_arcsec": 54.0
+  },
+  {
+   "name": "514578 (2000 EP51)",
+   "ra": 302.729583,
+   "dec": -19.614889,
+   "V": 23.0,
+   "det": null,
+   "rate_arcsec_hr": [
+    14.16,
+    3.352
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 28,
+   "nearest_sep_arcsec": 249.5
+  },
+  {
+   "name": "520366 (2014 HW162)",
+   "ra": 303.21275,
+   "dec": -19.710972,
+   "V": 22.4,
+   "det": "wfi03",
+   "rate_arcsec_hr": [
+    10.23,
+    -3.464
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 26,
+   "nearest_sep_arcsec": 95.0
+  },
+  {
+   "name": "544000 (2014 QY471)",
+   "ra": 302.823667,
+   "dec": -19.659972,
+   "V": 22.2,
+   "det": null,
+   "rate_arcsec_hr": [
+    15.99,
+    -3.908
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 89,
+   "nearest_sep_arcsec": 67.9
+  },
+  {
+   "name": "577936 (2013 TG113)",
+   "ra": 302.7295,
+   "dec": -19.837028,
+   "V": 22.5,
+   "det": "wfi17",
+   "rate_arcsec_hr": [
+    11.01,
+    1.767
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 72,
+   "nearest_sep_arcsec": 61.9
+  },
+  {
+   "name": "578458 (2014 DU35)",
+   "ra": 303.528333,
+   "dec": -19.715194,
+   "V": 21.2,
+   "det": null,
+   "rate_arcsec_hr": [
+    11.32,
+    -5.361
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 92,
+   "nearest_sep_arcsec": 305.1
+  },
+  {
+   "name": "615549 (2003 TK48)",
+   "ra": 303.006583,
+   "dec": -19.979611,
+   "V": 21.7,
+   "det": "wfi10",
+   "rate_arcsec_hr": [
+    13.84,
+    7.746
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 50,
+   "nearest_sep_arcsec": 147.0
+  },
+  {
+   "name": "630636 (2006 DY188)",
+   "ra": 303.307708,
+   "dec": -19.668278,
+   "V": 22.0,
+   "det": "wfi03",
+   "rate_arcsec_hr": [
+    32.89,
+    -0.442
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 44,
+   "nearest_sep_arcsec": 184.4
+  },
+  {
+   "name": "637700 (2015 KW368)",
+   "ra": 303.450542,
+   "dec": -19.962389,
+   "V": 22.7,
+   "det": "wfi08",
+   "rate_arcsec_hr": [
+    17.6,
+    1.237
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 52,
+   "nearest_sep_arcsec": 66.1
+  },
+  {
+   "name": "647409 (2008 TT93)",
+   "ra": 303.322708,
+   "dec": -19.649694,
+   "V": 20.9,
+   "det": null,
+   "rate_arcsec_hr": [
+    45.41,
+    2.759
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 55,
+   "nearest_sep_arcsec": 210.0
+  },
+  {
+   "name": "649299 (2011 CW40)",
+   "ra": 303.07825,
+   "dec": -19.910972,
+   "V": 23.1,
+   "det": "wfi10",
+   "rate_arcsec_hr": [
+    8.912,
+    -0.683
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 38,
+   "nearest_sep_arcsec": 65.6
+  },
+  {
+   "name": "651102 (2012 VL83)",
+   "ra": 303.241958,
+   "dec": -19.795111,
+   "V": 23.3,
+   "det": "wfi02",
+   "rate_arcsec_hr": [
+    13.13,
+    0.88
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 109,
+   "nearest_sep_arcsec": 58.1
+  },
+  {
+   "name": "663906 (2007 XE64)",
+   "ra": 303.018042,
+   "dec": -20.17775,
+   "V": 22.8,
+   "det": null,
+   "rate_arcsec_hr": [
+    6.469,
+    2.317
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 118,
+   "nearest_sep_arcsec": 649.7
+  },
+  {
+   "name": "689346 (2013 FW33)",
+   "ra": 303.29325,
+   "dec": -19.826083,
+   "V": 23.2,
+   "det": null,
+   "rate_arcsec_hr": [
+    4.67,
+    0.058
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 39,
+   "nearest_sep_arcsec": 18.8
+  },
+  {
+   "name": "689810 (2013 NJ52)",
+   "ra": 303.165833,
+   "dec": -19.704361,
+   "V": 22.2,
+   "det": null,
+   "rate_arcsec_hr": [
+    14.67,
+    -2.23
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 48,
+   "nearest_sep_arcsec": 148.3
+  },
+  {
+   "name": "765874 (2014 BR77)",
+   "ra": 302.999083,
+   "dec": -19.84775,
+   "V": 22.6,
+   "det": "wfi11",
+   "rate_arcsec_hr": [
+    7.157,
+    8.617
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 102,
+   "nearest_sep_arcsec": 186.9
+  },
+  {
+   "name": "778317 (2010 FF4)",
+   "ra": 303.115458,
+   "dec": -20.060583,
+   "V": 22.5,
+   "det": null,
+   "rate_arcsec_hr": [
+    12.53,
+    -1.756
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 118,
+   "nearest_sep_arcsec": 185.6
+  },
+  {
+   "name": "788342 (2016 UJ252)",
+   "ra": 303.173125,
+   "dec": -20.05525,
+   "V": 22.0,
+   "det": null,
+   "rate_arcsec_hr": [
+    15.72,
+    -0.03
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 45,
+   "nearest_sep_arcsec": 102.1
+  },
+  {
+   "name": "796440 (2009 UT192)",
+   "ra": 303.13225,
+   "dec": -19.974222,
+   "V": 22.8,
+   "det": "wfi01",
+   "rate_arcsec_hr": [
+    12.34,
+    -1.552
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 4,
+   "nearest_sep_arcsec": 63.5
+  },
+  {
+   "name": "797926 (2011 WK181)",
+   "ra": 303.414208,
+   "dec": -19.597917,
+   "V": 22.4,
+   "det": null,
+   "rate_arcsec_hr": [
+    8.9,
+    -2.217
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 55,
+   "nearest_sep_arcsec": 440.3
+  },
+  {
+   "name": "805180 (2016 CY371)",
+   "ra": 302.873958,
+   "dec": -19.826444,
+   "V": 22.5,
+   "det": "wfi14",
+   "rate_arcsec_hr": [
+    18.67,
+    1.166
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 98,
+   "nearest_sep_arcsec": 26.9
+  },
+  {
+   "name": "810750 (2021 GQ77)",
+   "ra": 303.335625,
+   "dec": -20.032306,
+   "V": 23.8,
+   "det": "wfi04",
+   "rate_arcsec_hr": [
+    9.217,
+    -5.326
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 78,
+   "nearest_sep_arcsec": 80.8
+  },
+  {
+   "name": "810876 (2021 HX17)",
+   "ra": 303.377,
+   "dec": -19.996111,
+   "V": 24.1,
+   "det": "wfi04",
+   "rate_arcsec_hr": [
+    8.47,
+    -2.48
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 62,
+   "nearest_sep_arcsec": 125.5
+  },
+  {
+   "name": "816044 (2011 AV85)",
+   "ra": 302.716917,
+   "dec": -19.733694,
+   "V": 22.4,
+   "det": null,
+   "rate_arcsec_hr": [
+    17.75,
+    15.31
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 35,
+   "nearest_sep_arcsec": 108.9
+  },
+  {
+   "name": "832050 (2010 AG142)",
+   "ra": 303.110917,
+   "dec": -19.928083,
+   "V": 22.8,
+   "det": "wfi10",
+   "rate_arcsec_hr": [
+    11.94,
+    8.356
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 97,
+   "nearest_sep_arcsec": 93.1
+  },
+  {
+   "name": "852216 (2008 SM62)",
+   "ra": 303.218792,
+   "dec": -19.929667,
+   "V": 22.2,
+   "det": "wfi01",
+   "rate_arcsec_hr": [
+    11.37,
+    5.298
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 68,
+   "nearest_sep_arcsec": 19.1
+  },
+  {
+   "name": "(2003 KQ22)",
+   "ra": 303.550417,
+   "dec": -19.986278,
+   "V": 23.6,
+   "det": null,
+   "rate_arcsec_hr": [
+    11.98,
+    0.843
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 24,
+   "nearest_sep_arcsec": 153.1
+  },
+  {
+   "name": "(2004 DN69)",
+   "ra": 303.535542,
+   "dec": -19.871583,
+   "V": 24.0,
+   "det": "wfi09",
+   "rate_arcsec_hr": [
+    5.846,
+    -2.146
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 99,
+   "nearest_sep_arcsec": 82.8
+  },
+  {
+   "name": "(2008 AA16)",
+   "ra": 302.974458,
+   "dec": -20.011806,
+   "V": 23.6,
+   "det": null,
+   "rate_arcsec_hr": [
+    4.06,
+    -3.133
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 46,
+   "nearest_sep_arcsec": 217.0
+  },
+  {
+   "name": "(2009 ST364)",
+   "ra": 303.394,
+   "dec": -19.624833,
+   "V": 23.8,
+   "det": null,
+   "rate_arcsec_hr": [
+    9.622,
+    2.0
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 55,
+   "nearest_sep_arcsec": 322.1
+  },
+  {
+   "name": "(2010 CG66)",
+   "ra": 303.587625,
+   "dec": -19.969778,
+   "V": 23.3,
+   "det": null,
+   "rate_arcsec_hr": [
+    14.51,
+    0.547
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 24,
+   "nearest_sep_arcsec": 291.8
+  },
+  {
+   "name": "(2010 TW75)",
+   "ra": 302.777042,
+   "dec": -19.861833,
+   "V": 22.0,
+   "det": "wfi17",
+   "rate_arcsec_hr": [
+    32.21,
+    4.601
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 77,
+   "nearest_sep_arcsec": 135.0
+  },
+  {
+   "name": "(2011 CN107)",
+   "ra": 303.011417,
+   "dec": -19.612139,
+   "V": 24.3,
+   "det": null,
+   "rate_arcsec_hr": [
+    4.426,
+    -0.066
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 36,
+   "nearest_sep_arcsec": 140.7
+  },
+  {
+   "name": "(2011 UX69)",
+   "ra": 302.798958,
+   "dec": -19.740917,
+   "V": 22.5,
+   "det": "wfi18",
+   "rate_arcsec_hr": [
+    7.059,
+    7.288
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 35,
+   "nearest_sep_arcsec": 227.4
+  },
+  {
+   "name": "(2012 QD71)",
+   "ra": 303.363792,
+   "dec": -19.792389,
+   "V": 22.3,
+   "det": "wfi06",
+   "rate_arcsec_hr": [
+    34.89,
+    27.87
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 88,
+   "nearest_sep_arcsec": 59.0
+  },
+  {
+   "name": "(2013 PH38)",
+   "ra": 302.703333,
+   "dec": -19.990083,
+   "V": 22.1,
+   "det": "wfi16",
+   "rate_arcsec_hr": [
+    26.15,
+    1.011
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 59,
+   "nearest_sep_arcsec": 51.5
+  },
+  {
+   "name": "(2014 HF234)",
+   "ra": 302.8115,
+   "dec": -19.617583,
+   "V": 22.3,
+   "det": null,
+   "rate_arcsec_hr": [
+    16.07,
+    3.083
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 89,
+   "nearest_sep_arcsec": 219.6
+  },
+  {
+   "name": "(2015 RD293)",
+   "ra": 302.975208,
+   "dec": -20.131944,
+   "V": 22.9,
+   "det": null,
+   "rate_arcsec_hr": [
+    15.01,
+    1.603
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 46,
+   "nearest_sep_arcsec": 516.8
+  },
+  {
+   "name": "(2015 TZ490)",
+   "ra": 303.417833,
+   "dec": -19.681944,
+   "V": 23.9,
+   "det": null,
+   "rate_arcsec_hr": [
+    7.356,
+    1.013
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 55,
+   "nearest_sep_arcsec": 249.2
+  },
+  {
+   "name": "(2016 CD360)",
+   "ra": 303.014125,
+   "dec": -20.077917,
+   "V": 23.5,
+   "det": null,
+   "rate_arcsec_hr": [
+    8.135,
+    2.464
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 118,
+   "nearest_sep_arcsec": 361.9
+  },
+  {
+   "name": "(2016 CO428)",
+   "ra": 302.97775,
+   "dec": -20.029556,
+   "V": 23.8,
+   "det": null,
+   "rate_arcsec_hr": [
+    10.1,
+    3.863
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 46,
+   "nearest_sep_arcsec": 246.5
+  },
+  {
+   "name": "(2017 BN187)",
+   "ra": 303.199083,
+   "dec": -19.826722,
+   "V": 23.9,
+   "det": "wfi02",
+   "rate_arcsec_hr": [
+    8.659,
+    -0.371
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 100,
+   "nearest_sep_arcsec": 79.0
+  },
+  {
+   "name": "(2017 BN259)",
+   "ra": 303.508292,
+   "dec": -19.670556,
+   "V": 23.8,
+   "det": null,
+   "rate_arcsec_hr": [
+    9.49,
+    -4.873
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 92,
+   "nearest_sep_arcsec": 431.0
+  },
+  {
+   "name": "(2018 GL38)",
+   "ra": 303.302958,
+   "dec": -20.153944,
+   "V": 24.1,
+   "det": null,
+   "rate_arcsec_hr": [
+    9.762,
+    3.877
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 114,
+   "nearest_sep_arcsec": 317.3
+  },
+  {
+   "name": "(2019 OZ37)",
+   "ra": 302.649792,
+   "dec": -19.899361,
+   "V": 22.9,
+   "det": null,
+   "rate_arcsec_hr": [
+    39.73,
+    2.776
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 77,
+   "nearest_sep_arcsec": 316.8
+  },
+  {
+   "name": "(2019 QR45)",
+   "ra": 302.77725,
+   "dec": -19.595167,
+   "V": 23.2,
+   "det": null,
+   "rate_arcsec_hr": [
+    33.84,
+    15.29
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 89,
+   "nearest_sep_arcsec": 330.3
+  },
+  {
+   "name": "(2019 QY133)",
+   "ra": 302.856167,
+   "dec": -19.74775,
+   "V": 22.8,
+   "det": null,
+   "rate_arcsec_hr": [
+    31.04,
+    14.71
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 13,
+   "nearest_sep_arcsec": 233.1
+  },
+  {
+   "name": "(2019 RB43)",
+   "ra": 303.354125,
+   "dec": -19.782889,
+   "V": 22.5,
+   "det": "wfi06",
+   "rate_arcsec_hr": [
+    32.44,
+    8.839
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 88,
+   "nearest_sep_arcsec": 16.9
+  },
+  {
+   "name": "(2019 RK87)",
+   "ra": 303.157,
+   "dec": -19.68375,
+   "V": 23.0,
+   "det": "wfi12",
+   "rate_arcsec_hr": [
+    19.94,
+    1.106
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 105,
+   "nearest_sep_arcsec": 97.4
+  },
+  {
+   "name": "(2019 SC109)",
+   "ra": 303.074208,
+   "dec": -20.089583,
+   "V": 23.0,
+   "det": null,
+   "rate_arcsec_hr": [
+    5.5,
+    2.022
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 118,
+   "nearest_sep_arcsec": 286.4
+  },
+  {
+   "name": "(2019 SS247)",
+   "ra": 302.692083,
+   "dec": -19.671361,
+   "V": 23.7,
+   "det": null,
+   "rate_arcsec_hr": [
+    2.036,
+    -1.376
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 28,
+   "nearest_sep_arcsec": 165.3
+  },
+  {
+   "name": "(2020 BS153)",
+   "ra": 303.151167,
+   "dec": -19.700694,
+   "V": 23.4,
+   "det": "wfi12",
+   "rate_arcsec_hr": [
+    9.261,
+    -8.386
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 82,
+   "nearest_sep_arcsec": 116.7
+  },
+  {
+   "name": "(2020 KO54)",
+   "ra": 303.462042,
+   "dec": -19.980194,
+   "V": 26.3,
+   "det": "wfi08",
+   "rate_arcsec_hr": [
+    -0.955,
+    -0.341
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": true,
+   "nearest_id": 52,
+   "nearest_sep_arcsec": 75.9
+  },
+  {
+   "name": "(2021 PG41)",
+   "ra": 303.058833,
+   "dec": -19.61925,
+   "V": 22.5,
+   "det": "wfi12",
+   "rate_arcsec_hr": [
+    12.36,
+    -0.65
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 36,
+   "nearest_sep_arcsec": 23.8
+  },
+  {
+   "name": "(2021 RB235)",
+   "ra": 303.094,
+   "dec": -19.847083,
+   "V": 22.8,
+   "det": "wfi11",
+   "rate_arcsec_hr": [
+    14.24,
+    8.812
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 42,
+   "nearest_sep_arcsec": 73.8
+  },
+  {
+   "name": "(2022 QE120)",
+   "ra": 302.812875,
+   "dec": -19.853861,
+   "V": 22.7,
+   "det": "wfi17",
+   "rate_arcsec_hr": [
+    15.87,
+    19.05
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 80,
+   "nearest_sep_arcsec": 92.1
+  },
+  {
+   "name": "(2022 SH91)",
+   "ra": 303.443708,
+   "dec": -19.700472,
+   "V": 22.9,
+   "det": null,
+   "rate_arcsec_hr": [
+    17.5,
+    -0.941
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 55,
+   "nearest_sep_arcsec": 325.2
+  },
+  {
+   "name": "(2022 SH279)",
+   "ra": 302.779208,
+   "dec": -20.148222,
+   "V": 23.5,
+   "det": null,
+   "rate_arcsec_hr": [
+    9.517,
+    4.454
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 103,
+   "nearest_sep_arcsec": 353.8
+  },
+  {
+   "name": "(2022 UQ134)",
+   "ra": 303.2105,
+   "dec": -20.03225,
+   "V": 23.5,
+   "det": "wfi01",
+   "rate_arcsec_hr": [
+    7.259,
+    -0.554
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 32,
+   "nearest_sep_arcsec": 47.0
+  },
+  {
+   "name": "(2025 EN15)",
+   "ra": 302.854958,
+   "dec": -19.874111,
+   "V": 22.1,
+   "det": null,
+   "rate_arcsec_hr": [
+    17.53,
+    -7.42
+   ],
+   "pos_err_arcsec": null,
+   "in_search_space": false,
+   "nearest_id": 94,
+   "nearest_sep_arcsec": 94.1
+  }
+ ]
+}

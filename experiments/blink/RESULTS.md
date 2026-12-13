@@ -52,7 +52,7 @@ folders `results/run1/` (WFI07) and `results/run2/wfiNN/`. Page: `pages/field/in
   Curved-track stacking (`results/run2/wfi02/curve_scan_main.json`) finds its F158 stop at 3.2σ (scan peak 3.5σ against a
   sideways-track null of 2.9 at most): 17 (13–25) AU from the Sun, near the circular speed there, moving out of the
   ecliptic at about 2.2 km/s. A Centaur candidate on an orbit tilted at least 17°; weak, kept flagged.
-- Known-object check: not done (JPL unreachable from the workspace; `pipeline/known_objects.py` is ready).
+- [JPL check](results/known_objects.json): none of the 118 westward or two eastward tracks within 8″ of a nominal position. See the [limits](README.md#reading-the-jpl-result).
 
 ### Bodies drifting east (confirmed mirrored peaks)
 
@@ -203,7 +203,7 @@ magnitude with its error; "F146 search" the search's own value. "Circular" assum
 - Search: 191 paths × 16.7 M start pixels in 136 s. 12 peaks ≥ 6.5σ; 9 pass vetting; all 9 confirmed in the later F106 and F158 frames.
 - Mirrored control: 15 peaks ≥ 6.5σ, all on real movers (objects 1 and 2, and a fast object); none from noise.
 - Completeness: 50% at F146 27.85 AB from 300 injected movers, in planted magnitude (28.25 on the real objects' AB scale; see run 2).
-- Known-object check: not done yet (JPL service unreachable from the workspace).
+- The field-wide [JPL check](results/known_objects.json) includes these nine.
 
 | # | RA (°) | Dec (°) | F146 | σ F146 / F106 / F158 | west ″/hr | across ″/hr | AU (circular) |
 |---|---|---|---|---|---|---|---|

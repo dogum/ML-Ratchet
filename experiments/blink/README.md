@@ -28,7 +28,7 @@ Run 2 is done: all 18 detectors of program 1083's night on the ecliptic (30 Sep 
 - The mirrored control (paths drifting east) turned up 2 real bodies drifting east, both on WFI02. P1 is 5.8 AU
   from the Sun by parallax, on an eccentric orbit; P2, 4.1 AU and slower than a circular orbit there, is probably a
   Hilda. P2's distance needed its F158 stop stacked along curved tracks (`pipeline/curve_scan.py`).
-- Not checked against known objects yet: JPL's service is unreachable from the cloud workspace.
+- [JPL check](results/known_objects.json), Dec 12: no nominal match within 8″ for the 118 westward and two eastward tracks. Discovery status remains open.
 
 ## Pages
 
@@ -138,11 +138,11 @@ python -I pipeline/report_assets.py work/prep/f146_wfi07 work/prep/confirm_wfi07
 python pages/build_pages.py --report work/run/main/report_assets.json
 ```
 
-## Next, on a machine with more room
+## Catalogue check and next steps
 
 - **Known objects.** `python pipeline/known_objects.py` asks JPL's SB Identification API which catalogued bodies were
   in the field as seen from Roman (heliocentric state from `results/observer.json`) and matches them to the
-  catalogue. `--dry-run` prints the request; the reply is saved to `results/sb_ident_response.json`.
+  catalogue. `--dry-run` prints the request; the reply is saved to `work/sb_ident_response.json`.
 - **Faster eastward movers.** The mirrored grid stops at 16.5 px/hr; P2 sits past its edge. A grid out to about
   40 px/hr on WFI02 (and the rest) costs about 6 times the search time.
 - **A search that keeps its light.** The search's median template takes about a fifth of a slow mover's light, and
@@ -163,7 +163,17 @@ Vetting is the natural model. Synthetic movers built from the measured PSF and i
 labelled examples that never touch a real label; confirmed objects and the control peaks make a real exam. Repo
 rules apply: no real labelled training example, never commit downloads, plain writing.
 
-## Help wanted
+## Reading the JPL result
 
-- `ssd-api.jpl.nasa.gov` (JPL small-body identification) is not reachable from the cloud workspace, so the
-  known-object check has to run somewhere that can reach it: `pipeline/known_objects.py` is ready for that.
+The [SB Identification query](https://ssd-api.jpl.nasa.gov/doc/sb_ident.html) used Roman’s heliocentric state at
+2026-09-30 17:24:54 UTC, a one-arcminute field margin, two-pass propagation and no magnitude cut.
+The second pass listed 103 predictions, 45 on detector footprints. No positional association within 8″ met the
+rule. The closest was #54 and 189674 at 14.68″, moving in opposite directions. The service returned rates
+in arcseconds per hour and no position errors. The nearest-neighbour distances use the field tangent plane.
+
+One slow westward prediction, [2020 KO54](https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=2020%20KO54), was
+75.9″ from #52. JPL had only 15 observations over 28 days. Its nominal position is poorly constrained.
+A missing match at one epoch cannot establish a discovery. Follow-up requires orbit and track comparisons.
+
+To replay a saved response, use `python -I pipeline/known_objects.py --from-file work/sb_ident_response.json`.
+The processed table includes the query URL, units, nearest neighbours and every positional association.

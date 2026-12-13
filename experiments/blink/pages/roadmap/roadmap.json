@@ -33,8 +33,8 @@
    "t": "count slope (0.32–0.40), close to JWST's 0.29"
   },
   {
-   "n": "0",
-   "t": "checked against known catalogues so far"
+   "n": "120",
+   "t": "tracks checked against JPL, zero nominal matches within 8″"
   }
  ],
  "fixed": [
@@ -107,11 +107,11 @@
   {
    "id": "known",
    "ring": 0,
-   "title": "Which ones are new?",
-   "short": "check all 118 against known objects",
-   "why": "Nothing has been checked against the catalogues yet: JPL's lookup service is blocked from the cloud workspace. The brightest few could be known from deep ground surveys; most are fainter than those reach.",
-   "first": "python pipeline/known_objects.py (one query to JPL's SB Identification service from Roman's own position; writes results/known_objects.json)",
-   "done": "Each object marked known, with its designation, or not known.",
+   "title": "Which tracks could have uncertain orbits?",
+   "short": "resolve the 2020 KO54 ambiguity",
+   "why": "The JPL screen found zero nominal matches within 8″. The one slow westward prediction, 2020 KO54, has a short observation arc.",
+   "first": "Propagate the orbit covariance to Roman and compare the position and drift of each track.",
+   "done": "A ranked list of possible associations with uncertainties.",
    "where": "Mac",
    "state": "ready"
   },
@@ -129,11 +129,11 @@
   {
    "id": "keep",
    "ring": 0,
-   "title": "Keep the working data",
-   "short": "copy cutouts and planted runs off the cloud",
-   "why": "The code and results live on the branch. The cutouts (659 MB) and the planted runs live only in the cloud workspace, which expires. Without them, every photometry rerun means downloading frames again.",
-   "first": "Copy work/cutouts and work/run to the Mac or the CUDA box.",
-   "done": "A second copy exists off the cloud.",
+   "title": "Verify a second cutout copy",
+   "short": "check a backup against the 121 hashes",
+   "why": "All 121 archived cutouts were restored and the brightness measurements reproduced. The two planted lists are in results/run1/plants.",
+   "first": "Use pipeline/verify_cutouts.py and compare its manifest with results/cutouts.json.",
+   "done": "The backup matches all 121 SHA-256 hashes.",
    "where": "Any",
    "state": "ready"
   },

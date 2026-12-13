@@ -323,3 +323,16 @@ bad-pixel bits, frame times, median skies, errors and masked fractions. Exposure
 registration cut. The 23-frame search tested 191 paths in 88.09 s. All 12 candidate records match the
 archive exactly and the same nine passed vetting. The original pixel map was never committed. The new
 one has 16,508,218 valid pixels and is the CPU comparison for Run 3. Hashes in `results/wfi07_cpu.json`.
+
+## 2026-12-13, 02:06 UTC · Known-object screen
+
+JPL SB Identification v1.1 replied at 02:02:47 UTC. The full-field second pass returned 103 rows, 45 on
+detectors. All 120 detections had zero matches at the original 8″ radius. The second pass supplied no
+position errors. A separate Astropy spherical match agreed on all 120 nearest names and the minimum,
+14.681″ (#54 and 189674). Their motion differs in sign. Fixed three problems in the matcher before reporting:
+P1/P2 were skipped, #28 and #34 have no F158 position, and this reply labels rates in arcsec/h, not deg/s.
+
+The only slow westward JPL prediction was 2020 KO54 on WFI08, 75.9″ from #52. SBDB solution 1 uses a
+28-day arc in 2020. As a check on its uncertainty only, Horizons (DES=2020 KO54, Earth centre, JD
+2461314.225625 UT, quantities 36,37) gives formal 3σ semiaxes of 76,194″ and 1,448″. Those geocentric
+errors are not a Roman match radius. No discovery or association follows from this check.
