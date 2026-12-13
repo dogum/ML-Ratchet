@@ -1,4 +1,5 @@
 """Run 3 detector outputs, completeness curves, Run 2 recovery and field count slope."""
+import base64
 from pathlib import Path
 import numpy as np
 from scipy.optimize import isotonic_regression
@@ -76,6 +77,18 @@ def recovery(det, current, west):
     return dict(found=found, missed=missed, left=left)
 
 
+def match_positions(tracks):
+    """Great-circle separation from each Run 3 track to its nearest nominal JPL prediction."""
+    from astropy.coordinates import SkyCoord
+
+    known = read("results/known_objects.json")["known"]
+    positions = SkyCoord([k["ra"] for k in known], [k["dec"] for k in known], unit="deg")
+    for track in tracks:
+        separation = positions.separation(SkyCoord(track["ra"], track["dec"], unit="deg")).arcsec
+        i = int(np.argmin(separation))
+        track.update(nearest_arcsec=round(float(separation[i]), 2), nearest_name=known[i]["name"])
+
+
 def detector(det, root):
     phot = read(root/"photometry.json")
     check = read(root/"gate.json")
@@ -101,11 +114,7 @@ def detector(det, root):
                                             candidates=peaks, vetting=vet)
     results["recovery"] = recovery(det, tracks, results["real"]["west"]["checks"])
     # Re-use the original field at the same epoch. Do not label unassociated tracks as discoveries.
-    known = read("results/known_objects.json")["known"]
-    for track in tracks:
-        nearest = min((float(3600*np.hypot((track["ra"]-k["ra"])*np.cos(np.deg2rad(track["dec"])),
-                                            track["dec"]-k["dec"])), k["name"]) for k in known)
-        track.update(nearest_arcsec=round(nearest[0], 2), nearest_name=nearest[1])
+    match_positions(tracks)
     results["completeness"] = {d: completeness(fake, read(root/"plants"/d/"candidates.json"), d == "east")
                                for d in DIRECTIONS}
     for d in DIRECTIONS:
@@ -113,6 +122,55 @@ def detector(det, root):
     if len(tracks) != sum(group["confirmed"] for group in results["real"].values()):
         raise ValueError("Incomplete photometry table")
     return results
+
+
+def validate(r, det):
+    """Audit the portable checkpoint before skipping a detector or releasing its arrays."""
+    gate = r["gate"]
+    if (r["detector"] != det or gate["detector"] != "wfi07" or not gate["passed"]
+            or not gate["same_candidates"] or not 0 <= gate["rms"] <= .05):
+        raise ValueError(f"{det} has no valid WFI07 comparison")
+    n = len(r["setup"]["kept"])
+    if len(r["setup"]["template_sizes"]) != n or min(r["setup"]["template_sizes"]) < 8:
+        raise ValueError("Missing frame templates")
+    expected = []
+    for direction, count in (("west", 150), ("east", 50)):
+        depth = r["completeness"][direction]
+        if (len(depth["plants"]) != count or depth["n"] != count
+                or sum(o["recovered"] for o in depth["plants"]) != depth["found"]
+                or sum(b["n"] for b in depth["bins"]) != count
+                or sum(b["found"] for b in depth["bins"]) != depth["found"]):
+            raise ValueError("Incomplete injection measurements")
+        for mode in ("real", "shuffle"):
+            g = r[mode][direction]
+            order = np.arange(n) if mode == "real" else np.random.default_rng(1083).permutation(n)
+            if g["permutation"] != order.tolist():
+                raise ValueError("Unexpected sequence of exposure times")
+            if not (len(g["candidates"]) == len(g["vetting"]) == g["peaks"] and
+                    sum(v["passed"] for v in g["vetting"]) == len(g["checks"]) == g["vetted"] and
+                    sum(c["confirmed"] for c in g["checks"]) == g["confirmed"]):
+                raise ValueError("Incomplete search counts")
+            for c in g["checks"]:
+                if not c["confirmed"]:
+                    continue
+                if c["confirm_nu"] < 5 or (direction == "east" and
+                        (c["null_n"] != 60 or c["confirm_nu"] <= c["null_p99"])):
+                    raise ValueError("Confirmation rule failed")
+                if mode == "real":
+                    expected.append((direction, c["x"], c["y"]))
+    for rows in (r["objects"], r["stamps"]["objects"]):
+        if sorted((o["direction"], o["x"], o["y"]) for o in rows) != sorted(expected):
+            raise ValueError("Confirmed tracks, photometry and images differ")
+    for row in r["stamps"]["objects"]:
+        tiles = row["images"]
+        if len(tiles) != 3 or not tiles[0] or any(
+                b is not None and len(base64.b64decode(b, validate=True)) != r["stamps"]["side"]**2 for b in tiles):
+            raise ValueError("Missing or corrupt image data")
+    recovery = r["recovery"]
+    ids = [i for key in ("found", "left", "missed") for i in recovery[key]]
+    catalog = read(Path(__file__).resolve().parents[1]/"results/field_catalog.json")
+    if sorted(ids) != sorted(o["id"] for o in catalog if o["det"] == det):
+        raise ValueError("Expected a decision for every Run 2 westward object")
 
 
 def slope(reports):

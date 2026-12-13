@@ -180,6 +180,7 @@ def test_gpu_trails_against_direct_cpu_filter():
     np.testing.assert_allclose(nu[:, 10:38], np.max(ref, 0), atol=5e-6)
     np.testing.assert_array_equal(win[:, 10:38], np.argmax(ref, 0))
 
+
 def test_colab_usage_limits():
     import colab_pilot as colab
     assert colab.parse_usage("Current balance: 25.00 compute units\nUsage rate: 9.50/hr\nActive assignments: 1") == (25, 9.5, 1)
@@ -194,3 +195,52 @@ def test_colab_usage_limits():
     assert colab.allowance(25, 25, 25, 1, colab.MAX_SECONDS) == 0
     compile(colab.REMOTE, "timer", "exec")
     compile(colab.JOB, "pilot", "exec")
+
+
+@pytest.mark.parametrize("path", sorted((ROOT/"results/run3").glob("wfi[0-9][0-9].json")))
+def test_portable_reports(path, monkeypatch):
+    monkeypatch.chdir(ROOT)
+    saved = search.read(path)
+    report.validate(saved, path.stem)
+    report.match_positions(saved["objects"])
+    assert saved == search.read(path)
+    saved["shuffle"]["west"]["permutation"].reverse()
+    with pytest.raises(ValueError, match="exposure times"):
+        report.validate(saved, path.stem)
+    saved = search.read(path)
+    saved["completeness"]["east"]["plants"].pop()
+    with pytest.raises(ValueError, match="injection"):
+        report.validate(saved, path.stem)
+    if saved["objects"]:
+        saved = search.read(path)
+        saved["stamps"]["objects"][0]["images"][0] = "AA=="
+        with pytest.raises(ValueError, match="image data"):
+            report.validate(saved, path.stem)
+
+
+def test_full_field_recovery_threshold(tmp_path):
+    catalog = search.read(ROOT/"results/field_catalog.json")
+    for d in run3.DETECTORS:
+        ids = [o["id"] for o in catalog if o["det"] == d]
+        group = {key: dict(peaks=0, vetted=0, confirmed=0) for key in ("west", "east")}
+        data = dict(detector=d, objects=[], real=group, shuffle=group,
+                    recovery=dict(found=ids, left=[], missed=[]))
+        search.save(tmp_path/f"{d}.json", data)
+    result = report.field(tmp_path)
+    assert result["full_field"] and result["passes_95_percent"]
+    # Six misses out of 118 is just below the preregistered limit.
+    path = tmp_path/"wfi07.json"
+    data = search.read(path)
+    r = data["recovery"]
+    r["missed"] = r["found"][:6]
+    r["found"] = r["found"][6:]
+    search.save(path, data)
+    assert not report.field(tmp_path)["passes_95_percent"]
+    r["left"].append(r["missed"].pop())
+    search.save(path, data)
+    result = report.field(tmp_path)
+    assert result["passes_95_percent"] and result["recovery"]["fraction"] == pytest.approx(112/117)
+    r["left"].clear()
+    search.save(path, data)
+    with pytest.raises(ValueError, match="118"):
+        report.field(tmp_path)

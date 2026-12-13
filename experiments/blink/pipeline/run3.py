@@ -106,8 +106,7 @@ def one(det, download, retain):
     root = WORK/det
     if out.exists():
         info = read(out)
-        if info["detector"] != det or not info["gate"]["passed"]:
-            raise ValueError(f"Bad checkpoint: {out}")
+        run3_report.validate(info, det)
         print(det, "already saved", flush=True)
         return
     disk_check(8)
@@ -131,8 +130,7 @@ def one(det, download, retain):
         run3_stamps.run(det, root)
     result = run3_report.detector(det, root)
     result["stamps"] = read(root/"stamps.json")
-    if len(result["stamps"]["objects"]) != len(result["objects"]):
-        raise ValueError("Missing review images")
+    run3_report.validate(result, det)
     save(out, result)
     if read(out) != result:
         raise ValueError("Report did not survive round trip")

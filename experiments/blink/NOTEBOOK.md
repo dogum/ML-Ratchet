@@ -368,3 +368,12 @@ checks. See `results/run3/wfi07.json` for every scan, injection, stack and contr
 Measured 15.4 GiB of disposable arrays. Verified the 33 aligned image stamps, the 200 injection
 records and the report before releasing the WFI07 scratch arrays. Retained the CPU and Metal
 comparison maps, metadata, small cutouts and the original external archives.
+
+## 2026-12-13, 02:41 UTC · Portable report audit
+
+Recomputed the nearest nominal JPL predictions on the sphere with Astropy. The local tangent-plane
+approximation differed by at most 0.013″ on WFI07, including rounding. All names and classifications
+are unchanged. Reassembled the same report from the retained small checkpoints after scratch cleanup.
+The portable check verifies the gate, control permutation, counts, confirmation rules, injection totals,
+images, photometry coverage and the Run 2 recovery inventory. The field test excludes detector exits
+from its denominator and withholds its verdict until all 118 tracks are accounted for.

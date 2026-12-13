@@ -119,7 +119,7 @@
    "mag": 26.922043113143168,
    "mag_err": 0.09486319134218864,
    "run2_id": 40,
-   "nearest_arcsec": 205.76,
+   "nearest_arcsec": 205.77,
    "nearest_name": "236315 (2006 BJ34)"
   },
   {
@@ -167,7 +167,7 @@
    "mag": 27.237037492723196,
    "mag_err": 0.12656899717763587,
    "run2_id": 61,
-   "nearest_arcsec": 159.1,
+   "nearest_arcsec": 159.09,
    "nearest_name": "404455 (2013 GB111)"
   },
   {
@@ -285,7 +285,7 @@
    "aperture_fraction": 0.8941010581465495,
    "mag": 27.693287653711394,
    "mag_err": 0.24312466677515954,
-   "nearest_arcsec": 116.18,
+   "nearest_arcsec": 116.19,
    "nearest_name": "404455 (2013 GB111)"
   }
  ],
