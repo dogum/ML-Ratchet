@@ -38,6 +38,13 @@ Run 2 is done: all 18 detectors of program 1083's night on the ecliptic (30 Sep 
 
 ## Pages
 
+Open [the interactive review](pages/review/index.html) in a local browser, including directly from disk.
+Step through aligned stacks in three filters. Inspect the curved distance scans, injected-source
+recovery by speed, and real versus shuffled counts. The JPL tab shows all 120 earlier tracks,
+their nearest predictions, and the effect of varying the radius. Both views export CSV.
+Run `python3 -I pages/review/build.py` after updating the detector reports or JPL catalogue.
+The small bundle uses the existing images in `pages/field/img/`.
+
 | Page | What it is | Live copy |
 |---|---|---|
 | `pages/field/index.html` | Whole field: detector map with every track, where the field points in the solar system, the parallax ruler and distances, brightness against completeness, a blinking gallery of all 118, the mirrored control, per-detector table, copyable catalogue. Needs its `field.json` and `img/` beside it (serve the folder: `python -m http.server`). | https://claude.ai/artifact/UWMnZsDBUFRfvk2jNYSC3d |

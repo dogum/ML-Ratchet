@@ -17,6 +17,7 @@ injected synthetic movers, confirmation in independent frames) are the exam a fu
 The [new search](../../experiments/blink/PREREG_run3.md) uses a different template for each exposure,
 measures its sensitivity on each detector and searches for eastward motion up to 60 pixels per hour.
 Real eastward objects turned up in Run 2, so Run 3 uses shuffled exposure times as the control.
+Use the [interactive review](../../experiments/blink/pages/review/index.html) to inspect the stacks.
 See the [detector results](../../experiments/blink/RESULTS.md) and [run instructions](../../experiments/blink/README.md).
 The [JPL screen](../../experiments/blink/results/known_objects.json) found no nominal match within
 8″ for any of the 120 Run 2 tracks. A short orbital arc can leave the predicted position highly uncertain.
