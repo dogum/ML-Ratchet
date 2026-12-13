@@ -12,37 +12,40 @@
   "wfi10",
   "wfi11",
   "wfi12",
-  "wfi13"
+  "wfi13",
+  "wfi14",
+  "wfi15"
  ],
  "full_field": false,
  "totals": {
   "real": {
    "west": {
-    "peaks": 126,
-    "vetted": 100,
-    "confirmed": 87
+    "peaks": 142,
+    "vetted": 115,
+    "confirmed": 100
    },
    "east": {
-    "peaks": 549,
-    "vetted": 126,
-    "confirmed": 22
+    "peaks": 719,
+    "vetted": 140,
+    "confirmed": 23
    }
   },
   "shuffle": {
    "west": {
-    "peaks": 22,
-    "vetted": 11,
-    "confirmed": 2
+    "peaks": 30,
+    "vetted": 15,
+    "confirmed": 3
    },
    "east": {
-    "peaks": 249,
-    "vetted": 38,
+    "peaks": 347,
+    "vetted": 53,
     "confirmed": 0
    }
   }
  },
  "recovery": {
   "found": [
+   1,
    2,
    4,
    5,
@@ -51,16 +54,20 @@
    8,
    9,
    10,
+   12,
+   14,
    15,
    16,
    17,
    18,
    19,
    20,
+   21,
    23,
    24,
    25,
    26,
+   27,
    30,
    31,
    32,
@@ -79,6 +86,7 @@
    46,
    47,
    48,
+   49,
    50,
    51,
    52,
@@ -97,6 +105,7 @@
    68,
    69,
    70,
+   71,
    73,
    75,
    76,
@@ -112,8 +121,12 @@
    88,
    90,
    92,
+   93,
    94,
+   95,
+   96,
    97,
+   98,
    100,
    101,
    102,
@@ -123,18 +136,21 @@
    107,
    108,
    110,
+   111,
    113,
    114,
+   115,
    116,
    117,
    118
   ],
   "missed": [
+   57,
    99,
    109
   ],
   "left": [],
-  "fraction": 0.9770114942528736
+  "fraction": 0.9702970297029703
  },
  "passes_95_percent": null,
  "slope": null,
@@ -644,6 +660,29 @@
    "mag_err": 0.2028411330553389,
    "nearest_arcsec": 185.06,
    "nearest_name": "32271 (2000 PH4)"
+  },
+  {
+   "det": "wfi14",
+   "direction": "east",
+   "x": 165,
+   "y": 3655,
+   "vx": 50.2,
+   "vy": 1.0,
+   "ra": 302.85608943305795,
+   "dec": -19.84634277563492,
+   "utc": "2026-09-30T17:24:54.276",
+   "nu": 13.331038274277756,
+   "confirm_nu": 11.948119692083804,
+   "distance_au": 3.6862083975616793,
+   "heliocentric_au": 4.1953533705586,
+   "distance_at_bound": false,
+   "zero_point": 27.1533,
+   "stars": 7,
+   "aperture_fraction": 0.9093831659453205,
+   "mag": 27.281714064879292,
+   "mag_err": 0.1381561425453193,
+   "nearest_arcsec": 93.77,
+   "nearest_name": "805180 (2016 CY371)"
   }
  ]
 }
