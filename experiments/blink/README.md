@@ -133,6 +133,24 @@ sideways controls for eastward tracks, masked-aperture photometry, and 200 injec
 individual outcomes and speed bins. Completeness refers to finding a peak. A missing 50% crossing
 means that the planted range did not constrain it. See the dated [implementation notes](NOTEBOOK.md).
 
+### Checking the field tables
+
+After all 18 reports are present, run `python -I pipeline/run3_tables.py` locally. It replays
+the threshold decisions for the sky and shuffled controls and checks the Run 2 associations.
+It writes two tables under `results/run3/` without downloading frames.
+
+- `catalog.csv` has one row per confirmed track, including its three filter scores, joint
+  later score, nearest nominal JPL position and separation, and the curved search trials
+  where applicable. Positions are detector pixels and degrees at the given UTC. Velocities
+  are the vetted F146 motion in pixels/hour. Eastward trial distances in AU and velocity
+  adjustments describe the search maximum. A value at a boundary cannot constrain a distance.
+  A blank magnitude means photometry was unavailable. A blank Run 2 ID means no counterpart
+  in the earlier search. Neither condition changes the confirmation decision.
+- `recovery.csv` keeps all 118 earlier westward IDs, including misses. The nearby counts
+  use the same per-coordinate limits (3 pixels and 1.6 pixels/hour) at the indicated stage.
+  Refinement can move a candidate into or out of that box. A blank nearby score means no
+  matching entry in that table. It does not measure the significance below threshold.
+
 ## One-detector CUDA pilot
 
 `pipeline/colab_pilot.py` uses the [official Google Colab CLI](https://github.com/googlecolab/google-colab-cli)
