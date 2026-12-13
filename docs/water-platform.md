@@ -386,3 +386,26 @@ baselines are likely to gain about 0.1 NSE when recalibrated, which matters for 
   `fetch_nwis.py` retried and went on.
 - Not done: the exam runner (`run_arm.py`), the NWM stage the baseline scripts read, and the owner's decisions in
   `PREREG.md`. No exam row has been scored.
+
+## Water-forcing result (13 Dec 2026)
+
+The check prepared above ran once, on the main exam (WY1990-99, 619 basins), after the plan and the runner were
+frozen. Write-up: [`docs/experiments/water-forcing.md`](experiments/water-forcing.md); every number:
+`experiments/water-forcing/RESULTS.md`. Weights, verdicts and `model.yaml` rows are unchanged.
+
+- **ERA5-Land costs FlowCast about 0.1 NSE.** Main-exam median NSE 0.341 → 0.440 with Daymet precipitation and
+  temperature, 0.480 with NLDAS. Against NWM v3.0, which does not read the weather, the gap halves on the main exam
+  and closes at nowcast leads 3 and 7 days.
+- **It costs the GR4J-based baselines about 0.2.** Calibrated GR4J 0.473 → 0.669, the 12-neighbour regionalisation
+  0.385 → 0.607. So FlowCast's gap to regionalisation widens from 0.044 to 0.167 (Daymet) or 0.089 (NLDAS). That gap
+  is the method. With ERA5-Land GR4J parameters kept, the gap stays at about 0.05.
+- **BasinDetective barely moves.** Most change-detection scores shift by less than 0.01; its runoff-ratio loss gets
+  worse, partly because the true runoff ratio depends on which precipitation is used.
+- **Mechanical headline** (Daymet, recalibrated baselines): FlowCast mixed (NLDAS replicate: mostly method),
+  BasinDetective mostly method.
+- Stop rule 2 needed the owner: arm E reproduced all 987 named shipped numbers, and three stricter extra checks
+  differed by 1e-7 to 4e-6. The owner ruled the rule met on 13 Dec 2026.
+
+For WaterSim 1.1: the water-yield refit should be weighed against this. Most of the gain stays when Daymet is scaled
+to ERA5-Land's long-term mean (D-lvl: FlowCast 0.451), so the day-to-day pattern of ERA5-Land's precipitation
+matters more than its level.

@@ -144,15 +144,17 @@ ReservoirPilot v1.0.1 made its causal task the default; no verdict changed. What
    baselines added. The dev-tuned energy balance ties SnowSense; the dev-tuned reservoir rule loses to ReservoirPilot.
    Still open: NWIS for FlowCast's recent exam and flood peaks, and a SnowSense rung that beats the tuned physics
    above 1,500 m (it already does below).
-2. **Independent forcing** (Daymet or NLDAS, backlog `water-forcing`): re-run every exam to separate method skill
-   from ERA5-Land's bias. The single biggest gap. Source found 11 Dec 2026: the CAMELS v1.2 basin means on Zenodo
-   (about 290 MB by range reads, 1980-2014, which covers the main exam). A pre-registration comes first; the owner
-   reads it before anything is scored.
+2. **Independent forcing** (Daymet or NLDAS, backlog `water-forcing`): **done 13 Dec 2026**, main exam only
+   (`docs/experiments/water-forcing.md`). Better weather lifts FlowCast by about 0.1 NSE (0.341 → 0.440 Daymet,
+   0.480 NLDAS) and closes its nowcast gap to NWM, but the recalibrated GR4J baselines gain about 0.2, so the gap to
+   regionalisation is the method and widens. BasinDetective barely moves. Open: a FlowCast retrain with priors
+   fitted to the new weather (a new rung); the recent exam (WY2016-23) needs forcing past 2014.
 3. **WaterSim v1.1** (backlog `watersim-v11`): the code half is done (11 Dec 2026). WaterSim 1.1.0 holds the seven
    wrapper fixes behind off-by-default switches, and the defaults are byte-identical to v1.0. Left, with the data
    release unpacked: one water-yield refit (FlowCast's and BasinDetective's fits disagree, dry plains 0.72 against
    0.93), drift per region and era, then each model picks its switches, rebuilds its frozen set and is re-scored
-   once, together with item 2.
+   once. Weigh the water-yield refit against item 2: most of the forcing gain is the day-to-day pattern of
+   precipitation, not its level.
 4. **Model rungs named by the build:** FlowCast a snow rung driven by twins on the snowy dev basins, then
    out-of-domain exams on CAMELS-GB, CL, BR and AUS; SnowSense a wind- or exposure-dependent snowfall under-catch prior
    for its −9 % peak bias; BasinDetective realistic reservoirs fitted to the ResOpsUS dev dams, then a sequence

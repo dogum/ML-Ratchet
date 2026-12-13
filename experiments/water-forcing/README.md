@@ -4,11 +4,12 @@ Backlog item `water-forcing`. Question: how much of each water model's exam gap 
 ERA5-Land forcing? The main-exam rows of FlowCast and BasinDetective, models and baselines, re-scored with CAMELS
 basin-mean Daymet and NLDAS in place of ERA5-Land. Evaluation only; weights, verdicts, ratchets and splits do not change.
 
-Status (12 Dec 2026): plan frozen, code frozen, arm E scored, stopped at stop rule 2. The three comparisons the
-rule names pass (FlowCast main summary 337/337 numbers at 1e-6, BasinDetective `exam_v11_rescore.json` 535/535 at
-1e-9 relative, 115/115 `model.yaml` baseline values). The runner's stricter extra checks found one CSV rounding
-artefact and Budyko-Fu values at 2 of 619 basins that differ by 1e-7 to 4e-6, so `results/E_check.json` says
-`pass: false`. No forcing arm has run. The owner decides whether stop rule 2 is met; see `results/RUNLOG.md`.
+Status (13 Dec 2026): done. Plan and code frozen 12 Dec 2026; arm E reproduced the shipped numbers (stop rule 2
+ruled met by the owner on 13 Dec 2026, see `results/E_check.json`); the eight forcing runs and the analysis ran once
+on 13 Dec 2026. Result: Daymet or NLDAS weather lifts FlowCast's median NSE from 0.341 to 0.440 or 0.480, but the
+recalibrated GR4J-based baselines gain about twice as much, so the gap to them widens (method); the nowcast gap to
+NWM closes (forcing). BasinDetective barely moves (mostly method). Full table: `RESULTS.md`; write-up:
+`docs/experiments/water-forcing.md`.
 
 | Path | What it is |
 |---|---|

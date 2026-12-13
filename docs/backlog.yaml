@@ -61,17 +61,6 @@ ideas:
     exam: "Each gap's 'done when' in the platform HANDOFF (e.g. generic dev twins within ±30 % annual and daily r >= 0.7 on thermal meters; heat pump vs resistance AUC > 0.7 on RECS dev); then every model's frozen set rebuilt and every rung re-scored"
     status: candidate
     note: "BuildingSim v1 and its four models came in on 17 Nov 2026 (docs/building-platform.md). The same day's second round put the four models' wrappers into BuildingSim 1.0.1 behind flags and tried opt-in physics 1.1-1.4: district plants fixed chilled water, but steam and hot water did not transfer between campuses, and flatter electricity, the heat-pump signature and generator intensity fell short of their dev targets. No model adopted a version."
-  - id: water-forcing
-    name: Independent forcing for the water exams
-    kind: data
-    domain: Hydrology
-    question: "How much of each water model's exam gap is the method, and how much is ERA5-Land? Re-run every water exam (models and baselines) with Daymet or NLDAS forcing in place of ERA5-Land."
-    physics: "Unchanged WaterSim; the same frozen splits and windows, only the weather input changes"
-    data: "The original CAMELS v1.2 basin-mean Daymet and NLDAS forcing, 1980-2014 (the CAMELS DOI now resolves to Zenodo 15529996, CC BY 4.0); for later years Caravan MultiMet CPC precipitation (Zenodo 14196771) or CAMELSH NLDAS hourly (Zenodo 15066778)"
-    data_url: https://zenodo.org/records/15529996
-    exam: "Every FlowCast, SnowSense and BasinDetective exam row re-scored with the new forcing next to the ERA5-Land numbers; literature comparisons become possible only after this"
-    status: in-progress
-    note: "ERA5-Land under-catches mountain and Pacific Northwest precipitation (50 of 671 basins have runoff ratio > 1) and drifts about 6 % between decades, which caps every method (docs/water-platform.md). Source found 11 Dec 2026: basin-mean Daymet and NLDAS 1980-2014 are 148 + 142 MB of HTTP range reads from the 3.41 GB CAMELS zip on Zenodo (the old GDEX URLs answer 404); variables dayl, prcp, srad, swe, tmax, tmin, vp, no PET. That covers the main exam (WY1990-99). The recent exam (WY2016-23) can swap precipitation only (Caravan MultiMet CPC, 42 MB for the 671 basins) unless CAMELSH (up to 57 GB) is fetched; gridded Daymet v4 needs an Earthdata login (401). Prepared 11 Dec 2026 up to the pre-registration (experiments/water-forcing/PREREG.md, a DRAFT with 10 open decisions for the owner); no exam row scored. Fetched: the CAMELS forcing (290 MB), the Caravan stream and NWIS. On the 52 dev basins, non-exam years: Daymet has 6 % more rain than ERA5-Land, NLDAS 1 % less; dev basins with runoff ratio > 1 fall from 3 to 1; ERA5-Land's decadal rain drift (-7 %) is absent in both; GR4J recalibrated on dev gains about 0.1 NSE with either. Next: the owner answers the decisions and says go, then the prereg is frozen and the exam rows are scored once."
   - id: watersim-v11
     name: WaterSim v1.1
     kind: platform
@@ -304,3 +293,15 @@ run:
     writeup: docs/experiments/dial-wtemp.md
     status: done
     note: "Brainstorm 18 Nov 2026; first stop on the real-data dial. First measured in the Water Temperature Dial (28 Nov 2026, docs/experiments/dial-wtemp.md): CORAL domain adaptation on unlabelled real inputs (S3) tied the standard bank (-0.04 °C RMSE) and never beat the dev-calibrated sim-only recipe in six situations (0 wins, 4 ties, 2 losses: new rivers 1.78 vs 1.57 °C, known rivers in new years 1.72 vs 1.57 °C). Among zero-label steps, calibrating the simulator was the lever (-0.25 °C, a win). Closed by the owner on 12 Dec 2026: the one measurement found no gain, and calibrating the simulator did better; a second model is not planned."
+  - id: water-forcing
+    name: Independent forcing for the water exams
+    kind: data
+    domain: Hydrology
+    question: "How much of each water model's exam gap is the method, and how much is ERA5-Land? Re-run every water exam (models and baselines) with Daymet or NLDAS forcing in place of ERA5-Land."
+    physics: "Unchanged WaterSim; the same frozen splits and windows, only the weather input changes"
+    data: "The original CAMELS v1.2 basin-mean Daymet and NLDAS forcing, 1980-2014 (the CAMELS DOI now resolves to Zenodo 15529996, CC BY 4.0); for later years Caravan MultiMet CPC precipitation (Zenodo 14196771) or CAMELSH NLDAS hourly (Zenodo 15066778)"
+    data_url: https://zenodo.org/records/15529996
+    exam: "The main-exam rows (WY1990-99, 619 basins) of FlowCast (16) and BasinDetective (29), models and baselines, re-scored once under four forcing arms and two baseline modes beside ERA5-Land; paired bootstrap over basins (pre-registration frozen 12 Dec 2026). SnowSense reads SNOTEL weather, so it had nothing to swap"
+    writeup: docs/experiments/water-forcing.md
+    status: done
+    note: "ERA5-Land under-catches mountain and Pacific Northwest precipitation (50 of 671 basins have runoff ratio > 1). Prepared 11 Dec 2026 (CAMELS v1.2 Daymet and NLDAS, 290 MB of range reads from the Zenodo zip), plan and runner frozen 12 Dec 2026, run once 13 Dec 2026 on the main exam (WY1990-99, 619 basins; the recent exam was not re-scored, owner decision 1). Arm E reproduced the 987 named shipped numbers; the owner ruled stop rule 2 met after three stricter checks differed by 1e-7 to 4e-6. Result: Daymet or NLDAS lifts FlowCast from 0.341 to 0.440 or 0.480 median NSE, and the gap to NWM v3.0 closes at nowcast leads 3 and 7 days (forcing). But recalibrated GR4J (0.473 to 0.669) and U-k12 regionalisation (0.385 to 0.607) gain about twice as much, so the ungauged gap widens from 0.044 to 0.167 (method). BasinDetective barely moves (mostly method). Headline by the prereg rule: FlowCast mixed (NLDAS replicate: mostly method), BasinDetective mostly method. Weights and model.yaml rows unchanged; supplementary rows are the owner's call. Next: a FlowCast retrain with priors fitted to the new weather would be a new rung; WaterSim 1.1's water-yield refit should be weighed against this."

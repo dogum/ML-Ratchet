@@ -268,3 +268,20 @@ This replaces the "not re-scored" item of the previous entry.
 ## 27 Nov 2026 — audit resolution
 
 The two-reviewer audit (`docs/audits/`). Training now seeds torch and restores both random generators on resume (historical rungs were trained unseeded), and the nowcast API refuses lead 0. The exam used leads 1, 3 and 7 and is unchanged.
+
+## 13 Dec 2026 — water-forcing re-score (evaluation only)
+
+The main exam (WY1990-99, 619 basins) was re-scored with CAMELS basin-mean Daymet and NLDAS weather in place of
+ERA5-Land, model and baselines, under a plan frozen before any number (`experiments/water-forcing/`, write-up
+`docs/experiments/water-forcing.md`). Weights, `model.yaml` rows and verdicts are unchanged.
+
+FlowCast's median NSE goes from 0.341 to 0.440 (Daymet) and 0.480 (NLDAS). NWM v3.0 stays at 0.550, so the gap to it
+halves, and at nowcast leads 3 and 7 days it closes (0.478 → 0.585 and 0.429 → 0.550). But the baselines that read the
+weather gain more: U-k12 0.385 → 0.607 and calibrated GR4J 0.473 → 0.669 once recalibrated. The ungauged gap to U-k12
+widens from −0.044 to −0.167 (NLDAS −0.089). With ERA5-Land GR4J parameters kept, it stays at −0.048. Headline by the
+prereg's rule: mixed (Daymet), mostly method (NLDAS). Snowy and large basins gain nothing (0.404 → 0.377, 0.226 →
+0.184).
+
+What it means for this model: the gap to regionalisation is the method, not the weather data. The weights still carry
+the p1 water-yield multiplier fitted to ERA5-Land, so a retrain with priors fitted to the new weather is untested and
+would be a new rung.
