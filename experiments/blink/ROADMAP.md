@@ -1,23 +1,23 @@
 # Blink: where it stands, where it could go
 
-As of 2026-12-13. Generated from `pages/roadmap/roadmap.json` by `pages/roadmap/build.py`; as a page with a star chart: https://claude.ai/artifact/DzjkdeVvQ248Aj8DaUxAZi.
+As of 2026-12-13. [Open the star chart](pages/roadmap/index.html). Generated from `pages/roadmap/roadmap.json` by `pages/roadmap/build.py`.
 
-Run 2 confirmed 118 westward tracks and two eastward tracks in one night of public Roman data. Run 3 is underway. The detector reports and interactive review separate tests already completed from questions that need the full field.
+Run 3 recovered 115 of the 118 earlier westward tracks, passing the 95% test across all 18 detectors. Inspect the three misses, three shuffled passes and one close JPL position in the offline review. Establishing identities still needs follow-up.
 
 ## Where it stands
 
-- **118** moving bodies confirmed in one night, on all 18 detectors (0.28 square degrees)
-- **107** distances from parallax; middle half 34–53 AU, median 41.7
-- **2** bodies drifting the other way: P1 at 5.8 AU on an eccentric orbit, P2 at 4.1 AU, probably a Hilda
-- **1** Centaur candidate, object 109: about 17 AU, tilted at least 17° (weak)
-- **12** bodies at 26–35 AU in a field 0.2° from Neptune's L5 point
-- **28.3** F146 AB magnitude where the search finds half of everything
-- **0.36** count slope (0.32–0.40), close to JWST's 0.29
-- **120** tracks checked against JPL, zero nominal matches within 8″
+- **141** tracks passed the later-frame test across 18 Roman detectors
+- **117** westward tracks, including two without a Run 2 counterpart
+- **24** eastward tracks, including P1 and P2 from Run 2
+- **97.46%** earlier westward tracks recovered. The three misses were #57, #99 and #109
+- **3** shuffled passes, all near bright westward paths during confirmation
+- **28.17** median westward 50% point in F146 AB, using 150 injections per detector
+- **0.404** count slope (0.362–0.447), about 2.54 times as many per magnitude
+- **1** track within 8″ of a JPL position. Its northward motion conflicts with the prediction
 
 ## On the branch
 
-- **Resumable Run 3 pipeline**: per-frame templates, trailed filters, curved confirmation, shuffled controls, detector-specific photometry and artificial movers
+- **Run 3 on all 18 detectors**: per-frame templates, trailed filters, curved confirmation, shuffled controls, detector-specific photometry and 3,600 artificial movers
 - **6 pages**: the field, guide, roadmap, Run 1 report, teaching sandbox and a new offline review of Run 3 and the JPL check
 - **3 pre-registrations**: rules written before each run's data: PREREG.md, PREREG_run2.md, PREREG_run3.md
 - **A notebook that says what failed**: NOTEBOOK.md logs every rung, the misses included
@@ -28,7 +28,7 @@ Run 2 confirmed 118 westward tracks and two eastward tracks in one night of publ
 - **The search's brightness readout lost light.** Its median template kept part of each mover's own light, and its 4σ clip capped bright cores: 0.29 mag lost for most objects, up to 1.9 for the brightest. Re-measured with a template that leaves each object out; fake movers beside every object come back at 0.997.
 - **The planted fakes were too broad.** Built from the average star shape and placed by linear interpolation, they read 0.64 mag faint where real objects read 0.29. The depth moved from 27.85 to 28.3 once that was accounted for.
 - **One zero point for 18 detectors.** The frames' own keywords run 26.95–27.36 in F146. The sky, flat to 1% once each detector's own value is used, confirmed them.
-- **A count slope that wasn't.** The first fit said 0.76, far steeper than JWST. It mixed the search's magnitudes with the fakes' scale. Fixed, it is 0.36.
+- **A count slope that wasn't.** The first Run 2 fit mixed the search and injection magnitude scales. The correction moved the result from 0.76 to 0.36. Run 3 measures sensitivity separately on each detector.
 - **P2's lost last stop.** A body 4 AU away bends off a straight line overnight. Stacking along curved tracks brought its last stop back at 50σ.
 
 ## Every road, nearest first
@@ -37,7 +37,7 @@ Run 2 confirmed 118 westward tracks and two eastward tracks in one night of publ
 
 **Which tracks could have uncertain orbits?** · ready · Mac
 
-The JPL screen found zero nominal matches within 8″. The one slow westward prediction, 2020 KO54, has a short observation arc.
+WFI04 passed the position screen for 2021 HX17, but the directions differ. The slow westward prediction for 2020 KO54 also has a short observation arc.
 
 - First step: Propagate the orbit covariance to Roman and compare the position and drift of each track.
 - Done when: A ranked list of possible associations with uncertainties.
@@ -56,28 +56,28 @@ All 121 archived cutouts were restored and the brightness measurements reproduce
 - First step: Use pipeline/verify_cutouts.py and compare its manifest with results/cutouts.json.
 - Done when: The backup matches all 121 SHA-256 hashes.
 
-### Run 3, on Metal or CUDA (days)
+### Run 3, on Metal and CUDA (complete)
 
-**Measure the cost per detector** · ready · Mac and Colab
+**Measure the cost per detector** · complete · Mac and Colab
 
-Metal and CUDA passed the WFI07 comparison with zero RMS error. The GPU handles only part of a detector run. Transfers, templates and confirmation also take time.
+Metal and CUDA both reproduced their host CPU maps exactly. Transfers, templates and later-frame checks also contribute to the elapsed time.
 
-- First step: Compare the WFI07 Mac and WFI02 Colab pilots, accounting for setup, download time and differences in candidate counts.
-- Done when: A bounded plan for the remaining detectors with a disk and compute estimate.
+- Method: Time the WFI07 gate and the WFI02 pilot. Overlap transfers on the remaining 16 detectors.
+- Result: The 16 completed detector intervals totaled 8,741 seconds, excluding startup, calibration and interrupted work.
 
-**Run 3: keep the light** · next · Mac or CUDA
+**Run 3 recovery test** · complete · Mac or CUDA
 
-WFI07 recovered all nine previous westward tracks. The field result still needs independent injection tests and shuffled controls on every detector.
+New templates can change which objects pass. The preregistered threshold was 95% of eligible earlier westward tracks.
 
-- First step: Resume the missing detectors with pipeline/run3.py and retain the portable report for each one.
-- Done when: Depth measured on every detector; run 2's objects found again (95% or better), new ones confirmed.
+- Method: Repeat both directions with real and shuffled exposure times and 200 artificial movers per detector.
+- Result: All 18 reports passed validation. Recovery reached 97.46%. See the audit in results/run3/recovery.csv.
 
-**The Hildas** · next · Mac or CUDA
+**Search at Hilda speeds** · complete · Mac or CUDA
 
-P2 was found at the very edge of the eastward grid. Hildas, the asteroids that ride in a 3:2 dance with Jupiter, cross this field at 2–6″ an hour, faster than anything run 2 searched eastward.
+The earlier search reached P2 near the velocity limit. A wider search probes faster eastward motion.
 
-- First step: Inspect the eastward signals in pages/review. Treat distances at either scan edge as unresolved.
-- Done when: Report the eastward sample and its measured sensitivity. Classifying an orbit requires further observations.
+- Method: Search to 60 pixels per hour with trailed filters, then compare the later stack with 60 sideways trials.
+- Result: The peak search recovered 882 of 900 eastward injections. Three distance scans hit the lower limit. Orbital classes remain open.
 
 ### Quests, the science (weeks)
 
@@ -111,16 +111,16 @@ F158 overlaps the strong 1.5 µm water-ice band; F106 sits where ice absorbs lit
 
 **The inner zoo** · needs data · Any
 
-A comet-like body at 5.8 AU, a probable Hilda at 4.1 AU and a tilted Centaur candidate at 17 AU, all in one night. Each wants an orbit, and an orbit wants more nights.
+The curved search gives candidate distances. One night of motion is insufficient to assign a dynamical class.
 
-- First step: Curved-track distances for every eastward find in run 3; watch the bucket for revisits of this patch.
+- First step: Look for repeat visits and compare predicted motion across nights.
 - Done when: Orbit classes with honest odds.
 
 **Where the sizes break** · idea · Any
 
-Counts climb by 10^0.36 per magnitude here and 10^0.29 in JWST's fainter search. Somewhere around this depth the climb is known to slow; with run 3's depth and per-detector completeness, this field can say where.
+The full-field Run 3 fit gives a slope of 0.404. A single slope cannot locate a break.
 
-- First step: Rerun pipeline/count_slope.py on run 3's catalogue and completeness.
+- First step: Compare a broken power law with the single-slope fit while propagating uncertainty in the injection curves.
 - Done when: A slope on each side of a break, or a limit on where it can be.
 
 **The main-belt census** · idea · CUDA box
@@ -190,6 +190,7 @@ Everything here came from public data; the catalogue should go back out the same
 
 ## Pages
 
+- [Run 3 field review](pages/review/index.html)
 - How Blink works: https://claude.ai/artifact/JfYHyTQACm2u4RDY2JuZqJ
 - The whole field: https://claude.ai/artifact/UWMnZsDBUFRfvk2jNYSC3d
 - Run 1 report: https://claude.ai/artifact/Sh422Rc9xgvGr6FpVdZR5c

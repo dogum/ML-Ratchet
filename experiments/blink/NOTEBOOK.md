@@ -462,3 +462,41 @@ the time estimate. On restart use the larger of both clocks for elapsed time and
 the balance change and the local estimate into the next session. Save the digest beside each remote
 report so the client can check for completed results before shutting down after a stream failure.
 No changes to the search, thresholds or earlier reports.
+
+## 2026-12-13, 06:45 UTC · All 18 detectors saved and checked
+
+The second L4 allocation repeated the comparison on WFI07. Its CPU map took 163.57 s and the
+CUDA map took 57.11 s, again with zero RMS and all 12 candidates identical. WFI12 through WFI18
+completed on this allocation. The client retrieved and verified each report and released the VM.
+No assignment was active after shutdown. The field used two CPU/GPU comparisons on Colab in
+addition to the earlier WFI02 pilot. No full detector frames for the remaining field were stored
+on the Mac. The 16 additional JSON reports together measure about 4.02 MiB.
+
+The 16 completed detector intervals totaled 8,741.0 s with a median of 543.5 s. These intervals
+include any remaining input waits, the searches, later-frame checks and report creation. They
+exclude setup, WFI07 comparisons and work lost on disconnection. Group boundaries restart prefetch.
+The server’s logs provided these durations. All 16 SHA-256 values matched the files on disk.
+
+| Detector | Seconds | Detector | Seconds |
+|---|---:|---|---:|
+| WFI01 | 611.2 | WFI11 | 601.1 |
+| WFI03 | 517.3 | WFI12 | 598.6 |
+| WFI04 | 481.4 | WFI13 | 572.0 |
+| WFI05 | 552.1 | WFI14 | 534.9 |
+| WFI06 | 570.6 | WFI15 | 518.3 |
+| WFI08 | 509.4 | WFI16 | 600.0 |
+| WFI09 | 491.8 | WFI17 | 531.1 |
+| WFI10 | 558.2 | WFI18 | 493.0 |
+
+All 18 reports validated again from disk without fetching frames. Replayed the grid, vetting and
+confirmation decisions from the saved scores and checked associations against the earlier catalogue.
+Recovered 115 of 118 eligible westward objects. #57 failed the template check. No nearby grid
+peak was retained for #99 or #109. Only #109 has a follow-up subthreshold measurement. All three
+stay in the denominator. Both P1 and P2 returned. Two further westward and 22 further eastward
+signals passed. The 141 accepted positions have no pair closer than 30 pixels on a single detector.
+
+Three shuffled westward tracks passed. Besides WFI08, a control on WFI09 approached #8 within
+one pixel in 45 frames and one on WFI14 approached #1 in 12 frames. None was removed. The
+injection curves and measured magnitudes gave a slope of 0.404 for the 114 in-range westward
+signals. See [RESULTS.md](RESULTS.md) for counts, calibration limits and distance caveats.
+The field view now opens first and links the three misses and control paths to the data.

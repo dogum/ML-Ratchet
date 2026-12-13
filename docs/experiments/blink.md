@@ -1,6 +1,6 @@
 # Blink: moving objects beyond Neptune in Roman's public data
 
-*Discovery experiment, 9-10 Dec 2026. Scripts, pages and raw results: [`experiments/blink/`](../../experiments/blink/).
+*Discovery experiment, 9–13 Dec 2026. Scripts, pages and raw results: [`experiments/blink/`](../../experiments/blink/).
 Rules fixed before the first real search: [`PREREG.md`](../../experiments/blink/PREREG.md).*
 
 The Roman Space Telescope puts its calibrated frames in a public bucket within days, with no account and no
@@ -12,15 +12,24 @@ so a source too faint for any single frame rises out of the noise.
 Nothing is trained yet. The search is classical, and its controls (an initial mirrored search,
 injected synthetic movers, confirmation in independent frames) are the exam a future vetting model would face.
 
-## Run 3 progress
+## Run 3 · 18 detectors
 
-The [new search](../../experiments/blink/PREREG_run3.md) uses a different template for each exposure,
-measures its sensitivity on each detector and searches for eastward motion up to 60 pixels per hour.
-Real eastward objects turned up in Run 2, so Run 3 uses shuffled exposure times as the control.
-Use the [interactive review](../../experiments/blink/pages/review/index.html) to inspect the stacks.
-See the [detector results](../../experiments/blink/RESULTS.md) and [run instructions](../../experiments/blink/README.md).
-The [JPL screen](../../experiments/blink/results/known_objects.json) found no nominal match within
-8″ for any of the 120 Run 2 tracks. A short orbital arc can leave the predicted position highly uncertain.
+**The search recovered 115 of 118 earlier westward tracks (97.46%) and passed the
+[95% test](../../experiments/blink/PREREG_run3.md).** It used a different template for each
+exposure, tested 3,600 artificial movers and widened the eastward grid to 60 pixels per hour.
+The [141 confirmed tracks](../../experiments/blink/results/run3/catalog.csv) include 117
+westward and 24 eastward signals. Two westward and 22 eastward tracks have no Run 2 counterpart.
+See the [118 recovery decisions](../../experiments/blink/results/run3/recovery.csv) for the misses.
+
+The [interactive review](../../experiments/blink/pages/review/index.html) maps the tracks and
+plots the three surviving shuffled controls. Each passed close to a bright real track during
+the later observations. The one position within 8″ of a JPL prediction has the opposite sign
+of declination motion. These signals need follow-up for identification.
+
+The median westward 50% recovery point was F146 28.17 AB. Using each detector’s measured
+sensitivity gives a count slope of 0.404 (0.362–0.447), about 2.54 times as many per magnitude.
+See the [full results and limits](../../experiments/blink/RESULTS.md) and
+[run instructions](../../experiments/blink/README.md).
 
 ## Verdict, run 1
 
@@ -87,8 +96,9 @@ coming back biased, and fixed. Running a second detector's download beside a sea
 
 ## Next
 
-Orbits for the uncertain catalogue predictions, a wider eastward grid, a search template that keeps each
-mover's light (0.1–0.2 mag more depth; rules in PREREG_run3.md); calibrated near-infrared colours; a vetting model trained only on
-injections; and other Roman visits to this spot, for orbits. A plain-language guide to all of this:
-[How Blink works](https://claude.ai/artifact/JfYHyTQACm2u4RDY2JuZqJ) (source in `experiments/blink/pages/guide/`); where it
-goes next: [the roadmap](https://claude.ai/artifact/DzjkdeVvQ248Aj8DaUxAZi) (`experiments/blink/ROADMAP.md`).
+Compare the three misses with the original measurements and test how often the shuffled
+paths collect light from actual movers. Before assigning orbits, compare uncertain catalogue
+predictions with the measured motion and look for other Roman visits to this field.
+Calibrated colours and an injection-trained vetting model remain open questions.
+See [How Blink works](../../experiments/blink/pages/guide/index.html) and
+[the updated roadmap](../../experiments/blink/ROADMAP.md).

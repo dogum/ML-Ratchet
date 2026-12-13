@@ -3,15 +3,23 @@
 Shift-and-stack search for faint, slow-moving bodies (Kuiper Belt objects and beyond) in the Roman Space
 Telescope's public calibrated frames. The search is classical: nothing here is trained yet. Write-up:
 [`docs/experiments/blink.md`](../../docs/experiments/blink.md). Rules fixed before searching:
-[`PREREG.md`](PREREG.md) (run 1) and [`PREREG_run2.md`](PREREG_run2.md) (run 2). Dated notebook:
+[`PREREG.md`](PREREG.md) (run 1), [`PREREG_run2.md`](PREREG_run2.md) (run 2) and [`PREREG_run3.md`](PREREG_run3.md) (run 3). Dated notebook:
 [`NOTEBOOK.md`](NOTEBOOK.md). Results: [`RESULTS.md`](RESULTS.md), [`results.json`](results.json).
 
 ## Run 3 · 13 December 2026 UTC
 
-The [preregistered search](PREREG_run3.md) has completed WFI07 on Metal and WFI02 on CUDA.
-The [interactive review](pages/review/index.html) opens directly in a browser. See the
-[partial results](RESULTS.md) and [machine-readable summary](results/run3/summary.json).
-The field verdict and count slope stay open through the last detector.
+**The full field passed the recovery test.** The [preregistered search](PREREG_run3.md)
+recovered 115 of 118 earlier westward tracks (97.46%, target 95%). It confirmed 117 westward
+and 24 eastward tracks across all 18 detectors. Of those, 24 have no Run 2 counterpart.
+Three westward control tracks also passed with shuffled timestamps. All three came within
+one pixel of bright real tracks during confirmation. The sample needs follow-up before any discovery claims.
+
+[Open the interactive field review](pages/review/index.html) locally to see the sky map, inspect
+all three misses and compare the controls. The review also shows the one close JPL position
+and its conflicting direction of motion. See the [results and limits](RESULTS.md), [field summary](results/run3/summary.json),
+[141 tracks](results/run3/catalog.csv) and [118 recovery decisions](results/run3/recovery.csv).
+
+[![Run 3 snapshot across the 18 Roman detectors. Teal circles mark westward tracks, orange diamonds eastward tracks and crosses the three misses.](pages/review/run3-map.png)](pages/review/index.html)
 
 ## Run 2
 
@@ -262,12 +270,13 @@ python pages/build_pages.py --report work/run/main/report_assets.json
 - **Known objects.** `python pipeline/known_objects.py` asks JPL's SB Identification API which catalogued bodies were
   in the field as seen from Roman (heliocentric state from `results/observer.json`) and matches them to the
   catalogue. `--dry-run` prints the request; the reply is saved to `work/sb_ident_response.json`.
-- **Faster eastward movers.** The mirrored grid stops at 16.5 px/hr; P2 sits past its edge. A grid out to about
-  40 px/hr on WFI02 (and the rest) costs about 6 times the search time.
-- **A search that keeps its light.** The search's median template takes about a fifth of a slow mover's light, and
-  its 4σ clip caps the bright ones. Giving each frame its own template, the median of frames taken at least 40
-  minutes earlier or later (by then a mover has moved on), would keep most of that light: 0.1–0.2 mag more depth,
-  after the noisier template. Written down as `PREREG_run3.md`, with fakes built like real objects on every detector.
+- **Eastward movers.** Run 3 widened the search to 60 pixels/hour. Check the three distance
+  maxima at 2 AU and the refinements at the velocity limit before interpreting distances.
+- **Sensitivity.** Run 3 used a separate template for each exposure. A direct comparison of the
+  templates would need the same injected sources and calibration for both searches.
+- **Controls.** Test how often displaced or shuffled tracks approach real ones during follow-up.
+  Each of the three westward shuffled passes was within one pixel of a bright real track in
+  multiple later exposures.
 - **A vetting model.** Injected movers are labelled examples that never touch a real label; the 118 confirmed
   objects and the control peaks are the exam. The JWST team behind the deepest TNO survey so far used a network
   for the same job.
@@ -286,7 +295,8 @@ rules apply: no real labelled training example, never commit downloads, plain wr
 
 The [SB Identification query](https://ssd-api.jpl.nasa.gov/doc/sb_ident.html) used Roman’s heliocentric state at
 2026-09-30 17:24:54 UTC, a one-arcminute field margin, two-pass propagation and no magnitude cut.
-The second pass listed 103 predictions, 45 on detector footprints. None of the 120 Run 2 tracks met the 8″ rule. The closest was #54 and 189674 at 14.68″, moving in opposite directions. The service returned rates
+The second pass listed 103 predictions, 45 on detector footprints. None of the 120 Run 2 tracks met the 8″ rule.
+The closest was #54 and 189674 at 14.68″, moving in opposite directions. The service returned rates
 in arcseconds per hour and no position errors. The Run 2 distances use the field tangent plane.
 
 For Run 3 the separation is spherical. The [motion check](results/run3/motion.json) compares

@@ -1,7 +1,96 @@
 # Results
 
-Numbers come from `results.json`, `results/field_catalog.csv`, `results/prograde_catalog.json` and the per-detector
-folders `results/run1/` (WFI07) and `results/run2/wfiNN/`. Page: `pages/field/index.html`.
+## Run 3 · all 18 detectors
+
+**115 of 118 eligible westward tracks returned (97.46%).** The field passed the
+[preregistered 95% test](PREREG_run3.md). None of the earlier 118 was excluded for leaving
+the detector. The 117 westward and 24 eastward confirmations include both earlier eastward
+tracks (P1 and P2). The remaining **24 tracks without a Run 2 counterpart** comprise two
+westward and 22 eastward signals. They require follow-up to establish identity.
+
+[Inspect the map, tracks and controls](pages/review/index.html) · [Field summary](results/run3/summary.json)
+· [Track catalogue](results/run3/catalog.csv) · [All Run 2 decisions](results/run3/recovery.csv)
+
+Each detector used 23 registered F146 frames, with 48 F106 and 48 F158 exposures available
+for confirmation. The reference epoch is 2026-09-30 17:24:54.276 UTC. Depending on detector orientation,
+the grid has 187–193 westward and 2,451–2,459 eastward paths per starting pixel. The archived reports contain
+candidate, vetting, later-frame and injection records, including rejected tracks.
+
+| Timing | Direction | Peaks at ≥6.5σ | Passed vetting | Passed confirmation |
+|---|---|---:|---:|---:|
+| Real | West | 164 | 135 | 117 |
+| Real | East | 789 | 155 | 24 |
+| Shuffled | West | 33 | 16 | 3 |
+| Shuffled | East | 370 | 57 | 0 |
+
+### Earlier westward tracks missed
+
+| Run 2 ID | Detector | Run 2 F146 AB | What the saved measurements show |
+|---|---|---:|---|
+| #57 | [WFI14](results/run3/wfi14.json) | 27.21 | A grid peak at (750, 2650) reached 8.86σ. Its central template pixel was invalid, so it failed vetting. |
+| #99 | [WFI09](results/run3/wfi09.json) | 28.44 | No retained peak within ±3 pixels on both axes. The peak list alone gives no subthreshold score. |
+| #109 | [WFI02](results/run3/wfi02.json) | 28.25 | The [local recheck](results/run3/wfi02_checks.json) reached 5.72σ, below 6.5σ. |
+
+The two additional westward tracks were at (770, 2544) on WFI05 and (1784, 1194) on WFI06.
+Their F146 magnitudes are 28.24 ± 0.37 and 28.13 ± 0.17 AB. Their later scores are 8.10σ and
+8.36σ. The field test measures retention of earlier objects. It cannot establish an overall
+gain in depth by itself.
+
+### What happened in the shuffled control
+
+All three shuffled passes are included in the table above. In a follow-up check, we compared
+the winning straight-line trial for each pass with the nearest confirmed westward path at
+the later exposure times. Each came within a pixel of a bright earlier object. The agreement
+could arise from light from the real object in the confirmation stack. One shuffle per detector
+and these overlaps limit what can be inferred about the false-alarm rate.
+
+| Detector | Shuffled pixel | Later score | Closest real path | Exposures within 1 px of that path |
+|---|---|---:|---:|---:|
+| WFI08 | (699, 3266) | 27.61σ | #2 | 17 / 96 |
+| WFI09 | (1065, 661) | 48.10σ | #8 | 45 / 96 |
+| WFI14 | (2261, 2104) | 29.42σ | #1 | 12 / 96 |
+
+### Sensitivity and counts
+
+Each detector had 150 westward injections at F146 AB 26.5–29.0 and 50 eastward at AB 24–28.
+The peak search recovered 1,792 / 2,700 westward and 882 / 900 eastward injections. The two
+fractions cover different brightness and speed ranges. They stop at the peak stage, before
+vetting and confirmation.
+
+| Direction | Speed (px/h) | Found | Planted |
+|---|---:|---:|---:|
+| West | 0–4 | 640 | 1,000 |
+| West | 4–8 | 896 | 1,330 |
+| West | 8–12 | 256 | 370 |
+| East | 20–40 | 473 | 478 |
+| East | 40–60 | 409 | 422 |
+
+All 18 westward curves bracketed 50% recovery, from 28.03 to 28.25 AB, with a median of
+**28.17 AB**. Only WFI10 (27.75) and WFI16 (27.67) bracketed half recovery eastward.
+The other 16 have no measured eastward crossing. The revised plant profiles and per-detector
+curves differ from the earlier single-detector calibration. The predicted 0.1–0.2 magnitude
+gain has not been demonstrated by a like-for-like comparison.
+
+Using each detector’s westward curve, the count slope is **α = 0.404** with a profile
+likelihood interval of 0.362–0.447 (Δ log likelihood of 0.5). Counts rise by about **2.54×**
+per magnitude. The fit uses 114 westward tracks in 23.5 ≤ F146 AB < 28.4. Three were fainter.
+The interval holds the measured efficiencies fixed. Uncertainty in those curves and losses
+after peak detection are outside the fit.
+
+### Eastward signals and catalogue associations
+
+- Of 24 eastward signals, 21 had interior distance maxima between 2.08 and 5.83 AU from Roman.
+  Three reached the 2 AU boundary, one on WFI05 and two on WFI07. Nine velocity refinements
+  touched the ±0.6 px/h limit on at least one axis. Two vetted speeds exceeded the original
+  grid’s 60 px/h maximum. These flags can overlap. Trial distances do not establish orbits.
+- Three eastward tracks lack reliable magnitudes. Two have a later filter below 3σ despite
+  passing the combined test. The [CSV](results/run3/catalog.csv) keeps the scores, missing
+  values, best trials and boundary flags. Each detector report has the full distance scans.
+- One track lay within 8″ of a nominal JPL prediction. WFI04 (3470, 914) was 4.16″ from
+  810876 (2021 HX17). Its declination rate was +0.91″/h, while JPL gave −2.48″/h.
+  The [motion check](results/run3/motion.json) argues against an identification. No other
+  track met the position criterion. Predictions have uncertainties, and the absence of
+  a positional association cannot establish a discovery.
 
 ## Run 3 · GPU comparison
 
@@ -14,13 +103,11 @@ Times measure the search only. Acquisition, setup, vetting and confirmation are 
 | [Apple M1](results/wfi07_cpu.json) · [Metal](results/wfi07_metal.json) | 88.09 s | 51.64 s | 1.71× | 0σ |
 | [Colab](results/wfi07_colab_cpu.json) · [NVIDIA L4](results/wfi07_cuda.json) | 157.80 s | 57.41 s | 2.75× | 0σ |
 
-## Run 3 · two of 18 detectors
+## Run 3 · original two-detector pilot
 
-The [live summary on disk](results/run3/summary.json) covers WFI07 and WFI02. The search
-recovered **11 of 12** earlier westward tracks (91.7%), both earlier eastward tracks and five
-additional eastward signals. None of the 55 shuffled peaks survived confirmation. With only
-two detectors, the 95% recovery verdict and the count slope are pending. The five signals are
-candidates for follow-up. Passing the cuts alone does not establish identity or orbital class.
+Before the remaining field ran, WFI07 and WFI02 recovered 11 of 12 earlier westward tracks
+(91.7%), both earlier eastward tracks and five additional eastward signals. None of the 55
+shuffled peaks survived confirmation. These two detectors were selected for specific checks.
 
 | Detector | West recovered | East confirmed | Shuffled confirmations | West plants | East plants | West 50% AB |
 |---|---:|---:|---:|---:|---:|---:|
@@ -70,7 +157,7 @@ with only 2.14σ in F158 alone. Both scans peak at the 2 AU lower boundary and a
 refinement limit. Their distances are unresolved. The stronger signal refines to 60.7 px/h,
 just beyond the 60 px/h grid. Neither has a nominal JPL match within 8″. These tests alone cannot
 establish an orbit or a discovery. Zero confirmations in one shuffle leaves substantial uncertainty
-about the false-alarm rate. [Field totals](results/run3/summary.json) stay provisional until all 18 finish.
+about the false-alarm rate. The [full field](results/run3/summary.json) had three westward control passes.
 
 ## Run 2: the whole field (18 detectors), program 1083, 2026-09-30/10-01
 

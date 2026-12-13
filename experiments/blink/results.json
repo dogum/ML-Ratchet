@@ -402,5 +402,33 @@
     "F106_F158": -0.12
    }
   }
+ },
+ "run3": {
+  "summary": "results/run3/summary.json",
+  "catalog": "results/run3/catalog.csv",
+  "recovery": "results/run3/recovery.csv",
+  "motion": "results/run3/motion.json",
+  "detectors": 18,
+  "west": 117,
+  "east": 24,
+  "shuffled": 3,
+  "west_recovered": 115,
+  "west_eligible": 118,
+  "missed": [
+   57,
+   99,
+   109
+  ],
+  "passes_95_percent": true,
+  "slope": {
+   "n": 114,
+   "mag_range": [
+    23.5,
+    28.4
+   ],
+   "alpha": 0.404,
+   "lo": 0.362,
+   "hi": 0.447
+  }
  }
 }

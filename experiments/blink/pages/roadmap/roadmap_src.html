@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blink roadmap</title>
-<meta name="claude:search" content="Status and roadmap of Blink, a search of public Roman Space Telescope data for faint moving bodies in the outer solar system: what has been found and fixed, and every next step from known-object checks to a GPU run 3, Neptune Trojans, Hildas, light curves and a machine that watches the bucket.">
+<meta name="claude:search" content="Status and roadmap of Blink, a search of public Roman Space Telescope data for faint moving bodies in the outer solar system: what has been found and fixed, and every next step from known-object checks to the Run 3 results, Neptune Trojans, Hildas, light curves and a machine that watches the bucket.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono&family=Literata:opsz,wght@7..72,600&display=swap">
@@ -48,7 +48,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 .card h3{font:600 26px/1.15 Literata,Georgia,serif;margin:0}
 .card p{margin:0}.card dl{margin:4px 0 0;display:grid;gap:8px}.card dt{font-size:13px;color:var(--mute)}.card dd{margin:0}
 .tag{display:inline-block;font-size:12.5px;border-radius:99px;padding:1px 9px;margin-right:6px;border:1px solid var(--rule)}
-.tag.ready{background:var(--car);color:#fff;border-color:var(--car)}.tag.next{background:#e8a33d;color:#1a1204;border-color:#e8a33d}
+.tag.complete{color:#075d50;border-color:#5dc9b2;background:#e1f7f2}.tag.ready{background:var(--car);color:#fff;border-color:var(--car)}.tag.next{background:#e8a33d;color:#1a1204;border-color:#e8a33d}
 .tag.idea{border-color:var(--pru);color:var(--pru)}.tag.long{border-color:#8e6fd1;color:#8e6fd1}.tag.data{border-style:dashed}
 .nav{display:flex;gap:8px;margin-top:auto}.nav button{background:none;border:1px solid var(--rule);border-radius:8px;padding:5px 12px;cursor:pointer;font-size:14px}
 /* status */
@@ -86,7 +86,7 @@ footer{border-top:1px solid var(--rule)}footer ul{display:flex;flex-wrap:wrap;ga
         <button data-w="CUDA box" aria-pressed="false">CUDA box</button><button data-w="Any" aria-pressed="false">Any machine</button>
       </div>
       <svg id="chart" role="img" aria-label="Star chart of Blink's next steps: the September 30 night at the centre, four orbits for this week, run 3, quests and a machine; each step is a star you can select"></svg>
-      <div class="key" aria-hidden="true"><span><i style="background:#ff5a6e"></i>ready</span><span><i style="background:#e8a33d"></i>next</span><span><i style="background:#9ec5ff"></i>idea</span><span><i style="background:#c8cfdb"></i>needs data</span><span><i style="background:#b39ddb"></i>long shot</span></div>
+      <div class="key" aria-hidden="true"><span><i style="background:#5dc9b2"></i>complete</span><span><i style="background:#ff5a6e"></i>ready</span><span><i style="background:#e8a33d"></i>next</span><span><i style="background:#9ec5ff"></i>idea</span><span><i style="background:#c8cfdb"></i>needs data</span><span><i style="background:#b39ddb"></i>long shot</span></div>
     </div>
     <aside class="card" id="card" aria-live="polite"></aside>
   </div>
@@ -96,6 +96,7 @@ footer{border-top:1px solid var(--rule)}footer ul{display:flex;flex-wrap:wrap;ga
 <section class="band" aria-labelledby="h-now">
 <div class="wrap">
   <h2 id="h-now">Where it stands</h2>
+  <p><a href="../review/index.html">Explore Run 3 by detector →</a></p>
   <div class="nums" id="nums"></div>
   <div class="two">
     <div><h3 style="margin-bottom:12px">Fixed along the way</h3><ul class="fixed" id="fixed"></ul></div>
@@ -107,7 +108,7 @@ footer{border-top:1px solid var(--rule)}footer ul{display:flex;flex-wrap:wrap;ga
 <section class="band" aria-labelledby="h-roads" style="padding-top:0">
 <div class="wrap">
   <h2 id="h-roads">Every road, nearest first</h2>
-  <p class="mute">Select one to put it on the chart. "Ready" means it can start today; "needs data" waits on observations that don't exist yet.</p>
+  <p class="mute">Select a step to see it on the chart. Completed steps show their methods and results. Ready steps can start today. Some steps need additional observations.</p>
   <div id="roads"></div>
 </div>
 </section>
@@ -138,7 +139,7 @@ const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
 const svgEl = (t, a = {}, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
-const STATE = {ready: ['#ff5a6e', 'ready', 'ready'], next: ['#e8a33d', 'next', 'next'], idea: ['#9ec5ff', 'idea', 'idea'],
+const STATE = {complete: ['#5dc9b2','complete','complete'], ready: ['#ff5a6e', 'ready', 'ready'], next: ['#e8a33d', 'next', 'next'], idea: ['#9ec5ff', 'idea', 'idea'],
                'needs data': ['#c8cfdb', 'needs data', 'data'], 'long shot': ['#b39ddb', 'long shot', 'long']};
 const RING = Object.fromEntries(D.rings.map(r => [r.id, r]));
 const Q = D.quests;
@@ -161,7 +162,7 @@ function card(q) {
   $('card').innerHTML = `<div class="ring">${esc(r.name)} · ${esc(r.where)} · ${esc(r.span)}</div>
     <h3>${esc(q.title)}</h3><div><span class="tag ${st[2]}">${st[1]}</span><span class="tag">${esc(q.where)}</span></div>
     <p>${esc(q.why)}</p>
-    <dl><dt>First step</dt><dd class="${cmd ? 'cmd' : ''}">${esc(q.first)}</dd><dt>Done when</dt><dd>${esc(q.done)}</dd></dl>
+    <dl><dt>${q.state === 'complete' ? 'Method' : 'First step'}</dt><dd class="${cmd ? 'cmd' : ''}">${esc(q.first)}</dd><dt>${q.state === 'complete' ? 'Result' : 'Done when'}</dt><dd>${esc(q.done)}</dd></dl>
     <div class="nav"><button id="prev" aria-label="Previous road">← ${esc(Q[(i - 1 + Q.length) % Q.length].title)}</button><button id="next" aria-label="Next road">${esc(Q[(i + 1) % Q.length].title)} →</button></div>`;
   $('prev').onclick = () => select(Q[(i - 1 + Q.length) % Q.length].id); $('next').onclick = () => select(Q[(i + 1) % Q.length].id);
 }
@@ -189,7 +190,7 @@ function build() {
   const core = svgEl('g', {'aria-hidden': 'true'});
   core.appendChild(svgEl('circle', {cx, cy, r: 16, fill: 'url(#glow)'}));
   core.appendChild(svgEl('circle', {cx, cy, r: 3.2, fill: '#fff'}));
-  core.appendChild(svgEl('text', {x: cx, y: cy + 26, 'text-anchor': 'middle', style: 'fill:#dfe5ee;font-size:12px;paint-order:stroke;stroke:#0b0e14;stroke-width:4px'}, W < 560 ? 'Sep 30' : 'Sep 30 night · 118 movers'));
+  core.appendChild(svgEl('text', {x: cx, y: cy + 26, 'text-anchor': 'middle', style: 'fill:#dfe5ee;font-size:12px;paint-order:stroke;stroke:#0b0e14;stroke-width:4px'}, W < 560 ? 'Sep 30' : 'Sep 30 night · 141 tracks'));
   const defs = svgEl('defs'); const gr = svgEl('radialGradient', {id: 'glow'});
   gr.appendChild(svgEl('stop', {offset: '0', 'stop-color': '#fff', 'stop-opacity': '.55'})); gr.appendChild(svgEl('stop', {offset: '1', 'stop-color': '#fff', 'stop-opacity': '0'}));
   defs.appendChild(gr); svg.appendChild(defs); svg.appendChild(core);
