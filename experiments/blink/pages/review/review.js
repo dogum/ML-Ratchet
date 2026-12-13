@@ -267,31 +267,35 @@ $('map').onclick = event => {
   $('object').selectedIndex = +dot.dataset.index;
   showObject();
 };
-function view(showRun) {
-  $('run').hidden = !showRun;
-  $('lookup').hidden = showRun;
-  $('signals').setAttribute('aria-pressed', showRun);
-  $('catalog').setAttribute('aria-pressed', !showRun);
-  $('csv').title = showRun ? 'Export the selected detector and direction' : 'Export all 120 catalogue checks';
+function view(tab) {
+  for (const [id, panel] of Object.entries({signals:'run',field:'overview',catalog:'lookup'})) {
+    $(panel).hidden = id !== tab;
+    $(id).setAttribute('aria-pressed', id === tab);
+  }
+  if (tab === 'field') renderField();
+  $('csv').title = {
+    signals:'Export the selected detector and direction', field:'Export the detector comparison',
+    catalog:'Export all Run 2 catalogue checks'
+  }[tab];
 }
-function saveCsv() {
-  const catalog = $('run').hidden;
-  const rows = catalog ? objects : tracks();
-  const keys = catalog ? ['id','det','ra','dec','mag','nearest_name','sep_arcsec'] :
+function saveCsv(all = false) {
+  const catalog = !all && !$('lookup').hidden, field = !all && !$('overview').hidden;
+  const rows = all ? reports.flatMap(r => r.tracks) : field ? detectorRows() : catalog ? objects : tracks();
+  const keys = field ? Object.keys(rows[0]) : catalog ? ['id','det','ra','dec','mag','nearest_name','sep_arcsec'] :
     ['det','direction','x','y','vx','vy','ra','dec','utc','mag','mag_err','nu','confirm_nu',
      'distance_au','distance_at_bound','run2_id','nearest_name','nearest_arcsec'];
   const quote = v => '"' + String(v ?? '').replaceAll('"','""') + '"';
   const csv = [keys.join(','), ...rows.map(r => keys.map(k => quote(r[k])).join(','))].join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
-  a.download = catalog ? 'blink-jpl.csv' : 'blink-' + report().detector + '-' + ($('direction').value || 'both') + '.csv';
+  a.download = all ? 'blink-all-tracks.csv' : field ? 'blink-detectors.csv' :
+    catalog ? 'blink-jpl.csv' : 'blink-' + report().detector + '-' + ($('direction').value || 'both') + '.csv';
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 500);
 }
 
-$('signals').onclick = () => view(true);
-$('catalog').onclick = () => view(false);
-$('csv').onclick = saveCsv;
+for (const tab of ['signals','field','catalog']) $(tab).onclick = () => view(tab);
+$('csv').onclick = () => saveCsv();
 $('track').onchange = showTrack;
 $('detector').onchange = renderReport;
 $('direction').onchange = listTracks;
@@ -325,4 +329,4 @@ if (reports.length) {
 } else {
   $('signals').disabled = true;
 }
-view(Boolean(reports.length));
+view(reports.length ? 'signals' : 'catalog');

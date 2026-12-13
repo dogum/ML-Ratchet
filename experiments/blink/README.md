@@ -41,8 +41,11 @@ Run 2 is done: all 18 detectors of program 1083's night on the ecliptic (30 Sep 
 
 Open [the interactive review](pages/review/index.html) in a local browser, including directly from disk.
 Step through aligned stacks in three filters. Inspect the curved distance scans, injected-source
-recovery by speed, and real versus shuffled counts. The JPL tab shows all 120 earlier tracks,
-their nearest predictions, and the effect of varying the radius. Both views export CSV.
+recovery by speed, and real versus shuffled counts. [Field totals](pages/review/index.html#field)
+maps each detector, links missed IDs to their Run 2 images and compares sensitivity. Select a
+detector on the map and choose **View signals** to inspect its evidence. Use **Export CSV** for
+the current view or **All tracks** for the combined Run 3 catalogue. The JPL tab shows all 120
+earlier tracks, their nearest predictions, and the effect of varying the matching radius.
 Run `python3 -I pages/review/build.py` after updating the detector reports or JPL catalogue.
 The small bundle uses the existing images in `pages/field/img/`.
 
@@ -149,7 +152,30 @@ For a standalone NVIDIA host, install CuPy for the local CUDA toolkit. Use the s
 with `--cuda` and `work/cuda/wfi07` in place of the Apple options. Set `BLINK_BACKEND=cuda` for
 Run 3 and also `BLINK_TEST_GPU=1` for the GPU test. The full CPU map is required on that host.
 
-### Rechecking the WFI02 miss
+## Remaining detectors on Colab
+
+From this directory with the CLI signed in, the following **spends compute units** when there
+are missing reports. It requires the checked WFI07 and WFI02 reports, an idle paid account and
+the same Python environment as the pilot. Leave the computer online during the run.
+
+```bash
+python -I pipeline/colab_field.py --start --cli work/colab-env/bin/colab
+```
+
+The launcher packages the inputs from Git HEAD. One L4 (T4 if allocation fails) repeats the
+WFI07 CPU/GPU comparison before processing batches of four. The VM fetches the public frames
+directly, overlaps one detector of prefetch with computation, and releases each set after
+validation. Only small reports return to the Mac. For each detector the client checks the
+SHA-256 digest, comparison record, controls, catalogue, photometry, stamps and JPL separations,
+then rebuilds the summary and review. Completed detectors are skipped on restart.
+
+Keep the ignored `work/colab-field/meter.json` across attempts. The controller allows 32 of
+35 units and at most nine hours per session. It tracks both balance changes and elapsed time
+at the highest observed rate with a margin. It requires one metered assignment at ≤4 units/hr.
+Both local and remote timers can stop the session. These software controls depend on the CLI
+and service. Verify zero assignments with `colab usage` on exit, including after an interruption.
+
+## Rechecking the WFI02 miss
 
 The post-run diagnostic is optional. It requires only the 24 search exposures. From this directory,
 the following uses temporary storage and leaves a small `results/run3/wfi02_checks.json` file.

@@ -6,13 +6,14 @@
 <title>Blink · Inspect the Roman field</title>
 <link rel="stylesheet" href="review.css">
 <script defer src="data.js"></script><script defer src="review.js"></script>
+<script defer src="field.js"></script>
 </head>
 <body>
 <header><div class="wrap top"><div class="word"><span aria-hidden="true">✳</span> Blink <small>ML RATCHET</small></div><a href="../../README.md">Experiment notes ↗</a></div></header>
 <main class="wrap">
 <div class="kicker">ROMAN WFI &nbsp; / &nbsp; PROGRAM 1083 &nbsp; / &nbsp; 30 SEP – 01 OCT 2026</div>
 <h1>One night on the ecliptic</h1>
-<div class="rail"><nav aria-label="View"><button id="signals" aria-pressed="true">Run 3 signals</button><button id="catalog" aria-pressed="false">JPL cross-check</button></nav><button class="outline" id="csv">Export CSV ↓</button></div>
+<div class="rail"><nav aria-label="View"><button id="signals" aria-pressed="true">Run 3 signals</button><button id="field" aria-pressed="false">Field totals</button><button id="catalog" aria-pressed="false">JPL cross-check</button></nav><button class="outline" id="csv">Export CSV ↓</button></div>
 <section id="run">
 <div class="metrics" id="metrics"></div>
 <div class="split">
@@ -33,6 +34,30 @@
 <section><div class="row"><h2>How faint can we see?</h2><select id="depth" aria-label="Injection direction"><option value="west">West</option><option value="east">East</option></select></div><div id="curve"></div><p class="fine" id="depthNote"></p></section>
 </div>
 <p id="coverage"></p>
+</section>
+<section id="overview" hidden>
+<div class="metrics" id="fieldMetrics"></div>
+<div class="split">
+<article class="plate">
+<div class="platehead"><h2>Across the focal plane</h2><span class="mono">N ↑ &nbsp; E ←</span></div>
+<svg id="focal" viewBox="0 0 700 470" role="group" aria-label="Select a detector to inspect its Run 3 tracks"></svg>
+<div class="legend"><span><b>●</b> West</span><span><strong>◆</strong> East</span><span>× Missed in Run 3</span></div>
+<p class="fine">Points show tracks that passed the later-frame test. Crosses mark earlier westward tracks that this search missed. Select a detector or use the menu.</p>
+</article>
+<aside><label>Explore detector<select id="focusDetector"></select></label>
+<div id="focusDetail" aria-live="polite"></div>
+<button id="inspect" class="outline">View signals →</button></aside>
+</div>
+<div class="twocol">
+<section><h2>Did the new search recover 95%?</h2><div id="verdict"></div></section>
+<section><h2>How fast do counts rise?</h2><div id="slope"></div></section>
+</div>
+<div class="row"><h2>Compare detectors</h2><button class="outline" id="allTracks">All tracks ↓</button></div>
+<p class="fine">Select a detector to open its signals. Recovery counts earlier westward tracks. The 50% column shows the F146 AB magnitude at which half the artificial westward movers are found.</p>
+<div class="scrolltable" tabindex="0" aria-label="Detector results"><table>
+<thead><tr><th>Detector</th><th>Recovered</th><th>West</th><th>East</th><th>Shuffled</th><th>50% AB</th><th>West plants</th><th>East plants</th></tr></thead>
+<tbody id="compare"></tbody></table></div>
+<p class="fine"><a href="../../results/run3/summary.json">Field data ↗</a> · <a href="../../RESULTS.md">Results and limitations ↗</a></p>
 </section>
 <section id="lookup" hidden>
 <div class="metrics" id="catalogMetrics"></div>

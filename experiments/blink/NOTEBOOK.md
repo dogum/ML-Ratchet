@@ -416,3 +416,17 @@ reproduced the two recovered peak scores and showed #109 below threshold at 5.71
 aperture pixels explain the missing brightness at (2336, 2597). Released those local arrays too.
 No thresholds or classifications were changed. The two detectors were selected for specific checks,
 so the 11/12 recovery should not be extrapolated to the field. No additional detector was started.
+
+## 2026-12-13, 03:48 UTC · Field run
+
+Kept the two pilot reports and started the other 16 detectors on a single Colab L4 using
+`a4e3ce0`. The fresh WFI07 reference took 161.06 s on the host CPU and 57.65 s on the L4.
+The significance maps were identical, with zero RMS difference across 16,508,218 valid pixels.
+All 12 candidate records matched the archive, nine passed vetting. The CPU and CUDA map hashes
+match the earlier Colab pilot.
+
+Process four detectors per batch. Overlap downloads for the next detector with the search,
+limit the queue to one detector ahead, and run independent later-frame checks concurrently.
+This changes scheduling only. Each completed report must pass both remote and local validation
+before inclusion in the review. The new field view maps the reported tracks, highlights earlier
+westward misses and exports both the per-detector comparison and the combined track list.
