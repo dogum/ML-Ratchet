@@ -353,3 +353,18 @@ One injected sky per detector uses seed 1083 + detector number. Recovery uses th
 (within 3 px and 1.6 px/h on each axis). Apply it to the old tracks after confirmation as well.
 Report 50% crossings by monotone bin fractions, leave unbracketed limits open. No new field slope or
 field recovery verdict before all detectors finish.
+
+## 2026-12-13, 02:29 UTC · First complete Run 3 detector, WFI07
+
+The 23 retained frames used 8–15 references each. The 4× PSF used 88 stars. The 191 westward
+and 2,457 eastward paths ran three times each (actual, shuffled and injected). The westward sample
+recovered all nine old tracks. Two eastward signals passed confirmation. The curved scan uses 90
+log-spaced distances and a ±0.6 px/h refinement on each velocity axis, with 60 displaced tracks at
+the best fit. Both winners hit 2 AU and a velocity limit. Corrected the local WCS derivative's small
+radial component and repeated the curved test, with no changes to the maxima or classifications.
+The shuffled search produced six vetted peaks and zero confirmations. These are single-detector
+checks. See `results/run3/wfi07.json` for every scan, injection, stack and control count.
+
+Measured 15.4 GiB of disposable arrays. Verified the 33 aligned image stamps, the 200 injection
+records and the report before releasing the WFI07 scratch arrays. Retained the CPU and Metal
+comparison maps, metadata, small cutouts and the original external archives.

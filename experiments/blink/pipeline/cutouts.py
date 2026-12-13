@@ -21,6 +21,7 @@ import asdf
 
 ap = argparse.ArgumentParser(); ap.add_argument("prep"); ap.add_argument("cprep"); ap.add_argument("run"); ap.add_argument("out")
 ap.add_argument("--tag", default="main"); ap.add_argument("--ref-wcs", required=True); ap.add_argument("--pad", type=int, default=24)
+ap.add_argument("--f146-only", action="store_true", help="Keep only registered search frames for Run 3 photometry")
 a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
 N = 4088; S = 7                                            # star boxes are 2S+1 = 15 px
 m146 = json.load(open(f"{a.prep}/meta.json")); cm = json.load(open(f"{a.cprep}/meta.json"))
@@ -36,6 +37,9 @@ for k, f in enumerate(fr146):
     frames.append(dict(band="F146", k=k, folder=a.prep, mjd=f["mjd_mid"], sky=f["sky"], err=f["err_med"], A=A, kept=k in FR, file=f["file"]))
 for f in cm["frames"]:
     frames.append(dict(band=f["filter"], k=f["k"], folder=a.cprep, mjd=f["mjd_mid"], sky=f["sky"], err=f["err_med"], A=f["affine"], kept=True, file=f["file"]))
+if a.f146_only:
+    frames = [f for f in frames if f["band"] == "F146" and f["kept"]]
+    REF = 0
 tau = np.array([(f["mjd"] - mjd_ref) * 24 for f in frames])
 mm = lambda f, kind: np.load(f"{f['folder']}/{kind}_{f['k']:02d}.npy", mmap_mode="r")
 

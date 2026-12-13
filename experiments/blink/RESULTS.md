@@ -3,6 +3,28 @@
 Numbers come from `results.json`, `results/field_catalog.csv`, `results/prograde_catalog.json` and the per-detector
 folders `results/run1/` (WFI07) and `results/run2/wfiNN/`. Page: `pages/field/index.html`.
 
+## Run 3 · partial field
+
+[WFI07](results/run3/wfi07.json) passed the [CPU / Metal comparison](results/wfi07_metal.json)
+with zero RMS difference. The new search recovered all nine Run 2 westward tracks on this detector.
+Two additional eastward signals passed the preregistered tests. The search recovered 105 of 150
+westward injections and 49 of 50 eastward ones. The fitted westward 50% point is F146 28.19 AB.
+The eastward sample never fell to 50% within the tested range.
+
+| WFI07 | Peaks | Vetted | Confirmed |
+|---|---:|---:|---:|
+| West | 13 | 9 | 9 |
+| East | 107 | 21 | 2 |
+| Shuffled west | 3 | 1 | 0 |
+| Shuffled east | 42 | 5 | 0 |
+
+At pixel (1386, 1040) the combined later-frame score is 44.03σ. At (1880, 2037) it is 6.36σ,
+with only 2.14σ in F158 alone. Both scans peak at the 2 AU lower boundary and at a velocity
+refinement limit. Their distances are unresolved. The stronger signal refines to 60.7 px/h,
+just beyond the 60 px/h grid. Neither has a nominal JPL match within 8″. These tests alone cannot
+establish an orbit or a discovery. Zero confirmations in one shuffle leaves substantial uncertainty
+about the false-alarm rate. [Field totals](results/run3/summary.json) stay provisional until all 18 finish.
+
 ## Run 2: the whole field (18 detectors), program 1083, 2026-09-30/10-01
 
 - Search, same rules on every detector: 150 peaks ≥ 6.5σ; 134 pass vetting; **118 confirmed** in the later

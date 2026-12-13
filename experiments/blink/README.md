@@ -6,7 +6,13 @@ Telescope's public calibrated frames. The search is classical: nothing here is t
 [`PREREG.md`](PREREG.md) (run 1) and [`PREREG_run2.md`](PREREG_run2.md) (run 2). Dated notebook:
 [`NOTEBOOK.md`](NOTEBOOK.md). Results: [`RESULTS.md`](RESULTS.md), [`results.json`](results.json).
 
-## Status, 2026-12-10
+## Run 3 · 13 December 2026 UTC
+
+The [preregistered search](PREREG_run3.md) now runs one detector at a time. See the
+[partial results](RESULTS.md) and [machine-readable summary](results/run3/summary.json).
+The field verdict and count slope stay open through the last detector.
+
+## Run 2
 
 Run 2 is done: all 18 detectors of program 1083's night on the ecliptic (30 Sep – 1 Oct 2026).
 
@@ -89,6 +95,32 @@ WFI07 is archived under `results/run1/` and was carried forward into Run 2.
 Keep the CPU arrays under `work/`. For the Run 3 gate use
 `python -I pipeline/reference.py NEW_RUN --cpu "$R"`. It requires identical valid pixels, an RMS
 difference at most 0.05σ and the exact candidate records, including their scores.
+
+## Run 3 on Apple silicon
+
+Use Python 3.12, the packages below, certifi and MLX (tested with 0.32.5). After the CPU commands above,
+run the comparison on the same machine. The search checks the actual maps again before processing a new detector.
+
+```bash
+python -I pipeline/search.py "$F" work/metal/wfi07 --metal
+python -I pipeline/reference.py work/metal/wfi07 --cpu "$R"
+BLINK_METAL=1 python -I -m pytest -q tests
+python -I pipeline/run3.py --detectors wfi07 --download
+```
+
+Completed reports in `results/run3/wfiNN.json` are checkpoints. A saved detector is skipped, including
+those in this checkout. For an independent reproduction, use a fresh copy of this directory with
+`results/run3/` and `work/` omitted. Keep that copy separate. Select additional detectors with
+`--detectors wfi01 wfi02` or use `--all` for the remaining field. Downloads require `--download`.
+The full job reads about 12 GB per missing detector over HTTPS. Each detector uses about 17 GB of
+temporary files, with 20 GiB of free space reserved at stage checks. The default reclaims marked
+arrays after saving the measurements and small image stacks. Pre-existing unmanaged frame directories
+are left alone. Use `--retain` to debug. Resume an interruption with the same command and code version.
+
+Each report includes real and shuffled peaks, the vetting results, independent confirmation with
+sideways controls for eastward tracks, masked-aperture photometry, and 200 injected objects including
+individual outcomes and speed bins. Completeness refers to finding a peak. A missing 50% crossing
+means that the planted range did not constrain it. See the dated [implementation notes](NOTEBOOK.md).
 
 ## Rebuilding
 

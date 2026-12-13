@@ -15,6 +15,7 @@ from PIL import Image, ImageDraw
 warnings.filterwarnings("ignore")
 ap = argparse.ArgumentParser(); ap.add_argument("prep"); ap.add_argument("run"); ap.add_argument("cprep")
 ap.add_argument("--nulls", type=int, default=300); ap.add_argument("--png", default="")
+ap.add_argument("--curved", action="store_true", help="Run 3 two-band parallax search for eastward candidates")
 a = ap.parse_args()
 CLIP, BRIGHT, ZP = 4.0, 300.0, 26.977
 m146 = json.load(open(f"{a.prep}/meta.json")); grid = json.load(open(f"{a.run}/grid.json"))
@@ -67,7 +68,7 @@ class Band:
         self.wgt = [np.load(f"{a.cprep}/wgt_{f['k']:02d}.npy", mmap_mode="r") for f in frames]
         self.infl = 1 + math.pi / (2 * len(frames))
 
-    def planes(self, x0, x1, y0, y1):
+    def planes(self, x0, x1, y0, y1, filt=None):
         n = len(self.frames)
         sci = np.stack([m[y0:y1, x0:x1] for m in self.sci]).astype(np.float32)
         wgt = np.stack([m[y0:y1, x0:x1] for m in self.wgt]).astype(np.float32)
@@ -76,6 +77,11 @@ class Band:
         mask = ndi.binary_dilation((tm - sky) > BRIGHT * errm, iterations=3) | ~ok
         wgt[:, mask] = 0; s = np.sqrt(wgt / self.infl)
         Z = np.clip((sci - tm) * s, -CLIP, CLIP)
+        if filt is not None:
+            from scipy.signal import oaconvolve
+            psf = filt[::-1, ::-1].astype(np.float32)[None]
+            return (Z, oaconvolve(Z*s, psf, mode="same", axes=(1, 2)),
+                    oaconvolve(s*s, psf**2, mode="same", axes=(1, 2)))
         psi = np.stack([ndi.correlate1d(ndi.correlate1d(Z[i] * s[i], self.g, 0, mode="constant"), self.g, 1, mode="constant") for i in range(n)])
         phi = np.stack([ndi.correlate1d(ndi.correlate1d(s[i] ** 2, self.g2, 0, mode="constant"), self.g2, 1, mode="constant") for i in range(n)])
         return Z, psi, phi
@@ -118,6 +124,12 @@ B = [Band(n, fr) for n, fr in sorted(bands.items())]
 for b in B:
     b.scale = single_track_scale(b, rng, 150)
     print(f"{b.name}: {len(b.frames)} frames, {b.tau.min():+.1f} to {b.tau.max():+.1f} h from F146 mid; psf sigma {b.sig:.2f} px ({b.nstars} stars); nu scale {b.scale:.3f}", flush=True)
+if a.curved:
+    import os, sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import run3_east
+    run3_east.run(a.prep, a.run, cmeta["reference"], mjd_ref, B, vet)
+    sys.exit(0)
 results, stamps = [], []
 for c in vet:
     per = {}
@@ -148,8 +160,9 @@ for c in vet:
                false_alarm_rate=float((nulls >= nu_c[j]).mean()), bands_used=used,
                status=('left the detector' if not used else ('confirmed' if nu_c[j] >= 5.0 else 'not confirmed')), confirmed=bool(used and nu_c[j] >= 5.0))
     results.append(rec)
+    scores = ", ".join(f"{k} {v['nu']:.1f}" for k, v in per.items() if v)
     print(f"cand ({c['x']:.0f},{c['y']:.0f}) F146 nu {c['nu']:.1f} -> later frames nu {nu_c[j]:.1f} "
-          f"[{', '.join(f'{k} {v['nu']:.1f}' for k, v in per.items() if v)}]  nulls: median {np.median(nulls):.1f}, 99% {np.percentile(nulls, 99):.1f}"
+          f"[{scores}]  nulls: median {np.median(nulls):.1f}, 99% {np.percentile(nulls, 99):.1f}"
           f" -> {'CONFIRMED' if rec['confirmed'] else 'not confirmed'} (false-alarm {rec['false_alarm_rate']:.3f})", flush=True)
     if a.png:
         row = []

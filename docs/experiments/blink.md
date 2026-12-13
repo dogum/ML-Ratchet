@@ -9,8 +9,17 @@ The method is shift-and-stack, the one that found the dwarf-planet candidate TES
 everything that holds still, then add the frames back up along every straight path a distant body could take,
 so a source too faint for any single frame rises out of the noise.
 
-Nothing is trained yet. The search is classical, and its controls (a mirrored search where nothing real can move,
+Nothing is trained yet. The search is classical, and its controls (an initial mirrored search,
 injected synthetic movers, confirmation in independent frames) are the exam a future vetting model would face.
+
+## Run 3 progress
+
+The [new search](../../experiments/blink/PREREG_run3.md) uses a different template for each exposure,
+measures its sensitivity on each detector and searches for eastward motion up to 60 pixels per hour.
+Real eastward objects turned up in Run 2, so Run 3 uses shuffled exposure times as the control.
+See the [detector results](../../experiments/blink/RESULTS.md) and [run instructions](../../experiments/blink/README.md).
+The [JPL screen](../../experiments/blink/results/known_objects.json) found no nominal match within
+8″ for any of the 120 Run 2 tracks. A short orbital arc can leave the predicted position highly uncertain.
 
 ## Verdict, run 1
 

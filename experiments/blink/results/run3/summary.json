@@ -1,0 +1,98 @@
+{
+ "detectors": [
+  "wfi07"
+ ],
+ "full_field": false,
+ "totals": {
+  "real": {
+   "west": {
+    "peaks": 13,
+    "vetted": 9,
+    "confirmed": 9
+   },
+   "east": {
+    "peaks": 107,
+    "vetted": 21,
+    "confirmed": 2
+   }
+  },
+  "shuffle": {
+   "west": {
+    "peaks": 3,
+    "vetted": 1,
+    "confirmed": 0
+   },
+   "east": {
+    "peaks": 42,
+    "vetted": 5,
+    "confirmed": 0
+   }
+  }
+ },
+ "recovery": {
+  "found": [
+   5,
+   9,
+   37,
+   40,
+   53,
+   61,
+   73,
+   79,
+   104
+  ],
+  "missed": [],
+  "left": [],
+  "fraction": 1.0
+ },
+ "passes_95_percent": null,
+ "slope": null,
+ "unmatched": [
+  {
+   "det": "wfi07",
+   "direction": "east",
+   "x": 1386,
+   "y": 1040,
+   "vx": 54.00000000000001,
+   "vy": -27.800000000000004,
+   "ra": 303.43877825369225,
+   "dec": -20.07605942883477,
+   "utc": "2026-09-30T17:24:54.276",
+   "nu": 32.88205261126684,
+   "confirm_nu": 44.02525315752843,
+   "distance_au": 2.0,
+   "heliocentric_au": 2.5836045974430504,
+   "distance_at_bound": true,
+   "zero_point": 27.0231,
+   "stars": 2,
+   "aperture_fraction": 0.9291823648739147,
+   "mag": 26.07974136852409,
+   "mag_err": 0.05882116483468735,
+   "nearest_arcsec": 115.3,
+   "nearest_name": "404455 (2013 GB111)"
+  },
+  {
+   "det": "wfi07",
+   "direction": "east",
+   "x": 1880,
+   "y": 2037,
+   "vx": 40.00000000000001,
+   "vy": 1.4000000000000001,
+   "ra": 303.4492849781321,
+   "dec": -20.108483097402335,
+   "utc": "2026-09-30T17:24:54.276",
+   "nu": 8.136013633445376,
+   "confirm_nu": 6.360602221227316,
+   "distance_au": 2.0,
+   "heliocentric_au": 2.5836358934311248,
+   "distance_at_bound": true,
+   "zero_point": 27.0231,
+   "stars": 1,
+   "aperture_fraction": 0.8941010581465495,
+   "mag": 27.693287653711394,
+   "mag_err": 0.24312466677515954,
+   "nearest_arcsec": 116.18,
+   "nearest_name": "404455 (2013 GB111)"
+  }
+ ]
+}
