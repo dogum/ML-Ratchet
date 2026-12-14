@@ -38,6 +38,8 @@ interface Exports {
   spx_vehicles(e: number, out: number, max: number): number;
   spw_stats(e: number, out: number): void;
   spw_signal_times(e: number, out: number): void;
+  spw_vehicles(e: number, out: number, max: number): number;
+  spw_outside(e: number, out: number): void;
 }
 
 export interface SimModule { x: Exports; scratch: number; vbuf: number }
@@ -45,13 +47,13 @@ export interface SimModule { x: Exports; scratch: number; vbuf: number }
 /** Instantiate sp_env.wasm (bytes from fetch or readFile). */
 export async function loadSim(bytes: ArrayBuffer | Uint8Array): Promise<SimModule> {
   const src = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
-  const { instance } = await WebAssembly.instantiate(src, {});
+  const instance = await WebAssembly.instantiate(await WebAssembly.compile(src as BufferSource), {});
   const x = instance.exports as unknown as Exports;
   x._initialize();
   if (x.spx_obs_size() !== OBS || x.spx_n_act() !== N_ACT || x.spx_n_groups() !== N_GROUPS || x.spx_n_det() !== N_DET)
     throw new Error('sp_env.wasm: unexpected sizes');
   // memory is fixed (no growth), so these views of it stay valid
-  return { x, scratch: x.malloc(64 * 8), vbuf: x.malloc(5 * MAX_VEH * 4) };
+  return { x, scratch: x.malloc(64 * 8), vbuf: x.malloc(7 * MAX_VEH * 4) };
 }
 
 export interface EnvOpts {
@@ -112,6 +114,18 @@ export class Env {
     const n = this.m.x.spx_vehicles(this.ptr, this.m.vbuf, MAX_VEH);
     return new Float32Array(this.buf, this.m.vbuf, 5 * n);
   }
+}
+
+/** For drawing: lane, s, v, length, kind, move, id per vehicle (7 floats each): a view, valid until the next step. */
+export function drawVehicles(env: Env): Float32Array {
+  const n = env.m.x.spw_vehicles(env.ptr, env.m.vbuf, MAX_VEH);
+  return new Float32Array(env.m.x.memory.buffer, env.m.vbuf, 7 * n);
+}
+
+/** For drawing: arrivals due but held outside each lane's full entry. */
+export function outside(env: Env): Int32Array {
+  env.m.x.spw_outside(env.ptr, env.m.scratch);
+  return new Int32Array(env.m.x.memory.buffer, env.m.scratch, 15).slice();
 }
 
 /** Mean control delay so far, s per car or bicycle that has left the network (the score's D). */

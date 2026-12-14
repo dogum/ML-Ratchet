@@ -19,14 +19,14 @@
   "shared/traffic/trafficsim/trafficsim.h"
  ],
  "source_sha256": {
-  "shared/traffic/wasm/sp_wasm.c": "ca2de04b252320d0dcc40e6ad660dbafd1b5836207352aad70cda708857c697b",
+  "shared/traffic/wasm/sp_wasm.c": "f04f1db34535e46adb3019acf4271b4c71d01efb57bb285fc65a23f1a0d267be",
   "shared/traffic/puffer/signalpilot/sp_lib.c": "6aa5ac6ece620a51d0cb01078b3d7f0608048dab804000057efaf8b6c378c51f",
   "shared/traffic/puffer/signalpilot/sp_core.h": "28294d3cab3568491f3aba219e8ab7fcb8990997bfe1fb08892e983263f82105",
   "shared/traffic/puffer/signalpilot/sp_site.h": "9623109022eea1b23799c9cf5acc3f7e138b6004ee90bd3aa28b9fc0870e1ccd",
   "shared/traffic/trafficsim/trafficsim.h": "53edc808c4b7391a34b72997d7d64f3920d309155287685407eb6f85d382558c"
  },
  "output": "site/public/instruments/signalpilot/sp_env.wasm",
- "bytes": 47259,
- "gzip_bytes": 22959,
- "sha256": "f845e84eff48785fa08a61c10eab739bff99812475ab3db8723ff77a6ac087b6"
+ "bytes": 47732,
+ "gzip_bytes": 23110,
+ "sha256": "135b7be27fe1c054a1ffb562d7b45f28ab5a2f1960b7bb49da3b3820eb1e5b1a"
 }

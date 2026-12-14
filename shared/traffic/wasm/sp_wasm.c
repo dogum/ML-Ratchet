@@ -30,5 +30,25 @@ SP_API void spw_stats(const SPEnv *e, double *out) {
     out[13] = (double)s->ig_violations;
 }
 
-/* Seconds each signal group has been in its current state (for drawing; the policy sees them capped at 120 s). */
+/* For drawing only (the policy never reads these). */
+
+/* Seconds each signal group has been in its current state (the policy sees them capped at 120 s). */
 SP_API void spw_signal_times(const SPEnv *e, double *out) { int g; for (g = 0; g < SP_N_GROUPS; g++) out[g] = e->S->sig_t[g]; }
+
+/* As spx_vehicles, with the movement and the vehicle's id: lane, s (m), v (m/s), length (m), kind, move, id. */
+SP_API int spw_vehicles(const SPEnv *e, float *out, int max) {
+    const TSSim *S = e->S;
+    int l, i, n = 0;
+    for (l = 0; l < S->c.n_lanes; l++)
+        for (i = 0; i < S->lane_n[l] && n < max; i++) {
+            const TSVeh *v = &S->veh[S->lane_veh[l][i]];
+            float *o = out + 7 * n;
+            o[0] = (float)l; o[1] = (float)v->s; o[2] = (float)v->v; o[3] = (float)v->len; o[4] = (float)v->kind;
+            o[5] = (float)v->move; o[6] = (float)v->id;
+            n++;
+        }
+    return n;
+}
+
+/* Arrivals due but held outside the network because their lane's entry is full, per lane (as of the last substep). */
+SP_API void spw_outside(const SPEnv *e, int *out) { int l; for (l = 0; l < SP_N_LANES; l++) out[l] = e->S->n_waiting_lane[l]; }
