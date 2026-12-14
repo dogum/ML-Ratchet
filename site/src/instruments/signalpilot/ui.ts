@@ -42,7 +42,8 @@ export async function mount(ctx: InstrumentContext) {
   const [wasm, weights, ex] = await Promise.all([
     fetch(ctx.base + 'sp_env.wasm').then((r) => { if (!r.ok) throw new Error('could not load sp_env.wasm'); return r.arrayBuffer(); }),
     fetchPack<WMeta>(ctx.base + 'weights'),
-    fetchPack<ExMeta>(ctx.base + 'examples'),
+    // the page needs only the examples' manifest (its meta); examples.bin holds the parity test's inputs
+    fetch(ctx.base + 'examples.json').then((r) => { if (!r.ok) throw new Error('could not load examples.json'); return r.json() as Promise<{ meta: ExMeta }>; }),
   ]);
   show(ctx, await loadSim(wasm), loadNet(weights), ex.meta, (weights.meta as unknown as { n_weights: number }).n_weights);
 }
