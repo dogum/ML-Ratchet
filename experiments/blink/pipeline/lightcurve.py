@@ -7,11 +7,14 @@ Rules fixed before any real object was measured (NOTEBOOK 2026-12-14):
   - Per filter, the frames are split into bins of 4 consecutive frames (F146 24 -> 6 bins over 2 h; F106 and F158
     48 -> 12 bins over 4 h each; about 0.35 h per bin). The star-removing template is the median of all of that
     filter's frames, leaving out at each pixel the frames with the object within 5 px (as aperture.masked_stack).
-    Each bin is stacked along the object's track and measured in a 3 px aperture at the fixed centre found in the
-    whole filter's stack, background from a ring 6-9 px out.
+    Each bin is stacked along the object's track and measured by a weighted fit of a pixel-integrated Gaussian whose
+    centre and width are fixed from the whole filter's stack (amplitude free, pixels within 4 px), background from
+    the median of a ring 6-9 px out. Changed from a 3 px aperture after the first test on #1: with 4 frames a bin,
+    most 3 px apertures held a pixel masked in every frame (2-14% of pixels are masked, on and off the track
+    alike), and the aperture then has no value. The fit gives masked pixels zero weight.
   - Track: the three astrometry stops (results/run*/.../astrometry.json); for P1 and P2 the curved-track stops
     (curve_scan_mirror.json). Velocity at each filter's mid-time from a quadratic through the stops, as colors.py.
-  - Yardstick: 8 constant movers with the object's own 3 px flux, planted 10, 14, 18 and 22 px either side of its
+  - Yardstick: 8 constant movers with the object's own fitted flux, planted 10, 14, 18 and 22 px either side of its
     track (pixel-integrated Gaussians, aperture.fake_check's shape), each in a fresh copy of the cutout and measured
     the same way. chi2 is against a constant, with the aperture errors from the pixel weights.
   - A filter shows variation if the object's chi2 exceeds the largest of its 8 plants' chi2 in that filter.
@@ -25,7 +28,6 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import astrometry as A                                   # noqa: E402
-from aperture import apflux                              # noqa: E402
 
 here = os.path.dirname(os.path.abspath(__file__)); root = os.path.normpath(os.path.join(here, ".."))
 ap = argparse.ArgumentParser(); ap.add_argument("cutouts"); ap.add_argument("--out", default=f"{root}/results/lightcurves.json")
@@ -95,17 +97,32 @@ def stack(cut, frames, tm, track, half=9):
 
 
 def curve(cut, b, track, centre=None):
-    """per-bin 3 px fluxes along track; centre (stamp pixels) from the whole filter's stack unless given"""
+    """per-bin fitted fluxes along track; centre and width (stamp pixels) from the whole filter's stack unless given"""
     idx = np.nonzero(cut.band == b)[0]; tm = template(cut, b, track)
     if centre is None:
         S, V = stack(cut, idx, tm, track); h = S.shape[0] // 2
         p, e, chi2 = A.gfit(np.nan_to_num(S), np.where(np.isfinite(V), V, np.inf), h, h)
-        centre = (p[0], p[1]) if abs(p[0] - h) < 2 and abs(p[1] - h) < 2 else (h, h)
+        good = abs(p[0] - h) < 2 and abs(p[1] - h) < 2 and 0.5 <= p[3] <= 1.5
+        centre = (p[0], p[1], p[3]) if good else (h, h, 0.8)
     out = []
     for g in [idx[k:k + BIN] for k in range(0, len(idx), BIN)]:
-        S, V = stack(cut, g, tm, track); f, _ = apflux(S, V, centre[0], centre[1], radii=(3.0,))
-        out.append((float(np.mean(cut.tau[g])), f[3.0][0], f[3.0][1]))
+        S, V = stack(cut, g, tm, track); f, e = psf_flux(S, V, *centre)
+        out.append((float(np.mean(cut.tau[g])), f, e))
     return np.array(out), centre
+
+
+def psf_flux(S, V, cx, cy, sig, rfit=4.0, ring=(6.0, 9.0)):
+    """amplitude of a pixel-integrated Gaussian (total flux) at fixed centre and width; masked pixels weigh nothing"""
+    from math import erf, sqrt
+    H, W = S.shape; yy, xx = np.mgrid[0:H, 0:W]; rr = np.hypot(xx - cx, yy - cy)
+    bgm = (rr >= ring[0]) & (rr <= ring[1]) & np.isfinite(S); bg = float(np.median(S[bgm])) if bgm.sum() > 10 else 0.0
+    E = np.vectorize(lambda u: erf(u / (sig * sqrt(2))))
+    P = 0.25 * (E(xx + 0.5 - cx) - E(xx - 0.5 - cx)) * (E(yy + 0.5 - cy) - E(yy - 0.5 - cy))
+    ok = (rr <= rfit) & np.isfinite(S) & np.isfinite(V) & (V > 0)
+    if ok.sum() < 12:
+        return float("nan"), float("nan")
+    w = 1 / V[ok]; den = float(np.sum(w * P[ok] ** 2))
+    return float(np.sum(w * P[ok] * (S[ok] - bg)) / den), float(1 / np.sqrt(den))
 
 
 def chi2_const(c):
