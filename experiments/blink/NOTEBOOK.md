@@ -591,3 +591,47 @@ to `pipeline/aperture.py`, so the script failed on start. It now imports them. O
 reproduces the saved F106 and F158 magnitudes to 0.001 mag.
 
 Outputs are `results/lightcurves.json` and `results/lightcurves.png`. Frame arrays were deleted.
+
+## 2026-12-14 · Neptune Trojans, from one night
+
+This tests 13 objects: the field page's 12 near-Neptune objects plus #75. It uses `pipeline/neptune_2027.py`.
+
+A one-night fit gives distance and the heliocentric velocity across the line of sight. The sideways speed alone
+sets a floor under the orbit's size: a ≥ 1/(2/r − v_t²/GM). A Trojan needs a ≈ 30.07 AU (29.7–30.4 allowed).
+
+**Rules, and what changed while writing them.**
+- My first version scanned only the 1σ distance interval. It called all 13 "ruled out".
+- I widened the scan to every distance with χ² within 9 of the minimum, using each fit's saved curve.
+  "Ruled out" means the floor exceeds 30.4 AU at all of those distances. "Disfavoured" means a Trojan size fits
+  only outside 1σ.
+- I made this change after seeing the first output, because a 1σ interval is too narrow for an exclusion.
+  It made the test more permissive. Five objects moved from "ruled out" to "disfavoured".
+
+**Checks.**
+- Sideways speed against circular speed for all 107 distances: 1.19× circular at 20–35 AU, 0.97× at 42–48 AU,
+  0.71× beyond 48 AU. Bodies inside 35 AU must be near the perihelion of eccentric orbits, and bodies beyond
+  48 AU near aphelion. So the trend is expected.
+- Distance errors move the speed by only about 0.2 km/s per AU. Roman's own motion points mostly along this line
+  of sight: 27.4 of its 29.8 km/s.
+- Every sampled orbit, run back to the F158 time, lands within 0.4″ of the measured position.
+- My first Kepler solver diverged for orbits near escape speed. It put #64 and #75 off by up to 180°. It now
+  keeps Newton's method inside a bisection bracket, and the bound samples stop at 98% of escape speed. Against
+  numerical integration on 300 random orbits over a year, the worst difference is under 1 km.
+- The first exposure screen counted the second half of this same night, plus darks, as "later" data. It now
+  starts at 07:30 UTC on 1 October and skips darks.
+
+**Result.**
+- Ruled out (8): #1, #23, #27, #29, #38, #56, #64, #73.
+- Disfavoured (5): #6, #20, #42, #51, #75.
+- The Trojan-sized orbits left for those five have e = 0.33–0.97 and i up to 42°. As far as I know, the known
+  Neptune Trojans all have e below about 0.2. I report this beside the verdicts; it is not a rule.
+- One night already argues that none of the 13 is a Neptune Trojan.
+
+**Where to look.**
+- 2027 windows, Sun angle 54–126°: 17 March–28 May and 19 September–29 November.
+- All bound orbits spread over 1.6–7.5° by mid-window, depending on the object. The spread comes mostly from the
+  distance range and the unknown radial velocity.
+- The manifest, to 8 December 2026, has no later science exposure within 0.6° of any allowed position.
+
+**Also changed.** `pipeline/curve_scan.py` now saves `theta`, the cutout centre it is measured from, and the χ²
+curve. #75's scan was rerun, and every earlier field is identical.

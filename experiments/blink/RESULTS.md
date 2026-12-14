@@ -1,5 +1,37 @@
 # Results
 
+## Neptune Trojans? · the 13 near Neptune's distance · 14 December 2026
+
+**None of the 13 looks like a Neptune Trojan.** Eight are ruled out at 3σ by one night's data alone. The other
+five could share Neptune's orbit size only at distances outside their 1σ interval, and only on orbits with
+eccentricity 0.33–0.97. As far as I know, the known Neptune Trojans all have e below about 0.2.
+Script: [`pipeline/neptune_2027.py`](pipeline/neptune_2027.py). Data: [`results/neptune_2027.json`](results/neptune_2027.json).
+
+The 13 are the field page's 12 near-Neptune objects (26–35 AU, upper limit under 42 AU) plus #75, which gained
+its distance today. One night measures each object's distance and its heliocentric velocity across the line of
+sight, but not its radial velocity. The sideways speed alone sets a floor on the orbit's size:
+a ≥ 1 / (2/r − v_t²/GM). A Trojan has a ≈ 30.07 AU; 29.7–30.4 AU is allowed here. The test runs over every
+distance where the parallax fit's χ² stays within 9 of its minimum (about 3σ).
+
+| Verdict | Objects | Floor on a, across the 3σ distances |
+|---|---|---|
+| Ruled out (floor above 30.4 AU at every distance) | #1, #23, #27, #29, #38, #56, #64, #73 | 31.5–147 AU |
+| Disfavoured (Trojan size only outside 1σ) | #6, #20, #42, #51, #75 | 27.7 AU and up |
+
+Distance errors barely move the sideways speed. Seen from Roman, 27.4 of its 29.8 km/s points along this line
+of sight, so a 1 AU change in distance changes the speed by only about 0.2 km/s. Every sampled orbit reproduces
+the measured F158 position to within 0.4″. The Kepler propagation agrees with numerical integration to under
+1 km on 300 random test orbits.
+
+**Where to look in 2027.** Roman sees this field with the Sun 54–126° away from 17 March to 28 May and from
+19 September to 29 November 2027. On 24 October, all bound orbits for an object spread over 1.6–6.1° of sky,
+depending on the object. The spread comes mostly from the distance range and the unknown radial velocity.
+Trojan-sized orbits for #6, #20, #51 and #75 fall within 0.001–0.53° of one point each. The JSON gives centres
+and radii for both windows.
+
+**Existing data.** The bucket manifest (to 8 December 2026) has no science exposure after this night pointed
+within 0.6° of any allowed position.
+
 ## Light curves · the 15 brightest · 14 December 2026
 
 **Seven of 15 objects brighter than F146 26 change brightness in both 4-hour blocks.** Peak-to-peak swings

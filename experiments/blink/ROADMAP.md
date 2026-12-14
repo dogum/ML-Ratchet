@@ -81,12 +81,12 @@ The earlier search reached P2 near the velocity limit. A wider search probes fas
 
 ### Quests, the science (weeks)
 
-**Neptune's Trojans?** · needs data · Any
+**Neptune's Trojans?** · complete · Cloud CPU
 
 As Roman saw it that night, Neptune's trailing Lagrange point L5 was 0.2° from the field centre, and 12 objects sit at 26–35 AU. Trojans share Neptune's 165-year orbit. One night can't tell them from other bodies at that distance; a second look months later can, because Trojans keep pace with Neptune.
 
-- First step: Predict where each of the 12 would be in 2027 if it is a Trojan and if it isn't, and look for any Roman, JWST or ground data near those spots.
-- Done when: Each of the 12 is called a Trojan, ruled out, or waiting on named data.
+- Method: Set a floor on each orbit's size from the one-night sideways speed, over every distance within 3σ, and propagated all allowed orbits to Roman's 2027 windows (pipeline/neptune_2027.py).
+- Result: 8 of 13 ruled out at 3σ. The other 5 fit Neptune's orbit size only outside 1σ and only with e 0.33–0.97, unlike the known Trojans. No later Roman exposure covers them through 8 Dec 2026. 2027 search areas are in results/neptune_2027.json.
 
 **Light curves** · complete · Cloud CPU
 

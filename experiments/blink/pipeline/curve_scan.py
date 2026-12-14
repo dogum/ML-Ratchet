@@ -122,7 +122,9 @@ out = dict(file=os.path.basename(a.npz), mag=c.get("mag"), stops=dict(F146=[meas
            f158_fit=dict(x=round(float(x158), 3), y=round(float(y158), 3), snr=round(float(p[2] / e[2]), 2) if e[2] > 0 else None, sigma=round(float(p[3]), 3), chi2=round(chi2, 2)),
            distance_au=round(f3["best"], 2), distance_lo=round(f3["lo"], 2), distance_hi=round(f3["hi"], 2), chi2_min=round(f3["chi2_min"], 2),
            r_helio_au=round(r_h, 2), r_lo=round(f3["lo"] + off_h, 2), r_hi=round(f3["hi"] + off_h, 2), v_perp_kms=round(math.hypot(th[2], th[3]), 2),
-           v_circ_kms=round(math.sqrt(A.GM / (r_h * A.AU)), 2))
+           v_circ_kms=round(math.sqrt(A.GM / (r_h * A.AU)), 2),
+           theta=[float(t_) for t_ in th], basis_radec=[float(v_) for v_ in cut.wsky[12]],
+           chi2_curve=[[round(float(D_), 3), round(float(c_), 2) if np.isfinite(c_) else None] for D_, c_ in zip(f3["grid"], f3["chi"])])   # xi0, eta0 (arcsec), v1, v2 (km/s) at the cutout's centre
 print(json.dumps({k: v_ for k, v_ in out.items() if k != "scan"}))
 print("scan (AU, sigma):", " ".join(f"{D:.1f}:{s_:.1f}" for D, s_ in zip(grid[::6], snr[::6]) if np.isfinite(s_)))
 if a.out:
