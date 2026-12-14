@@ -191,10 +191,10 @@
    "title": "Light curves",
    "short": "13.8 hours of frames: who is spinning?",
    "why": "Every object has 120 frames spread over 13.8 hours. Splitting them into time bins could show the brightest ones flickering as they spin, and settle whether the odd F146 colours come from spin.",
-   "first": "Time-binned masked stacks for the 13 brighter than F146 26 (pipeline/colors.py already stacks each filter).",
-   "done": "A brightness-against-time curve for each, with periods where the data allow.",
-   "where": "Mac",
-   "state": "ready"
+   "first": "Binned each filter's frames in fours, fitted each bin at a fixed centre, and judged each object against 8 constant movers planted beside it (pipeline/lightcurve.py, rules fixed first).",
+   "done": "7 of 15 vary in both 4-hour blocks by 0.2–0.6 mag. Sine periods 6.1–10.8 h are exploratory (aliases, double peaks). The variable ones scatter twice as much in F146 colours, which suggests spin but does not settle it. See results/lightcurves.json.",
+   "where": "Cloud CPU",
+   "state": "complete"
   },
   {
    "id": "moons",

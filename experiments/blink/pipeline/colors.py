@@ -20,9 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import astrometry as A                                   # noqa: E402
 
 here = os.path.dirname(os.path.abspath(__file__)); root = os.path.normpath(os.path.join(here, ".."))
-src = open(f"{here}/photometry_check.py").read()
-exec(src[src.index("def apflux"):src.index("def fake_check")])          # apflux, masked_stack
-exec(src[src.index("def star_ratios"):src.index("def track_from_astrometry")])  # star_ratios
+from aperture import apflux, masked_stack, star_ratios   # noqa: E402
 ap = argparse.ArgumentParser(); ap.add_argument("--out", default=f"{root}/results/colors.json"); a = ap.parse_args()
 ZP = json.load(open(f"{root}/results/zeropoints.json")); PH = json.load(open(f"{root}/results/photometry_check.json"))
 KERR = PH["summary"]["error_scale"]; R3 = PH["summary"]["star_ratio3_median"]

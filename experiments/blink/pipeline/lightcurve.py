@@ -239,7 +239,7 @@ if a.png and results:
     for ax in axs.flat[n:]:
         ax.axis("off")
     for ax in axs[-1]:
-        ax.set_xlabel("hours after first F146 frame")
+        ax.set_xlabel("hours from the F146 mid-time")
     for ax in axs[:, 0]:
         ax.set_ylabel("mag − filter mean")
     fig.tight_layout(); fig.savefig(a.png, dpi=110)

@@ -88,12 +88,12 @@ As Roman saw it that night, Neptune's trailing Lagrange point L5 was 0.2° from 
 - First step: Predict where each of the 12 would be in 2027 if it is a Trojan and if it isn't, and look for any Roman, JWST or ground data near those spots.
 - Done when: Each of the 12 is called a Trojan, ruled out, or waiting on named data.
 
-**Light curves** · ready · Mac
+**Light curves** · complete · Cloud CPU
 
 Every object has 120 frames spread over 13.8 hours. Splitting them into time bins could show the brightest ones flickering as they spin, and settle whether the odd F146 colours come from spin.
 
-- First step: Time-binned masked stacks for the 13 brighter than F146 26 (pipeline/colors.py already stacks each filter).
-- Done when: A brightness-against-time curve for each, with periods where the data allow.
+- Method: Binned each filter's frames in fours, fitted each bin at a fixed centre, and judged each object against 8 constant movers planted beside it (pipeline/lightcurve.py, rules fixed first).
+- Result: 7 of 15 vary in both 4-hour blocks by 0.2–0.6 mag. Sine periods 6.1–10.8 h are exploratory (aliases, double peaks). The variable ones scatter twice as much in F146 colours, which suggests spin but does not settle it. See results/lightcurves.json.
 
 **Moons** · idea · Mac
 

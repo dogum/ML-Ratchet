@@ -1,5 +1,57 @@
 # Results
 
+## Light curves · the 15 brightest · 14 December 2026
+
+**Seven of 15 objects brighter than F146 26 change brightness in both 4-hour blocks.** Peak-to-peak swings
+reach 0.2–0.6 mag. The method and decision rules were written into [`pipeline/lightcurve.py`](pipeline/lightcurve.py)
+before any object was measured. One measurement change followed the first test on #1, because
+bins came back empty: see the [notebook](NOTEBOOK.md). Data: [`results/lightcurves.json`](results/lightcurves.json),
+figure: [`results/lightcurves.png`](results/lightcurves.png).
+
+Each filter's frames were binned in groups of four, about 0.35 h per bin. That gives 6 bins over 2 h in F146 and
+12 bins over 4 h each in F106 and F158. The yardstick was eight constant movers with each object's own flux,
+planted 10–22 px beside its track in the same cutout. An object varies in a filter if its χ² against a constant
+exceeds the largest of its eight plants' χ². The plants scatter far more than their pixel weights predict:
+residual star light and cosmic rays affect a 4-frame stack. The test is strict.
+
+| Object | Detector | F146 AB | Varies in | F106 p2p | F158 p2p | Best sine period |
+|---|---|---:|---|---:|---:|---:|
+| #2 | WFI08 | 23.81 | F146, F106, F158 | 0.17 | 0.26 | 10.8 h |
+| #1 | WFI14 | 23.92 | F106, F158 | 0.29 | 0.72 | 9.3 h |
+| #5 | WFI07 | 24.40 | F146, F106, F158 | 0.56 | 0.55 | 6.8 h |
+| #9 | WFI07 | 24.74 | F146, F106, F158 | 0.55 | 0.27 | 6.6 h |
+| #3 | WFI17 | 24.77 | F146, F106, F158 | 0.30 | 0.41 | 6.8 h |
+| #8 | WFI09 | 25.22 | F146, F106, F158 | 0.54 | 0.53 | 6.1 h |
+| #10 | WFI09 | 25.60 | F146, F106, F158 | 0.22 | 0.43 | 9.3 h |
+
+Two more vary in some filters but not both 4-hour blocks: #7 in F146 and F158, and P1 in F158.
+Six show no variation: #4, #6, #11, #12, #14 and P2.
+
+What argues against an artefact:
+
+- **Centring.** In each bin the free-fit centre stays within 0.1 px of the predicted track. The exception is #1
+  in F158, at 0.34 px. A 0.1 px offset changes the flux by under 1%. Free-centre fits give equal or larger swings.
+- **Frame-to-frame sensitivity.** The 15–16 reference stars in each box, binned the same way, vary by a median of
+  0.03–0.11 mag peak to peak, noise included.
+- **A shared cause.** Two objects on the same detector move independently. On WFI07, #5 brightens through the
+  F106 block while #9 fades. On WFI09, #8 fades in F158 while #10 brightens.
+
+Limits:
+
+- #1's F158 verdict rests partly on one bin 0.53 mag bright, the bin where its centre moved most. Treat it as uncertain.
+- P2's last F158 bin is 1.9 mag off. Its plants scatter even more, so it does not count as variation.
+- **Periods are exploratory.** The best single-sine periods fall between 6.1 and 10.8 h. Each object's next strongest
+  peak lies near half its best period, which points to aliasing. The blocks are separated by 1.8 h gaps, and a
+  free mean per filter absorbs the colour. An elongated body shows two maxima per turn, so its spin period would
+  be about twice the sine period: roughly 12–22 h. All seven sine fits beat their plants' best fits by a factor
+  of 8 or more in Δχ².
+
+**Colours.** The seven variable objects scatter about twice as much in the colours involving F146: 0.24 mag rms in
+F106 − F146 against 0.12 for the eight steady ones. Their median F106 − F158 is also 0.17 mag bluer (−0.26 against −0.09). The three filters
+were taken hours apart, so spin can masquerade as colour. This supports spin as the cause of the odd F146
+colours in [results/colors.json](results/colors.json) (r = −0.66 between the two F146 colours), but 7 against 8
+objects is too few to settle it.
+
 ## Run 3 · all 18 detectors
 
 **115 of 118 eligible westward tracks returned (97.46%).** The field passed the

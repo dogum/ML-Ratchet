@@ -543,3 +543,51 @@ precedent adds one more: the scan peak must beat the maximum of 60 sideways null
 One of nine gained a distance. Per-object evidence and reasons are in `results/run2/flagged/summary.json`, with
 each curve scan and astrometry run beside it. The catalogue, field page and counts are unchanged. Frame arrays
 were deleted.
+
+## 2026-12-14 · Light curves for the 15 brightest
+
+I fixed the rules in `pipeline/lightcurve.py` (commit 2064087) before measuring any object:
+
+- **Sample:** the 15 objects brighter than F146 26 in `results/colors.json`. That is 13 westward tracks plus P1 and P2.
+  The roadmap said 13; the two eastward bodies also qualify.
+- **Bins:** 4 frames per bin.
+- **Template:** a masked median of all of a filter's frames.
+- **Yardstick:** 8 planted constant movers with the object's own flux.
+- **Variation:** the object's χ² must exceed the largest of the 8 plants' χ².
+- **Periods:** fitted only where both 4 h blocks vary.
+
+Re-cut 40 px boxes for 11 detectors on the cloud container's CPU with the new `pipeline/recut.sh`.
+`flagged_distances.sh` now uses the same step, and its WFI03 output is byte-identical.
+
+**One change after the first test.** On #1, most bins came back empty. A 3 px aperture over 4 frames
+nearly always held a pixel masked in all four. Masked pixels cover 2–14% of the area, on and off the track alike.
+I replaced the aperture with a weighted Gaussian fit at fixed centre and width, which gives masked pixels zero
+weight. Plants get the same measurement. I had seen #1's χ² values when I made the change. No rule or threshold moved.
+
+**Result.** Seven objects vary in F106 and in F158: #1, #2, #3, #5, #8, #9 and #10. Peak-to-peak swings are
+0.2–0.6 mag. #7 varies in F146 and F158, and P1 in F158. Six are steady: #4, #6, #11, #12, #14 and P2.
+
+The variable ones are mostly the brightest, so I checked for artefacts after the verdicts:
+
+- **Centre drift:** at most 0.1 px per block, except #1 in F158 at 0.34 px. Free-centre fits swing as much or more.
+- **Reference stars:** binned the same way, they vary by a median of 0.03–0.11 mag peak to peak.
+- **Same detector:** objects on one detector move independently. #5 and #9 on WFI07, and #8 and #10 on WFI09,
+  change in opposite directions.
+
+None of these checks changed a verdict.
+
+**Caveats:**
+
+- #1's F158 verdict leans on one bin 0.53 mag bright.
+- P2's last F158 bin is 1.9 mag off. Its plants scatter more still, so it is not called variable.
+- **Periods are exploratory.** The best sine periods are 6.1–10.8 h, and each object's next strongest peak lies
+  near half its best period, which points to aliasing. A double-peaked body spins at twice the sine period.
+
+**Colours.** The variable seven scatter about twice as much in the colours involving F146: rms 0.24 against
+0.12 mag. Spin taken for colour would do this. Seven against eight objects is too few to settle it.
+
+**Found along the way.** `pipeline/colors.py` copied its helpers out of `photometry_check.py`, but they had moved
+to `pipeline/aperture.py`, so the script failed on start. It now imports them. On the two WFI07 objects it
+reproduces the saved F106 and F158 magnitudes to 0.001 mag.
+
+Outputs are `results/lightcurves.json` and `results/lightcurves.png`. Frame arrays were deleted.
