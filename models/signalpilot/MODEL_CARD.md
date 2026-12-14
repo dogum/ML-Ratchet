@@ -90,6 +90,38 @@ searches 60 s ahead, gets 13.70 s. SignalPilot is 45 % above it. The tripwire fi
 5 % below it, a sign of a look-ahead leak or a simulator exploit; it does not fire (`tripwire_r6_rule.md`,
 `tripwire_r6.json`).
 
+## In the browser (built, not yet shown on the site)
+
+`site/src/instruments/signalpilot/` is the site's live instrument, "Run the lights". The visitor runs the junction
+for one hour, second by second: hold, or ask for one of the 5 stages, through the same action mask and shield as the
+network. SignalPilot and actuated control run the same hour on identical arrivals, and a scoreboard shows the
+average delay per vehicle of all three. The site shows in-progress models nowhere, so the instrument appears only
+when SignalPilot leaves that status; `npm test` in `site/` checks it.
+
+**The hours are simulated.** The licence of the Zurich data (In Copyright - Non-Commercial) keeps the logged signals
+and loop pulses out of git and off the site. The visitor's hours are drawn by generator g1 (January's hourly mean
+arrival rates per movement, aggregates already in git in `sp_site.h`), for a clock hour and day type they choose,
+from seeds no bank uses (`5000 * 1000003 + k`). The three example hours are simulated val hours. The real controller
+cannot run here: it appears only as its published January figure (40.6 s/veh on January's real demand), labelled as
+not this hour. The instruments' "real data only" rule cannot hold for this model.
+
+- Simulator: the env's C compiled to WebAssembly (`shared/traffic/wasm/`), 47.7 kB, 23.1 kB gzipped. Against the
+  Python harness on ten seeded hours, every second's observation, mask, loops, signals, waits, reward and vehicle
+  positions are the same to the last bit, and so are the episode stats. musl's `exp` differs from glibc's by 1 ulp
+  for 0.057 % of arrival rates, which could change one Poisson draw about 3e-15 times per hour; `sin` and `cos`
+  differ in the last bit of the double but not in the float32 the observation keeps.
+- Network: a TypeScript port of the numpy forward pass, float32 weights (467 kB). float16 weights also gave the same
+  10,800 actions in numpy, but they move a logit by up to 8.2e-3, more than the smallest gap between the top two
+  allowed actions on these hours (1.2e-3), so other hours could flip. On the three example hours, the browser
+  network picks the same action as numpy in 10,800 of 10,800 seconds. Over their first 300 s, as recorded and with
+  loop d5 dead, its logits are within 9.5e-7 (relative) of numpy's.
+- Actuated: a TypeScript port of `baselines.Actuated` with v3's tuning (gap 8 s, minimum greens 6/14 s, maximum
+  greens 51/48 s, tram maximum 33 s). It picks the same action as Python every second of the golden hours.
+- In Chromium the three example hours, run end to end on the page, give the delays recorded in Python to three
+  decimals (21.637/23.863, 18.490/20.962, 29.718/37.106 s for SignalPilot/actuated).
+
+The instrument's data (`site/public/instruments/signalpilot/`, 1.11 MB) is written by `web/export_instrument.py`.
+
 ## Final exam
 
 Not run. Planned (`docs/signalpilot-spec.md`): February 2019's real demand rebuilt with January's rules, graded once
@@ -104,6 +136,8 @@ delay, pedestrian wait and the shield's share, with day-block bootstrap interval
 - The shield forces a stage in about 5 % of seconds on January, against 0.7 % for actuated: the policy leans on it
   to serve groups near their maximum wait.
 - Two of four car approaches have no working loop; one intersection; two months of data; no out-of-site exam.
+- The site's instrument runs simulated hours only (g1, January's hourly averages); the real controller appears there
+  only as its January figure.
 - TrafficSim's queues discharge in lockstep (one acceleration and headway for every car), where real discharge is
   smooth.
 

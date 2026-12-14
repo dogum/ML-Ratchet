@@ -415,3 +415,15 @@ def test_admission_waits_for_a_rear_still_over_the_entry_point(ts):
             assert len(sim.records()) == 2, (site.name, dt)
             assert c["min_gap"] > 0.0, (site.name, dt, c["min_gap"])
             assert c["ledger_ok"] == 1 and c["emergency"] == 0, (site.name, dt, c)
+
+
+def test_browser_build_matches_its_sources():
+    """The committed sp_env.wasm (site/public/instruments/signalpilot) was built from today's C. CI has no emscripten,
+    so a change to trafficsim.h, sp_core.h, sp_site.h, sp_lib.c or sp_wasm.c must come with a rebuild
+    (python shared/traffic/wasm/build.py); npm test then checks the module against the Python harness bit for bit."""
+    import hashlib
+    rec = json.loads((TRAFFIC / "wasm" / "build.json").read_text())
+    for rel, sha in rec["source_sha256"].items():
+        assert hashlib.sha256((ROOT / rel).read_bytes()).hexdigest() == sha, f"{rel} changed since the wasm build: rebuild"
+    wasm = (ROOT / rec["output"]).read_bytes()
+    assert len(wasm) == rec["bytes"] and hashlib.sha256(wasm).hexdigest() == rec["sha256"]

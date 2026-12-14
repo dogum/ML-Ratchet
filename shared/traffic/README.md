@@ -233,7 +233,7 @@ sets the pace, not the GPU. It had 0 conflicting greens and 0 illegal actions. T
 their checkpoints were deleted. `./puffer train` ends with PufferLib's own eval; `signalpilot.ini` sets it to
 1,024 one-hour episodes (PufferLib's default, 10,000, would add about 4 min). gcc 13.3 also compiled the CPU eval
 binary (`src/puffercpu.c`, `-Wall`, no warnings from the env). The browser build needs emscripten, which is not
-installed.
+installed. (14 Dec 2026: built with emscripten 7.0.5 from emsdk; see `wasm/README.md`.)
 
 **Open before training: which network.** The spec asks for an MLP of at most about 50 k weights that runs in numpy
 and in `site/src/lib/nn`, and names r1 "PufferLib defaults". PufferLib 5.0's default is recurrent: a linear encoder,
@@ -583,7 +583,7 @@ Two code reviews on 6 Dec 2026 changed p0. Every check below was re-run on p0.2.
 | Eclipse SUMO 1.29 IDM, same single-lane scenarios | flow within 5 %, delay within 15 % | flow 1,633.5 vs 1,671.7 veh/h (-2.3 %); delay -5.2 % to +1.1 % at v/c 0.30-0.85; **pass**. Full-intersection SUMO scenarios: not built yet |
 | Ledger and overlaps, 200 stress runs x 1 h (Zurich with random signal toggling, random single lanes; 356,323 vehicles) | ledger exact every substep; min bumper gap >= 0 | ledger exact in 200/200; min gap 0.005 m; **pass**. The guard held a crossing 3,117 times in 65 runs (p0: 2,210 in 52), and vehicles braked at the 9 m/s² limit in 124 runs (p0: 175): random toggling gives green to merging flows at once |
 | Shield, 10^6 random-action steps on the January stage table | 0 conflicting greens, 0 short intergreens, 0 short greens | 0, 0, 0 in both the Python and the C audit; **pass**. The shield changed 51 % of random requests; no substep of hard braking in 10^6 s (p0.1: 356) |
-| Determinism, 4 h Zurich run (p0.2) | identical sha256 everywhere | MSVC /O2 and /Od (Windows), gcc 13.3 -O2 and -O0 (Linux, WSL2), Python harness: all `85d21c2d…` (p0.1 `c964d7bc…`, p0 `11381cc5…`); **pass**. The script refuses to write a record from fewer than two native builds. macOS and the browser build: not tested (no toolchain here) |
+| Determinism, 4 h Zurich run (p0.2) | identical sha256 everywhere | MSVC /O2 and /Od (Windows), gcc 13.3 -O2 and -O0 (Linux, WSL2), Python harness: all `85d21c2d…` (p0.1 `c964d7bc…`, p0 `11381cc5…`); **pass**. The script refuses to write a record from fewer than two native builds. macOS: not tested (no toolchain here). The browser build (emscripten 7.0.5, p1): same hash as gcc, `5b6cad75…`; **pass** (`checks/determinism_browser.json`) |
 
 The first runs of the stress and shield checks failed and found three bugs, now fixed: two vehicles crossing into
 the same exit lane in one substep (overlaps of up to 37 m behind a tram), arrivals silently dropped when more than
@@ -626,12 +626,14 @@ What it says, largest first:
 ## Not done
 
 - A within-January holdout for p1; the merge braking, lockstep discharge and night d5 gap (`P1_PLAN.md`).
-- Full-intersection SUMO scenarios; macOS and browser determinism.
+- Full-intersection SUMO scenarios; macOS determinism. (Browser determinism: done, `checks/determinism_browser.json`;
+  musl's `exp` is 1 ulp off glibc's for 0.057 % of rates, which could change a Poisson draw about 3e-15 times an hour.)
 - The env's other baselines (Webster, max-pressure), generators g2 and g3, the val1 bank.
 - The exam. r6 passes the dev gate, the tripwire under shield v3 does not fire, and the model folder exists. The one
   February exam needs the owner's go-ahead, and its harness (February's demand rebuilt with January's rules,
   Webster and max-pressure baselines) is not written yet.
-- The browser build (emscripten is not installed) and the site instrument; no MinGRU layer in `site/src/lib/nn`.
+- The site does not show the instrument yet: SignalPilot is in progress until its exam. The browser build (`wasm/`)
+  and the instrument (`site/src/instruments/signalpilot/`, its MinGRU port in that folder) are done and tested.
 - Action-by-action parity with PufferLib's own forward pass (today: matching delay on the val hours).
 
 Credit: Genser, Makridis, Yang, Ambühl, Menendez and Kouvelas (ETH Zurich) for the data; Treiber, Hennecke and

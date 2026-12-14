@@ -100,7 +100,7 @@ TrafficSim (shared/traffic): every vehicle follows the Intelligent Driver Model 
 ## Next rungs
 
 - The exam on February 2019, once, with the owner's go-ahead
-- The site instrument ("Run the lights") and a browser build of TrafficSim
+- Show the site instrument ("Run the lights", built and tested in site/src/instruments/signalpilot) once SignalPilot leaves in-progress
 - Action-by-action parity with PufferLib's own forward pass (today: matching delay on 1,024 val hours)
 
 ## Files
