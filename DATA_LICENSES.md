@@ -182,6 +182,17 @@ are not redistributed here: download them from the Forest Service Treesearch pag
 | [gridMET](https://www.climatologylab.org/gridmet.html) daily weather and NFDRS indices — Abatzoglou, J. T. (2013), *Int. J. Climatol.* 33, 121-131 | U.S. public domain | Daily weather in FireCast's, FireSize's and FireDetective's `examples/` |
 | US Forest Service General Technical Reports: Andrews (2018) RMRS-GTR-371, Rothermel (1983) INT-GTR-143, Scott & Burgan (2005) RMRS-GTR-153 | U.S. public domain | No (`firesim/refdata/`, git-ignored); the check's results are in `checks/published_examples.json` |
 
+### The traffic platform (`shared/traffic`) and its model (SignalPilot)
+
+**Non-commercial.** The Zurich dataset is In Copyright - Non-Commercial. No row of it is in git or on the site:
+`shared/traffic/trafficdata/fetch.py` downloads it into the git-ignored `shared/traffic/data/raw/zurich/`. Only
+aggregates are committed, and they carry its terms and credit.
+
+| Source | Terms | Bundled here |
+|---|---|---|
+| [ETH Zurich actuated-intersection dataset](https://doi.org/10.3929/ethz-b-000556642), January-February 2019 — Genser, Makridis, Yang, Ambühl, Menendez & Kouvelas, *Data in Brief* 48, 109117 (2023) | In Copyright - Non-Commercial Use Permitted (InC-NC) | No rows. Aggregates only: the site's layout and January's mean arrivals per movement, clock hour and day type (`shared/traffic/puffer/signalpilot/sp_site.h`, `shared/traffic/trafficdata/site_zurich.json`), also compiled into the instrument's `sp_env.wasm` ([its notice](site/public/instruments/signalpilot/LICENSE-DATA.md)); published dev figures. SignalPilot's example hours are simulated |
+| [Eclipse SUMO](https://eclipse.dev/sumo/) 1.29 | EPL-2.0 | No (a check of TrafficSim only) |
+
 Every model card (`models/*/MODEL_CARD.md`) carries the full citation list, including the physics papers.
 
 ## StormNet
