@@ -1,0 +1,36 @@
+{
+ "check": "determinism_browser",
+ "physics": "trafficsim-physics-p1",
+ "date": "2026-12-13",
+ "machine": "Linux x86_64, Python 3.13.18",
+ "target": "part 1: the recorded sha256 from the browser build and the local cc; part 2: measured, every difference reported with what it can change",
+ "determinism_scenario": {
+  "scenario": "checks/check_determinism.py: Zurich, 4 h, 12912 arrivals",
+  "reference": "checks/determinism.json (2026-12-10, 5 builds): 5b6cad757b282818c03542e84fb78b881e8d480722a4dd76fb862e093301e647",
+  "builds": {
+   "browser build: emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 7.0.5 (8a4769663e53a3b44b1da03809cb079b45e032a4), -O2 -ffp-contract=off, run under node v22.23.5": "5b6cad757b282818c03542e84fb78b881e8d480722a4dd76fb862e093301e647",
+   "linux cc -O2 -ffp-contract=off (cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0)": "5b6cad757b282818c03542e84fb78b881e8d480722a4dd76fb862e093301e647"
+  },
+  "pass": true
+ },
+ "libm": {
+  "functions": "exp (sp_poisson), sin and cos (sp_write_obs); everything else the env and TrafficSim compute is +, -, *, /, sqrt, fmod, fmin or fmax, which IEEE 754 makes exact on both",
+  "native_libm": "glibc (this machine's)",
+  "browser_libm": "musl, as compiled into the module by emscripten",
+  "clock_inputs": 2073624,
+  "clock_differences": {
+   "sin_double": 64464,
+   "cos_double": 64691,
+   "sin_obs_float32": 0,
+   "cos_obs_float32": 0
+  },
+  "clock_verdict": "the observation keeps float32(sin), float32(cos): identical for every input an episode of up to 24 h can produce, although the doubles differ in their last bit for 3.1 % (sin) and 3.1 % (cos) of them",
+  "exp_inputs": 2533536,
+  "exp_differences": 1449,
+  "exp_max_ulp": 1,
+  "exp_verdict": "exp(-lam) differs by 1 ulp for 1449 of 2,533,536 rates (0.057 %). sp_poisson compares a product of uniform draws (53-bit resolution) with exp(-lam): a draw changes only if that product falls between the two values, a chance of about 1e-16 per draw for a 1-ulp gap. An hour makes 46,800 such draws (13 movements x 3,600 s), so about 3e-15 per simulated hour: never seen, and not excluded. If it happened, the hour's arrivals would differ from that second on."
+ },
+ "env_parity": "the env itself against the Python harness, on seeded hours: site/tests/signalpilot.test.ts (npm test), from the golden traces in site/public/instruments/signalpilot/env_reference.json",
+ "not_covered": "macOS; the Windows C runtime's exp, sin and cos (MSVC) against musl",
+ "pass": true
+}

@@ -1,0 +1,32 @@
+{
+ "what": "SignalPilot env (TrafficSim p1, shield v3) for the browser; built by shared/traffic/wasm/build.py",
+ "emcc": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 7.0.5 (8a4769663e53a3b44b1da03809cb079b45e032a4)",
+ "flags": [
+  "-O2",
+  "-ffp-contract=off",
+  "-std=c99",
+  "-sSTANDALONE_WASM",
+  "--no-entry",
+  "-sMALLOC=emmalloc",
+  "-sFILESYSTEM=0",
+  "-sEXPORTED_FUNCTIONS=_malloc,_free"
+ ],
+ "sources": [
+  "shared/traffic/wasm/sp_wasm.c",
+  "shared/traffic/puffer/signalpilot/sp_lib.c",
+  "shared/traffic/puffer/signalpilot/sp_core.h",
+  "shared/traffic/puffer/signalpilot/sp_site.h",
+  "shared/traffic/trafficsim/trafficsim.h"
+ ],
+ "source_sha256": {
+  "shared/traffic/wasm/sp_wasm.c": "ca2de04b252320d0dcc40e6ad660dbafd1b5836207352aad70cda708857c697b",
+  "shared/traffic/puffer/signalpilot/sp_lib.c": "6aa5ac6ece620a51d0cb01078b3d7f0608048dab804000057efaf8b6c378c51f",
+  "shared/traffic/puffer/signalpilot/sp_core.h": "28294d3cab3568491f3aba219e8ab7fcb8990997bfe1fb08892e983263f82105",
+  "shared/traffic/puffer/signalpilot/sp_site.h": "9623109022eea1b23799c9cf5acc3f7e138b6004ee90bd3aa28b9fc0870e1ccd",
+  "shared/traffic/trafficsim/trafficsim.h": "53edc808c4b7391a34b72997d7d64f3920d309155287685407eb6f85d382558c"
+ },
+ "output": "site/public/instruments/signalpilot/sp_env.wasm",
+ "bytes": 47259,
+ "gzip_bytes": 22959,
+ "sha256": "f845e84eff48785fa08a61c10eab739bff99812475ab3db8723ff77a6ac087b6"
+}
