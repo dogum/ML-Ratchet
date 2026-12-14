@@ -514,3 +514,32 @@ The claude.ai viewer blocks downloads, so inside it the two CSV buttons copy to 
 clipboard is refused, the CSV appears selected in a text box. Checked in headless Chromium, opened
 directly and inside a sandboxed frame: no console errors, no missing files, 18 detector rows copied,
 thumbnails loaded both ways.
+
+## 2026-12-14 · Distances for the nine flagged objects
+
+Nine Run 2 objects had no parallax distance: seven faint at one stop, one at an edge (#118) and one
+inconsistent (#45). Re-fetched the frames of WFI01, 03, 06, 10, 12, 13 and 16 by range requests on a
+4-core cloud container, CPU only. Each detector took about 4 minutes. Cut 40 px boxes, up from 24, around
+the named objects using the saved Run 2 decisions. Nothing was searched or re-decided
+(`pipeline/flagged_distances.sh`). Ran `curve_scan.py` and `astrometry.py` on each box.
+
+I fixed the acceptance rules before reading the outcomes. They are Run 2's own rules: every stop at 3σ or
+more, χ² of 9 or less, and an interval not pinned at the 2 AU grid start or the 84–96 AU end. The WFI02
+precedent adds one more: the scan peak must beat the maximum of 60 sideways null tracks.
+
+- **#75, WFI10: 27.4 AU (21.9–37.3), heliocentric 27.9 AU.** Scan peak 10.5σ at 23 AU against a null
+  maximum of 2.3. F158 stop 7.6σ, χ² 0.31. The F158 stop lies 35 px from the detector's x = 0 edge. Planted
+  copies in the same box returned 8.4, 19.8 and 44.8 AU for 8, 20 and 45. This object joins the band near
+  Neptune's distance. One night still cannot tell a Trojan from other bodies.
+- **#85, WFI12:** scan peak 3.6σ against a null maximum of 1.2, but the F158 stop is 2.6σ and the
+  interval runs 18.6–86 AU. There is a hint near 30–40 AU, but no distance.
+- **#45, WFI01 (inconsistent):** the scan peak is 0.2σ, under the null maximum of 2.8. The F158 fit in the best
+  stack reads 6.2σ at 9.5 AU, but the scan never picked that track. The object sits 100 px from the y edge, and
+  the 45 AU planted copy came back inconsistent at 21 AU. The box is not trustworthy here. No distance.
+- **#88, WFI06:** stops pass and the scan beats its null, but the three-stop χ² is 22. No distance.
+- **#90 (WFI01), #107 (WFI03), #112 (WFI16), #113 (WFI13):** F158 stops at 1.0–2.9σ. No distance.
+- **#118, WFI10 (edge):** still the edge flag. The scan peak of 6.5σ does not beat its null maximum of 6.7. No distance.
+
+One of nine gained a distance. Per-object evidence and reasons are in `results/run2/flagged/summary.json`, with
+each curve scan and astrometry run beside it. The catalogue, field page and counts are unchanged. Frame arrays
+were deleted.

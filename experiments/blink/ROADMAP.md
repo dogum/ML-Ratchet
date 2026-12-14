@@ -1,6 +1,6 @@
 # Blink: where it stands, where it could go
 
-As of 2026-12-13. [Open the star chart](pages/roadmap/index.html). Generated from `pages/roadmap/roadmap.json` by `pages/roadmap/build.py`.
+As of 2026-12-14. [Open the star chart](pages/roadmap/index.html). Generated from `pages/roadmap/roadmap.json` by `pages/roadmap/build.py`.
 
 Run 3 recovered 115 of the 118 earlier westward tracks, passing the 95% test across all 18 detectors. Inspect the three misses, three shuffled passes and one close JPL position in the offline review. Establishing identities still needs follow-up.
 
@@ -42,12 +42,12 @@ WFI04 passed the position screen for 2021 HX17, but the directions differ. The s
 - First step: Propagate the orbit covariance to Roman and compare the position and drift of each track.
 - Done when: A ranked list of possible associations with uncertainties.
 
-**Distances for the flagged nine** · ready · Mac
+**Distances for the flagged nine** · complete · Cloud CPU
 
 Eleven objects have no parallax distance: nine faint at one stop, one at a detector edge, one inconsistent. Two were tried here (109 became the Centaur candidate); the other nine need their detectors' frames again.
 
-- First step: Download the frames for WFI01, 03, 06, 10, 12, 13 and 16, cut wider boxes with pipeline/cutouts.py --pad 40, then run pipeline/curve_scan.py on each.
-- Done when: Each has a distance or a stated reason it can't have one.
+- Method: Re-fetched seven detectors' frames by range requests, cut 40 px boxes from the saved Run 2 decisions (pipeline/flagged_distances.sh), then curved-track scans with 60 sideways nulls.
+- Result: One new distance: #75 on WFI10 at 27.4 AU (21.9–37.3). Its F158 stop sits 35 px from the detector edge, at 7.6σ. The other eight stay without one, each with its reason in results/run2/flagged/summary.json.
 
 **Verify a second cutout copy** · ready · Any
 
