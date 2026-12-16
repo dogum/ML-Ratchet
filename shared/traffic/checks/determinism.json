@@ -1,0 +1,18 @@
+{
+ "check": "determinism",
+ "physics": "trafficsim-physics-p1",
+ "date": "2026-12-10",
+ "machine": "Windows AMD64, Python 3.14.9",
+ "scenario": "Zurich, 4 h, 12912 arrivals (cars, bikes, heavy, trams), stage controller under random requests",
+ "target": "identical sha256 for every build and the Python harness",
+ "output_bytes": 496640,
+ "builds": {
+  "windows msvc /O2 /fp:precise": "5b6cad757b282818c03542e84fb78b881e8d480722a4dd76fb862e093301e647",
+  "windows msvc /Od /fp:precise": "5b6cad757b282818c03542e84fb78b881e8d480722a4dd76fb862e093301e647",
+  "linux gcc -O2 -ffp-contract=off (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0)": "5b6cad757b282818c03542e84fb78b881e8d480722a4dd76fb862e093301e647",
+  "linux gcc -O0 -ffp-contract=off (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0)": "5b6cad757b282818c03542e84fb78b881e8d480722a4dd76fb862e093301e647",
+  "python harness (ctypes)": "5b6cad757b282818c03542e84fb78b881e8d480722a4dd76fb862e093301e647"
+ },
+ "not_covered": "the browser (emscripten) build; macOS unless this record is determinism_macos.json",
+ "pass": true
+}

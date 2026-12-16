@@ -1,0 +1,24 @@
+SignalPilot r6: 116,736 weights; actions the most likely each second
+
+val0040_evening.npz: 17:00 weekday, demand x0.81 (simulated val hour)
+  decisions reproduced 3,600 of 3,600; stage changes 150 (one every 24 s); stage asked for 321 times
+  time in each stage: 2+3+6+7+9+11 41%, 1+4+5+8+10 51%, 7+9+11+12 8%, 8+9+10 0%, 8+9+12 0%
+  in TrafficSim     delay (s/veh)   trams (s/tram)   worst wait (s)   stops/veh   vehicles   shield
+  SignalPilot               21.64            20.11             59.0       0.628        513     5.3%
+  actuated                  23.86            22.70             87.0       0.675        508     0.7%
+
+val0200_daytime.npz: 15:00 weekday, demand x0.83 (simulated val hour)
+  decisions reproduced 3,600 of 3,600; stage changes 150 (one every 24 s); stage asked for 293 times
+  time in each stage: 2+3+6+7+9+11 41%, 1+4+5+8+10 52%, 7+9+11+12 8%, 8+9+10 0%, 8+9+12 0%
+  in TrafficSim     delay (s/veh)   trams (s/tram)   worst wait (s)   stops/veh   vehicles   shield
+  SignalPilot               18.49            19.64             60.0       0.573        483     4.5%
+  actuated                  20.96            20.03             80.0       0.600        483     0.4%
+
+val0878_morning.npz: 08:00 weekday, demand x1.27 (simulated val hour)
+  decisions reproduced 3,600 of 3,600; stage changes 152 (one every 24 s); stage asked for 452 times
+  time in each stage: 2+3+6+7+9+11 37%, 1+4+5+8+10 50%, 7+9+11+12 13%, 8+9+10 0%, 8+9+12 0%
+  in TrafficSim     delay (s/veh)   trams (s/tram)   worst wait (s)   stops/veh   vehicles   shield
+  SignalPilot               29.72            25.54             85.0       0.811        797     9.7%
+  actuated                  37.11            26.05            109.0       0.927        790     1.1%
+
+0.7 s

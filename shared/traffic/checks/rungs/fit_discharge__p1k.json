@@ -1,0 +1,306 @@
+{
+ "check": "rungs/fit_discharge__p1k",
+ "physics": "trafficsim-physics-p0.2",
+ "date": "2026-12-10",
+ "machine": "Windows AMD64, Python 3.14.9",
+ "what": "p1: fit the east approach's flare length and the car class's IDM acceleration to January's queue discharge.",
+ "criterion": "see the module docstring",
+ "tag": "p1k",
+ "loop_reading": "latch",
+ "rows": [
+  {
+   "flare_m": 0.0,
+   "car_a": 1.0,
+   "west_onsets_per_s": 0.1121,
+   "d5_occupied": 2.3606,
+   "total": 2.4727,
+   "queued_cycles_real_sim": [
+    2004,
+    7726
+   ],
+   "emergency_substeps": 243,
+   "min_gap": 0.9744,
+   "forced": 0
+  },
+  {
+   "flare_m": 0.0,
+   "car_a": 1.5,
+   "west_onsets_per_s": 0.0634,
+   "d5_occupied": 1.7732,
+   "total": 1.8366,
+   "queued_cycles_real_sim": [
+    2004,
+    3331
+   ],
+   "emergency_substeps": 286,
+   "min_gap": 0.9745,
+   "forced": 0
+  },
+  {
+   "flare_m": 0.0,
+   "car_a": 2.0,
+   "west_onsets_per_s": 0.034,
+   "d5_occupied": 0.862,
+   "total": 0.896,
+   "queued_cycles_real_sim": [
+    2004,
+    1927
+   ],
+   "emergency_substeps": 331,
+   "min_gap": 0.9746,
+   "forced": 0
+  },
+  {
+   "flare_m": 0.0,
+   "car_a": 2.5,
+   "west_onsets_per_s": 0.0622,
+   "d5_occupied": 0.578,
+   "total": 0.6402,
+   "queued_cycles_real_sim": [
+    2004,
+    1375
+   ],
+   "emergency_substeps": 544,
+   "min_gap": 0.9746,
+   "forced": 0
+  },
+  {
+   "flare_m": 10.0,
+   "car_a": 1.0,
+   "west_onsets_per_s": 0.1111,
+   "d5_occupied": 2.2275,
+   "total": 2.3386,
+   "queued_cycles_real_sim": [
+    2004,
+    4014
+   ],
+   "emergency_substeps": 243,
+   "min_gap": 0.9744,
+   "forced": 0
+  },
+  {
+   "flare_m": 10.0,
+   "car_a": 1.5,
+   "west_onsets_per_s": 0.0786,
+   "d5_occupied": 1.116,
+   "total": 1.1946,
+   "queued_cycles_real_sim": [
+    2004,
+    1298
+   ],
+   "emergency_substeps": 287,
+   "min_gap": 0.9745,
+   "forced": 0
+  },
+  {
+   "flare_m": 10.0,
+   "car_a": 2.0,
+   "west_onsets_per_s": 0.0739,
+   "d5_occupied": 0.4425,
+   "total": 0.5164,
+   "queued_cycles_real_sim": [
+    2004,
+    680
+   ],
+   "emergency_substeps": 334,
+   "min_gap": 0.9746,
+   "forced": 0
+  },
+  {
+   "flare_m": 10.0,
+   "car_a": 2.5,
+   "west_onsets_per_s": 0.1347,
+   "d5_occupied": 0.3159,
+   "total": 0.4506,
+   "queued_cycles_real_sim": [
+    2004,
+    540
+   ],
+   "emergency_substeps": 544,
+   "min_gap": 0.9746,
+   "forced": 0
+  },
+  {
+   "flare_m": 20.0,
+   "car_a": 1.0,
+   "west_onsets_per_s": 0.1527,
+   "d5_occupied": 1.6491,
+   "total": 1.8018,
+   "queued_cycles_real_sim": [
+    2004,
+    731
+   ],
+   "emergency_substeps": 243,
+   "min_gap": 0.9744,
+   "forced": 0
+  },
+  {
+   "flare_m": 20.0,
+   "car_a": 1.5,
+   "west_onsets_per_s": 0.1268,
+   "d5_occupied": 0.6723,
+   "total": 0.7991,
+   "queued_cycles_real_sim": [
+    2004,
+    249
+   ],
+   "emergency_substeps": 285,
+   "min_gap": 0.9745,
+   "forced": 0
+  },
+  {
+   "flare_m": 20.0,
+   "car_a": 2.0,
+   "west_onsets_per_s": 0.077,
+   "d5_occupied": 0.1112,
+   "total": 0.1882,
+   "queued_cycles_real_sim": [
+    2004,
+    124
+   ],
+   "emergency_substeps": 329,
+   "min_gap": 0.9746,
+   "forced": 0
+  },
+  {
+   "flare_m": 20.0,
+   "car_a": 2.5,
+   "west_onsets_per_s": 0.1468,
+   "d5_occupied": 0.069,
+   "total": 0.2158,
+   "queued_cycles_real_sim": [
+    2004,
+    106
+   ],
+   "emergency_substeps": 530,
+   "min_gap": 0.9746,
+   "forced": 0
+  },
+  {
+   "flare_m": 30.0,
+   "car_a": 1.0,
+   "west_onsets_per_s": 0.1601,
+   "d5_occupied": 1.2445,
+   "total": 1.4046,
+   "queued_cycles_real_sim": [
+    2004,
+    343
+   ],
+   "emergency_substeps": 243,
+   "min_gap": 0.9744,
+   "forced": 0
+  },
+  {
+   "flare_m": 30.0,
+   "car_a": 1.5,
+   "west_onsets_per_s": 0.1635,
+   "d5_occupied": 0.4436,
+   "total": 0.6071,
+   "queued_cycles_real_sim": [
+    2004,
+    145
+   ],
+   "emergency_substeps": 286,
+   "min_gap": 0.9745,
+   "forced": 0
+  },
+  {
+   "flare_m": 30.0,
+   "car_a": 2.0,
+   "west_onsets_per_s": 0.0799,
+   "d5_occupied": 0.1085,
+   "total": 0.1884,
+   "queued_cycles_real_sim": [
+    2004,
+    64
+   ],
+   "emergency_substeps": 329,
+   "min_gap": 0.9746,
+   "forced": 0
+  },
+  {
+   "flare_m": 30.0,
+   "car_a": 2.5,
+   "west_onsets_per_s": 0.1467,
+   "d5_occupied": 0.1411,
+   "total": 0.2878,
+   "queued_cycles_real_sim": [
+    2004,
+    64
+   ],
+   "emergency_substeps": 536,
+   "min_gap": 0.9746,
+   "forced": 0
+  },
+  {
+   "flare_m": 40.0,
+   "car_a": 1.0,
+   "west_onsets_per_s": 0.1417,
+   "d5_occupied": 0.8988,
+   "total": 1.0405,
+   "queued_cycles_real_sim": [
+    2004,
+    156
+   ],
+   "emergency_substeps": 243,
+   "min_gap": 0.9744,
+   "forced": 0
+  },
+  {
+   "flare_m": 40.0,
+   "car_a": 1.5,
+   "west_onsets_per_s": 0.1694,
+   "d5_occupied": 0.2628,
+   "total": 0.4322,
+   "queued_cycles_real_sim": [
+    2004,
+    55
+   ],
+   "emergency_substeps": 285,
+   "min_gap": 0.9745,
+   "forced": 0
+  },
+  {
+   "flare_m": 40.0,
+   "car_a": 2.0,
+   "west_onsets_per_s": 0.1035,
+   "d5_occupied": 0.279,
+   "total": 0.3825,
+   "queued_cycles_real_sim": [
+    2004,
+    30
+   ],
+   "emergency_substeps": 328,
+   "min_gap": 0.9746,
+   "forced": 0
+  },
+  {
+   "flare_m": 40.0,
+   "car_a": 2.5,
+   "west_onsets_per_s": 0.1448,
+   "d5_occupied": 0.5176,
+   "total": 0.6624,
+   "queued_cycles_real_sim": [
+    2004,
+    39
+   ],
+   "emergency_substeps": 535,
+   "min_gap": 0.9746,
+   "forced": 0
+  }
+ ],
+ "best": {
+  "flare_m": 20.0,
+  "car_a": 2.0,
+  "west_onsets_per_s": 0.077,
+  "d5_occupied": 0.1112,
+  "total": 0.1882,
+  "queued_cycles_real_sim": [
+   2004,
+   124
+  ],
+  "emergency_substeps": 329,
+  "min_gap": 0.9746,
+  "forced": 0
+ }
+}
