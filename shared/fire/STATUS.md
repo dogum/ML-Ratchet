@@ -373,4 +373,65 @@ changed.
 - The same gap shows in FireDetective's dev twins (growth on 91 % of half-days against 50 %) and in FirePilot's
   uncalibrated replays (3.9×). Persistence (stalls, burnout, night recovery) is the known missing piece; p2 did not add
   it, and the 36× was not re-measured under p2.
-- Backlog: `firesim-growth` (docs/backlog.yaml).
+- Backlog: `firesim-growth` (docs/backlog.yaml), merged into `firesim-p2` on 11 Dec 2026.
+
+## 2026-12-11 — One FEDS perimeter emulator (`firesim/feds.py`, opt-in) and a persistence draft (off)
+
+- FireCast's and FireDetective's FEDS emulators are merged into `firesim/feds.py`, reached through
+  `observe(..., feds=...)` or `firesim.feds.perimeters()`. Presets `'firecast'` (default) and `'firedetective'`
+  reproduce each model's emulator bit for bit on synthetic burn-time grids (`tests/test_firesim_observe_feds.py`).
+  Without `feds`, `observe()` is unchanged (same keys, same detections, same random draws). `simulate()`, the kernel
+  and every `checks/*.json` are untouched. The models are not rewired yet.
+- `firesim/persistence.py`: a draft of the persistence module (HANDOFF section 7 item 1), off by default and not
+  calibrated. Off, `persistence.run()` is exactly `simulate()`.
+- Fire tests: 118 passed, 9 skipped (56 passed, 9 skipped before). Differences between the emulators, the choice of
+  default, the restart loss of the segmented runner and what remains: `docs/fire-platform.md`, 11 Dec 2026.
+
+## 2026-12-11 — FEMS 10-h sticks against FireSim and gridMET (check only; nothing in FireSim changed)
+
+- FEMS's field samples are a public CSV download (no login). `data/scripts/fetch_fems.py` (9.7 MB) and
+  `fetch_gridmet_fems.py` (gridMET at 427 FEMS sites, non-exam years, 20.2 GB read and deleted, 28 MB kept) feed
+  `checks/check_fems_moisture.py`, which writes `checks/fems_moisture.json`.
+- Split rule: only samples from 1995-2011 and 2025-2026; every 2012-2024 sample is dropped, since the fire exams
+  cover all of CONUS in those years. 6,157 10-h samples at 303 sites used.
+- 10-h sticks, model minus stick: FireSim (gridMET daily forcing, read at 13 LST) bias −2.48, RMSE 5.86; its daily
+  mean −0.04, 5.85; gridMET fm100 −0.21, 5.33. On the same forcing FireSim's 100-h equals fm100 (−0.01, RMSE 1.34),
+  so the 2.4-point gap in `moisture_real.json` came from the HRRR forcing, not the stick model.
+- Tests: `tests/test_fire_fems_moisture.py` (12, no data). Details and limits: `docs/fire-platform.md`, 11 Dec 2026.
+
+## 2026-12-16 — Persistence fitted on the 40 dev fires (`persistence.DEV_FIT`, opt-in)
+
+Owner task 3. `checks/persistence_dev.py` (dev fires only; firedata's guard) -> `checks/persistence_dev.json`.
+
+- **Base.** FireSim p2, crown on, no spotting, Nelson moisture, the dev ROS factors by fuel group
+  (`replay_calibration.json`).
+- **Half-day target.** Real: the first 12 FEDS steps of each dev fire from the first perimeter with area (FireDetective's
+  window), a step grows if log10(A + 0.01 km²) rises by more than 0.01: 59.4 % of 399 steps (AM 66.1 %, PM 53.1 %).
+  Over whole FEDS records only 28.9 % grow (fires idle for days before FEDS stops). Twin: a free run from the first
+  perimeter, seen by `observe('viirs')` at the real step times and the FEDS emulator (`'firecast'`). Persistence off:
+  97.5 %.
+- **Next-day check.** `replay_dev.fire_days` (470 growth fire-days, PM to PM, restart from the observed perimeter):
+  median twin/real new area 4.4x off (replay_dev's calibrated run: 4.3x; ROS factor 1: 12x).
+- **Fit.** p_stall (day = night) in {0.45, 0.5, 0.55} x night_ros in {0.5, 0.7, 1.0}, 2 seeds each, by squared error
+  on the real AM and PM shares. Chosen: p_stall_day = p_stall_night = 0.5, night_ros = 0.7.
+
+| | persistence off | DEV_FIT (3 seeds) | real |
+|---|---|---|---|
+| half-days with growth | 97.5 % | 59.8 % (59.1-60.7) | 59.4 % |
+| AM / PM steps | 99.5 / 95.7 % | 65.8 / 54.3 % | 66.1 / 53.1 % |
+| next-day growth, median twin/real | 4.4x | 1.6x (1.49-1.76) | 1 |
+| next-day F1, median | 0.155 | 0.113 | |
+
+- Both targets of `firesim-p2` are met: about half of half-days, and within a factor of 3 at the median. The
+  next-day ratio was not fitted.
+- The two knobs trade off (0.45/0.5 and 0.55/1.0 come close). Split-half on 19/21 fires: both halves pick p 0.5,
+  night_ros 0.5 or 0.7; the held-out half's AM/PM shares are within 0.04 of real.
+- Cost: next-day F1 falls from 0.155 to 0.113. A stall removes a half-day of growth at random, including growth that
+  was in the right place. Stalls do not yet depend on weather (CALIBRATION_NEEDS: HRRR RH, wind and rain at the steps).
+- The first segment of a run never stalls (`persistence.run`), so a replay that starts from an observed perimeter
+  always grows for its first 6.5 h; 0.4-0.9 % of next-day replays predict no growth at all.
+- Not fitted: night_moisture (no night target data), age_ros, waf, burnout.
+- FireSim's defaults are unchanged (`DEFAULTS` is the identity); `check_published` still gives 436/436. No model uses
+  DEV_FIT yet; adopting it as p3 and retraining is the next step (not for now, per the handoff).
+- Harness bug found and fixed before any result was used: one seed for every fire gave all 40 fires the same stall
+  draws (p 0.3 and 0.45 gave identical shares). Seeds are now per fire.

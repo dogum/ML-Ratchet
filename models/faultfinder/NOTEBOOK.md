@@ -632,3 +632,10 @@ The two-reviewer audit (`docs/audits/faultfinder-v1.1.md`) found that `raw_day` 
 file before cutting the day, so a later day could flip an alarm. The day is now cut first; the exam passed one-day
 frames. `read_day` refuses empty days and non-earlier reference days, and warns on days with under 75 % supply-air
 coverage. BuildingSim's weather cache now hashes every column (it keyed on temperature only).
+
+## 12 Dec 2026 — owner decision: v1.1 stays released
+
+v1.1 was released on 17 Nov 2026 by its pre-fixed rule. Afterwards the seen exam showed more AHU false alarms
+(33 % to 56 %) and the fresh Nehasil exam found it no better than v1.0. The owner decided v1.1 stays: going back to
+v1.0 because of exam results would let the exam choose the release, which the method forbids. The false alarms are
+the next rung's problem, to be judged on dev.

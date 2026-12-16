@@ -1,0 +1,9 @@
+{
+ "ref": "HEAD",
+ "ref_commit": "53c5193f2d8fb240e9bdb50d8d4dc4aabadce336",
+ "outputs_compared": 914,
+ "differ": [],
+ "real_dev_basins_included": true,
+ "n_permission_errors": 4,
+ "what": "sha256 of every output of the default realdata calls, REF code vs the working tree"
+}

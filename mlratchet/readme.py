@@ -178,6 +178,14 @@ def render_backlog(root) -> str:
                  f"[{_cell(i['data'])}]({i['data_url']}) | {_cell(i['exam'])} | {i['status']}{note} |")
     L.append("\nModel upgrades (the next rungs for existing models) live in each model's `model.yaml` under `next`, "
              "and blocked exams under `help_wanted`. Collection-level plans: [roadmap.md](roadmap.md).")
+    run = doc.get("run") or []
+    if run:  # finished experiments: out of the backlog, kept here with their write-ups
+        L += ["\n## Already run\n",
+              "Experiments that have finished. Each write-up is in [experiments/](experiments/).\n",
+              "| Experiment | The question | What it found |", "|---|---|---|"]
+        for i in run:
+            L.append(f"| **[{i['name']}]({i['writeup'].removeprefix('docs/')})** | {_cell(i['question'])} | "
+                     f"{_cell(i.get('note', ''))} |")
     return "\n".join(L) + "\n"
 
 

@@ -87,6 +87,7 @@ Coverage of the 68% error bars on the exam: NMC811 capacity (all readings) **71%
 - NMC811: its open-circuit curves are corrected on three cells; ±15 mV features near the end of discharge remain, and they set the real error.
 - NMC811: test-to-test variation of the open-circuit curves (measured on the dev cells, 5.1 mV left after a window fit) limits what the simulated frozen set can tell apart.
 - NMC811: lithium lost versus negative lost is poorly separated by a C/20 curve; the degradation modes have no answer key.
+- NMC811: at the 1 mV completion tolerance the reader switches from measured end capacity to a network estimate, so 0.2 mV across it moves capacity 5.3 mAh and its sigma 10.75x; which sigma is better calibrated is untested.
 
 ## The ratchet
 
@@ -158,7 +159,6 @@ A vectorized single-particle model of each electrode (PyBaMM Prada2013 open-circ
 ## Help wanted
 
 - More chemistries and rates: Sandia NCA / NMC / LFP cycling files (Preger et al. 2020) from BatteryArchive (download by email request), or Zhu et al. 2022 (Zenodo). NMC811 at C/20 is done (Pozzato et al. 2022 on OSF); it needs aged cells far from new and faster discharges.
-- Inputs (audit, 25 Nov 2026): an all-NaN discharge returned a finite capacity (0.82 Ah LFP, 4.03 Ah NMC811); since 27 Nov 2026 it is refused. The NMC811 reader switches from measured end capacity to a network estimate at the 1 mV completion tolerance, so 0.2 mV across it moves capacity 5.3 mAh and its sigma 10.75x; which sigma is better calibrated needs near-cutoff cycles.
 
 ## Next rungs
 

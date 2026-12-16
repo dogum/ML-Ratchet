@@ -6,7 +6,7 @@ from grid_real import events
 from _paths import ROOT  # the work folder (training/_paths.py)
 NAME = 'grid_inertia'
 TITLE = 'GB system inertia'
-VERSIONS = ['i1']
+VERSIONS = ['i1', 'i2']   # i2: GridSim physics 1.3 (NESO dev-year inertia level), 16 Dec 2026
 VARS = ['D', 's']
 VAR_INFO = {'D': {'label': 'demand (transmission generation)', 'symbol': 'D', 'unit': 'GW', 'range': [15, 50]},
             's': {'label': 'inverter-based share (wind, solar, imports)', 'symbol': 's', 'unit': '-', 'range': [0.05, 0.8]}}

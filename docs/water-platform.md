@@ -244,3 +244,168 @@ ladder and card:
   of the Water Data APIs (`api.waterdata.usgs.gov`). A rebuild may need that script ported.
 - **Not shipped, rebuildable:** the time series (about 2.9 GB), the R reference environment (`watersim/.refenv`,
   1.3 GB) and the training banks.
+
+## WaterSim 1.1 (11 Dec 2026): Phase 2 physics behind switches
+
+WaterSim 1.1.0 folds in the physics the four water models built as wrappers (handoff section 4). Every piece is
+opt-in. `PHYSICS_VERSION` stays '1.0', as BuildingSim 1.0.1 did: with no switch used, WaterSim gives the v1.0
+numbers. No frozen set was rebuilt, no network was re-trained and no rung was re-scored. `watersim.phase2.FLAGS`
+lists the switches in code.
+
+| Piece | Switch (WaterSim 1.1.0) | Model wrapper it reproduces |
+| --- | --- | --- |
+| ERA5-Land water-yield prior | `phase2.water_yield_multiplier(prior='v1.1')`; `prior='basindetective'` | FlowCast `simbank.p_multiplier` (p1); BasinDetective `pbias_v2.json` draw |
+| Gauge noise | `simulate(obs_noise='dev')`, `noise.gauge_obs`, `noise.round_sig` | BasinDetective `calib_gauge` (ρ 0.999, cv 0.02, 3 sig. fig. in cfs) |
+| Forcing error | `noise.forcing_error_dev`, `noise.jitter_p` | FlowCast p3 (day cv 0.4, bias sd 0.1, P jitter 0.3) |
+| Decadal and year-to-year drift | `phase2.forcing_truth(annual_sd=..., drift=phase2.drift_params())` | BasinDetective TRUE forcing, physics v1–v4s |
+| Point-snow defaults and prior | `phase2.point_snow_params`, `phase2.draw_point_snow_params` | SnowSense `devtuned_params.json`, `draw_params_fitted` (p3, p4) |
+| Perennial-snow guard | `phase2.keep_snow_windows`, `phase2.perennial_snow` | SnowSense `simbank.build` filter (SWE > 5 mm on 1 Aug) |
+| Flashiness priors | `generate_basins(shrink=1.0)`, `params_from_attributes(shrink=1.0)` | FlowCast `calib_flash.extra_correction` (p2 half shift, p4 full) |
+| Reservoir-task generator | `watersim.reservoir_task.make_task(rng, gen='g1'..'g4')` | ReservoirPilot `training/gen.py` |
+| `random_forcing` window fix | `realdata.random_forcing(..., exact_years=True)` | removes ReservoirPilot's `PermissionError` redraw loop |
+
+New data files: `watersim/data/prior_shift.json` (FlowCast's dev `median_diff` for 39 parameters of the four runoff
+models) and `watersim/data/point_snow.json` (SnowSense's p4 prior and dev station medians).
+
+**Point-snow numbers.** Energy balance, prior mean and station median: TURB 0.17 and 0.20 (default 1.0), ALB_DECAY
+2.4 d and 1.4 d (default 12 d), GHEAT 0.32 and 0.06 MJ m-2 d-1 (default 0.173). Degree-day TT is 0.99 °C (+1 °C on
+the default 0 °C). These are point (SNOTEL) values. The basin defaults are unchanged. TURB and ALB_DECAY sit below the
+ranges listed in `snow.py` (TURB 0.2–3.0, ALB_DECAY 3–30 d). `simulate` does not clip them, so they run as given.
+
+**Water yield: two fits, one documented prior, not reconciled.** The two fits use different estimators. FlowCast
+matched the mean flow of the attribute-prior simulator, WY2001–2014, 52 dev basins, with a wetness term. BasinDetective
+used a Budyko (Fu, w 2.6) multiplier against its own v1 bank, WY2000–2008, 33 rain and 19 snow basins, with no
+wetness term. A joint refit needs the dev time series; this checkout has only `splits.json`, so it was not done. The
+v1.1 prior is FlowCast's regression: it matches flow volume through WaterSim's own physics, and its predictors include
+BasinDetective's one (frac_snow). Median m from each:
+
+| Basin | P (mm/d) | elevation (m) | frac_snow | FlowCast (v1.1) | BasinDetective |
+| --- | --- | --- | --- | --- | --- |
+| dry plains | 1.5 | 500 | 0.0 | 0.72 | 0.93 |
+| wet lowland | 3.0 | 300 | 0.05 | 0.94 | 0.94 |
+| snowy mountain | 3.0 | 2,500 | 0.5 | 1.14 | 1.08 |
+| wet coast | 6.0 | 500 | 0.1 | 1.26 | 0.95 |
+
+Scatter: sd 0.146 against 0.116 in log m. BasinDetective's truth model also adds daily P error (cv 0.25), snowfall
+undercatch (U(0, 0.1)) and a T offset (sd 0.7 °C); `forcing_truth` keeps those.
+
+**Checks.**
+
+- Default path against the v1.0 code (a `git archive` of HEAD): 180 outputs hashed, 0 differ. They cover
+  `generate_basins`, `params_from_attributes` (4 basins × 5 models × 3 snow settings), `generate_weather`, `simulate`
+  (4 basins × 4 models × 3 snow and routing pairs, `obs_noise` None, True and a dict), `streamflow_obs`,
+  `forcing_error`, `simulate_batch` and `random_forcing` (450 draws on a synthetic split).
+- `checks/check_analytic.py` reproduces the shipped `analytic.json` exactly; only the timestamp differs.
+  `checks/check_balance.py` gives the same `balance.json` as the v1.0 code (89 of 89 runs close; worst daily residual
+  6.1e-12 mm). The shipped file has 121 runs because it also ran real basins; those need the data release.
+- `tests/test_watersim_v11.py`: 28 tests, about 6 s, all pass. Each runs the model's own wrapper code, read from
+  `models/*/` as source and never imported, against the switch on synthetic inputs. Draws match exactly with the same
+  seed. Two pinned v1.0 tests check the defaults.
+- Physics sanity: point-snow parameters raise the energy-balance peak by 7–16 % on 9 synthetic cases. The full
+  flashiness shift raises the Richards-Baker index in every test basin (log ratio 0.03–0.93).
+- StreamHeat (`shared/water/streamheat`, dial-wtemp) calls only default paths. Its tests pass. Its own checks need
+  dev data and were not run.
+
+**What failed or was not done.**
+
+- The water-yield fits were not reconciled (no dev data here). Both are kept and the difference is above.
+- Drift was not measured per region and era (no dev data here). The switch uses BasinDetective's one dev number
+  (5.7 % over 19 years, sd 7.6 %; 10.1 % year to year).
+- ReservoirPilot's aux-dam ranges are copied as constants, not refitted.
+- The window fix is a flag, not the default, so old seeds still give old windows.
+- `watersim/README.md` and the StreamHeat `VENDOR.json` pins were not updated: the pins name the v1.0 files.
+- Handoff item 8 is a training note, not WaterSim code: an NSE* loss weighted by the target's std biases
+  simulation-trained ungauged models low, because the std depends on hidden parameters. Scale the loss by an
+  input-derived quantity instead, such as the Fu runoff ratio (FlowCast rung r0b).
+
+**What the re-score step needs.**
+
+1. Choose the v1.1 presets: which switches each model's frozen simulated set uses.
+2. Rebuild every frozen set with them and bump `PHYSICS_VERSION` to '1.1' when a switch becomes a default.
+3. Re-take each model's ratchet decisions in order on the new sets, and re-run the dev calibrations and
+   `checks/run_all.sh` with the data release unpacked.
+4. Check that FlowCast, BasinDetective, SnowSense and ReservoirPilot banks built through WaterSim 1.1 match the ones
+   built through their own wrappers, on real forcing.
+
+## Water-forcing preparation (11 Dec 2026)
+
+Backlog item `water-forcing`: how much of each water model's exam gap is the method, and how much is the ERA5-Land
+forcing? This step prepares the check and stops before any exam row is scored. Nothing was computed on an exam basin
+or in an exam window. Weights, `model.yaml` files, ratchets and splits are unchanged. Files:
+`experiments/water-forcing/` (draft pre-registration `PREREG.md`, dev scripts, results).
+
+**What was fetched.** `data/scripts/fetch_camels_forcing.py` range-reads the CAMELS v1.2 zip on Zenodo (record
+15529996, 3.41 GB, CC BY 4.0). It takes only the two basin-mean forcing folders: 18 requests of up to 16 MB, 290 MB
+read, 77 s. Out: `data/raw/camels_forcing/`, 677 Daymet files (510 MB as text) and 675 NLDAS files (509 MB), with
+size, sha256 and CRC-32 per file in `MANIFEST.json`. All 671 CAMELS-US basins have both. Record 1980-01-01 to
+2014-12-31. It is an optional build stage (`build.py --only camels_forcing`), outside the default order; `verify`
+ignores it. The Caravan and NWIS stages were rebuilt alongside it. Caravan: 24.8 GB streamed in 94 min, 3,278
+basins in five regions (671 CAMELS-US); one connection reset, resumed. NWIS: 671 daily-flow and 671 peak files in
+93 min; 22 proxy disconnects, each retried.
+
+**The switch.** `watersim.camels_forcing` maps Daymet or NLDAS onto the WaterData columns. Net shortwave is
+(1 − 0.23) × srad × daylength / 86,400. PET is Caravan's own FAO-56 Penman-Monteith with ERA5-Land's net longwave
+and wind, so only the inputs change, not the method. What a source does not supply comes from ERA5-Land: wind and
+net longwave, and for NLDAS the diurnal range. `watersim.realdata.nonexam_forcing` and `random_forcing` take
+`forcing='daymet'|'nldas'`. The default stays ERA5-Land. Against a `git archive` of HEAD 53c5193 the default path
+gives the same bytes: 914 outputs hashed, 0 differ. `tests/test_water_forcing.py`: 9 tests, about 9 s.
+
+**Dev numbers** (52 dev basins, water years 1981-88 and 2000-14; medians; ratios are source / ERA5-Land):
+
+| | Daymet | NLDAS |
+|---|---|---|
+| Mean precipitation ratio | 1.063 (p10-p90 0.91-1.29) | 0.990 (0.84-1.16) |
+| T_mean bias | −0.21 °C | +0.34 °C |
+| Dev basins with runoff ratio > 1 (ERA5-Land: 3 of 52) | 1 of 52 | 1 of 52 |
+| Precipitation drift, log WY2000-08 / WY1981-88 (ERA5-Land −0.071) | +0.024 | +0.013 |
+| PET ratio, Caravan method on the new inputs | 0.893 | 0.924 |
+| Daily precipitation correlation, same day | 0.59 | 0.74 |
+| Basins where the source's rain is a day later than ERA5-Land's | 22 of 52 | 0 of 52 |
+
+The three ERA5-Land basins with runoff ratio above 1 are all in HUC 17 (12041200 at 1.51). Observed flow drifts by
+−0.075 between the two decades; ERA5-Land's precipitation follows it and the gauge-based products do not, so their
+runoff ratios drift more. The dev data cannot say which product is right. Caravan's PET re-implemented on ERA5-Land's
+own inputs matches its PET column to a median 0.09 %. Taking net longwave from FAO-56 eq. 39 instead would raise PET
+by 8.6 % on the same inputs, so it is not the default. FlowCast, BasinDetective and GR4J+snow all ran on 5 dev basins
+under each forcing with finite, sane outputs. GR4J+snow calibrated on WY2001-08 fits better with gauge-based
+forcing: median NSE 0.656 under ERA5-Land, 0.767 under Daymet P and T, 0.782 under NLDAS. Run on WY1982-88, the
+median rises from 0.528 to 0.639 and 0.635, but those intervals reach just below 0. So the forcing-dependent
+baselines are likely to gain about 0.1 NSE when recalibrated, which matters for how the exam gaps are read.
+
+**What failed or is open.**
+
+- The CAMELS NLDAS files carry no diurnal range: tmax equals tmin on every day in all 671 basins. The switch takes
+  ERA5-Land's range around the NLDAS mean.
+- Daymet's day does not line up with ERA5-Land's UTC day in 22 of 52 dev basins. No shift is applied.
+- Both models carry dev knobs fitted to ERA5-Land (FlowCast p1 water yield; BasinDetective pbias_v2 and drift_v3).
+  With frozen weights the check measures the shipped model under a forcing it was not tuned for.
+- CAMELS forcing ends in 2014, so the recent exam (WY2016-23) cannot be re-scored with it. CPC gauge precipitation
+  was not fetched.
+- The GitHub API refused `kratzert/Caravan` (403, repository not enabled for this session); a read-only clone worked
+  and was used to read `code/pet.py`. NWIS requests through the proxy dropped now and then (RemoteDisconnected);
+  `fetch_nwis.py` retried and went on.
+- Not done: the exam runner (`run_arm.py`), the NWM stage the baseline scripts read, and the owner's decisions in
+  `PREREG.md`. No exam row has been scored.
+
+## Water-forcing result (13 Dec 2026)
+
+The check prepared above ran once, on the main exam (WY1990-99, 619 basins), after the plan and the runner were
+frozen. Write-up: [`docs/experiments/water-forcing.md`](experiments/water-forcing.md); every number:
+`experiments/water-forcing/RESULTS.md`. Weights, verdicts and `model.yaml` rows are unchanged.
+
+- **ERA5-Land costs FlowCast about 0.1 NSE.** Main-exam median NSE 0.341 → 0.440 with Daymet precipitation and
+  temperature, 0.480 with NLDAS. Against NWM v3.0, which does not read the weather, the gap halves on the main exam
+  and closes at nowcast leads 3 and 7 days.
+- **It costs the GR4J-based baselines about 0.2.** Calibrated GR4J 0.473 → 0.669, the 12-neighbour regionalisation
+  0.385 → 0.607. So FlowCast's gap to regionalisation widens from 0.044 to 0.167 (Daymet) or 0.089 (NLDAS). That gap
+  is the method. With ERA5-Land GR4J parameters kept, the gap stays at about 0.05.
+- **BasinDetective barely moves.** Most change-detection scores shift by less than 0.01; its runoff-ratio loss gets
+  worse, partly because the true runoff ratio depends on which precipitation is used.
+- **Mechanical headline** (Daymet, recalibrated baselines): FlowCast mixed (NLDAS replicate: mostly method),
+  BasinDetective mostly method.
+- Stop rule 2 needed the owner: arm E reproduced all 987 named shipped numbers, and three stricter extra checks
+  differed by 1e-7 to 4e-6. The owner ruled the rule met on 13 Dec 2026.
+
+For WaterSim 1.1: the water-yield refit should be weighed against this. Most of the gain stays when Daymet is scaled
+to ERA5-Land's long-term mean (D-lvl: FlowCast 0.451), so the day-to-day pattern of ERA5-Land's precipitation
+matters more than its level.

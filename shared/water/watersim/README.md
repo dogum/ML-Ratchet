@@ -444,6 +444,29 @@ signatures; the dev correction is half of the median, as above):
 - **SnowSense:** use `simulate(model='none', snow=...)` for snow only, `return_bands=True` for per-band SWE,
   and `calibrate(..., target='SWE', model='none', obs_shift=1)` for the SNOTEL classical baseline.
 
+## v1.1 switches (11 Dec 2026)
+
+WaterSim 1.1.0 takes in the fixes the water models made in their own wrappers. Every switch is off by default,
+and with all of them off the outputs are byte-identical to v1.0 (180 default-path outputs checked).
+`PHYSICS_VERSION` stays `'1.0'` until a switch becomes a default. The full list is `watersim.phase2.FLAGS`;
+`tests/test_watersim_v11.py` checks each switch against the model wrapper it came from.
+
+| Fix | Switch | Taken from |
+| --- | --- | --- |
+| Water-yield prior | `phase2.water_yield_multiplier(prior='v1.1' or 'basindetective')` | FlowCast p1; BasinDetective |
+| Dev gauge noise | `simulate(obs_noise='dev')`, `noise.gauge_obs` | BasinDetective |
+| Dev forcing error | `noise.forcing_error_dev`, `noise.jitter_p` | FlowCast p3 |
+| Forcing drift | `phase2.forcing_truth(annual_sd=..., drift=phase2.drift_params())` | BasinDetective |
+| Point-snow defaults | `phase2.point_snow_params`, `phase2.draw_point_snow_params` | SnowSense p3/p4 |
+| Perennial-snow guard | `phase2.keep_snow_windows`, `phase2.perennial_snow` | SnowSense |
+| Flashiness priors | `generate_basins(shrink=1.0)` | FlowCast p2/p4 |
+| Reservoir tasks | `reservoir_task.make_task(rng, gen='g1'..'g4')` | ReservoirPilot |
+| Forcing window fix | `realdata.random_forcing(..., exact_years=True)` | ReservoirPilot |
+
+Not done yet: the two water-yield fits disagree (dry plains m 0.72 vs 0.93, wet coast 1.26 vs 0.95) and need one
+refit on dev data; drift is one dev number, not per region and era; no model has been re-scored on v1.1. See
+`docs/water-platform.md` (WaterSim 1.1 section) and `shared/water/HANDOFF.md`.
+
 ## Known limitations (what Phase 2 should know)
 
 1. **Lumped soil.** Snow is per elevation band but soil and groundwater are lumped per basin; there is no

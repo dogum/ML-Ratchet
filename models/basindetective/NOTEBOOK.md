@@ -302,3 +302,16 @@ per-region, per-era drift measurement is the next rung.
 `examples/expected.json` is v1.1's output on the same four basins (v1.0's is `expected_v1.0.json`); golden output and
 the site instrument regenerated. `lab/index.html` is still the v1.0 page. `model.yaml` rows are v1.1's with v1.0's
 value and verdict in each note; the hidden-property rows (dev twins) are v1.0's and were not re-run.
+
+## 13 Dec 2026 — water-forcing re-score (evaluation only)
+
+v1.1's main-exam rows were re-scored with CAMELS basin-mean Daymet and NLDAS weather in place of ERA5-Land, model and
+baselines (`experiments/water-forcing/`, write-up `docs/experiments/water-forcing.md`). Weights, `model.yaml` rows and
+verdicts are unchanged.
+
+Most change-detection scores move by less than 0.01. The two loss rows: B2 (change of runoff ratio, Spearman ρ, vs
+GR4J model-implied) widens, 0.439 → 0.312 with Daymet against 0.499 → 0.531, and 0.093 against 0.322 with NLDAS.
+Part of this is the truth itself: runoff ratio divides by precipitation, so its true change depends on the product.
+B7 (change of mean flow, median error, vs Budyko-Fu) is inconclusive (0.092 → 0.089 against 0.077 → 0.071). Headline
+by the prereg's rule: mostly method with both products. The bank still carries pbias_v2 and drift_v3, fitted to
+ERA5-Land; a retrain on the new weather was not part of this check.

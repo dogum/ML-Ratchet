@@ -200,7 +200,7 @@ Demand is a building-stock thermal model (training/buildings.py): conductance ×
 - Real forecast-error noise in training: the 2022 Open-Meteo temperature library is now fetched and built (training/make_tfc.py; day-ahead error 1.3-2.0 K RMS per grid). A rung that trains on it would be judged on dev.
 - Better bands (64% inside the 68% band): per-grid noise-scale variety in the simulator, or a dev-fitted conformal widening.
 - Half-hour solar offsets (CAISO's dev reference sits at 0.46 h), and higher-resolution weather for wind in complex terrain (BPA, CAISO).
-- Upstream to GridSim: the building-stock demand model (1.7-3.0% cross-year on dev, replacing GridSim's demand regression) and the tabulated farm curve with fleet grouping; to GridData: flags for EIA-930 solar timestamp changes and negative night solar, and an archived forecast-weather table.
+- Upstream to GridSim: the building-stock demand model (1.7-3.0% cross-year on dev, replacing GridSim's demand regression) and the tabulated farm curve with fleet grouping; to GridData: an archived forecast-weather table.
 
 ## Files
 

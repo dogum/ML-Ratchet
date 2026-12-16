@@ -111,17 +111,24 @@ class CompiledFleet:
         return ok @ df.pmax_MW.values
 
 
-def availability(cf: CompiledFleet, times, mode="expected", seed=0, mttr_h=60.0):
+def availability(cf: CompiledFleet, times, mode="expected", seed=0, mttr_h=60.0, out_mask=None):
     """Available units (T, C) and derate factor (T, C) for each cluster.
 
     expected: all units online, capacity derated by (1 - EFOR - planned share x seasonal weight).
     random: two-state Markov forced outages (EFOR, MTTR) + planned outages placed in low-season weeks, per unit.
+    out_mask: {cluster index: (T, n) bool}, units that are out of service (physics 1.4, coal_oos_mask). In random
+    mode they are removed unit by unit after the draws, so a unit already sampled down is not removed twice and the
+    random stream is unchanged; in expected mode their count is subtracted.
     """
     times = pd.DatetimeIndex(times)
     n_on = cf.online_count(times)
     month = times.tz_localize(None).month.values - 1 if times.tz is not None else times.month.values - 1
     if mode == "expected":
         der = 1.0 - cf.efor[None, :] - cf.planned[None, :] * PLANNED_SEASON[month][:, None]
+        if out_mask:
+            n_on = n_on.copy()
+            for j, m in out_mask.items():
+                n_on[:, j] = np.maximum(n_on[:, j] - m.sum(1), 0)
         return n_on, np.clip(der, 0.2, 1.0)
     rng = np.random.default_rng(seed)
     T = len(times)
@@ -145,6 +152,8 @@ def availability(cf: CompiledFleet, times, mode="expected", seed=0, mttr_h=60.0)
             for i in range(n):
                 s0 = rng.choice(T, p=p)
                 state[s0:s0 + dur, i] = False
+        if out_mask and j in out_mask:
+            state &= ~out_mask[j]
         avail[:, j] = state.sum(1)
     return np.minimum(avail, n_on), np.ones((T, cf.C))
 
@@ -237,7 +246,9 @@ def _solve(A, c, lb, ub, integ, rlo, rhi, mip=True, mip_gap=0.005, time_limit=60
         r = milp(c, constraints=LinearConstraint(A, rlo, rhi), integrality=integ, bounds=Bounds(lb, ub),
                  options=dict(mip_rel_gap=mip_gap, time_limit=time_limit))
         x = r.x
-        info["status"] = r.message
+        # same status word as highspy, so the caller's "Optimal" check works without highspy too
+        info["status"] = "Optimal" if r.success else r.message
+        info["solver_message"] = r.message
         info["obj"] = r.fun
         lb2, ub2 = lb.copy(), ub.copy()
         fix = np.where(integ > 0)[0] if fix_idx is None else fix_idx
@@ -255,7 +266,8 @@ def _solve(A, c, lb, ub, integ, rlo, rhi, mip=True, mip_gap=0.005, time_limit=60
     b_ub = np.r_[rhi[up], -rlo[lo_]]
     r = linprog(c, A_ub=A_ub, b_ub=b_ub, A_eq=A[eq], b_eq=rlo[eq], bounds=list(zip(lb2, ub2)), method="highs")
     if x is None:
-        x = r.x; info["status"] = r.message; info["obj"] = r.fun
+        x = r.x; info["status"] = "Optimal" if r.success else r.message; info["obj"] = r.fun
+        info["solver_message"] = r.message
     y = np.zeros(A.shape[0])
     y[eq] = r.eqlin.marginals
     yy = np.zeros(A.shape[0]); yy[np.where(up)[0]] = r.ineqlin.marginals[:up.sum()]
@@ -270,7 +282,7 @@ def dispatch(fleet, demand_MW, wind_cf=None, solar_cf=None, prices=None, network
              hydro_MW=None, outages="expected", seed=0, lookahead_h=12, offers=None, voll=9000.0,
              region=None, n_clusters=None, cluster=True, mip_gap=0.005, time_limit=60.0, storage_end="cyclic",
              verbose=False, ordc=None, start_state=None, must_run=("nuclear",), hr_source="eia923",
-             offer_adders=None, pricing="relaxed", soft_history=False):
+             offer_adders=None, pricing="relaxed", soft_history=False, version=None, coal=None, scarcity=None):
     """Hourly unit commitment / economic dispatch.
 
     fleet: DataFrame or list of contract generator specs (or a path); filtered to units online in the period.
@@ -300,6 +312,26 @@ def dispatch(fleet, demand_MW, wind_cf=None, solar_cf=None, prices=None, network
     offer_adders: dict tech -> $/MWh added to that technology's marginal (and no-load) cost (dev-year calibration).
     must_run: technologies whose available units are always committed (at least at pmin); default nuclear only.
     Adding 'coal_steam' reproduces the self-commitment of US coal units (see LIMITS).
+    version: GridSim physics version for this call (default $GRIDSIM_PHYSICS, "1.1"). From "1.4" (opt-in) coal_steam
+        units follow a coal commitment model: (1) self-committed whenever available (must-run at pmin); (2) offers =
+        their own heat-rate curve x theta x the capacity-weighted delivered gas price of the fleet's gas units that day
+        + VOM, instead of x their own coal price (fuel use, fuel cost and CO2 still use the coal price); (3) a
+        committed unit's minimum output is pmin x its expected availability; (4) units EIA-860 reports out of service
+        (OS/OA) at the end of both the previous and the current year are unavailable. Parameters:
+        data/coal_commitment_v1_4.json (theta fitted on the dev years 2019 and 2021 by checks/fit_coal_commitment.py).
+        Fleets without coal units dispatch exactly as in 1.1. (The argument selects the coal model only; outage
+        defaults follow $GRIDSIM_PHYSICS and are the same in 1.1 to 1.4.)
+    coal: None (the version's model), False (off), True (on with the packaged parameters) or a dict (on, packaged
+        parameters updated with theta, self_commit, pmin_availability, out_of_service; used by the fit).
+        From "1.5" (opt-in) the coal model is 1.4's and the prices also carry an ORDC scarcity adder (see scarcity).
+    scarcity: physics 1.5's ORDC price adder. None (the version's: on from 1.5, data/scarcity_v1_5.json, mu and sigma
+        fitted on the dev years 2019 and 2021 by checks/fit_scarcity.py), False (off), True (on with the packaged
+        parameters) or a dict (on, packaged parameters updated with it). The adder is computed from each hour's
+        dispatched reserve after the dispatch, as ERCOT's ORDC was until Dec 2025: price = energy price +
+        max(VOLL - energy price, 0) x LOLP(reserve - X), LOLP(x) = 1 - Phi((x - mu - S sigma) / sigma), 1 for x <= 0,
+        S = ERCOT's 2019-2020 rightward shifts (ordc_reserve, ordc_shift, ordc_adder). Quantities are those of the
+        same call without it; res.energy_price, res.ordc_adder and res.ordc_reserve_MW report the parts. (Not to be
+        confused with `ordc`, the reserve shortage blocks inside the optimisation, which are unchanged.)
     Returns a DispatchResult.
     """
     t0 = time.time()
@@ -317,6 +349,15 @@ def dispatch(fleet, demand_MW, wind_cf=None, solar_cf=None, prices=None, network
     units = merge_combined_cycles(units)
     cf = CompiledFleet(units, n_clusters=n_clusters, cluster=cluster and network is None)
     cf.must_run = np.isin(cf.tech, list(must_run or ()))
+    cm = coal_model(version, coal)                               # physics 1.4 coal commitment (None: off)
+    is_coal = cf.tech == "coal_steam"
+    if cm is not None and (offer_adders or {}).get("coal_steam"):
+        import warnings
+        warnings.warn("dispatch: a coal_steam offer adder on top of the 1.4 coal model (its theta was fitted without "
+                      "one); use coal=False for 1.1's calibrated configuration")
+    if cm is not None and cm.get("self_commit", True):
+        cf.must_run = cf.must_run | is_coal
+    sm = scarcity_model(version, scarcity)                       # physics 1.5 ORDC price adder (None: off)
     C, K = cf.C, cf.K
 
     def _s(x):
@@ -363,8 +404,15 @@ def dispatch(fleet, demand_MW, wind_cf=None, solar_cf=None, prices=None, network
         fpc[:, j] = fp[c["members"]].values @ w / w.sum()
     day_of = ((times.tz_localize(None) if times.tz else times).normalize())
     day_idx = np.searchsorted(days.values, day_of.values)
+    # fuel price used in the offers: the fuel price itself, except under the 1.4 coal model (coal offers follow gas)
+    fpo = fpc if cm is None else coal_offer_prices(cf, fpc, cm)
 
-    navail, derate = availability(cf, times, mode="expected" if outages == "none" else outages, seed=seed)
+    oos_mask = coal_oos_mask(cf, times, cm["out_of_service"]) if cm is not None and cm.get("out_of_service") else {}
+    amode = "expected" if outages == "none" else outages
+    if oos_mask:      # passed only when set, so wrappers with the old signature (PlantDetective's gswrap) still work
+        navail, derate = availability(cf, times, mode=amode, seed=seed, out_mask=oos_mask)
+    else:
+        navail, derate = availability(cf, times, mode=amode, seed=seed)
     if outages == "none":
         derate = np.ones_like(derate)
     pmax_eff = cf.pmax[None, :] * derate                         # (N, C)
@@ -385,9 +433,13 @@ def dispatch(fleet, demand_MW, wind_cf=None, solar_cf=None, prices=None, network
     eta_c = eta_d = np.sqrt(eta)
 
     res = DispatchResult(times, cf, method)
+    if cm is not None:
+        res.coal_model = dict(cm)
     if method == "merit":
-        _merit(res, cf, D - imp - fixed, wind_av, solar_av, hyd, navail, pmax_eff, fpc[day_idx], offers_)
+        _merit(res, cf, D - imp - fixed, wind_av, solar_av, hyd, navail, pmax_eff, fpo[day_idx], offers_)
         res.finish(D, imp, fixed, fixed_MW, wind_av, solar_av, R, fpc[day_idx], time.time() - t0)
+        if sm is not None:
+            _apply_scarcity(res, sm, cf, navail, pmax_eff, hcap, Pst, voll)
         return res
 
     NW = None
@@ -416,8 +468,12 @@ def dispatch(fleet, demand_MW, wind_cf=None, solar_cf=None, prices=None, network
           nav = navail[hrs].T                                         # (C, T)
           pmx = pmax_eff[hrs].T
           pmn = np.minimum(cf.pmin[:, None], pmx)
+          if cm is not None and cm.get("pmin_availability"):
+              # 1.4: a self-committed coal unit's expected minimum output is its availability x pmin (a unit on
+              # outage makes nothing), not pmin in every hour
+              pmn = np.where(is_coal[:, None], np.minimum(cf.pmin[:, None] * derate[hrs].T, pmx), pmn)
           wid = cf.widths[:, :, None] * ((pmx - pmn) / np.maximum(cf.pmax - cf.pmin, 1e-6)[:, None])[:, None, :]
-          price_f = fpc[day_idx[hrs]].T                               # (C, T)
+          price_f = fpo[day_idx[hrs]].T                               # (C, T)
           adder = np.array([float((offer_adders or {}).get(t, 0.0)) for t in cf.tech])
           noload = cf.Fmin[:, None] * price_f + (cf.vom + adder)[:, None] * pmn
           mc = cf.ihr[:, :, None] * price_f[:, None, :] + (cf.vom + adder)[:, None, None]
@@ -637,7 +693,176 @@ def dispatch(fleet, demand_MW, wind_cf=None, solar_cf=None, prices=None, network
     res.final_state = state
     res.finish(D, imp, fixed, fixed_MW, wind_av, solar_av, R, fpc[day_idx], time.time() - t0, derate=derate,
                navail=navail)
+    if sm is not None:
+        _apply_scarcity(res, sm, cf, navail, pmax_eff, hcap, Pst, voll)
     return res
+
+
+def _apply_scarcity(res, sm, cf, navail, pmax_eff, hcap, Pst, voll):
+    """Physics 1.5: add the ORDC adder to the solved prices. Quantities are not touched: like ERCOT's ORDC from 2014
+    until real-time co-optimisation (Dec 2025), the adder is computed from the dispatched reserve after the energy
+    dispatch, not co-optimised with it. res.energy_price keeps the energy price (1.4's price)."""
+    Rv = ordc_reserve(cf, res.u, res.p, navail, pmax_eff, res.hydro, hcap, res.dis, res.ch, Pst,
+                      kind=sm.get("reserve", "available"))
+    a = ordc_adder(Rv, res.price, sm, voll, shift=ordc_shift(res.times, sm))
+    res.energy_price = res.price.copy()
+    res.ordc_reserve_MW = Rv
+    res.ordc_adder = a
+    res.price = res.price + a
+    if res.lmp is not None:
+        res.lmp = res.lmp + a[:, None]          # one system-wide adder, as ERCOT's
+    res.scarcity_model = dict(sm)
+
+
+GAS_TECHS = ("gas_cc", "gas_ct", "gas_steam", "gas_ice")
+
+
+def coal_model(version=None, coal=None):
+    """The coal commitment parameters a dispatch call uses, or None (model off).
+    coal=None: the physics version's model (on from 1.4: data/coal_commitment_v1_4.json); False: off; True: on with
+    the packaged parameters whatever the version; a dict: on, the packaged parameters updated with it (the fit passes
+    theta, self_commit, pmin_availability, out_of_service)."""
+    import json
+    import os
+    from .fleet import coal_params, COAL_FILE
+    if coal is False:
+        return None
+    if coal is None:
+        return coal_params(version)
+    p = dict(json.load(open(COAL_FILE))["params"]) if os.path.exists(COAL_FILE) else {}
+    if coal is not True:
+        p.update(coal)
+    if "theta" not in p:
+        raise ValueError(f"coal model: no theta ({COAL_FILE} missing and none given)")
+    return p
+
+
+def coal_offer_prices(cf, fpc, cm):
+    """Physics 1.4: the fuel price each cluster offers at (days x clusters). Coal clusters offer at theta x the
+    capacity-weighted delivered gas price of the fleet's gas clusters that day (their own heat-rate curves and VOM
+    unchanged); every other cluster offers at its own fuel price. A fleet without gas units keeps its coal price."""
+    gas = np.isin(cf.tech, GAS_TECHS)
+    coal = cf.tech == "coal_steam"
+    out = np.array(fpc, float, copy=True)
+    if gas.any() and coal.any():
+        w = cf.n[gas] * cf.pmax[gas]
+        gref = fpc[:, gas] @ w / w.sum()
+        out[:, coal] = float(cm["theta"]) * gref[:, None]
+    return out
+
+
+def coal_oos_mask(cf, times, oos):
+    """Physics 1.4: coal units that EIA-860 reports out of service (OS or OA) at the end of both the previous and the
+    current year are unavailable in that year. oos: {unit id: [years]} (data/coal_commitment_v1_4.json). Returns
+    {cluster index: (hours, units) bool}, True where unit k (the cluster's ids[k]) is live but out of service; only
+    clusters with such a unit appear."""
+    tt = pd.DatetimeIndex(times)
+    yr = (tt.tz_convert("UTC") if tt.tz is not None else tt).year.values
+    tn = (tt.tz_localize(None) if tt.tz is not None else tt).values
+    masks = {}
+    for j, c in enumerate(cf.clusters):
+        if c["tech"] != "coal_steam":
+            continue
+        for k, uid in enumerate(c["ids"]):
+            years = oos.get(str(uid))
+            if not years:
+                continue
+            on, rt = c["online"][k], c["retired"][k]
+            live = (pd.isna(on) | (on <= tn)) & (pd.isna(rt) | (rt > tn))
+            m = np.isin(yr, list(years)) & live
+            if m.any():
+                masks.setdefault(j, np.zeros((len(tn), len(c["ids"])), bool))[:, k] = m
+    return masks
+
+
+def coal_out_of_service(cf, times, navail, oos):
+    """Physics 1.4: a copy of navail (hours x clusters) with the out-of-service coal units (coal_oos_mask) removed
+    from their cluster's count. Right for expected availability; random draws take the mask unit by unit instead
+    (availability(..., out_mask=...)), so a unit already sampled down is not removed twice."""
+    out = np.array(navail, float, copy=True)
+    for j, m in coal_oos_mask(cf, times, oos).items():
+        out[:, j] = np.maximum(out[:, j] - m.sum(1), 0)
+    return out
+
+
+QUICK_START = ("gas_ct", "gas_ice", "oil")   # offline units that start within the hour (ERCOT's offline reserve)
+
+
+def scarcity_model(version=None, scarcity=None):
+    """The ORDC parameters a dispatch call uses, or None (adder off).
+    scarcity=None: the physics version's model (on from 1.5: data/scarcity_v1_5.json); False: off; True: on with the
+    packaged parameters whatever the version; a dict: on, the packaged parameters updated with it (the fit passes
+    mu_MW and sigma_MW)."""
+    import json
+    import os
+    from .fleet import scarcity_params, SCARCITY_FILE
+    if scarcity is False:
+        return None
+    if scarcity is None:
+        return scarcity_params(version)
+    p = dict(json.load(open(SCARCITY_FILE))["params"]) if os.path.exists(SCARCITY_FILE) else {}
+    if scarcity is not True:
+        p.update(scarcity)
+    missing = [k for k in ("mu_MW", "sigma_MW", "X_MW") if k not in p]
+    if missing:
+        raise ValueError(f"scarcity model: no {missing} ({SCARCITY_FILE} missing and none given)")
+    return p
+
+
+def ordc_reserve(cf, u, p, navail, pmax_eff, hydro, hcap, dis, ch, Pst, kind="available"):
+    """Physics 1.5: each hour's operating reserve [MW] for the ORDC, from a dispatch solution.
+    available (what 1.5 ships, as BatteryPilot's reserve): every available thermal unit's derated capacity minus its
+        output (committed or not), plus hydro headroom (installed - output) and storage discharge headroom
+        (power - discharge + charge);
+    online_quickstart (ERCOT's own split, compared in the fit): headroom of committed thermal units (u x derated
+        pmax - output), plus the derated capacity of available but uncommitted quick-start units (QUICK_START), plus
+        the same hydro and storage terms. The MILP commits just enough for its own reserve requirement, so this
+        reserve tracks the requirement more than the system's tightness.
+    u, p, navail, pmax_eff are (hours, clusters); the rest (hours,)."""
+    u = np.asarray(u, float)
+    p = np.asarray(p, float)
+    cap = np.asarray(navail, float) * pmax_eff
+    other = np.clip(np.asarray(hcap, float) - hydro, 0, None) + np.clip(np.asarray(Pst, float) - dis + ch, 0, None)
+    if kind == "available":
+        return np.clip(cap - p, 0, None).sum(1) + other
+    if kind != "online_quickstart":
+        raise ValueError(f"ordc reserve kind {kind!r}")
+    on = np.minimum(u, navail)
+    head = np.clip(on * pmax_eff - p, 0, None).sum(1)
+    quick = np.isin(cf.tech, QUICK_START)
+    off = (np.clip(np.asarray(navail, float) - on, 0, None) * pmax_eff)[:, quick].sum(1)
+    return head + off + other
+
+
+def ordc_shift(times, sm):
+    """Physics 1.5: the ORDC's rightward shift S(t) in standard deviations at each hour, from the parameters'
+    shift_sd schedule [[start time, S], ...] (ERCOT: PUCT Project 48551, OBDRR011: 0.25 from 1 Mar 2019, a further
+    0.25 from 1 Mar 2020). 0 before the first entry or without a schedule."""
+    sched = sm.get("shift_sd") or []
+    t = pd.DatetimeIndex(times)
+    if t.tz is None:
+        t = t.tz_localize("UTC")
+    out = np.zeros(len(t))
+    for start, sv in sorted(sched, key=lambda e: pd.Timestamp(e[0])):
+        ts = pd.Timestamp(start)
+        ts = ts.tz_localize("UTC") if ts.tz is None else ts
+        out[t >= ts] = float(sv)
+    return out
+
+
+def ordc_adder(R, lam, sm, voll, shift=0.0):
+    """Physics 1.5: the ORDC price adder [$/MWh], as ERCOT's (and BatteryPilot's) operating reserve demand curve:
+    adder = max(VOLL - lambda, 0) x LOLP(R - X), LOLP(x) = 1 - Phi((x - mu - S sigma) / sigma) for x > 0 and 1 for
+    x <= 0. R: reserve [MW] (ordc_reserve), lam: the energy price [$/MWh], sm: dict mu_MW, sigma_MW, X_MW (optional
+    voll), shift: S per hour (ordc_shift) or a scalar. lambda + adder never exceeds VOLL where lambda <= VOLL."""
+    from scipy.special import ndtr
+    R = np.asarray(R, float)
+    x = R - float(sm["X_MW"])
+    sg = float(sm["sigma_MW"])
+    z = (x - float(sm["mu_MW"]) - np.asarray(shift, float) * sg) / sg
+    lolp = np.where(x <= 0, 1.0, 1.0 - ndtr(z))
+    v = float(sm.get("voll", voll))
+    return np.maximum(v - np.asarray(lam, float), 0.0) * lolp
 
 
 def _merit(res, cf, net_load, wind, solar, hydro, navail, pmax_eff, fprice, offers):
@@ -689,6 +914,11 @@ class DispatchResult:
         self._merit_ihr = None
         self.line_flow_MW = None
         self.lmp = None
+        self.coal_model = None          # physics 1.4 coal commitment parameters used, if any
+        self.scarcity_model = None      # physics 1.5 ORDC parameters used, if any; then also:
+        self.energy_price = None        #   the price before the ORDC adder (1.4's price)
+        self.ordc_adder = None          #   the adder [$/MWh] (price = energy_price + ordc_adder)
+        self.ordc_reserve_MW = None     #   the reserve it was computed from [MW]
 
     def finish(self, D, imp, fixed, fixed_MW, wind_av, solar_av, R, fprice, wall, derate=None, navail=None):
         cf = self.cf
@@ -775,6 +1005,10 @@ class DispatchResult:
         df["inertia_MWs"] = self.inertia_MWs
         df["wind_avail_MW"] = self.wind_avail
         df["solar_avail_MW"] = self.solar_avail
+        if self.ordc_adder is not None:          # physics 1.5 only: the frame under 1.1-1.4 is unchanged
+            df["energy_price_$_per_MWh"] = self.energy_price
+            df["ordc_adder_$_per_MWh"] = self.ordc_adder
+            df["ordc_reserve_MW"] = self.ordc_reserve_MW
         return df
 
     def system_state(self, hour, region="ERCO", **kw):

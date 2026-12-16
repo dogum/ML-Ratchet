@@ -16,6 +16,32 @@ A. **Coal versus gas is the main dispatch error, and it flips sign with the gas 
    self-commitment, captive lignite mines and contracts in cheap-gas years, and coal conservation in 2022 (rail and
    supply shortages). **The 2019 calibration does not transfer to 2022.** Treat coal/gas splits as uncertain to about
    ±25-45 % per year. Hourly shape is good for gas (hourly r 0.97-0.99) but weaker for coal (r 0.5-0.8).
+   *11 Dec 2026: physics 1.4 (opt-in) closes the annual gap on the dev years.* Measured first under 1.1 (MILP, full
+   years, fleet rebuilt from dev-year CAMPD): economic coal −50.0 % (2019) and −7.2 % (2021), calibrated +6.8 % and
+   +17.7 % (+18.4 % without Uri). Real coal by net-load decile is the same in both years (5.5-12.7 GW and
+   5.1-11.3 GW) while Henry Hub rose from $2.56 to $3.89/MMBtu. Under 1.4 coal is self-committed, offers at its
+   own heat-rate curve × θ × the delivered gas price (θ = 0.540, fitted on 2019 and 2021 with Uri excluded), makes
+   at least pmin × availability, and is idle in years EIA-860 reports it out of service. Result (MILP): coal −2.1 % /
+   +1.5 % (+2.4 % without Uri), gas +1.2 % / −1.1 % (−1.5 %); θ fitted on one dev year and scored on the other:
+   coal −4.7 % and +4.3 %, gas +2.3 % and −2.4 % (`checks/coal_commitment.json`). Hourly coal r 0.84 / 0.74. What
+   it does not fix:
+   (a) θ is behavioural, not a cost. EIA-923 withholds delivered coal costs for the merchant plants (Limestone,
+   W A Parish, Martin Lake, Coleto Creek, Oak Grove, Twin Oaks, Sandy Creek), so their real fuel prices cannot be
+   used, and nothing says θ holds outside 2019-2021.
+   (b) Monthly coal still misses by −14 % to +31 % in 2021: Uri February −32 %, October-December +10 % to +31 %
+   (coal conservation in late 2021 is not modelled). 2019 months: −10 % to +16 %.
+   (c) Gibbons Creek (470 MW) made nothing in 2019, but EIA-860 says it operated until 1 Oct 2019: about 2 TWh of
+   simulated coal the status rule cannot remove.
+   (d) The out-of-service table reads EIA-860 report years up to 2022 only, so units idled during 2023-2026 are not
+   in it.
+   (e) The HANDOFF "done when" asks for training-input years (2018, 2020, 2022). Their targets were not read, so the
+   only out-of-sample check is across the two dev years.
+   (f) Hours below 150 GW·s of inertia in 2019: 245 against 79 reported (calibrated 1.1: 323); the minimum is 125
+   GW·s against 134.6.
+   (g) BatteryPilot's `pricesim` has its own dispatch engine and does not follow 1.4. Under 1.4 it reads 1.1's
+   calibration (coal must-run and the −5.73 $/MWh adder).
+   (h) A coal offer adder on top of the 1.4 model double-counts; `dispatch` warns. Use `coal=False` for 1.1's
+   calibrated configuration.
 B. **CO2 is better than the fuel split** because coal and gas errors partly cancel: −15 % (2019 economic), −1 %
    (2019 calibrated), +0.3 % / +1.8 % (2022) vs CAMPD for ERCOT plants; hourly r 0.93-0.98. CAMPD covers fossil units
    ≥ 25 MW; small engines and biomass are excluded from both sides.
@@ -25,6 +51,33 @@ C. **Prices: shape right, scarcity wrong.** Median price $18.6 vs $20.5 (2019) a
    There is no ERCOT ORDC (only a 3-block reserve shortage curve), no forced outages at the real times, no bidding.
    The copper plate has no West Texas congestion. Mean prices are therefore too low ($30 vs $38 in 2019,
    $54 vs $64 in 2022).
+   *12 Dec 2026: physics 1.5 (opt-in) adds ERCOT's ORDC adder to the dispatch price.* These checks compare with the
+   day-ahead price (DAM HB_HUBAVG), so the target is day-ahead. Measured first under 1.4 (MILP, full years): hours
+   above $1,000 0 / 0 against 35 / 3 real (2019 / 2021 without Uri), above $200 32 / 17 against 119 / 39, maximum
+   $276 / $289. Under 1.5 the adder max(VOLL − λ, 0) × LOLP(R − X) is computed after the dispatch from each hour's
+   available reserve R (all available thermal headroom, committed or not, plus hydro and storage headroom). VOLL
+   $9,000, X 2,000 MW and the 0.25σ / 0.5σ shifts from 1 Mar 2019 / 1 Mar 2020 are ERCOT's rules; only μ 3,250 MW
+   and σ 2,250 MW are fitted (dev 2019 and 2021, Uri excluded). Result (MILP): above $1,000 39 / 2 (+11 % / −33 %),
+   above $200 124 / 46, hourly Pearson r 0.311 → 0.513 and 0.411 → 0.697, mean $37.4 / $39.1 against $37.6 / $34.0.
+   Each year's fit scored on the other: 45 / 1 hours above $1,000 (`checks/scarcity.json`). What it does not fix:
+   (a) Uri: 21 hours above $1,000 against 160, and with Uri the 2021 Pearson r falls from 0.384 to 0.206. 1.5 catches
+   the onset on 14-15 Feb, but EIA-930 demand during load shedding is the load served, and the fleet has no
+   cold-weather outages.
+   (b) 2021 without Uri is one hour short of the ±25 % band: the 15 Jun 2021 event is priced in the right hours but
+   peaks at $1,208 against $1,489. Every (μ, σ) on the fit grid that puts both years inside ±25 % gives 163-232 and
+   73-134 hours above $200 (real 119 and 39).
+   (c) Heights follow net load and expected availability, not forced outages: 4-5 Mar 2019 peaks at $5,758 (real
+   $675; 7 of 2019's 39 simulated hours above $1,000), 27 Jul 2021 at $1,093 (real $425).
+   (d) Not co-optimised, as ERCOT's ORDC was not before Dec 2025: commitment and output do not react to the adder and
+   equal 1.4's.
+   (e) The shift schedule ends with 2020's. From 2022 the PUCT raised X and lowered the cap; later years are priced
+   with the 2020-2021 curve.
+   (f) The adder applies to any fleet under 1.5 with ERCOT's parameters. Use `scarcity=False` for other systems.
+   (g) The real-time layer (I) is unchanged and was not re-checked on top of 1.5's day-ahead price.
+   (h) Without `highspy`, the scipy fallback prices MILP runs with integers fixed, whatever `pricing` says (older
+   than 1.5). The fit used `highspy` with relaxed pricing, the default.
+   (i) BatteryPilot's `pricesim` has its own ORDC (μ −4,000 MW, σ 5,000 MW, on its own reserve) and does not follow
+   1.5.
 D. **Outages are expected values** (seasonal derates from ERCOT GADS EAF), not the real outage timing. Real refuelling
    of nuclear is supplied as observed output in the checks; in pure-model runs nuclear is derated on average.
    **Note on data use:** the GADS availability figures came from Texas RE's 2024/2025 reports (published fleet-wide
@@ -190,6 +243,21 @@ I. **Real-time scarcity the day-ahead market cannot see (physics 1.2, opt-in, 15
     GB 9 Aug 2019 7.2 s), 5 % below 2.1 s on purpose (future low-inertia cases). 13 % (60 Hz) and 5 % (50 Hz) of random
     events trigger UFLS
     (labels say so); real systems are operated to avoid that for the largest loss.
+    *11 Dec 2026: the GB level is too low, and physics 1.3 (opt-in) rescales it.* At the same IBR share s as 1,000
+    NESO dev half hours (2019, 2021), GB states carry 0.698 of NESO's outturn inertia per MW of demand (median;
+    0.67-0.72 across s 0.05-0.65; MdAPE 30.2 %; `checks/gb_inertia.json`). LawFinder v1.0 found the same gap on the
+    exam (a law fitted to these states sat 33 % low). Under 1.3 each GB state's synchronous H and H_extra are scaled
+    by one factor to E = D (9.539 - 6.982 s) exp(0.0588 z), fitted on the 35,040 NESO dev half hours
+    (`checks/fit_gb_inertia.py`): median ratio 1.003, MdAPE 5.6 %. What it does not fix: (a) it is GridPulse's level
+    rescale, not a commitment model. Dev data hold total inertia only, so committed MVA, inertia constants and
+    demand-side inertia cannot be told apart; the law keeps 2.56 s per MW of demand at s = 1, which no generator
+    explains. Committing every synchronous unit of a random GB fleet would still fall short of the law in 12.5 % of
+    cases (31 % above 75 % of peak demand). (b) Unit H values become unphysical: synchronous H, MVA-weighted, rises
+    from a median 4.6 s to 6.6 s (p95 8.1 s), single units up to 15.8 s. Governor headroom and MW are unchanged,
+    though more committed units would add headroom. (c) Fitted on 2019 and 2021 only. GB inertia per MW fell in
+    2023-25 (on LawFinder's exam GridSim's bias shrank from -83 to -50 GVA s), so this is a dev-era level, not a
+    year-aware one. (d) Outside the dev range of s (0.09-0.65) the law is extrapolated; at s = 0.85 it gives 3.6 s
+    per MW. (e) ERCOT states are unchanged.
 14. Governors in generated states inherit limit 3: their aggregate response is plausible by construction but has not
     been calibrated on measured events.
 

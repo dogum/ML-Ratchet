@@ -1,0 +1,88 @@
+{
+ "rule": "3-seed means, i2 recipe vs the incumbent (i1) recipe, on the i2 frozen set and dev (4 events, 2019): frozen-set skill must beat by more than 0.01, dev error no more than 5% worse",
+ "runs": {
+  "i1": [
+   {
+    "version": "i1",
+    "seed": 0,
+    "released": "i1s0-c7",
+    "expr": "(D * (6.603 - (5.617 * s)))",
+    "complexity": 7,
+    "sim_own_val": 0.964286146035453,
+    "sim_val_i2": 0.6758970194791765,
+    "dev": 0.3687659876243068,
+    "seconds": 0.009189844131469727
+   },
+   {
+    "version": "i1",
+    "seed": 10,
+    "released": "i1s10-c7",
+    "expr": "((6.603 + ((-5.617) * s)) * D)",
+    "complexity": 7,
+    "sim_own_val": 0.9642861460356806,
+    "sim_val_i2": 0.6758970194978184,
+    "dev": 0.3687659876131242,
+    "seconds": 241.7689390182495
+   },
+   {
+    "version": "i1",
+    "seed": 20,
+    "released": "i1s20-c7",
+    "expr": "(5.617 * ((1.175 - s) * D))",
+    "complexity": 7,
+    "sim_own_val": 0.9642861460362623,
+    "sim_val_i2": 0.675897019537577,
+    "dev": 0.36876598758998136,
+    "seconds": 240.51416277885437
+   }
+  ],
+  "i2": [
+   {
+    "version": "i2",
+    "seed": 1,
+    "released": "i2s1-c6",
+    "expr": "(exp((2.284 - s)) * D)",
+    "complexity": 6,
+    "sim_own_val": 0.9886689632506276,
+    "sim_val_i2": 0.9886689632506276,
+    "dev": 0.05419053405061877,
+    "seconds": 0.006941795349121094
+   },
+   {
+    "version": "i2",
+    "seed": 11,
+    "released": "i2s11-c6",
+    "expr": "(D / (exp(s) / 9.817))",
+    "complexity": 6,
+    "sim_own_val": 0.988668963249753,
+    "sim_val_i2": 0.988668963249753,
+    "dev": 0.05419051022802307,
+    "seconds": 240.7311487197876
+   },
+   {
+    "version": "i2",
+    "seed": 21,
+    "released": "i2s21-c6",
+    "expr": "((9.817 / exp(s)) * D)",
+    "complexity": 6,
+    "sim_own_val": 0.9886689632500395,
+    "sim_val_i2": 0.9886689632500395,
+    "dev": 0.05419051021676821,
+    "seconds": 240.57976388931274
+   }
+  ]
+ },
+ "means": {
+  "i1": {
+   "sim_val_i2": 0.6758970195048573,
+   "dev": 0.3687659876091374
+  },
+  "i2": {
+   "sim_val_i2": 0.9886689632501401,
+   "dev": 0.05419051816513668
+  }
+ },
+ "frozen_set_pass": true,
+ "dev_pass": true,
+ "passed": true
+}

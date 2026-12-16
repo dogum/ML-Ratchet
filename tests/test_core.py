@@ -185,3 +185,41 @@ def test_split_by_unit_is_reproducible_and_disjoint():
     strata = [int(u[1:]) % 3 for u in units]
     dev, exam = splits.split_units(units, n_dev=2, seed=1, strata=strata)
     assert len(dev) == 6
+
+
+def test_unique_keys_refuses_repeats():
+    assert metrics.unique_keys(["a", "b", "c"]) == ["a", "b", "c"]
+    with pytest.raises(ValueError, match="1 duplicate trip keys"):
+        metrics.unique_keys(["t1", "t2", "t1"], what="trip")
+
+
+def test_paired_lines_up_and_refuses_mismatched_sets():
+    keys, (m, b) = metrics.paired({"x": 1, "y": 2}, {"y": 20, "x": 10})
+    assert keys == ["x", "y"]
+    assert dict(zip(keys, m)) == {"x": 1, "y": 2} and dict(zip(keys, b)) == {"x": 10, "y": 20}
+    with pytest.raises(ValueError, match="missing"):
+        metrics.paired({"x": 1, "y": 2}, {"x": 1})
+
+
+def test_scale_factor_can_narrow_and_widen():
+    rng = np.random.default_rng(0)
+    r = rng.normal(0, 0.5, 4000)                     # bars of 1.0 are twice too wide
+    f = calibrate.scale_factor(r, np.ones_like(r))
+    assert 0.45 < f < 0.55 and calibrate.widen_factor(r, np.ones_like(r)) == 1.0
+    assert calibrate.scale_factor(rng.normal(0, 2, 4000), np.ones(4000)) > 1.8
+
+
+def test_isotonic_map_is_monotone_and_fixes_overconfidence():
+    rng = np.random.default_rng(1)
+    p = rng.uniform(0, 1, 5000)
+    y = (rng.uniform(0, 1, 5000) < 0.5 * p).astype(float)  # true rate is half the stated probability
+    x, m = calibrate.isotonic_map(p, y)
+    assert np.all(np.diff(x) > 0) and np.all(np.diff(m) >= 0)
+    assert abs(np.interp(0.8, x, m) - 0.4) < 0.06
+    assert np.allclose(calibrate.isotonic_map([0.2, 0.8], [0, 1])[1], [0, 1])
+    # tied raw values are pooled before the fit (Codex, PR #45): the order of tied rows does not matter
+    for t_ in ([0, 1, 0], [1, 0, 0]):
+        x, m = calibrate.isotonic_map([0.2, 0.2, 0.8], t_)
+        assert np.allclose(x, [0.2, 0.8]) and np.allclose(m, [1 / 3, 1 / 3])
+    x, m = calibrate.isotonic_map([0.2, 0.2, 0.8], [1, 0, 1], weight=[3, 1, 1])
+    assert np.allclose(m, [0.75, 1.0])

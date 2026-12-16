@@ -1,8 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getBacklog, getModels, ghFile } from '../lib/data';
+import { getBacklog, getModels, getRun, ghFile } from '../lib/data';
 import { url } from '../lib/url';
 const ideas = getBacklog();
+const run = getRun();
 const upgrades = getModels().flatMap((m) => [
   ...(m.help_wanted ?? []).map((t) => ({ m, t, kind: 'help wanted' })),
   ...(m.next ?? []).slice(0, 2).map((t) => ({ m, t, kind: 'next rung' })),
@@ -14,7 +15,7 @@ const upgrades = getModels().flatMap((m) => [
     <h1 class="display h">Physics → data →<br /><em>a real exam.</em></h1>
     <p class="muted lead">
       Each idea has three things: governing physics to simulate, a documented public data source (checked in November
-      2026), and real data to grade on. Most are new models; a few are platform, data or method work the models need. Want one? Read <a href={url('contribute/')}>adding a model</a>,
+      2026), and real data to grade on. Some are new models; the rest are platform, data or method work the models need. Want one? Read <a href={url('contribute/')}>adding a model</a>,
       then open an issue. Edit the list in <a href={ghFile('docs/backlog.yaml')}><code>docs/backlog.yaml</code></a>.
     </p>
   </section>
@@ -36,6 +37,20 @@ const upgrades = getModels().flatMap((m) => [
       </article>
     ))}
   </section>
+  {run.length > 0 && (
+    <section class="wrap up" id="run">
+      <h2 class="section">Already run</h2>
+      <p class="muted">Experiments that have finished. Each write-up says what it found and what is next.</p>
+      <ul class="runs">
+        {run.map((r) => (
+          <li>
+            <a class="rn display" href={ghFile(r.writeup)}>{r.name}</a>
+            <span class="t">{r.question}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
   <section class="wrap up" id="upgrades">
     <h2 class="section">Upgrades to existing models</h2>
     <ul>
@@ -74,6 +89,10 @@ const upgrades = getModels().flatMap((m) => [
   .tag { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); }
   .tag.hw { color: var(--signal); }
   .t { font-size: 15px; }
+  .up .muted { margin: -8px 0 20px; }
+  .up .runs li { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .rn { font-size: 20px; line-height: 1.15; color: var(--ink); text-decoration: none; }
+  .rn:hover { text-decoration: underline; }
   @media (max-width: 1020px) { .ideas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 640px) { .ideas { grid-template-columns: 1fr; } .up li { grid-template-columns: 1fr; gap: 4px; } }
+  @media (max-width: 640px) { .ideas { grid-template-columns: 1fr; } .up li, .up .runs li { grid-template-columns: 1fr; gap: 4px; } }
 </style>

@@ -1,6 +1,6 @@
 // FireDetective: pick a real exam fire, see what the satellite recorded (burned area every half day, VIIRS pixels
-// and their radiative power) and what the network infers (crown-fire severity, wind read blind, live fuel
-// moisture), then change the INPUT: lose pixels to cloud, scale FRP, drier or wetter fuels, more wind, a lower
+// and their radiative power) and what the network infers (crown-fire severity, a weather estimate of the
+// wind, live fuel moisture), then change the INPUT: lose pixels to cloud, scale FRP, drier or wetter fuels, more wind, a lower
 // canopy, a shorter record. Every change recomputes the features from the raw record and reruns the 3-member CNN.
 import { fetchPack, type Pack } from '../../lib/nn/pack.ts';
 import type { InstrumentContext } from '../types.ts';
@@ -121,7 +121,7 @@ export function show(ctx: InstrumentContext, weights: Pack<FDMeta>, examples: Pa
   const note = h('p', { class: 'fd-note' });
   ui.readout.append(h('div', {}, h('div', { class: 'fd-h' }, 'This fire'), who, note),
     h('div', {}, h('div', { class: 'fd-h' }, 'Burn severity · graded on MTBS'), sev),
-    h('div', {}, h('div', { class: 'fd-h' }, 'Wind on the fire days · read with the wind inputs removed'), wind),
+    h('div', {}, h('div', { class: 'fd-h' }, 'Wind on the fire days · a weather estimate, made with the wind inputs removed'), wind),
     h('div', {}, h('div', { class: 'fd-h' }, 'Live fuel moisture · fails on the exam'), lfmc, lfmcNote),
     h('div', {}, h('div', { class: 'fd-h' }, 'Classical diagnostics, same fire'), classical),
     ...(ctx.compact ? [] : [h('div', {}, h('div', { class: 'fd-h' }, 'Simulator-only readings · no real truth'), simTbl)]));
@@ -153,7 +153,7 @@ export function show(ctx: InstrumentContext, weights: Pack<FDMeta>, examples: Pa
     extra.push(slider(ui.controls, {
       label: 'Wind speed ×', min: 0.25, max: 3, step: 0.05, value: 1,
       fmt: (v) => (v === 1 ? 'as recorded' : '×' + v.toFixed(2)),
-      hint: 'The wind reading is made blind, so it cannot see this; severity and moisture can.',
+      hint: 'The wind estimate is made with the wind inputs removed, so it cannot see this; severity and moisture can.',
       onInput: (v) => { w.wind = v; go(); },
     }));
     extra.push(slider(ui.controls, {
@@ -237,12 +237,12 @@ export function show(ctx: InstrumentContext, weights: Pack<FDMeta>, examples: Pa
     const r0 = recd.out;
     if (touched) {
       bits.push(`Severity ${r0.hs.toFixed(2)} → ${o.hs.toFixed(2)}, wind ${r0.wind.toFixed(1)} → ${o.wind.toFixed(1)} m/s, live moisture ${r0.lfmc.toFixed(0)} → ${o.lfmc.toFixed(0)} %.`);
-      if (w.wind !== 1) bits.push('The wind reading barely moves: it is made with the wind columns blanked, from growth, shape and FRP alone.');
+      if (w.wind !== 1) bits.push('The wind estimate barely moves: it is made with the wind columns blanked, and BI, which gridMET computes from wind, is not recomputed here. It comes from BI, the other weather and the place, not from the fire.');
       if (w.drop > 0) bits.push('Fewer pixels look like a weaker fire: the perimeters did not change, only what VIIRS saw.');
       if (w.steps < n) bits.push(`Reading only the first ${Math.min(w.steps, n)} of ${n} passes.`);
       bits.push('The truths are for the recorded fire, not for your changed one.');
     } else {
-      bits.push(`On all 944 exam fires: severity in forests ρ 0.58 (FWI 0.54, ERC 0.53: a tie), wind read blind ρ 0.30 (Rothermel back-calculation 0.13) but its level is worse than the dev median, and live moisture fails (ρ 0.17 vs climatology 0.34).`);
+      bits.push(`On all 944 exam fires: severity in forests ρ 0.58 (FWI 0.54, ERC 0.53: a tie), the wind estimate ρ 0.30 (Rothermel back-calculation 0.13) but its level is worse than the dev median and it comes from the weather, not the fire, and live moisture fails (ρ 0.17 vs climatology 0.34).`);
     }
     note.textContent = bits.join(' ');
 

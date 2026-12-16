@@ -42,7 +42,7 @@ if __name__ == '__main__':
         T, C = m['truth'], m['classical']
         print(f"  high-severity fraction  predicted {fmt(out['hs'][i])} +- {fmt(out['hs_sd'][i])}   MTBS truth {fmt(T['hs'])}"
               f"   (Van Wagner crown potential {fmt(C['cfp'])}, ERC max {fmt(C['erc_max'], 0)})")
-        print(f"  wind (inferred blind)   {fmt(out['wind'][i], 1)} m/s [{fmt(out['wind_lo'][i], 1)}-{fmt(out['wind_hi'][i], 1)}]"
+        print(f"  wind (weather estimate) {fmt(out['wind'][i], 1)} m/s [{fmt(out['wind_lo'][i], 1)}-{fmt(out['wind_hi'][i], 1)}]"
               f"   gridMET truth {fmt(T['wind'], 1)}   (Rothermel back-calc {fmt(C['wind_bc'], 1)})")
         print(f"  live fuel moisture      {fmt(out['lfmc'][i], 0)} +- {fmt(out['lfmc_sd'][i], 0)} %   Globe-LFMC truth {fmt(T['lfmc'], 0)}")
         print(f"  simulator-only reads    crown fraction {fmt(out['crown'][i])}, ROS factor {fmt(out['ros_adj'][i])}, "

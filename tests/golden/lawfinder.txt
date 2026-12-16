@@ -17,14 +17,14 @@
        12.1       2.7       6.4    0.9926     -2.09  -0.0462    -0.78  UT3746611221320180825_k24
       10.37       2.3       5.4    0.9926     -1.79  -0.0539   -0.773  CA3312011716020140514_k0
 
-== GB system inertia (GridSim)   E = D·(6.603 - 5.617·s)
-   released rung i1-c7; 68% bar +-99.5; textbook: k x demand, k fitted on dev
+== GB system inertia (GridSim)   E = 9.816·D·exp(-s)
+   released rung i2-c6; 68% bar +-12.8; textbook: k x demand, k fitted on dev
           D         s     truth      law textbook  id
-      26.04      0.22       226      140      182  GB_20180612T050844
-      28.95     0.501       159      110      203  GB_20200522T185814
-       37.9    0.2311       287      201      265  GB_20230127T204802
-      34.07    0.3186       215      164      239  GB_20240624T173129
-      34.03    0.5703       197      116      238  GB_20250127T064148
+      26.04      0.22       226      205      182  GB_20180612T050844
+      28.95     0.501       159      172      203  GB_20200522T185814
+       37.9    0.2311       287      295      265  GB_20230127T204802
+      34.07    0.3186       215      243      239  GB_20240624T173129
+      34.03    0.5703       197      189      238  GB_20250127T064148
 
 == GB frequency nadir (GridSim)   Δf = (ΔP + 2)^2/(52940·E - 3.541e+6)^0.2084
    released rung g1-c12; 68% bar +-0.31; textbook: swing + ramp response, k L^2/E, k fitted on dev

@@ -280,3 +280,99 @@ from BI, not a better blind estimate, so it does not answer the audit's question
 row meaningless. The exam was not opened. For the owner: blank BI (and test ERC) in blind mode and repeat the matched
 pair on the same banks; that changes the blind task's definition. The released v1.0 is unaffected (it does not use
 BI in blind mode).
+
+
+## 16 Dec 2026 — blind mode without BI: R7fb held (its wind comes from the weather); no exam
+
+Owner decision 7: blind mode also blanks BI, and ERC is tested. `train.py --blind-blank bi[,erc]` sets those inputs to
+their training mean on every blind sequence (training, val_v3, dev). The 27 Nov banks were copied unchanged; R6, R6c
+and R7f re-score to the recorded numbers, so no rebuild was needed and the banks are byte-identical. Four arms of R6's
+recipe, 3 seeds each (`training/run_R7b.sh`, about a minute per seed on this machine), scored by
+`training/rung_R7b.py` -> `training/rung_R7b.json`. R6 is scored on each arm's blind definition (it barely moves: dev
+composite 0.344 -> 0.343 with BI blanked).
+
+| | flag sd | blanked | sim primary | sim blind-wind R² | dev ρ severity | dev ρ blind wind | dev wind MAE | dev composite |
+|---|---|---|---|---|---|---|---|---|
+| R6 (released) | 1e-3 | BI | 0.3754 | 0.305 | 0.581 | 0.105 | 1.21 m/s | 0.343 |
+| R6cb (control) | 1e-3 | BI | 0.3683 | 0.309 | 0.549 | 0.170 | 1.20 m/s | 0.359 |
+| R7fb | 1 | BI | 0.5432 | 0.780 | 0.613 | 0.398 | 1.17 m/s | 0.506 |
+| R6cbe (control) | 1e-3 | BI, ERC | 0.3693 | 0.295 | 0.535 | 0.189 | 1.21 m/s | 0.362 |
+| R7fbe | 1 | BI, ERC | 0.5504 | 0.786 | 0.502 | 0.347 | 1.16 m/s | 0.425 |
+| least squares on the other weather (sim-trained) | | | | 0.330 | | 0.500 | 0.93 m/s | |
+
+**Gates.** R7fb passes the shipped rule (sim +0.168, dev composite +0.162) and every owner gate: seed means 0.529 vs
+its control's 0.355; each headline output inside tolerance (crown +0.03 sim / +0.03 dev, blind wind +0.48 / +0.29,
+LFMC 0.00 / +0.17); each dev year inside 0.05 of R6 (2019: 0.30 vs 0.35; the other years higher). R7fbe fails the
+each-headline gate (dev severity ρ 0.502 vs 0.581). Both controls fail the rule.
+
+**Where the blind wind comes from** (val_v3, blind-wind correlation with the sim truth, inputs set to the training
+mean in blind mode). R7fb: 0.884 as is, 0.879 with every fire input blanked (area, growth, distance, FRP, growth
+direction), 0.513 with the other weather blanked (tmmx, rmin, rmax, fm100, fm1000, ERC, precipitation, VPD), 0.498
+with both. One at a time, tmmx (-0.16), rmax (-0.14) and fm1000 (-0.12) matter most. R6cb: 0.558 / 0.557 / 0.520.
+Without BI there is no wind-derived input left, so this is not a leak: the simulator draws real gridMET days, where
+wind does vary with temperature and humidity. But it is not detective work either: the fire's growth adds nothing,
+and a 10-number least-squares fit of log wind on the same weather, trained on the bank, beats R7fb on the dev fires
+(ρ 0.500 vs 0.398, MAE 0.93 vs 1.17 m/s; better in 3 of 5 years, tied in 2021, worse in 2018). R7fb's per-seed dev blind-wind ρ is 0.49, 0.29,
+0.32. Blanking ERC changes neither the source nor the sim score and costs dev severity.
+
+**Decision: held, exam not opened.** R7fb passes the gate as written, so the handoff allowed the exam. I did not open
+it: its headline gain (blind wind) is already beaten on dev by a plain weather baseline that the exam does not score,
+so an exam run would spend the one-shot set on a rung we know is not worth studying for that output. For the owner:
+open the exam for R7fb (with the weather fit pre-registered as a baseline), or first try a blind mode that blanks all
+weather, so the fire is the only source. v1.0 is unchanged.
+
+## 16 Dec 2026 — weather-blind and fire-only blind mode: the fire's growth carries almost no wind; no exam
+
+The owner chose this over opening the exam for R7fb: blank all weather in blind mode, so the fire is the only source.
+`train.py --blind-blank tmmx,rmin,rmax,fm100,fm1000,erc,bi,pr,vpd` (wind was already hidden). That pair (R6cw, R7fw)
+read the wind from the static inputs instead (fuel, canopy, terrain, season), so I added `--blind-static`, which also
+sets the static inputs to their training mean on blind rows, and ran a second pair (R6cx, R7fx). Without the flag
+training is unchanged (blind rows then use the same static tensor as before). Same 27 Nov banks (built before the
+FireSim persistence fit) and recipe, 3 seeds per arm (`training/run_R7w.sh`, `run_R7x.sh`), scored by
+`training/rung_R7w.py` -> `training/rung_R7w.json`. One gate was added before any score was seen: the dev blind wind
+must beat the least-squares weather fit from the BI ladder on both ρ and MAE. R6 is scored on each arm's definition.
+
+| | blanked in blind mode | sim primary | sim blind-wind R² | dev ρ severity | dev ρ blind wind | dev wind MAE | dev composite |
+|---|---|---|---|---|---|---|---|
+| R6 (released) | weather | 0.3622 | 0.266 | 0.581 | 0.185 | 1.19 m/s | 0.383 |
+| R6cw (control) | weather | 0.3464 | 0.244 | 0.607 | 0.207 | 1.09 m/s | 0.407 |
+| R7fw | weather | 0.3927 | 0.316 | 0.534 | 0.373 | 1.48 m/s | 0.453 |
+| R6 (released) | weather, static | 0.2736 | -0.077 | 0.581 | -0.007 | 1.13 m/s | 0.287 |
+| R6cx (control) | weather, static | 0.2596 | 0.000 | 0.596 | -0.067 | 1.10 m/s | 0.265 |
+| R7fx | weather, static | 0.2822 | 0.022 | 0.581 | 0.131 | 1.09 m/s | 0.356 |
+| least squares on the weather (sim-trained) | | | 0.330 | | 0.500 | 0.93 m/s | |
+
+**Gates.** R7fw passes the rule, each headline and seeds vs control (+0.041), but fails each dev year (2020: -0.494
+vs -0.442; 2021: -0.10 vs 0.60, 5 fires) and the weather baseline (ρ 0.373 vs 0.500, MAE 1.48 vs 0.93 m/s; its seeds'
+MAE is 2.08, 1.43 and 1.21, so one seed carries a large bias). R7fx fails the rule (+0.0086, margin 0.01), sim LFMC
+(-0.013), two years and the weather baseline (ρ 0.131). Both controls fail the rule.
+
+**Where the blind wind comes from** (val_v3, correlation with the sim truth, inputs set to the training mean). R7fw:
+0.563 as is, 0.546 with every fire input blanked, 0.136 with the static inputs blanked, 0.011 with both. R6cw: 0.495,
+0.495, 0.056, 0.055. So with the weather gone, the networks read a wind climatology from place and season (the
+simulator draws real gridMET days for real places and dates). With static gone as well, R7fx's blind wind correlates
+0.161 with the truth, and that drops to -0.084 without the fire inputs: this is all the fire's own sequence gives,
+and it is about R² 0.02.
+
+**What this means.** At FireDetective's view (half-day steps, 180 m grid, area, growth, distance, FRP, growth
+direction), the fire's growth in FireSim carries almost no information about wind speed that this network can find.
+Every blind wind so far, R6's included, came from BI, the other weather or the place and season. R6's sim blind-wind
+R² falls from 0.307 as shipped to 0.266 without the weather and -0.077 without the static inputs too. A plain weather
+fit beats every arm on the dev fires. The blind-wind output is a weather estimate, not detective work.
+
+**Decision: all four rejected, exam not opened.** v1.0 is unchanged. For the owner: relabel the blind wind as a
+weather estimate (or drop it), or test whether the fire carries wind at a finer view (hourly GOFER perimeters, VIIRS
+375 m pixels) before trying again.
+
+## 16 Dec 2026 — the wind output relabelled as a weather estimate (owner's decision)
+
+After the blind-mode tests above, the owner chose to relabel the wind output rather than test a finer view of the
+fire first. Nothing was retrained and no number changed: the weights, the output name (`wind`, `wind_lo`, `wind_hi`)
+and the exam results are as released. What changed is what the output is said to be. It is a weather estimate of the
+fire-day wind, made with the wind columns blanked; it comes from BI, the other weather, the place and the season, not
+from the fire's growth. Edited: `model.yaml` (question, disclaimer, summary, returns, the win and loss lines, limits,
+next), `MODEL_CARD.md` (target 2 gets a dated note; the exam table's heading), `demo.py` (the printed label, so
+`tests/golden/firedetective.txt` changes in that label only), the site instrument's text (`ui.ts`) and the fire
+handoff table. Left as they are: the lab page (`lab/index.html`, the original self-contained page, not reformatted),
+the audits and the ladder history, which record what was believed at the time. Not done: the exam never scored a plain
+weather fit, which beats the network on the dev fires (ρ 0.500 vs 0.108 for R6 as shipped).

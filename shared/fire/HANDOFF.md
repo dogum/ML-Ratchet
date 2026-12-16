@@ -120,7 +120,7 @@ From `checks/*.json`.
   - Simulated AP 0.59 vs real dev 0.32.
   - LANDFIRE adds only 0.002–0.004 AP.
 - **Next:**
-  1. Monotone calibration on dev (needs a rule change from widen-only).
+  1. Monotone calibration on dev (needs a rule change from widen-only; allowed since 12 Dec 2026, docs/method.md).
   2. Finish twin p1 with less memory, then a p2 fire-age factor.
   3. Suppression and wind-night priors, with a twin test by wind tercile.
   4. Lower thresholds.
@@ -154,7 +154,7 @@ From `checks/*.json`.
 | Target | FireDetective | Best classical | Notes |
 |---|---|---|---|
 | Burn severity, forest fires (Spearman ρ) | **0.58** | FWI 0.54, ERC 0.53 | Across all fuels the Van Wagner crown-fire potential wins: 0.55 vs 0.48 |
-| Wind on fire days, read without wind inputs (ρ) | **0.30** | Rothermel back-calculation 0.13 | Level wrong; recent fires 0.14 vs 0.21 |
+| Wind on fire days, read without wind inputs (ρ) | **0.30** | Rothermel back-calculation 0.13 | Level wrong; recent fires 0.14 vs 0.21. A weather estimate, not read from the fire (16 Dec 2026, FireDetective NOTEBOOK) |
 | Live fuel moisture (ρ) | 0.17 | Climatology **0.34** | **Fails** |
 
 - **Error bars:** severity bands too narrow (80 % band covers 69 %).
@@ -201,10 +201,18 @@ From `checks/*.json`.
 ## 7. Suggested order for the code agent
 
 1. **Fix U1 and add a persistence module.** Then physics p2, rebuild the frozen sets and re-score every rung. This one physics change touches all four models.
+   - *Status, 11 Dec 2026:* U1 was fixed in physics p2 on 22 Nov (`STATUS.md`). A persistence module is drafted, not calibrated and off by default: `firesim/persistence.py`. It covers night fine-fuel recovery, one WAF for every cell, ROS factors by fire age and at night, stalls and burnout. Off, `persistence.run()` is exactly `simulate()`. `CALIBRATION_NEEDS` lists the dev data each knob needs. Its half-day knobs chain 12-h segments, which lose sub-cell progress at each restart (8 % of a 24 h grass test fire's area); a solver-side fix waits for the next physics version. Details: `docs/fire-platform.md`, 11 Dec 2026.
+   - *Status, 16 Dec 2026:* fitted on the 40 dev fires as `persistence.DEV_FIT` (opt-in): stalls 0.5 by day and
+     night, night ROS x 0.7. Twins grow on 59.8 % of half-days (real 59.4 %, off 97.5 %); next-day growth 1.6x real
+     at the median (off 4.4x); next-day F1 0.155 -> 0.113. Defaults unchanged. `checks/persistence_dev.json`,
+     `STATUS.md` 16 Dec 2026. Next: p3 = p2 + DEV_FIT, rebuild the frozen sets, re-score.
 2. **Merge the FEDS emulator into `firesim.observe`,** and add agriculture fuel and ignition relocation.
-3. **FireCast calibration rule change** (monotone, on dev), logged as a method decision.
+   - *Status, 11 Dec 2026:* the FEDS emulator merge is done, opt-in. The code is in `firesim/feds.py`, reached by `observe(..., feds=...)` or `firesim.feds.perimeters()`. Presets `'firecast'` (the default) and `'firedetective'` reproduce each model's emulator bit for bit (`tests/test_firesim_observe_feds.py`). FireSim's default output is unchanged. The models were not rewired; that happens at their next retrain. Agriculture fuel and ignition relocation are not done. Differences and the choice of default: `docs/fire-platform.md`, 11 Dec 2026.
+3. **FireCast calibration rule change** (monotone, on dev), logged as a method decision. *Decided 12 Dec 2026: allowed
+   (`mlratchet.calibrate.isotonic_map`, docs/method.md); the fit itself is FireCast's next rung.*
 4. **Data:**
    - FEMS dead-fuel moisture (help_wanted)
+     - *Status, 11 Dec 2026:* fetched (public CSV) and checked in `checks/check_fems_moisture.py`, non-exam years only. On gridMET forcing FireSim's 10-h at 13 LST is 2.5 points drier than 6,157 real 10-h sticks; gridMET fm100 is 0.2 points drier. FireSim's 100-h equals fm100 on the same forcing, so the 2.4-point gap was the HRRR forcing. Details: `docs/fire-platform.md`, 11 Dec 2026.
    - ICS-209 suppression records
    - the per-fire MTBS severity mosaics (an e-mail queue)
    - larger replay windows

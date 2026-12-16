@@ -134,10 +134,6 @@ Point snowpack mass and energy balance. WaterSim's two snow routines run snow-on
 - Against SNOTEL pillows at 33 dev stations, WY2011-2025 (shared/water/checks/snotel.json): degree-day NSE 0.700 with default parameters and 0.892 calibrated per station; energy balance 0.824 default and 0.930 calibrated
 - Twin test, 38 dev stations, WY2011-2025 (training/twin_r6.json): each station's calibrated energy-balance twin scores NSE 0.917 against its pillow; the released network reads the twin at 0.914 and the pillow at 0.888
 
-## Help wanted
-
-- The SNOTEL daily series (data/proc/snotel) are not in the repository; rebuild them with `mlratchet data water` to re-run training/rescore_exam.py.
-
 ## Next rungs
 
 - Give the network something the tuned physics lacks: the dev-tuned energy balance already matches it, so a rung should start from that anchor (e.g. a physics_anchor on the tuned EB, or snow processes it misses: wind drift, under-catch by exposure), shown failing on dev first.

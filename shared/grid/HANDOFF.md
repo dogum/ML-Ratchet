@@ -109,6 +109,49 @@ From `checks/*.json`; re-run `checks/run_all.sh` after any change.
   BatteryPilot rebuilt its frozen set on 1.2 (its NOTEBOOK). No CAISO fit (no pre-2023 CAISO prices). Not done: the
   P1 "done when" for hours above $1,000 in the dispatch itself (ORDC in core, unforecast outages in `dispatch`), and
   year-to-year tightness.
+- **GB inertia level (physics 1.3, opt-in, 11 Dec 2026; backlog `gridsim-gb-inertia`, found by LawFinder v1.0).**
+  Measured on dev first: at the inverter-based share of 1,000 NESO half hours of 2019 and 2021, 1.1's GB states carry
+  0.698 of NESO's outturn inertia per MW of demand (5.0 vs 7.1 s, MdAPE 30.2 %). Under 1.3, `generate_states` scales
+  each GB state's synchronous H and `H_extra_MWs` by one factor (GridPulse's wrapper rescale, now
+  `generator.rescale_inertia`) to E = D (9.539 - 6.982 s) exp(0.0588 z), fitted on the 35,040 NESO half hours of the
+  dev years only (`checks/fit_gb_inertia.py`, `gridsim/data/gb_inertia_v1_3.json`). Dev result: median ratio 1.003,
+  MdAPE 5.6 %; each dev year's fit on the other year 1.012 / 1.003; the 4 GB dev events within -6.8..+4.8 %
+  (`checks/gb_inertia.json`). Not a physical commitment fix: NESO's totals cannot separate committed MVA, H and
+  demand-side inertia, and even every synchronous unit online falls short of the level in 12.5 % of random GB fleets.
+  Default 1.1 byte-identical; under 1.3 ERCOT states and every non-inertia value equal 1.1; 1.3 keeps 1.2's RT
+  scarcity. Tests: `tests/test_gridsim_gb_inertia.py`. Not done: no model has adopted 1.3. LawFinder's inertia ladder
+  (physics i2) needs a 1.3 bank, frozen set and re-score. GridPulse's sampler is unchanged by 1.3 (its wrapper sets
+  inertia itself, same states to 1e-15); its frozen set moves only if it swaps its train-year NESO draw for GridSim's
+  law. The level is 2019-2021's, not year-aware.
+- **Coal and gas commitment (physics 1.4, opt-in, 11 Dec 2026; P1 row 1, backlog `gridsim-v2`).** Measured on dev
+  first (MILP, 1.1): economic coal −50.0 % / −7.2 % (2019 / 2021), calibrated +6.8 % / +17.7 % (+18.4 % without
+  Uri). Real coal follows net load, not gas: the same 5-13 GW by net-load decile in both years while Henry Hub rose
+  from $2.56 to $3.89/MMBtu. Under 1.4 `dispatch` self-commits coal, offers it at its heat-rate curve × θ × the
+  delivered gas price (θ = 0.540, LP fit on 2019 and 2021 with Uri excluded: `checks/fit_coal_commitment.py`,
+  `gridsim/data/coal_commitment_v1_4.json`), sets its committed minimum to pmin × availability, and idles units
+  EIA-860 reports out of service (J T Deely, 840 MW, 2019-2022). MILP result: coal −2.1 % / +1.5 % (+2.4 % without
+  Uri), gas +1.2 % / −1.1 %; each year's θ on the other year: coal −4.7 % / +4.3 %, gas +2.3 % / −2.4 %; CO2 +0.1 %
+  / −1.4 % vs CAMPD (`checks/coal_commitment.json`). Delivered coal prices from EIA-923 could not be the fix: costs
+  are withheld for the merchant coal plants. PlantDetective's DP was not used (one unit against known prices; the
+  gap was the offer level). Default 1.1 byte-identical (19 snapshot outputs against the pre-change code); under 1.4
+  states and market equal 1.3, coal-free fleets dispatch as 1.1. Tests: `tests/test_gridsim_coal_commitment.py`.
+  Not done: the "done when" on training-input years (their targets may not be read; the cross-dev-year check stands
+  in); monthly coal in late 2021 (+10 to +31 %); Gibbons Creek in 2019; no model uses 1.4 (BatteryPilot's
+  `pricesim` does not follow it). LIMITS.md A.
+- **Scarcity pricing in dispatch (physics 1.5, opt-in, 12 Dec 2026; P1 row 2, backlog `gridsim-v2`).** The target
+  is day-ahead: the checks compare with ERCOT DAM HB_HUBAVG. Measured on dev first (MILP, 1.4): hours above $1,000
+  0 / 0 against 35 / 3 real (2019 / 2021 without Uri), above $200 32 / 17 against 119 / 39, maximum $276 / $289.
+  Under 1.5 `dispatch` adds ERCOT's ORDC adder to the solved price, max(VOLL − λ, 0) × LOLP(R − X), from each hour's
+  available reserve, after the dispatch (not co-optimised, so quantities equal 1.4's). VOLL $9,000, X 2,000 MW and
+  the PUCT's 0.25σ shifts of Mar 2019 and Mar 2020 are protocol values; μ 3,250 MW and σ 2,250 MW are fitted on dev
+  with Uri excluded (`checks/fit_scarcity.py`, `gridsim/data/scarcity_v1_5.json`). MILP result
+  (`checks/scarcity.json`): above $1,000 39 / 2 (+11 % / −33 %), above $200 124 / 46, Pearson r 0.311 → 0.513 and
+  0.411 → 0.697; each year's fit on the other: 45 / 1. With Uri: 21 against 160 hours, r 0.384 → 0.206. Default 1.1
+  byte-identical (471 snapshot outputs under 1.1, 1.3 and 1.4 against the pre-change code); under 1.5 states, market
+  and quantities equal 1.4, `scarcity=False` equals 1.4. Tests: `tests/test_gridsim_scarcity.py`. Not done: 2021
+  without Uri is one hour short of ±25 % (15 Jun 2021 peaks at $1,208 against $1,489); Uri; heights follow net load,
+  not forced outages (4-5 Mar 2019 peaks at $5,758 against $675); post-2021 ORDC rules; no model uses 1.5
+  (BatteryPilot's `pricesim` has its own ORDC). LIMITS.md C.
 - **Not done:** everything else in P1-P3.
 
 ## 4. Prioritised work list

@@ -553,8 +553,6 @@ next:
   - "Rain-on-snow and thin packs below 1,500 m: sub-daily melt-refreeze, or rain energy in the degree-day routine."
   - "A gridded ERA5-Land band mode so SnowSense can feed FlowCast (the SnowSense -> FlowCast test was not done)."
   - "An initial-snow input for stations that keep snow through summer; checks across the SNOTEL temperature-sensor change; more Alaska stations."
-help_wanted:
-  - "The SNOTEL daily series (data/proc/snotel) are not in the repository; rebuild them with `mlratchet data water` to re-run training/rescore_exam.py."
 usage:
   install: pip install numpy pandas
   demo: python demo.py

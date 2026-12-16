@@ -1,0 +1,113 @@
+{
+ "note": "GridPulse r5 (released weights, numpy), the 412 GB exam events read once; v1_0 = labels as shipped in GridData v1.0, corrected = after gb_event_label_corrections.csv. The v1_0 numbers reproduce checks/exam.json.",
+ "corrected_events": [
+  {
+   "event_id": "GB_20200214T085638",
+   "loss_MW_v1": 1556.0,
+   "loss_MW": NaN,
+   "loss_confidence_v1": "medium",
+   "loss_confidence": NaN
+  },
+  {
+   "event_id": "GB_20200522T185814",
+   "loss_MW_v1": 343.0,
+   "loss_MW": NaN,
+   "loss_confidence_v1": "medium",
+   "loss_confidence": NaN
+  },
+  {
+   "event_id": "GB_20200810T195818",
+   "loss_MW_v1": 970.156,
+   "loss_MW": 638.156,
+   "loss_confidence_v1": "medium",
+   "loss_confidence": "low"
+  },
+  {
+   "event_id": "GB_20220625T230149",
+   "loss_MW_v1": 371.0,
+   "loss_MW": NaN,
+   "loss_confidence_v1": "medium",
+   "loss_confidence": NaN
+  },
+  {
+   "event_id": "GB_20230707T005707",
+   "loss_MW_v1": 410.0,
+   "loss_MW": NaN,
+   "loss_confidence_v1": "medium",
+   "loss_confidence": NaN
+  },
+  {
+   "event_id": "GB_20240828T195646",
+   "loss_MW_v1": 1154.0,
+   "loss_MW": 645.0,
+   "loss_confidence_v1": "medium",
+   "loss_confidence": "low"
+  }
+ ],
+ "v1_0": {
+  "loss": {
+   "medium": {
+    "n": 86,
+    "gridpulse_N60": 25.914536779889698,
+    "gridpulse_N10": 30.848815913970057,
+    "trace_only_N60": 24.79595101911725,
+    "cov1": 0.47674418604651164,
+    "cov2": 0.7906976744186046,
+    "bias_med_pct": 10.699447375174875,
+    "rocof_assumed_E230": 27.144446262234073,
+    "rocof_true_E": 27.608499236196636,
+    "dumb_dev_median": 32.68596709861191
+   },
+   "low": {
+    "n": 64,
+    "gridpulse_N60": 34.777450267728035,
+    "gridpulse_N10": 38.397204188433086,
+    "trace_only_N60": 36.15938522815402,
+    "cov1": 0.40625,
+    "cov2": 0.65625,
+    "bias_med_pct": 14.479177850905911,
+    "rocof_assumed_E230": 35.604272634855796,
+    "rocof_true_E": 29.257334582373453,
+    "dumb_dev_median": 111.97301589970152
+   }
+  },
+  "baseline_rocof_with_label_loss": {
+   "n": 148,
+   "MdAPE": 37.39830920737792,
+   "gridpulse_same_events": 15.308679397902115
+  }
+ },
+ "corrected": {
+  "loss": {
+   "medium": {
+    "n": 80,
+    "gridpulse_N60": 25.083666816166662,
+    "gridpulse_N10": 30.359859878438904,
+    "trace_only_N60": 23.32764535907484,
+    "cov1": 0.4875,
+    "cov2": 0.8,
+    "bias_med_pct": 14.667861864153654,
+    "rocof_assumed_E230": 25.09432867069744,
+    "rocof_true_E": 25.741580490339967,
+    "dumb_dev_median": 24.751007730837156
+   },
+   "low": {
+    "n": 66,
+    "gridpulse_N60": 33.41787729323567,
+    "gridpulse_N10": 37.49703189719153,
+    "trace_only_N60": 34.201386767877814,
+    "cov1": 0.42424242424242425,
+    "cov2": 0.6666666666666666,
+    "bias_med_pct": 12.97160603410299,
+    "rocof_assumed_E230": 34.73320164983068,
+    "rocof_true_E": 27.359808652282545,
+    "dumb_dev_median": 96.00162818295267
+   }
+  },
+  "baseline_rocof_with_label_loss": {
+   "n": 144,
+   "MdAPE": 35.774037818010875,
+   "gridpulse_same_events": 14.96404411552328
+  }
+ }
+}

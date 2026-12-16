@@ -7,7 +7,9 @@ then runs the trip for 68 s at 0.1 s. Measured like the real catalogue: 1 s mean
 is <= -0.15 Hz (GridData's detection rule); nadir = lowest 1 s value.
     g1 = gpsim prior p0 (generic GB response)      g2 = gpsim p1 (GridPulse's dev-calibrated GB response = its release)
 inertia mode: GridSim's own unit commitment (generate_states, GB fleets): inertia from the synchronous units it commits
-for a demand and an IBR share. Version i1 = GridSim as shipped.
+for a demand and an IBR share. Version i1 = GridSim as shipped (default physics). Version i2 = GridSim physics 1.3
+(16 Dec 2026, owner decision 3): each GB state's synchronous inertia is rescaled to NESO's dev-year law
+E = D (9.539 - 6.982 s) exp(0.0588 z) (data/gb_inertia_v1_3.json; fitted on NESO half hours of 2019 and 2021).
 
 usage: python3 grid_bank.py <nadir|inertia> <ver> <train|val> <n> [seed]   (resumable shards)
 """
@@ -17,6 +19,7 @@ import numpy as np, pandas as pd
 from _paths import ROOT  # the work folder (training/_paths.py)
 SHARD = 500
 PRIOR = {'g1': 'p0', 'g2': 'p1'}
+PHYSICS = {'i1': None, 'i2': '1.3'}   # inertia banks: GridSim physics version (None = default)
 
 
 def measure(t, f, f0):
@@ -47,7 +50,7 @@ def nadir_shard(ver, seed, n):
 
 def inertia_shard(ver, seed, n):
     import gridsim as gs
-    st, ls, lab = gs.generate_states(n, seed=seed, systems=('GB',), aggregate=True)
+    st, ls, lab = gs.generate_states(n, seed=seed, systems=('GB',), aggregate=True, version=PHYSICS[ver])
     return [{'demand_MW': float(r.demand_MW), 'ibr_share': float(r.ibr_share), 'inertia_GVAs': float(r.inertia_MWs) / 1e3,
              'n_sync_units': int(r.n_sync_units), 'largest_unit_MW': float(r.largest_unit_MW)} for r in lab.itertuples()]
 

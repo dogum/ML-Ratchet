@@ -16,6 +16,9 @@ GRID = ROOT / "shared" / "grid"
 sys.path.insert(0, str(GRID / "gridsim"))
 sys.path.insert(0, str(GRID))
 HAVE_DATA = (GRID / "data" / "proc" / "fleet" / "fleet_ERCO.parquet").exists()
+# a partial data root (e.g. only the ERCOT dispatch inputs) has the fleet but not the frequency event tables
+HAVE_EVENTS = HAVE_DATA and all((GRID / "data" / "proc" / "frequency" / f).exists()
+                                for f in ("gb_events.parquet", "ercot_events.parquet"))
 
 
 def test_frozen_splits_unchanged():
@@ -75,7 +78,7 @@ def test_dc_and_ac_powerflow_on_a_three_bus_case():
     assert 0 < float(np.sum(ac["losses_MW"])) < 10
 
 
-@pytest.mark.skipif(not HAVE_DATA, reason="grid data not present (mlratchet data grid)")
+@pytest.mark.skipif(not HAVE_EVENTS, reason="grid data not present (mlratchet data grid)")
 def test_griddata_reads_the_frozen_dev_sets():
     import griddata as gd
     assert len(gd.events("GB", split="dev")) == 4
@@ -128,3 +131,19 @@ def test_physics_1_2_is_1_1_plus_rt_scarcity_only():
     a = market.rt_scarcity(times, version="1.2", seed=3)
     assert market.enabled("1.2") and a.min() >= 0.0 and a.max() > 0.0
     assert np.array_equal(a, market.rt_scarcity(times, version="1.2", seed=3))   # own random stream: reproducible
+
+
+def test_gb_label_corrections_remove_labels_and_change_tiers():
+    """16 Dec 2026 (owner decision 2): an empty new value removes a label; a loss_confidence row changes the tier."""
+    import numpy as np
+    import pandas as pd
+    import griddata as gd
+    d = pd.DataFrame(dict(event_id=["GB_20200522T185814", "GB_20240828T195646", "GB_X"], loss_MW=[343.0, 1154.0, 500.0],
+                          loss_confidence=["medium", "medium", "low"], loss_source=["v1"] * 3, loss_note=[None] * 3))
+    a = gd.apply_label_corrections(d)
+    assert np.isnan(a.loss_MW[0]) and a.loss_confidence[0] is None
+    assert a.loss_MW[1] == 645.0 and a.loss_confidence[1] == "low"
+    assert a.loss_MW_v1.tolist() == [343.0, 1154.0, 500.0] and a.loss_confidence_v1.tolist() == ["medium", "medium", "low"]
+    assert a.loss_corrected.tolist() == [True, True, False]
+    b = gd.apply_label_corrections(a)                                              # idempotent
+    assert np.isnan(b.loss_MW[0]) and b.loss_MW[1] == 645.0 and b.loss_confidence[1] == "low"

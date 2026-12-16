@@ -1,0 +1,170 @@
+{
+ "what": "Full dev median shift of the attribute-transfer parameters, for generator shrink != 0.5 (WaterSim 1.1 opt-in, FlowCast physics p2). Per runoff model and parameter: the median calibrated-minus-prior difference (log ratio for mode \"mult\", difference for \"add\") over the 52 dev basins. prior_adjust.json applies 0.5 x this (for the parameters with applied != null); shrink=s adds (s - 0.5) x median_diff to every parameter listed here, as FlowCast did.",
+ "source": "checks/prior_fit.json \"report\" (tools/fit_prior.py, KGE calibrations of the 52 dev basins), copied 11 Dec 2026; the snow_dd group is left out (FlowCast kept snow parameters unchanged)",
+ "median_diff": {
+  "hbv": {
+   "FC": {
+    "mode": "mult",
+    "median_diff": -0.5965746597846333
+   },
+   "LP": {
+    "mode": "mult",
+    "median_diff": 0.11591846658055621
+   },
+   "BETA": {
+    "mode": "mult",
+    "median_diff": 0.681351103619459
+   },
+   "PERC": {
+    "mode": "add",
+    "median_diff": -1.139323810429852
+   },
+   "UZL": {
+    "mode": "add",
+    "median_diff": -27.659700380752344
+   },
+   "K0": {
+    "mode": "mult",
+    "median_diff": 1.1962137167600377
+   },
+   "K1": {
+    "mode": "mult",
+    "median_diff": 2.118596601497879
+   },
+   "K2": {
+    "mode": "mult",
+    "median_diff": 1.2574416930006387
+   },
+   "MAXBAS": {
+    "mode": "mult",
+    "median_diff": -0.2354821716541216
+   }
+  },
+  "gr4j": {
+   "X1": {
+    "mode": "mult",
+    "median_diff": -1.067356300572054
+   },
+   "X2": {
+    "mode": "add",
+    "median_diff": 0.07755580059053557
+   },
+   "X3": {
+    "mode": "mult",
+    "median_diff": -1.291667544814716
+   },
+   "X4": {
+    "mode": "mult",
+    "median_diff": -0.48310769944079446
+   }
+  },
+  "sacsma": {
+   "UZTWM": {
+    "mode": "mult",
+    "median_diff": -0.3378712251421676
+   },
+   "UZFWM": {
+    "mode": "mult",
+    "median_diff": -0.6412635380549228
+   },
+   "UZK": {
+    "mode": "mult",
+    "median_diff": 0.4438813450570156
+   },
+   "PCTIM": {
+    "mode": "add",
+    "median_diff": 0.019905214270106657
+   },
+   "ADIMP": {
+    "mode": "add",
+    "median_diff": 0.12699290692331774
+   },
+   "ZPERC": {
+    "mode": "mult",
+    "median_diff": -0.2239567326416052
+   },
+   "REXP": {
+    "mode": "mult",
+    "median_diff": 0.4059151072579238
+   },
+   "LZTWM": {
+    "mode": "mult",
+    "median_diff": -0.34753744579270657
+   },
+   "LZFSM": {
+    "mode": "mult",
+    "median_diff": 0.06493101521909896
+   },
+   "LZFPM": {
+    "mode": "mult",
+    "median_diff": -1.8134749176835228
+   },
+   "LZSK": {
+    "mode": "mult",
+    "median_diff": -0.17748107366422936
+   },
+   "LZPK": {
+    "mode": "mult",
+    "median_diff": -0.14285288561375606
+   },
+   "PFREE": {
+    "mode": "add",
+    "median_diff": 0.03274200460945345
+   },
+   "UH_SHAPE": {
+    "mode": "mult",
+    "median_diff": 0.5110979949954673
+   },
+   "UH_SCALE": {
+    "mode": "mult",
+    "median_diff": -1.267350642207616
+   }
+  },
+  "vic_lite": {
+   "W1M": {
+    "mode": "mult",
+    "median_diff": 0.14346602285218524
+   },
+   "B_INF": {
+    "mode": "mult",
+    "median_diff": -0.8542202415434366
+   },
+   "ROOT1": {
+    "mode": "mult",
+    "median_diff": 0.15370526697054349
+   },
+   "KSAT": {
+    "mode": "mult",
+    "median_diff": -1.0378263027387562
+   },
+   "EXPT": {
+    "mode": "mult",
+    "median_diff": 0.42940297657714005
+   },
+   "W2M": {
+    "mode": "mult",
+    "median_diff": -1.3036904856294225
+   },
+   "DSMAX": {
+    "mode": "mult",
+    "median_diff": -0.27911186872790833
+   },
+   "DS": {
+    "mode": "mult",
+    "median_diff": -1.5049836410772746
+   },
+   "WS": {
+    "mode": "mult",
+    "median_diff": -0.35059286865403994
+   },
+   "UH_SHAPE": {
+    "mode": "mult",
+    "median_diff": 0.4469517837130364
+   },
+   "UH_SCALE": {
+    "mode": "mult",
+    "median_diff": -0.9296945439546679
+   }
+  }
+ }
+}

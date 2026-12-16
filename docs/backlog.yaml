@@ -1,8 +1,9 @@
 # The idea backlog: physics -> data -> real exam. docs/backlog.md and the site's /backlog page are generated
 # from this file (mlratchet readme --write). Data reachability was checked in Nov 2026, from a shared cloud build
 # machine and from the repository's own machine.
-# status: candidate | checked (data endpoints answered) | blocked | in-progress | done (a first run finished; the note
-#         says what it found and what is next). Built models and platforms leave the backlog.
+# status: candidate | checked (data endpoints answered) | blocked | in-progress. Built models and platforms leave the
+#         backlog, and a leftover rung goes to that model's `next`. A finished experiment moves to `run` at the end
+#         with its write-up (status done; the note says what it found and what is next).
 # kind: model (a new model; the default when absent) | platform (a shared simulator or its calibration)
 #       | data (data for existing models) | method (a change to how models are built)
 ideas:
@@ -15,7 +16,7 @@ ideas:
     data_url: https://www.eia.gov/electricity/gridmonitor/
     exam: "No real 'optimal dispatch' exists: grade on EIA-930 generation by fuel and real prices in 2023-2025, and on speed against the MILP"
     status: candidate
-    note: "Wait for GridSim's coal/gas commitment fix (coal -43 % to +28 % by year today); otherwise the exam grades the simulator's gap, not the dispatcher."
+    note: "The blocker is cleared on dev: GridSim's coal/gas gap (coal -43 % to +28 % by year) is closed as opt-in physics 1.4 (11 Dec 2026), annual coal -2.1 % / +1.5 % and gas +1.2 % / -1.1 % on 2019 / 2021 (MILP), within 4.7 % when theta is fitted on the other dev year. A DispatchNet teacher should run on 1.4. Monthly coal still misses by up to +31 % (late 2021), and 2023-2025 are unchecked (exam)."
   - id: gridsim-v2
     name: GridSim v2 calibration
     kind: platform
@@ -26,7 +27,7 @@ ideas:
     data_url: https://www.nerc.com/pa/RAPA/gads/Pages/default.aspx
     exam: "Each gap's 'done when' in shared/grid/HANDOFF.md (e.g. coal and gas within 10 % on held-out years, hours above $1,000 within 25 %, minimum inertia within 15 %); then every model's frozen set rebuilt and every rung re-scored"
     status: in-progress
-    note: "The outage-rate exam leak (defaults from Texas RE 2024/2025 aggregates) was fixed as physics 1.1 on 15 Nov 2026, and physics 1.2 (opt-in) added real-time scarcity. Next: coal/gas commitment, then PJM or CAISO dispatched and calibrated like ERCOT (docs/grid-platform.md)."
+    note: "The outage-rate exam leak (defaults from Texas RE 2024/2025 aggregates) was fixed as physics 1.1 on 15 Nov 2026, and physics 1.2 (opt-in) added real-time scarcity. Coal/gas commitment fixed on the dev years as opt-in physics 1.4 (11 Dec 2026): coal self-committed and offered at theta = 0.540 x the delivered gas price (fitted on 2019 and 2021, Uri excluded), EIA-860 out-of-service coal idle. MILP against EIA-930: coal -2.1 % / +1.5 % (2019 / 2021; 1.1 calibrated +6.8 % / +17.7 %), gas +1.2 % / -1.1 %; theta fitted on the other dev year: coal -4.7 % / +4.3 %. Left: late-2021 monthly coal +10 to +31 %; not checked on training-input years (their targets are off limits); no model uses 1.3-1.5 yet. Scarcity pricing added to the dispatch as opt-in physics 1.5 (12 Dec 2026): ERCOT's ORDC adder, max(VOLL - price, 0) x LOLP(R - X), from each hour's available reserve after the dispatch (quantities unchanged); VOLL, X and the 2019-2020 shifts from ERCOT's rules, mu 3,250 MW and sigma 2,250 MW fitted on 2019 and 2021 (Uri excluded). Against ERCOT DAM: hours above $1,000 39 / 2 vs 35 / 3 real (2019 / 2021 without Uri; 1.4: 0 / 0), hourly Pearson r 0.311 -> 0.513 and 0.411 -> 0.697; each year's fit on the other: 45 / 1. Left: 2021 one hour short of +-25 %, Uri (21 of 160 hours; r falls 0.384 -> 0.206 with it), forced-outage events, post-2021 ORDC rules. Next: PJM or CAISO dispatched and calibrated like ERCOT, then every frozen set rebuilt and every rung re-scored (docs/grid-platform.md)."
   - id: gridsim-gb-inertia
     name: GridSim GB inertia level
     kind: platform
@@ -36,19 +37,8 @@ ideas:
     data: "Dev years only (NESO outturn inertia, GB dev events of 2019)"
     data_url: https://www.neso.energy/data-portal
     exam: "Simulated GB inertia per MW within about 10 % of NESO's dev-year outturn; then LawFinder's inertia ladder (physics i2) and GridPulse's frozen set re-scored"
-    status: candidate
-    note: "Found by LawFinder v1.0 (22 Nov 2026), recorded here, not fixed. Its inertia law E = D (6.60 - 5.62 s) ranks the 410 GB exam events best of every row (rho 0.975) but sits 33 % low (MdAPE 33.0 %), behind 7 s x demand (15.1 %) and the dev median (24.0 %). Bias by year -83 to -50 GVA s, shrinking as GB inertia per MW falls in 2023-25 (models/lawfinder/MODEL_CARD.md)."
-  - id: forecastwx
-    name: Forecast-weather archive
-    kind: data
-    domain: Power grids
-    question: "A day-ahead forecast-weather archive for 2022-2025 so DemandCast can be graded as it would be used (today its headline uses actual weather, an upper bound) and trained on real forecast errors."
-    physics: Unchanged (DemandCast's building-stock and farm physics)
-    data: Open-Meteo Previous-Runs API (CC BY 4.0)
-    data_url: https://open-meteo.com/en/docs/previous-runs-api
-    exam: DemandCast 2023-2025 with forecast weather against each balancing authority's own day-ahead forecast
-    status: checked
-    note: "Fetched 14 Nov 2026 from the build machine (`mlratchet data grid --only forecastwx`): 220 year-requests, 92 MB, no refusals. The released 2024 forecast-weather row reproduces exactly; a second look over 2024-2025 (run once) gives 3.05% vs the grids' 3.59%, but 2.92% vs 2.70% without CAISO and SPP. The archive has humidity, radiation and wind forecasts only from 2024, so 2023 and the dev years stay without real forecast weather. Left: a rung that trains on the 2022 temperature-error library (built), judged on dev."
+    status: in-progress
+    note: "Found by LawFinder v1.0 (22 Nov 2026). Its inertia law E = D (6.60 - 5.62 s) ranks the 410 GB exam events best of every row (rho 0.975) but sits 33 % low (MdAPE 33.0 %), behind 7 s x demand (15.1 %) and the dev median (24.0 %). Bias by year -83 to -50 GVA s, shrinking as GB inertia per MW falls in 2023-25 (models/lawfinder/MODEL_CARD.md). Fixed in GridSim on 11 Dec 2026 as opt-in physics 1.3 (GRIDSIM_PHYSICS=1.3): each GB state's synchronous inertia is rescaled to a law fitted on dev 2019 and 2021, E = D (9.539 - 6.982 s). On dev, simulated over NESO is 1.003 (0.698 before), MdAPE 5.6 %. It is a rescale, not a commitment fix: unit H values become unphysical (median 4.6 to 6.6 s), and the level is 2019-21's. LawFinder re-took its inertia ladder on bank i2 (16 Dec 2026, released as v1.2): i2-c6, E = 9.816 D e^(-s), 5.0 % MdAPE on the 410 exam events (v1.0 33.0 %; 7 s x demand 15.1 %, GridPulse 16.4 %). GridSim 1.3's regression used directly scores 5.4 %, so the gain is the calibration, not commitment physics. The fit's 2019/2021 half hours held 102 exam events' truth; without them the coefficients move 0.01 % (models/lawfinder/NOTEBOOK.md). Left: GridPulse only if it drops its own rescale (docs/grid-platform.md)."
   - id: subsecond
     name: Sub-second grid frequency
     kind: data
@@ -59,7 +49,7 @@ ideas:
     data_url: https://fnetpublic.utk.edu/
     exam: GB or US events with known inertia
     status: blocked
-    note: "Checked 14 Nov 2026 from the repository's machine: fnetpublic.utk.edu offers live displays and three 2011 US sample events (plots and videos) only, no data files and no terms page; event data go to FNET/GridEye Industry Consortium members. Nothing fetched. Needs a PMU archive with a public licence, or a data agreement."
+    note: "Checked 14 Nov 2026 from the repository's machine: fnetpublic.utk.edu offers live displays and three 2011 US sample events (plots and videos) only, no data files and no terms page; event data go to FNET/GridEye Industry Consortium members. Nothing fetched. Needs a PMU archive with a public licence, or a data agreement. Checked again 11 Dec 2026: no open GB or ERCOT PMU archive. Open sub-second sources exist for other grids: Fingrid's 10 Hz Nordic frequency 2015-2026 (CC BY 4.0, 141 monthly files, 11.4 GB; one day is about 3 MB by range reads) with Fingrid's Nordic kinetic energy (CC BY 4.0, 15 min; needs a free API key, 401 without), and Ireland at 0.1 s 2014-2017 (CC BY 4.0, OSF, 8.5 GB). One London 10 Hz PMU month (Aug 2025, Zenodo 19397526, 854 MB) covers 6 GB exam events but states no licence. The Grid Event Signature Library needs registration (401); the KIT Baltic 0.1 s files are gone (OSF 410)."
   - id: buildingsim-v2
     name: BuildingSim v2 calibration
     kind: platform
@@ -70,18 +60,7 @@ ideas:
     data_url: https://github.com/buds-lab/building-data-genome-project-2
     exam: "Each gap's 'done when' in the platform HANDOFF (e.g. generic dev twins within ±30 % annual and daily r >= 0.7 on thermal meters; heat pump vs resistance AUC > 0.7 on RECS dev); then every model's frozen set rebuilt and every rung re-scored"
     status: candidate
-    note: "BuildingSim v1 and its four models came in on 17 Nov 2026 (docs/building-platform.md). First add the platform release to shared/building and upstream the models' wrappers behind flags."
-  - id: water-forcing
-    name: Independent forcing for the water exams
-    kind: data
-    domain: Hydrology
-    question: "How much of each water model's exam gap is the method, and how much is ERA5-Land? Re-run every water exam (models and baselines) with Daymet or NLDAS forcing in place of ERA5-Land."
-    physics: "Unchanged WaterSim; the same frozen splits and windows, only the weather input changes"
-    data: "Daymet v4 daily basin means (ORNL DAAC) or the original CAMELS Daymet/Maurer/NLDAS forcing (NCAR GDEX); both timed out from the build sandbox on 18 Nov 2026, not yet tried from the repository's machine"
-    data_url: https://daymet.ornl.gov/
-    exam: "Every FlowCast, SnowSense and BasinDetective exam row re-scored with the new forcing next to the ERA5-Land numbers; literature comparisons become possible only after this"
-    status: candidate
-    note: "ERA5-Land under-catches mountain and Pacific Northwest precipitation (50 of 671 basins have runoff ratio > 1) and drifts about 6 % between decades, which caps every method (docs/water-platform.md)."
+    note: "BuildingSim v1 and its four models came in on 17 Nov 2026 (docs/building-platform.md). The same day's second round put the four models' wrappers into BuildingSim 1.0.1 behind flags and tried opt-in physics 1.1-1.4: district plants fixed chilled water, but steam and hot water did not transfer between campuses, and flatter electricity, the heat-pump signature and generator intensity fell short of their dev targets. No model adopted a version."
   - id: watersim-v11
     name: WaterSim v1.1
     kind: platform
@@ -91,19 +70,19 @@ ideas:
     data: "Dev splits only (52 CAMELS-US dev basins, 39 SNOTEL dev stations, 15 ResOpsUS dev dams, aux dams for single processes)"
     data_url: https://zenodo.org/records/15529786
     exam: "checks/run_all.sh still passes; each upstreamed piece reproduces the model wrapper it replaces; then every water model's frozen set rebuilt and every rung re-scored"
-    status: candidate
-    note: "WaterSim v1 and its four models came in on 18 Nov 2026 (docs/water-platform.md). The list is section 4 of shared/water/HANDOFF.md."
+    status: in-progress
+    note: "WaterSim v1 and its four models came in on 18 Nov 2026 (docs/water-platform.md). The list is section 4 of shared/water/HANDOFF.md. Code half done 11 Dec 2026: WaterSim 1.1.0 holds the seven wrapper fixes behind off-by-default switches (watersim.phase2.FLAGS); with all off, 180 default outputs are byte-identical to v1.0. Left, all needing the water data release: one water-yield refit (FlowCast's and BasinDetective's fits disagree, dry plains 0.72 vs 0.93), drift per region and era, then each model picks its switches, rebuilds its frozen set and is re-scored once, together with water-forcing."
   - id: firesim-p2
     name: FireSim physics p2
     kind: platform
     domain: Wildfire
-    question: "Fix the diagonal line leak (U1), add fire persistence, fold the physics the four fire models found into FireSim, then rebuild the frozen sets and re-score every rung."
+    question: "Fix the diagonal line leak (U1), add fire persistence so next-day growth matches real fire-days, fold the physics the four fire models found into FireSim, then rebuild the frozen sets and re-score every rung."
     physics: "The U1 corner rule (a side cell already blocked by a timed line also blocks the diagonal step); one persistence module (burnout, stalls, night fine-fuel recovery, FireCast's fire-age ROS factor, FireDetective's wind-sensitive WAF); agriculture fuel (LANDFIRE 93 burns, e.g. as GR1 by season) and ignition relocation to the nearest burnable cell within 180 m; a sub-cell analytic ellipse under 0.81 ha; FireSize's containment race; one FEDS perimeter emulator in firesim.observe; memory-bounded replay ensembles; larger replay windows (U2)"
-    data: "Dev splits only (40 dev fires, 2,859 prescribed fires for calibration, 8,913 dev ignitions)"
+    data: "Dev splits only (40 dev fires, 791 dev fire-days, 2,859 prescribed fires for calibration, 8,913 dev ignitions)"
     data_url: https://zenodo.org/records/20187963
-    exam: "The shipped checks still pass (436/436 published values, ellipse, fuel break); a closed 4-connected line ring leaks 0 cells (done in p2); dev twins grow on about half of half-days (today 91 % against 50 % real); then every fire model's frozen set rebuilt and every rung re-scored"
+    exam: "The shipped checks still pass (436/436 published values, ellipse, fuel break); a closed 4-connected line ring leaks 0 cells (done in p2); dev twins grow on about half of half-days (91 % against 50 % real on 11 Dec; DEV_FIT 59.8 % against 59.4 % on 16 Dec); FireSim's implied next-day growth within a factor of 3 of real dev fire-days at the median (36 times too much in p1); then every fire model's frozen set rebuilt and every rung re-scored, LawFinder's fire ladder (physics f3) included"
     status: in-progress
-    note: "FireSim v1 and its four models came in on 21 Nov 2026 (docs/fire-platform.md). Physics p2 (22 Nov 2026) fixed U1 and U9-U12 (the U1 test ring now leaks 0 of 852 cells, 282 in p1); the released rungs were scored on p2 frozen sets and FirePilot's gate and exam re-run (shared/fire/STATUS.md). Persistence, agriculture fuel, the merged FEDS emulator and retraining in p2 are still to do."
+    note: "FireSim v1 and its four models came in on 21 Nov 2026 (docs/fire-platform.md). Physics p2 (22 Nov 2026) fixed U1 and U9-U12 (the U1 test ring now leaks 0 of 852 cells, 282 in p1); the released rungs were scored on p2 frozen sets and FirePilot's gate and exam re-run (shared/fire/STATUS.md). Done 11 Dec 2026: one FEDS emulator (firesim.feds; FireCast and FireDetective presets each reproduce their model's own emulator exactly) and a persistence draft (firesim.persistence: stalls, burnout, night moisture and spread, fire age, wind adjustment), off by default, with the dev data each knob needs in CALIBRATION_NEEDS. Measured limit: chaining 12-h restarts loses some spread. FEMS sticks (shared/fire/checks/fems_moisture.json, 11 Dec 2026): on 6,157 non-exam 10-h samples (1995-2011, 2025-26) and gridMET forcing, FireSim's 10-h is 2.48 points too dry at 13 LST (RMSE 5.86) and unbiased as a daily mean (-0.04); gridMET fm100 is -0.21 (RMSE 5.33). FireSim's 100-h minus fm100 on the same forcing is -0.01, so the earlier 2.4-point gap came from the HRRR forcing, not the stick model. Persistence fitted on the 40 dev fires on 16 Dec 2026 (firesim.persistence.DEV_FIT, opt-in; shared/fire/checks/persistence_dev.json): stalls 0.5 by day and night, night ROS x 0.7, on the dev ROS factors. Twins grow on 59.8 % of the first 12 FEDS half-day steps (real 59.4 %, off 97.5 %); next-day growth 1.6x real at the median (off 4.4x; not fitted); next-day F1 0.155 -> 0.113. Still to do: agriculture fuel, then p3 = p2 + DEV_FIT and retraining. Also: a gridMET-forced rerun at the dev fires to confirm the forcing cause, and the stick's solar term (absorb=0 gives -1.03). The growth-level item (firesim-growth) was merged in here on 11 Dec 2026: LawFinder v1.0 (22 Nov 2026) found FireSim's implied next-day growth a median 36 times the real one at the same perimeter, wind and moisture (+1.56 decades). FireSim's own law, G = (0.32 P)^1.6 km2 a day, scores 1.80 mean |log10| on 38,599 real exam fire-days against 1.40 for no growth at all. The same gap shows in FirePilot's uncalibrated replays (3.9x). Measured on p1; not re-measured under p2, which did not add persistence."
   - id: fire-data
     name: Fire data the models are missing
     kind: data
@@ -113,19 +92,8 @@ ideas:
     data: "FEMS dead-fuel stick moisture (the National Fuel Moisture Database moved there), ICS-209 incident reports, MTBS per-fire severity mosaics, larger LANDFIRE and HRRR windows for the 48 replay fires"
     data_url: https://fems.fs2c.usda.gov/
     exam: "Nelson dead moisture against real 10-h sticks at dev sites (today only against gridMET NFDRS: 2.4 points drier); FireSize's containment race against ICS-209 on dev fires; FireDetective's severity truth from the per-fire mosaics; replays no longer cut at the window edge (45 of 48 today)"
-    status: candidate
-    note: "No documented public FEMS download was found on 18 Nov 2026 (wfas.net/nfmd returns 404); the MTBS mosaics go through an e-mail queue. Record refusals in help_wanted; don't route around them."
-  - id: firesim-growth
-    name: FireSim next-day growth level
-    kind: platform
-    domain: Wildfire
-    question: "FireSim grows fires far too much: at the same perimeter, wind and moisture its implied next-day growth is a median 36 times the real one (+1.56 decades). Bring the growth level to real fire-days."
-    physics: "FireSim spread with the dev-calibrated ROS factors (LawFinder's f2 bank); the missing piece is persistence (stalls, burnout, night recovery), listed under firesim-p2"
-    data: "Dev splits only (40 dev fires, 791 dev fire-days)"
-    data_url: https://zenodo.org/records/20187963
-    exam: "FireSim's implied growth law within a factor of 3 of real dev fire-days at the median; then LawFinder's fire ladder (physics f3) and the four fire models' frozen sets re-scored"
-    status: candidate
-    note: "Found by LawFinder v1.0 (22 Nov 2026), recorded here, not fixed. FireSim's own law, G = (0.32 P)^1.6 km2 a day, scores 1.80 mean |log10| on 38,599 real exam fire-days against 1.40 for no growth at all. The same gap shows in FireDetective's dev twins (growth on 91 % of half-days against 50 %) and FirePilot's uncalibrated replays (3.9x). Measured on physics p1; not re-measured under p2, which did not add persistence."
+    status: checked
+    note: "No documented public FEMS download was found on 18 Nov 2026 (wfas.net/nfmd returns 404). Checked again 11 Dec 2026, two of three pieces are open. FEMS samples fetched the same day (9.7 MB, 104,743 dead-fuel samples; shared/fire/data/scripts/fetch_fems.py) and used for the stick check, non-exam years only; times are unreliable (legacy date-only, 2025+ time-zone converted) and there are no night samples. Moisture: FEMS's Field Sample download is public and scriptable (its documented 'Copy Data Link', CSV): 18,842 gravimetric 10-h samples at 412 sites, 1995-2026, 9.7 MB for all dead fuels; whole-percent values, a date but no time of day. Suppression: ICS-209-PLUS 1999-2020 (St. Denis et al. 2023) is on figshare 19858927 v3 (wildfire zip 48.7 MB; the paper is CC BY 4.0, the record's licence field is empty); nothing cleaned after 2020, and NIFC WFIGS gives final containment and control times only. Severity: MTBS per-fire dNBR bundles still go through an e-mail queue (up to 500 fires a request); the USFS ImageServer USFS_EDW_MTBS_CONUS serves the annual 6-class thematic mosaics 1984-2024 without a queue (mask about 1.4 % tile-seam artefacts)."
   - id: spaceweather-chain
     name: Sun-to-grid space weather
     kind: platform
@@ -148,16 +116,6 @@ ideas:
     exam: "Held-out storms and gauges: surge peak and timing beside a harmonic-plus-inverse-barometer baseline"
     status: checked
     note: "Brainstorm 18 Nov 2026; builds on SwellCast."
-  - id: roomsense
-    name: RoomSense
-    domain: Acoustics
-    question: How big is this room and how long does it ring, from one recorded clap?
-    physics: Image-source paths to second order and an Eyring diffuse tail (own numpy simulator)
-    data: University of Surrey and Kitamura Laboratory measured responses. ARPEGE for paired claps when reachable.
-    data_url: https://github.com/IoSR-Surrey/RealRoomBRIRs
-    exam: Three held-out rooms using synthetic claps through measured impulse responses. Paired handclap exam pending.
-    status: in-progress
-    note: RoomSense 1.0 partial release (built 21 Nov 2026, imported 27 Nov 2026). Need paired recorded claps, octave-band references, and reuse terms.
   - id: xrdnet
     name: XRDNet
     domain: Materials
@@ -165,9 +123,9 @@ ideas:
     physics: Kinematic powder diffraction from crystal structures
     data: Crystallography Open Database (500k+ structures)
     data_url: https://www.crystallography.net/cod/
-    exam: Measured diffraction patterns
-    status: blocked
-    note: RRUFF (measured patterns) returned 403; another source of measured patterns is needed.
+    exam: "Measured powder patterns with refined labels: opXRD (Zenodo 15298026, CC BY 4.0), 2,179 labelled of 92,552, including 1,052 raw patterns from COD entries (CC0)"
+    status: checked
+    note: "Unblocked 11 Dec 2026. rruff.info now redirects to rruff.net, which shows scripts a human check (HTTP 403); not routed around. opXRD answered (HEAD 200, one 1.40 GB zip; Zenodo serves range requests). Its patterns are mostly single-phase with phases in COD, so the exam is easier than open-world phase ID. The IUCr quantitative phase-analysis round robin (weighed mixtures, ideal truth) is behind a challenge page (403)."
   - id: frbnet
     name: FRBNet
     domain: Astrophysics
@@ -185,8 +143,8 @@ ideas:
     data: Baseball Savant pitch tracking
     data_url: https://baseballsavant.mlb.com/
     exam: Measured Hawk-Eye spin
-    status: checked
-    note: Check the terms of use before redistributing anything.
+    status: blocked
+    note: "Blocked by terms, 11 Dec 2026: MLB's terms of use (updated 11 Mar 2025) forbid automated scripts and any reproduction or derivative work without written permission, so Baseball Savant cannot feed a public repository. The one open alternative (Pifer 2024, Mendeley 10.17632/xfnz6mkdzm.3, CC BY 4.0, 3,344 college TrackMan pitches) has radar spin rate, but its file sits behind a bot check (403), and its spin axis is inferred from movement, so only total spin rate could be graded. Flight sees only the transverse spin."
   - id: spinrock
     name: SpinRock
     domain: Planetary science
@@ -201,10 +159,11 @@ ideas:
     domain: Chemistry
     question: Which gases, and how much of each, are in this infrared spectrum?
     physics: HITRAN line-by-line absorption
-    data: HITRAN; NIST Chemistry WebBook
+    data: "HITRAN line lists (free account and API key) as physics; measured single-gas spectra from certified standards for the exam: NIST Quantitative IR Database (40 species, fetch only: NIST Standard Reference Data, all rights reserved) and the EPA EMC FTIR reference library (385 spectra of 104 compounds, free for non-commercial scientific use)"
     data_url: https://hitran.org/
-    exam: Measured gas spectra
+    exam: "Measured single-gas spectra with certified concentration, path and temperature (EPA EMC: known ppm, 2.25-11.25 m, 25 or 100 °C; NIST: 101.3 kPa, 23 °C, about 2 % uncertainty), for the 14 species that also have HITRAN line lists"
     status: checked
+    note: "Scope narrowed 11 Dec 2026: no open measured mixture spectra with known amounts were found, so multi-gas quantification cannot be graded on real data; single gases can. HITRAN cross-sections are themselves measured spectra and must not be used as physics. PNNL's quantitative IR database did not answer from the build machine (502)."
   - id: jetnet
     name: JetNet
     domain: Particle physics
@@ -213,8 +172,8 @@ ideas:
     data: CERN Open Data
     data_url: https://opendata.cern.ch/
     exam: Real-data control regions
-    status: candidate
-    note: Harder to grade on real data than the others.
+    status: blocked
+    note: "Blocked on truth, 11 Dec 2026: CMS open data (CC0) gives only quark- or gluon-enriched samples (Z+jet is 64-76 % quark), whose fractions come from simulation or from topic-model fits on the same data, not per-jet labels. Per-jet truth would need exclusive B or D reconstruction inside jets: too few events to grade."
   - id: diffusionnet
     name: DiffusionNet
     domain: Biophysics
@@ -224,7 +183,7 @@ ideas:
     data_url: https://zenodo.org/
     exam: "Experimental trajectories with independent labels; AnDi benchmark scores as context"
     status: checked
-    note: "Brainstorm 18 Nov 2026, as a learner-family project: attention / sequence models. Find which experimental sets carry independent truth before building."
+    note: "Brainstorm 18 Nov 2026, as a learner-family project: attention / sequence models. Checked 11 Dec 2026: no AnDi set has independent truth on real data (AnDi 2 is graded on simulations; AnDi 1's experimental tracks carry only literature labels). Build only with a narrower exam: beads of known size in water (Zenodo 11191581, CC BY 4.0, 40-200 nm: Brownian, D from Stokes-Einstein) plus lysosomes with and without nocodazole as a population-level directed-vs-confined check. No open real set grades an exponent other than 1."
   - id: realtrain
     name: Real-train ladder
     kind: method
@@ -235,95 +194,7 @@ ideas:
     data_url: https://dogum.github.io/ML-Ratchet/mental-models/#real-data
     exam: "The same exam rows, with the simulation-only model, the simulation-plus-real model and the real-trained regression side by side; the second must beat the regression to count as a win"
     status: candidate
-    note: "Move in dial order: unlabelled real inputs, then a learned discrepancy term, then fine-tuning on labels. Signals and guardrails are on the Mental models page, section 07. Watershed / CAMELS is the strongest testbed: the real-data LSTM benchmark is well known (Kratzert et al. 2019) and FlowCast lost to regionalisation (0.341 vs 0.372). Compare three arms on the same exam rows: simulation-only, simulation pre-training plus real fine-tuning, and real-only. First measurement, the Water Temperature Dial (28 Nov 2026): with 526 station-years of labels, simulation pre-training plus real fine-tuning never lost to sim-only (3 wins, 4 ties; about 0.3 C better on unseen gauges), but tied it in unseen regions and with only 10 station-years. Still a possible direction, for the owner to decide: 2-3 label-rich models (EnergyNet, FlowCast, SnowSense, LoadCast, DemandCast, BeatNet) as a dated supplementary exam each, with the sim-only ladder kept separate."
-  - id: priorwars
-    name: Prior Wars (TabPFN vs the physics prior)
-    kind: method
-    domain: Method
-    question: "Does a domain simulator beat a generic synthetic prior (TabPFN) on the collection's real exams, and how many real labels does the generic prior need to catch up?"
-    physics: "Unchanged: each model's own simulator and training bank, delivered to TabPFN-v2 as in-context rows (G-sim)."
-    data: "Each model's existing dev and exam splits; TabPFN-v2 open weights (Prior Labs License 1.1). Six tabular exams: GridPulse, BasinDetective, BuildingDetective RECS and BDG2, PlantDetective, EnergyNet."
-    data_url: https://github.com/PriorLabs/TabPFN
-    exam: "Each model's own exam, scored once after a per-model hashed pre-registration; 95 % paired bootstrap over exam units"
-    status: done
-    note: "Run 18-19 Nov 2026 (docs/experiments/prior-wars.md). Given the dev labels, TabPFN beat the released model on 3 of 6 exams (RECS, BDG2, PlantDetective), tied on 2 (GridPulse, EnergyNet) and lost on 1 (BasinDetective). With 0 real labels, P was the best arm on 5 of 6. Labels needed to reach P: ~20-40, or 1,152 on EnergyNet. Simulated rows added to dev helped only BasinDetective. Next: TabPFN-2.5+ if its licence allows, GPU-sized contexts, and the 8 skipped tabular models."
-  - id: bakeoff-river
-    name: River Bake-off (learner families on streamflow)
-    kind: method
-    domain: Method
-    question: "On one real problem (FlowCast's ungauged CAMELS-US streamflow plus a gauged nowcast), with the same simulated bank and compute for every arm, which learner family wins, and why?"
-    physics: "Unchanged: FlowCast's released bank recipe (WaterSim physics p1), shared by all 21 arms (9 families plus conformal wrappers)"
-    data: "WaterData (Caravan, NWIS, NWM, ERA5-Land): FlowCast's dev and exam splits"
-    data_url: https://dogum.github.io/ML-Ratchet/experiments/river-bakeoff/
-    exam: "FlowCast's exam (main WY1990-99, 619 basins; recent WY2016-23, 603), run once for all arms; paired bootstrap over basins"
-    status: done
-    note: "Run 22-23 Nov 2026 in the cloud, imported 24 Nov 2026 (docs/experiments/bakeoff-river.md, experiments/bakeoff-river). Ungauged: five families tie within 0.01 NSE of FlowCast's 0.341 (trees 0.345, LSTM 0.340, TCN 0.338, S4D 0.336); attention, the GP and both HBV arms lose by 0.02-0.04; every learner loses to U-dev (0.372) and NWM (0.550). Gauged: an EnKF on WaterSim beats FlowCast's nowcast at 1 day (0.599 vs 0.569) and falls behind at 7. Round 2 (24-25 Nov 2026, experiments/bakeoff-river/round2): of three bank changes only a refit water-yield prior passed dev (+0.012); retrained on it, every tied family gained 0.016-0.024 NSE on main (wins) but not on recent (ties). The ensemble of the four retrained learners plus FlowCast ties U-dev on main (0.376 vs 0.372), the first learner row to do so; every row still loses to GR4J and NWM. The label-free gap detector failed (Spearman 0.21, -0.10..0.48)."
-  - id: bakeoff-vehicle
-    name: Vehicle Bake-off (learner families on trip energy)
-    kind: method
-    domain: Method
-    question: "Does River's finding (families converge; the simulator is the lever) hold for a problem with strong physics: EnergyNet's trip energy, from EnergyNet's 151 features or the 1 Hz trace?"
-    physics: "Unchanged: EnergyNet v2.1's bank recipe on RoadSim physics v2 (one of its three train banks), shared by all 23 arms"
-    data: "RoadData (VED, EPA test cars, Mersin, ICCT, ZTBus v1 legs): EnergyNet's dev and exam splits"
-    data_url: https://dogum.github.io/ML-Ratchet/experiments/vehicle-bakeoff/
-    exam: "EnergyNet's exam, run once for 21 arms (TabPFN excluded before the exam, for compute); E16 = mean MdAPE over the 16 dev-score sets; paired cluster bootstrap"
-    status: done
-    note: "Run 23-24 Nov 2026 in the cloud, imported 24 Nov 2026 (docs/experiments/bakeoff-vehicle.md, experiments/bakeoff-vehicle). Networks and trees span 11.7-13.0 % E16 (transformer best, 11.7 %); EnergyNet v2.1 (3x the data, 5-net ensemble) 11.0 %; E_phys alone 22.9 %. Per-trip errors correlate at 0.92 across families, and all miss the same sets (Mersin buses, cold Leafs, plug-ins, ICCT trucks). Supplementary exams run in the repository (24-25 Nov 2026): TabPFN 13.3 % E16, a loss to every table learner; full ZTBus (5,847 legs; EnergyNet's published exam reproduced exactly): GRU, MLP and transformer tie EnergyNet v2.1 on legs (7.0-7.3 %), every learner loses to it on missions. Next: the bank fixes and data/ensemble rungs (round 2). Round 2 (24-25 Nov 2026): the transformer and GRU as 5-member ensembles on EnergyNet's 3 banks beat their v1.0 arms (wins); the transformer ensemble ties EnergyNet v2.1 (11.10 vs 10.96 % E16) and has the lowest CRPS; no physics fix passed; a cross-family ensemble did not help; errors still correlate at 0.95 across families."
-  - id: dial-wtemp
-    name: Water Temperature Dial (where physics and real labels enter)
-    kind: method
-    domain: Method
-    question: "With the learner held fixed (one LSTM), which approach does best: physics only, simulation only, domain adaptation, a calibrated or residual physics model, simulation pre-training plus real fine-tuning, or a black box on real labels alone? One arm per stop of the Mental models page's real-data dial."
-    physics: "StreamHeat (new, shared/water/streamheat): a stream heat budget (shortwave with riparian shade, longwave, latent and sensible heat, bed conduction, ice, advected groundwater and snowmelt) coupled to WaterSim"
-    data: "USGS NWIS daily water temperature at CAMELS gauges (QC'd); ERA5-Land forcing via WaterData. Real-label arms trained at 10-526 station-years of a frozen real-train split"
-    data_url: https://dogum.github.io/ML-Ratchet/experiments/dial-wtemp/
-    exam: "One exam (20261128T125117) of every member of every arm: 44 unseen gauges, 36 seen gauges in new years, 25 gauges in two unseen regions, extremes and the 2021 heat dome; paired bootstrap over basins against the sim-only arm"
-    status: done
-    note: "Run 27-28 Nov 2026 in the cloud, imported 29 Nov 2026 (docs/experiments/dial-wtemp.md, experiments/dial-wtemp). Real labels help where they exist: on unseen gauges the physics + learned residual arm scores 1.15 C RMSE against 1.57 C for sim-only; in unseen regions every approach ties sim-only. Sim pretrain + real fine-tune is the only real-label arm with no loss (3 wins, 4 ties) and the only one whose bands stay honest (cov90 0.87). Gauged: Chronos-2 zero-shot and an EnKF on StreamHeat tie each other; Chronos beats persistence at every lead, the EnKF at 3 and 7 days and on hot days. What this means for the collection is an open question (realtrain)."
-  - id: treetwin
-    name: TreeTwin + ConformalRatchet (physics-trained GBDTs, exact TreeSHAP twin diagnostics & Mondrian conformal)
-    kind: method
-    domain: Method
-    question: "Can pure-numpy physics-trained GBDTs, exact real-vs-twin TreeSHAP attribution, and per-stratum Mondrian conformal calibration close the gap on tabular models, turn the twin test into a ranked physical bug list, and cut worst-stratum under-coverage?"
-    physics: "Unchanged: RoadSim physics v2 (EnergyNet), mfoil_fast (AirfoilNet), BuildingSim 5R1C + NASA POWER 2020 weather (BuildingDetective RECS), with monotone physics constraints tested alongside unconstrained forests."
-    data: "Frozen dev and exam splits across BuildingDetective RECS (7,401 exam homes + 300 paired twins), AirfoilNet UIUC LSAT (5,565 pts, 71 unseen airfoils), and EnergyNet VED (25,793 trips, 350 unseen cars). Zero real labels in GBDT training."
-    data_url: https://dogum.github.io/ML-Ratchet/model-families/#trees
-    exam: "Each platform's exam scored once after a hashed pre-registration (PREREG.md SHA-256 352d3edf570a); 95 % paired unit-grouped bootstrap, 68.3 % stratum coverage, exact TreeSHAP twin gaps, and label-free |GBDT - MLP| disagreement."
-    status: done
-    note: "Run 24 Nov 2026 (docs/experiments/treetwin.md). Shipped pure-numpy mlratchet.gbm (0.0 parity vs LightGBM, exact TreeSHAP), site/src/lib/nn/trees.ts (1e-12 parity), mlratchet.calibrate.MondrianConformal, and mlratchet.twintest. On pooled headlines, GBDTs lost 0-3 to the released neural incumbents (which trained on larger or dev-calibrated banks) while winning specific strata (RECS electric-heated homes 28-36 % vs 38-63 %, EnergyNet EVs 17.7-19.4 % vs 23.2 %, AirfoilNet low-Re high-alpha 0.261 vs 0.290). Shrunk Mondrian conformal cut worst-stratum exam under-coverage on all 3 neural incumbents (RECS 15.3 -> 5.7 pp, AirfoilNet 21.6 -> 4.7 pp, EnergyNet 31.1 -> 27.0 pp; EnergyNet GBDT-Mono 14.4 -> 5.8 pp). Exact TreeSHAP isolated RECS Electricity (-46.6 % shift, zero dev labels) and EnergyNet freezing-weather ambient temperature (+6.42 % of a 9.6 % under-read), replacing the placeholder chart on /model-families. Reviewed 27 Nov 2026: EnergyNet SHAP groups were mis-indexed and BuildingSim ran with constant wind; diagnostics rebuilt (dev only); the BuildingDetective tree arms, rebuilt on real-wind banks, took a dated supplementary exam once (27 Nov): GBDT-Mono 44.96 -> 45.78 %, Plain 45.30 -> 46.03 % (incumbent 33.62 %), electric-heated strata 28.6-35.8 %; no conclusion changed. |GBDT - MLP| flagged 1.9-2.1x higher-error exam rows with zero labels."
-  - id: gpsquake-compare
-    name: GPSQuake Bake-off, Real-Data Dial & Mondrian Calibration
-    kind: method
-    domain: Method
-    question: "On daily 3-component GNSS geodesy (GPSQuake's frozen data), does embedding physical covariance inside a Gaussian process beat GP-free GBDTs and 1-D CNNs trained on the same simulation bank, can 71 real dev labels catch up, and do Mondrian conformal + cross-family disagreement help?"
-    physics: "Unchanged: GPSQuake physics p2 (Okada 1985 3-D dislocations, Marone postseismic log relaxation, Cascadia slow-slip ramps, quasi-periodic seasonal loading, quiet NGL backdrops), shared across all simulation-only arms (train2 N=2,700, val2 N=750)."
-    data: "Frozen GPSQuake splits (models/gpsquake/training/splits.json): dev N=71 (21 Alaska/Italy earthquakes, 25 Cascadia 2010-14 ETS, 25 quiet) and held-out exam N=258 (100 Noto 2024, 8 Kamchatka 2025, 70 Cascadia 2017-23 ETS, 80 quiet)."
-    data_url: https://dogum.github.io/ML-Ratchet/experiments/gpsquake-compare/
-    exam: "GPSQuake's held-out exam (N=258) scored once after a hashed pre-registration (PREREG.md SHA-256 177d967ff493); 10,000 paired bootstraps over exam windows vs locked gp_v1 (the 70 ETS windows come from 27 stations, so CIs are somewhat narrow), 68.3 % Mondrian coverage, exact TreeSHAP, and label-free disagreement."
-    status: done
-    note: "Run 5 Dec 2026 (docs/experiments/gpsquake-compare.md, experiments/gpsquake-compare). Physics-Kernel GP (gp_v1: 0.845 F1, 2.03 mm EQ MAE, 0.786 ETS recall, 1,278 floats, 0 real labels) beat a 3-seed dilated 1-D ResNet CNN (0.644 F1, 29.50 mm MAE, 0.443 ETS; despite 0.776 on real dev) and beat GP-free LightGBM on 38 classical/WLS features on displacement (3.02 mm loss) and ETS recall (0.614 loss, F1 0.796 tie, 6.5x faster). On identical Physics-GP stats, a 3-seed Residual MLP tied gp_v1 (0.847 F1, 2.02 mm MAE, 0.917 EQ recall win), while LightGBM topped simulated val2 (0.6847) yet lost on dev (0.674) and exam (0.810 F1, 0.657 ETS loss). With 71 real dev labels, real-only shallow trees tied F1 (0.819) but lost on Brier (0.2893) and EQ MAE (4.51 mm); dev fine-tuning tied gp_v1 (0.838 F1, 2.03 mm MAE). On n=21 dev earthquakes, Mondrian(scale) tied global widening (15.6 pp worst gap; Kamchatka 52.6 %). Label-free probability disagreement between gp_v1 and gbdt_classical flagged gp_v1 misclassifications at AUROC 0.818 (3.21x top-20 % enrichment) and ranked uncataloged archive glitches GEOF and GITG #1 and #2 of 258. Reviewed at import (6 Dec 2026): caveats on bootstrap clusters, readout-arm error bars and pre-registration timing are in the write-up."
-  - id: river-twin
-    name: River digital twin
-    kind: method
-    domain: Earth science
-    question: "Can a filter on WaterSim, fed by real gauges, beat FlowCast's learned nowcast?"
-    physics: "WaterSim (HBV / GR4J / SAC-SMA) as the state equation; gauge noise as the measurement model"
-    data: "WaterData (Caravan, NWIS, NWM)"
-    data_url: https://api.waterdata.usgs.gov/
-    exam: "FlowCast's nowcast exam (leads 1, 3 and 7 days), beside persistence, FlowCast nowcast and NWM"
-    status: candidate
-    note: "Brainstorm 18 Nov 2026, as a learner-family project: data assimilation (an ensemble Kalman filter). First result in the River Bake-off (23 Nov 2026): a 32-member EnKF on WaterSim HBV beat FlowCast's nowcast at 1 day on main (NSE 0.599 vs 0.569), tied at 3 days and lost at 7. Next: a lead gate, or the EnKF's analysed stores as LSTM inputs."
-  - id: unlabelled-real
-    name: Unlabelled real inputs
-    kind: method
-    domain: Method
-    question: "Does domain adaptation on real inputs, with no labels, close the sim-to-real gap while keeping the zero-real-labels claim?"
-    physics: Unchanged
-    data: "Each model's real inputs from non-exam periods"
-    data_url: https://dogum.github.io/ML-Ratchet/mental-models/#real-data
-    exam: "The model's own exam, beside its released version"
-    status: candidate
-    note: "Brainstorm 18 Nov 2026; first stop on the real-data dial."
+    note: "Move in dial order: unlabelled real inputs, then a learned discrepancy term, then fine-tuning on labels. Signals and guardrails are on the Mental models page, section 07. Watershed / CAMELS is the strongest testbed: the real-data LSTM benchmark is well known (Kratzert et al. 2019) and FlowCast lost to regionalisation (0.341 vs 0.372). Compare three arms on the same exam rows: simulation-only, simulation pre-training plus real fine-tuning, and real-only. First measurement, the Water Temperature Dial (28 Nov 2026): with 526 station-years of labels, simulation pre-training plus real fine-tuning never lost to sim-only (3 wins, 4 ties; about 0.3 C better on unseen gauges), but tied it in unseen regions and with only 10 station-years. Still a possible direction, for the owner to decide: 2-3 label-rich models (EnergyNet, FlowCast, SnowSense, LoadCast, DemandCast, BeatNet) as a dated supplementary exam each, with the sim-only ladder kept separate. Owner's decision, 12 Dec 2026: one trial first, on FlowCast, as a dated supplementary exam after the water-forcing re-score; the sim-only ladder and its zero-real-labels claim stay as they are."
   - id: simulators-wasm
     name: Simulators in the browser (Rust to WebAssembly)
     kind: method
@@ -345,3 +216,102 @@ ideas:
     exam: "Graded once in TrafficSim on February 2019's real demand against the real controller's logged timing, actuated, fixed-time and max-pressure control; out-of-site exam if a second site passes the data gate"
     status: done
     note: "Spec: docs/signalpilot-spec.md (5 Dec 2026). Data gate passed 6 Dec 2026 on January only (shared/traffic/trafficdata/GATE.md): licence InC-NC, so no raw replay on the site; two of four car approaches have no working loop; no out-of-site exam. TrafficSim physics p1, calibrated on January, passes the January twin test and every check. Six policy rungs trained with PufferLib 5.0 on an RTX 3080 (about 5.5 minutes each); r1-r5 fail the January dev gate and r6 passes it (22.8 s a vehicle against 26.9 s for actuated and 40.6 s for the logged timing; no group more than 2.7 s worse than the logged timing). The tripwire does not fire. models/signalpilot holds r6 (in-progress). The one exam ran on 16 Dec 2026 on February 2019: 23.8 s a vehicle against 26.9 for Webster, 28.2 for actuated and 30.3 for max-pressure (delay: win, every 95 % interval above zero); trams mixed (+4.9 % against the logged timing, -0.8 % against actuated). Released as v1.0 on 16 Dec 2026, with the \"Run the lights\" instrument on its page."
+# Experiments that have run, moved out of `ideas` on 11 Dec 2026. Each has a write-up in docs/experiments/; the
+# note says what it found and what is next.
+run:
+  - id: priorwars
+    name: Prior Wars (TabPFN vs the physics prior)
+    kind: method
+    domain: Method
+    question: "Does a domain simulator beat a generic synthetic prior (TabPFN) on the collection's real exams, and how many real labels does the generic prior need to catch up?"
+    physics: "Unchanged: each model's own simulator and training bank, delivered to TabPFN-v2 as in-context rows (G-sim)."
+    data: "Each model's existing dev and exam splits; TabPFN-v2 open weights (Prior Labs License 1.1). Six tabular exams: GridPulse, BasinDetective, BuildingDetective RECS and BDG2, PlantDetective, EnergyNet."
+    data_url: https://github.com/PriorLabs/TabPFN
+    writeup: docs/experiments/prior-wars.md
+    exam: "Each model's own exam, scored once after a per-model hashed pre-registration; 95 % paired bootstrap over exam units"
+    status: done
+    note: "Run 18-19 Nov 2026 (docs/experiments/prior-wars.md). Given the dev labels, TabPFN beat the released model on 3 of 6 exams (RECS, BDG2, PlantDetective), tied on 2 (GridPulse, EnergyNet) and lost on 1 (BasinDetective). With 0 real labels, P was the best arm on 5 of 6. Labels needed to reach P: ~20-40, or 1,152 on EnergyNet. Simulated rows added to dev helped only BasinDetective. Round 2 (11 Dec 2026, a GPU, experiments/priorwars/ROUND2_RESULTS.md): all 18 verdicts matched a rerun with round 1's settings, so round 1 was not limited by compute; but on rebuilt simulated banks P beat G-sim on 2 of 6, not 4 (RECS reversed), so that count depends on which simulated rows are drawn. Next: TabPFN-2.5+ if its licence allows, G-sim repeated over several draws, and the 8 skipped tabular models."
+  - id: bakeoff-river
+    name: River Bake-off (learner families on streamflow)
+    kind: method
+    domain: Method
+    question: "On one real problem (FlowCast's ungauged CAMELS-US streamflow plus a gauged nowcast), with the same simulated bank and compute for every arm, which learner family wins, and why?"
+    physics: "Unchanged: FlowCast's released bank recipe (WaterSim physics p1), shared by all 21 arms (9 families plus conformal wrappers)"
+    data: "WaterData (Caravan, NWIS, NWM, ERA5-Land): FlowCast's dev and exam splits"
+    data_url: https://dogum.github.io/ML-Ratchet/experiments/river-bakeoff/
+    writeup: docs/experiments/bakeoff-river.md
+    exam: "FlowCast's exam (main WY1990-99, 619 basins; recent WY2016-23, 603), run once for all arms; paired bootstrap over basins"
+    status: done
+    note: "Run 22-23 Nov 2026 in the cloud, imported 24 Nov 2026 (docs/experiments/bakeoff-river.md, experiments/bakeoff-river). Ungauged: five families tie within 0.01 NSE of FlowCast's 0.341 (trees 0.345, LSTM 0.340, TCN 0.338, S4D 0.336); attention, the GP and both HBV arms lose by 0.02-0.04; every learner loses to U-dev (0.372) and NWM (0.550). Gauged: an EnKF on WaterSim beats FlowCast's nowcast at 1 day (0.599 vs 0.569) and falls behind at 7. Round 2 (24-25 Nov 2026, experiments/bakeoff-river/round2): of three bank changes only a refit water-yield prior passed dev (+0.012); retrained on it, every tied family gained 0.016-0.024 NSE on main (wins) but not on recent (ties). The ensemble of the four retrained learners plus FlowCast ties U-dev on main (0.376 vs 0.372), the first learner row to do so; every row still loses to GR4J and NWM. The label-free gap detector failed (Spearman 0.21, -0.10..0.48)."
+  - id: bakeoff-vehicle
+    name: Vehicle Bake-off (learner families on trip energy)
+    kind: method
+    domain: Method
+    question: "Does River's finding (families converge; the simulator is the lever) hold for a problem with strong physics: EnergyNet's trip energy, from EnergyNet's 151 features or the 1 Hz trace?"
+    physics: "Unchanged: EnergyNet v2.1's bank recipe on RoadSim physics v2 (one of its three train banks), shared by all 23 arms"
+    data: "RoadData (VED, EPA test cars, Mersin, ICCT, ZTBus v1 legs): EnergyNet's dev and exam splits"
+    data_url: https://dogum.github.io/ML-Ratchet/experiments/vehicle-bakeoff/
+    writeup: docs/experiments/bakeoff-vehicle.md
+    exam: "EnergyNet's exam, run once for 21 arms (TabPFN excluded before the exam, for compute); E16 = mean MdAPE over the 16 dev-score sets; paired cluster bootstrap"
+    status: done
+    note: "Run 23-24 Nov 2026 in the cloud, imported 24 Nov 2026 (docs/experiments/bakeoff-vehicle.md, experiments/bakeoff-vehicle). Networks and trees span 11.7-13.0 % E16 (transformer best, 11.7 %); EnergyNet v2.1 (3x the data, 5-net ensemble) 11.0 %; E_phys alone 22.9 %. Per-trip errors correlate at 0.92 across families, and all miss the same sets (Mersin buses, cold Leafs, plug-ins, ICCT trucks). Supplementary exams run in the repository (24-25 Nov 2026): TabPFN 13.3 % E16, a loss to every table learner; full ZTBus (5,847 legs; EnergyNet's published exam reproduced exactly): GRU, MLP and transformer tie EnergyNet v2.1 on legs (7.0-7.3 %), every learner loses to it on missions. Next: the bank fixes and data/ensemble rungs (round 2). Round 2 (24-25 Nov 2026): the transformer and GRU as 5-member ensembles on EnergyNet's 3 banks beat their v1.0 arms (wins); the transformer ensemble ties EnergyNet v2.1 (11.10 vs 10.96 % E16) and has the lowest CRPS; no physics fix passed; a cross-family ensemble did not help; errors still correlate at 0.95 across families."
+  - id: dial-wtemp
+    name: Water Temperature Dial (where physics and real labels enter)
+    kind: method
+    domain: Method
+    question: "With the learner held fixed (one LSTM), which approach does best: physics only, simulation only, domain adaptation, a calibrated or residual physics model, simulation pre-training plus real fine-tuning, or a black box on real labels alone? One arm per stop of the Mental models page's real-data dial."
+    physics: "StreamHeat (new, shared/water/streamheat): a stream heat budget (shortwave with riparian shade, longwave, latent and sensible heat, bed conduction, ice, advected groundwater and snowmelt) coupled to WaterSim"
+    data: "USGS NWIS daily water temperature at CAMELS gauges (QC'd); ERA5-Land forcing via WaterData. Real-label arms trained at 10-526 station-years of a frozen real-train split"
+    data_url: https://dogum.github.io/ML-Ratchet/experiments/dial-wtemp/
+    writeup: docs/experiments/dial-wtemp.md
+    exam: "One exam (20261128T125117) of every member of every arm: 44 unseen gauges, 36 seen gauges in new years, 25 gauges in two unseen regions, extremes and the 2021 heat dome; paired bootstrap over basins against the sim-only arm"
+    status: done
+    note: "Run 27-28 Nov 2026 in the cloud, imported 29 Nov 2026 (docs/experiments/dial-wtemp.md, experiments/dial-wtemp). Real labels help where they exist: on unseen gauges the physics + learned residual arm scores 1.15 C RMSE against 1.57 C for sim-only; in unseen regions every approach ties sim-only. Sim pretrain + real fine-tune is the only real-label arm with no loss (3 wins, 4 ties) and the only one whose bands stay honest (cov90 0.87). Gauged: Chronos-2 zero-shot and an EnKF on StreamHeat tie each other; Chronos beats persistence at every lead, the EnKF at 3 and 7 days and on hot days. What this means for the collection is an open question (realtrain)."
+  - id: treetwin
+    name: TreeTwin + ConformalRatchet (physics-trained GBDTs, exact TreeSHAP twin diagnostics & Mondrian conformal)
+    kind: method
+    domain: Method
+    question: "Can pure-numpy physics-trained GBDTs, exact real-vs-twin TreeSHAP attribution, and per-stratum Mondrian conformal calibration close the gap on tabular models, turn the twin test into a ranked physical bug list, and cut worst-stratum under-coverage?"
+    physics: "Unchanged: RoadSim physics v2 (EnergyNet), mfoil_fast (AirfoilNet), BuildingSim 5R1C + NASA POWER 2020 weather (BuildingDetective RECS), with monotone physics constraints tested alongside unconstrained forests."
+    data: "Frozen dev and exam splits across BuildingDetective RECS (7,401 exam homes + 300 paired twins), AirfoilNet UIUC LSAT (5,565 pts, 71 unseen airfoils), and EnergyNet VED (25,793 trips, 350 unseen cars). Zero real labels in GBDT training."
+    data_url: https://dogum.github.io/ML-Ratchet/model-families/#trees
+    writeup: docs/experiments/treetwin.md
+    exam: "Each platform's exam scored once after a hashed pre-registration (PREREG.md SHA-256 352d3edf570a); 95 % paired unit-grouped bootstrap, 68.3 % stratum coverage, exact TreeSHAP twin gaps, and label-free |GBDT - MLP| disagreement."
+    status: done
+    note: "Run 24 Nov 2026 (docs/experiments/treetwin.md). Shipped pure-numpy mlratchet.gbm (0.0 parity vs LightGBM, exact TreeSHAP), site/src/lib/nn/trees.ts (1e-12 parity), mlratchet.calibrate.MondrianConformal, and mlratchet.twintest. On pooled headlines, GBDTs lost 0-3 to the released neural incumbents (which trained on larger or dev-calibrated banks) while winning specific strata (RECS electric-heated homes 28-36 % vs 38-63 %, EnergyNet EVs 17.7-19.4 % vs 23.2 %, AirfoilNet low-Re high-alpha 0.261 vs 0.290). Shrunk Mondrian conformal cut worst-stratum exam under-coverage on all 3 neural incumbents (RECS 15.3 -> 5.7 pp, AirfoilNet 21.6 -> 4.7 pp, EnergyNet 31.1 -> 27.0 pp; EnergyNet GBDT-Mono 14.4 -> 5.8 pp). Exact TreeSHAP isolated RECS Electricity (-46.6 % shift, zero dev labels) and EnergyNet freezing-weather ambient temperature (+6.42 % of a 9.6 % under-read), replacing the placeholder chart on /model-families. Reviewed 27 Nov 2026: EnergyNet SHAP groups were mis-indexed and BuildingSim ran with constant wind; diagnostics rebuilt (dev only); the BuildingDetective tree arms, rebuilt on real-wind banks, took a dated supplementary exam once (27 Nov): GBDT-Mono 44.96 -> 45.78 %, Plain 45.30 -> 46.03 % (incumbent 33.62 %), electric-heated strata 28.6-35.8 %; no conclusion changed. |GBDT - MLP| flagged 1.9-2.1x higher-error exam rows with zero labels."
+  - id: gpsquake-compare
+    name: GPSQuake Bake-off, Real-Data Dial & Mondrian Calibration
+    kind: method
+    domain: Method
+    question: "On daily 3-component GNSS geodesy (GPSQuake's frozen data), does embedding physical covariance inside a Gaussian process beat GP-free GBDTs and 1-D CNNs trained on the same simulation bank, can 71 real dev labels catch up, and do Mondrian conformal + cross-family disagreement help?"
+    physics: "Unchanged: GPSQuake physics p2 (Okada 1985 3-D dislocations, Marone postseismic log relaxation, Cascadia slow-slip ramps, quasi-periodic seasonal loading, quiet NGL backdrops), shared across all simulation-only arms (train2 N=2,700, val2 N=750)."
+    data: "Frozen GPSQuake splits (models/gpsquake/training/splits.json): dev N=71 (21 Alaska/Italy earthquakes, 25 Cascadia 2010-14 ETS, 25 quiet) and held-out exam N=258 (100 Noto 2024, 8 Kamchatka 2025, 70 Cascadia 2017-23 ETS, 80 quiet)."
+    data_url: https://dogum.github.io/ML-Ratchet/experiments/gpsquake-compare/
+    writeup: docs/experiments/gpsquake-compare.md
+    exam: "GPSQuake's held-out exam (N=258) scored once after a hashed pre-registration (PREREG.md SHA-256 177d967ff493); 10,000 paired bootstraps over exam windows vs locked gp_v1 (the 70 ETS windows come from 27 stations, so CIs are somewhat narrow), 68.3 % Mondrian coverage, exact TreeSHAP, and label-free disagreement."
+    status: done
+    note: "Run 5 Dec 2026 (docs/experiments/gpsquake-compare.md, experiments/gpsquake-compare). Physics-Kernel GP (gp_v1: 0.845 F1, 2.03 mm EQ MAE, 0.786 ETS recall, 1,278 floats, 0 real labels) beat a 3-seed dilated 1-D ResNet CNN (0.644 F1, 29.50 mm MAE, 0.443 ETS; despite 0.776 on real dev) and beat GP-free LightGBM on 38 classical/WLS features on displacement (3.02 mm loss) and ETS recall (0.614 loss, F1 0.796 tie, 6.5x faster). On identical Physics-GP stats, a 3-seed Residual MLP tied gp_v1 (0.847 F1, 2.02 mm MAE, 0.917 EQ recall win), while LightGBM topped simulated val2 (0.6847) yet lost on dev (0.674) and exam (0.810 F1, 0.657 ETS loss). With 71 real dev labels, real-only shallow trees tied F1 (0.819) but lost on Brier (0.2893) and EQ MAE (4.51 mm); dev fine-tuning tied gp_v1 (0.838 F1, 2.03 mm MAE). On n=21 dev earthquakes, Mondrian(scale) tied global widening (15.6 pp worst gap; Kamchatka 52.6 %). Label-free probability disagreement between gp_v1 and gbdt_classical flagged gp_v1 misclassifications at AUROC 0.818 (3.21x top-20 % enrichment) and ranked uncataloged archive glitches GEOF and GITG #1 and #2 of 258. Reviewed at import (6 Dec 2026): caveats on bootstrap clusters, readout-arm error bars and pre-registration timing are in the write-up."
+  - id: unlabelled-real
+    name: Unlabelled real inputs
+    kind: method
+    domain: Method
+    question: "Does domain adaptation on real inputs, with no labels, close the sim-to-real gap while keeping the zero-real-labels claim?"
+    physics: Unchanged
+    data: "Each model's real inputs from non-exam periods"
+    data_url: https://dogum.github.io/ML-Ratchet/mental-models/#real-data
+    exam: "The model's own exam, beside its released version"
+    writeup: docs/experiments/dial-wtemp.md
+    status: done
+    note: "Brainstorm 18 Nov 2026; first stop on the real-data dial. First measured in the Water Temperature Dial (28 Nov 2026, docs/experiments/dial-wtemp.md): CORAL domain adaptation on unlabelled real inputs (S3) tied the standard bank (-0.04 °C RMSE) and never beat the dev-calibrated sim-only recipe in six situations (0 wins, 4 ties, 2 losses: new rivers 1.78 vs 1.57 °C, known rivers in new years 1.72 vs 1.57 °C). Among zero-label steps, calibrating the simulator was the lever (-0.25 °C, a win). Closed by the owner on 12 Dec 2026: the one measurement found no gain, and calibrating the simulator did better; a second model is not planned."
+  - id: water-forcing
+    name: Independent forcing for the water exams
+    kind: data
+    domain: Hydrology
+    question: "How much of each water model's exam gap is the method, and how much is ERA5-Land? Re-run every water exam (models and baselines) with Daymet or NLDAS forcing in place of ERA5-Land."
+    physics: "Unchanged WaterSim; the same frozen splits and windows, only the weather input changes"
+    data: "The original CAMELS v1.2 basin-mean Daymet and NLDAS forcing, 1980-2014 (the CAMELS DOI now resolves to Zenodo 15529996, CC BY 4.0); for later years Caravan MultiMet CPC precipitation (Zenodo 14196771) or CAMELSH NLDAS hourly (Zenodo 15066778)"
+    data_url: https://zenodo.org/records/15529996
+    exam: "The main-exam rows (WY1990-99, 619 basins) of FlowCast (16) and BasinDetective (29), models and baselines, re-scored once under four forcing arms and two baseline modes beside ERA5-Land; paired bootstrap over basins (pre-registration frozen 12 Dec 2026). SnowSense reads SNOTEL weather, so it had nothing to swap"
+    writeup: docs/experiments/water-forcing.md
+    status: done
+    note: "ERA5-Land under-catches mountain and Pacific Northwest precipitation (50 of 671 basins have runoff ratio > 1). Prepared 11 Dec 2026 (CAMELS v1.2 Daymet and NLDAS, 290 MB of range reads from the Zenodo zip), plan and runner frozen 12 Dec 2026, run once 13 Dec 2026 on the main exam (WY1990-99, 619 basins; the recent exam was not re-scored, owner decision 1). Arm E reproduced the 987 named shipped numbers; the owner ruled stop rule 2 met after three stricter checks differed by 1e-7 to 4e-6. Result: Daymet or NLDAS lifts FlowCast from 0.341 to 0.440 or 0.480 median NSE, and the gap to NWM v3.0 closes at nowcast leads 3 and 7 days (forcing). But recalibrated GR4J (0.473 to 0.669) and U-k12 regionalisation (0.385 to 0.607) gain about twice as much, so the ungauged gap widens from 0.044 to 0.167 (method). BasinDetective barely moves (mostly method). Headline by the prereg rule: FlowCast mixed (NLDAS replicate: mostly method), BasinDetective mostly method. Weights and model.yaml rows unchanged; supplementary rows are the owner's call. Next: a FlowCast retrain with priors fitted to the new weather would be a new rung; WaterSim 1.1's water-yield refit should be weighed against this."

@@ -159,12 +159,16 @@ def cell_frp(out, t_h, params=None):
 
 
 def observe(out, sensor='viirs', overpasses='nominal', rng=None, lat=None, lon=None, cloud=None, params=None,
-            return_masks=False):
+            return_masks=False, feds=None):
     """Emulate active-fire detections for a simulate() output.
 
     overpasses: 'nominal' | 'goes' | list of (time, satellite, scan_deg[, (pix_km_scan, pix_km_track)]) | list of times.
     cloud: None (random with params['cloud_frac'], default 0), a float fraction, or {time: bool mask (model grid)}.
-    Returns dict(detections=DataFrame, overpasses=DataFrame summary, masks=list (optional)).
+    feds: opt-in FEDS-like perimeters from these detections (firesim.feds, 11 Dec 2026). None (default) adds
+        nothing. True, a preset name ('firecast', 'firedetective') or a dict of feds options (with 'preset') adds
+        result['feds'] = feds.from_observation(...): half-day labels, cumulative masks, fire lines. It draws no
+        random numbers, so the detections are the same with or without it.
+    Returns dict(detections=DataFrame, overpasses=DataFrame summary, masks=list (optional), feds=dict (optional)).
     """
     rng = np.random.default_rng(rng)
     P = dict(k=2.5, cloud_frac=0.0, cloud_scale_km=20.0, smoke_omission=0.0, smoke_frp=500.0)
@@ -277,6 +281,13 @@ def observe(out, sensor='viirs', overpasses='nominal', rng=None, lat=None, lon=N
     res_d = dict(detections=dd, overpasses=so)
     if return_masks:
         res_d['masks'] = masks
+    if feds is not None and feds is not False:
+        from . import feds as _feds
+        kw = {} if feds is True else (dict(preset=feds) if isinstance(feds, str) else dict(feds))
+        tr = ls_meta.get('transform')
+        north_up = tr is not None and len(tr) == 6 and tr[1] == res and tr[5] == -res and tr[2] == 0 and tr[4] == 0
+        res_d['feds'] = _feds.from_observation(res_d, (ny, nx), res, lon, x0=tr[0] if north_up else None,
+                                               y1=tr[3] if north_up else None, **kw)
     return res_d
 
 

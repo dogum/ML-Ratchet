@@ -229,3 +229,61 @@ Also rebuilt: `lawfinder_laws.json` (version 1.1; the road entry records v1.0 as
   exact.
 - Parity with Python: 60 cases (raw rows, and each continuous input moved 10% toward the top of its range), worst
   3.7e-16.
+
+## 2026-12-16 — grid inertia ladder re-taken on GridSim physics 1.3 (bank i2); released as v1.2
+
+Owner decision 3: move to the new physics one platform at a time, grid first. Bank i2 = GridSim physics 1.3
+(`grid_bank.py inertia i2`, `generate_states(..., version='1.3')`): each GB state's inertia is rescaled to
+E = D (9.539 − 6.982 s) e^(0.0588 z), a fit to NESO's 35,040 half hours of the dev years 2019 and 2021. 6,000 train +
+2,000 val states, 18 s per 500. The i1 bank was rebuilt from its seeds first and reproduces every shipped score
+(r0, i1-c3, i1-c7, i1-c12 on val_i1 and dev, to 4 decimals).
+
+**Ladder** (`fit_law.py grid_inertia`, one 4-minute search on i2): every rung re-scored on val_i2.
+
+| rung | law | R² val_i2 | dev mean APE | decision |
+|---|---|---|---|---|
+| i1-c6 | 6.38 D e^(−s) | 0.681 | 37.5 % | kept (incumbent among i1) |
+| i1-c7 | D (6.603 − 5.617 s) | 0.676 | 36.9 % | rejected (was released on val_i1) |
+| i2-c3 | 6.606 D | 0.823 | 12.6 % | kept |
+| i2-c5 | D (7.028 − s) | 0.868 | 10.6 % | kept |
+| i2-c6 | 9.816 D e^(−s) | 0.989 | 5.4 % | released |
+| i2-c7 | D (9.555 − 6.985 s) | 0.991 | 4.8 % | rejected: +0.003, under the 0.01 margin |
+
+**Gate like with like** (`gate_seeds_grid_inertia.py`, 12 Dec 2026 rules): three searches per bank (seeds 0/10/20 on
+i1, 1/11/21 on i2), each walked on its own frozen set. Means on val_i2 and dev: i1 recipe 0.676 / 36.9 %, i2 recipe
+0.989 / 5.4 % (all three i2 searches found 9.817 D e^(−s)). Passed. Dev is four 2019 events (one dev year) and the law
+has one output, so the other two rules add nothing.
+
+**Exam, once** (`exam_grid_inertia_i2.py`; `logs/exam_grid_inertia_i2.started` 2026-12-16T04:51:58Z; a `--dry-dev` run
+on the 4 dev events first). 410 GB events, MdAPE:
+
+| row | all 410 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 |
+|---|---|---|---|---|---|---|---|---|---|
+| law i2-c6 | **5.0 %** | 2.6 | 2.9 | 3.8 | 3.8 | 4.0 | 4.0 | 11.1 | 13.8 |
+| law i1-c7 (v1.0) | 33.0 % | 31.4 | 34.5 | 35.9 | 33.3 | 34.3 | 34.2 | 29.9 | 31.4 |
+| 7.00 s × demand (dev) | 15.1 % | 9.5 | 10.0 | 11.0 | 11.2 | 15.0 | 19.4 | 26.9 | 42.8 |
+| GridPulse v1.0 | 16.4 % | 6.9 | 10.4 | 15.0 | 12.9 | 11.2 | 28.2 | 30.6 | 19.6 |
+| dev median | 24.0 % | 13.2 | 12.6 | 22.5 | 18.5 | 11.8 | 32.3 | 38.9 | 56.2 |
+
+- The i1-c7, k × demand, GridPulse and dev-median rows reproduce `results/exam_grid.json` (GridPulse's E_60 rebuilt
+  from its released weights by `gridpulse_e60.py`: 16.4438 % against 16.4438 %).
+- Bias +6.6 GVA·s, ρ 0.961. The 68 % bar (σ 12.8 GVA·s, unwidened: 3 of 4 dev events inside) covers 56 %.
+
+**Addendum, after the exam** (`exam_grid_inertia_i2_addendum.py`; chooses nothing):
+- GridSim 1.3's regression used directly, E = D (9.54 − 6.98 s): 5.4 % on all 410, 6.4 % on the 308 outside 2019/2021
+  (law 6.2 %). The law is that regression read back through the simulator with a curved shape; it adds 0.2-0.4
+  points. The shape term of v1.0 (1 − 0.85 s) did not survive: i2's linear rung has 1 − 0.73 s, the injected slope.
+- Overlap: GridData's event split puts 102 exam events in the dev years whose half hours GridSim 1.3 was fitted on.
+  Refitted without those half hours, a_s and b_s move by 0.005 % and 0.009 %; the regression row moves 0.01 points.
+  The leak is real and immaterial; it is reported, not fixed (GridSim unchanged).
+
+**Release v1.2** (`release_grid_inertia_i2.py`, like `add_road_release.py`): only the grid inertia entry of
+`lawfinder_laws.json`, its lab-page block and limits changed; `examples/grid_inertia.csv` is the same draw and did not
+change. The golden demo and the site instrument were regenerated. `build_release.py`, `webdata.py` and `build_card.py`
+read `exam_grid_inertia_i2.json` for the inertia law when it exists.
+
+**Bug found and fixed: rung texts in ratchet.yaml.** `build_card.collect()` built each law's text function as a
+late-bound lambda, so every ladder printed the last law's variable names (v1.0: water "Q/P = 0.3948^H" for 0.3948^φ;
+fire, inertia and nadir likewise). Only the `change` text was wrong; laws, scores and decisions were right. Fixed
+(`L=L`) and every rung's text rewritten from `training/results/<law>_ratchet.json` (`fix_ladder_text.py`); the homes
+and road ladders were already right and did not change.

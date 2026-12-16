@@ -154,7 +154,6 @@ FireSim, the shared fire platform's simulator (shared/fire/firesim): Rothermel/A
 
 ## Help wanted
 
-- ICS-209 incident records or another source of validated suppression timing and resources, to replace the effective containment race fitted on dev twins.
 - Fresh fuels: a LANDFIRE layer for 2017-2020 fires (LF2016 is used throughout) and ignition records after 2020 (FPA-FOD ends in 2020).
 
 ## Next rungs
@@ -166,6 +165,7 @@ FireSim, the shared fire platform's simulator (shared/fire/firesim): Rothermel/A
 - More twins per region: the guard skipped 45 % of the escaped dev twins; LANDFIRE windows that pass the guard could recover some.
 - Widen the suppression-parameter bounds or change the race's form; add owner class and position through the simulator (the GBM gains from them between regions).
 - Simulated banks that cover the Great Basin (1.5 % of the bank, 2.5 % of exam ignitions) and slash-blowdown fuel at their real shares, judged on a frozen set that contains them; the current frozen set has no slash-blowdown ignition, so the ratchet could not see what r8 was for.
+- Check the containment race against real suppression timing on dev fires: ICS-209-PLUS 1999-2020 (figshare 19858927, 48.7 MB; found 11 Dec 2026) covers 2012-2020; NIFC WFIGS gives final containment times for later fires.
 
 ## Files
 

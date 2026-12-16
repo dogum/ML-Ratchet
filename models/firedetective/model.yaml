@@ -9,30 +9,32 @@ platform: fire
 tags: [wildfire, fire behaviour, crown fire, burn severity, wind, live fuel moisture, VIIRS, FEDS, MTBS, LANDFIRE, gridMET, FireSim, inverse problem, uncertainty]
 accent: "#cfa92a"
 tagline: What drove a wildfire, read from its satellite record
-question: Given a wildfire's first six days from space (burned area every half day, VIIRS fire pixels and their radiative power, the weather and the fuel map), how much of it burned as crown fire, how windy was it, and how wet were the live fuels?
+question: Given a wildfire's first six days from space (burned area every half day, VIIRS fire pixels and their radiative power, the weather and the fuel map), how much of it burned as crown fire, how windy the weather says it was, and how wet were the live fuels?
 question_short: "What drove a wildfire, from its satellite record"
 disclaimer: >-
   Research model. On 944 real exam fires it ties the best fire-danger indices at ranking forest burn severity and
-  beats them on its error, ranks fire-day wind better than a Rothermel back-calculation but misses its level (worse
-  than guessing the dev median), and fails on live fuel moisture. Its other outputs (spread-rate factor, spotting,
+  beats them on its error, gives a wind estimate that ranks fire-day wind better than a Rothermel back-calculation
+  but misses its level (worse than guessing the dev median), and fails on live fuel moisture. The wind is a weather
+  estimate: it comes from BI, the other weather and the place, not from the fire's growth (tests of 16 Dec 2026). Its other outputs (spread-rate factor, spotting,
   initial attack) are simulator readings with no real truth, and several are not identifiable even in simulation.
 summary: >-
   FireDetective reads a wildfire's first six days (up to 12 half-day steps): the FEDS-style burned-area mask at each
   VIIRS overpass on a 180 m grid, the VIIRS 375 m fire pixels and their fire radiative power, daily gridMET weather,
   and LANDFIRE fuels, canopy and terrain. A small 1-D CNN (3 seeds, 189k weights) says what drove the fire, with
   error bars: the share of the burned area MTBS maps as high severity (through a 2-number map from the simulated
-  crown-fire share, fitted on dev), the daily wind on the fire days read with the wind inputs blanked, and live
-  fuel moisture. It was trained only on about 4,100 FireSim fires on real dev landscapes and real HRRR weather, seen
+  crown-fire share, fitted on dev), a weather estimate of the daily wind on the fire days made with the wind
+  inputs blanked, and live fuel moisture. It was trained only on about 4,100 FireSim fires on real dev landscapes and real HRRR weather, seen
   through a simulated satellite, and graded once on 944 real exam fires from 2017-23. In forests its severity rank
   (rho 0.58) ties FWI and ERC (0.54, 0.53) and its error is the lowest (0.088 vs 0.092); across all fuels Van Wagner's
-  crown-fire potential ranks higher (0.55 vs 0.48, not decisive). Blind wind ranks at rho 0.30 against 0.13 for a
-  Rothermel back-calculation, but its error is worse than the dev median. Live fuel moisture fails (MAE 27.7 vs 21.3 %
+  crown-fire potential ranks higher (0.55 vs 0.48, not decisive). The wind estimate ranks at rho 0.30 against 0.13
+  for a Rothermel back-calculation, but its error is worse than the dev median; it comes from the weather, not the
+  fire. Live fuel moisture fails (MAE 27.7 vs 21.3 %
   for a climatology).
 
 reads: "One fire's first 12 half-day steps (S-NPP night ~01:30 and day ~13:30 overpasses), starting at the first step with burned area: cumulative burned-area masks on a 180 m EPSG:5070 grid (real fires: rasterised FEDS-MTBS perimeters), the VIIRS 375 m detections of each step (grid row and column, FRP in MW), a day/night flag, the gridMET day driving each step's growth (tmmx, rmin, rmax, vs, th, fm100, fm1000, erc, bi, pr, vpd), LANDFIRE FBFM40 fuel, canopy cover, height, base height and bulk density, slope and elevation at 180 m, the day of year and the grid convergence angle (pipeline.py turns these into 12 x 25 sequence and 17 static features)."
 returns:
   - "hs ± hs_sd: share of the burned area MTBS maps as high severity: hs = 0.017 + 0.271 x simulated crown-fire share (fitted on 30 dev fires), 1-sigma through the same map"
-  - "wind, wind_lo, wind_hi: daily-mean 10 m wind on the fire days (m/s, gridMET definition), inferred with the wind inputs blanked; 68 % range (log-normal)"
+  - "wind, wind_lo, wind_hi: daily-mean 10 m wind on the fire days (m/s, gridMET definition), a weather estimate made with the wind inputs blanked: it comes from BI, the other weather, the place and the season, not from the fire's growth; 68 % range (log-normal)"
   - "lfmc ± lfmc_sd: live fuel moisture (% dry mass) the fire behaviour implies; fails on the exam"
   - "Simulator readings, no real truth: crown (simulated crown-fire share), ros_adj (spread-rate factor vs uncalibrated Rothermel), m1 (afternoon 1-h dead moisture, %), wind_regime (wind- vs slope-driven share), p_spot, p_ia (spotting, initial-attack line)"
   - "Error bars are the 3-seed ensemble's sigma (mean variance + spread of means) times a widen-only dev factor: severity x2.53, wind x1.98, LFMC x1.09, fitted so the 80 % band covers 80 % of dev truths (weights/calib.json); FireDetective.raw() gives the unwidened sigmas"
@@ -205,12 +207,12 @@ exam:
 
 wins:
   - "Burn severity error: lowest mean absolute error in forests (0.088 vs 0.092 for ERC, 0.097 crown potential, 0.107 dev median) and across fuels (0.080 vs 0.085), every paired interval excluding 0, but by only 0.004-0.006 against the best index."
-  - "Wind read blind: ranks fire-day wind at rho 0.30 against 0.13 for a Rothermel back-calculation from the same observed spread (paired +0.16 [+0.07, +0.25]); 0.35 vs 0.11 on 2017-21 fires."
+  - "Wind estimate (wind inputs blanked; a weather estimate, not read from the fire): ranks fire-day wind at rho 0.30 against 0.13 for a Rothermel back-calculation from the same observed spread (paired +0.16 [+0.07, +0.25]); 0.35 vs 0.11 on 2017-21 fires. A plain weather fit, which beats it on the dev fires, was never scored on the exam."
   - "Forest severity rank 0.58: the highest of every method, level with FWI (0.54) and ERC (0.53), from a network that never saw a real fire while learning."
 losses:
   - "Live fuel moisture fails: MAE 27.7 % against 21.3 % for a fuel-type x month climatology and 22.5 % for a constant; rho 0.17 vs 0.34."
   - "Wind level: MAE 1.08 m/s against 0.96 for the dev median (paired +0.12 [+0.06, +0.18]). It ranks windy fires but does not measure wind."
-  - "On recent 2022-23 fires the blind wind rank drops to 0.13, below the back-calculation's 0.21 (interval includes 0)."
+  - "On recent 2022-23 fires the wind estimate's rank drops to 0.13, below the back-calculation's 0.21 (interval includes 0)."
   - "Across all fuels Van Wagner's crown-fire potential ranks severity higher (0.55 vs 0.48; paired -0.07 [-0.15, +0.01], not decisive)."
   - "Severity error bars are too narrow: the 80 % band covers 69 % of forest fires (±1 sigma covers 61 %) after a dev widening of 2.5."
 
@@ -222,19 +224,18 @@ limits:
   - "Inputs follow FEDS-MTBS (MTBS-sized fires, ≥ 1,000 acres in the West, 500 in the East), CONUS 2017-23, S-NPP overpasses on a 180 m grid; LANDFIRE fuels can be stale or post-fire for later fire years."
   - "Rule note: the exam input build, with the truths in the same records, ran before the ratchet closed (nothing was scored or opened before the close)."
 
-  - "Blind mode without fire-danger indices: the matched retrain of 27 Nov 2026 showed that BI (computed from gridMET wind) and ERC carry the wind into blind mode once the flag is scaled normally. Blank BI (and test ERC) in blind mode, then repeat the matched pair R6c / R7f on the same banks; this changes the blind task's definition and needs the owner's decision."
+  - "Blind mode is not fully blind: the matched retrain of 27 Nov 2026 showed that BI (computed from gridMET wind) carries the wind into blind mode once the flag is scaled normally. With BI blanked too (16 Dec 2026), a network that uses the flag reads the wind from the rest of the weather, not from the fire, and a plain least-squares fit on the same weather does better on the dev fires (blind-wind ρ 0.500 vs 0.398). Blanking all weather (16 Dec 2026) moves the source to the fuel, terrain and season inputs; with those blanked too, the network reads almost no wind from the fire's own growth (sim blind-wind R² 0.02). The wind output is therefore relabelled (16 Dec 2026) as a weather estimate, not a reading of the fire; the weights and numbers of v1.0 are unchanged."
 help_wanted:
-  - "Per-fire MTBS burn-severity mosaics (dNBR thematic rasters) are behind an e-mail order queue; LANDFIRE Annual Disturbance codes were used instead, which lag (only 15 recent forest fires have severity)."
-  - "Real dead-fuel moisture sticks: NFMD moved into FEMS and has no public download."
+  - "Per-fire MTBS burn-severity mosaics (dNBR thematic rasters) are behind an e-mail order queue; LANDFIRE Annual Disturbance codes were used instead, which lag (only 15 recent forest fires have severity). Since 11 Dec 2026 the annual 6-class thematic mosaics (1984-2024) can be read without the queue from the USFS ImageServer USFS_EDW_MTBS_CONUS; continuous dNBR still needs the queue."
   - "More dev fires with severity and LFMC truth, for the severity map, the widening and the gate."
-
-  - "Inputs (audit, 25 Nov 2026): an empty burned-area history overflowed to infinite wind; predict() now refuses fires with no observed step (every exam fire had 3-12). The blind-wind flag is scaled by a 0.001 sd floor (z = 1000 in blind mode). The matched retrain (27 Nov 2026; rebuilt bank, 3 seeds per arm; training/rung_R7f.json) answered the audit's question the other way round: with the flag at sd 1 (R7f) the blind outputs equal the visible ones (sim blind-wind R² 0.99 vs 0.31 for R6; dev blind-wind ρ 0.91 vs 0.11), because BI, computed from the gridMET wind that is both the blanked input and the dev truth, stays in the blind input; neutralising BI drops R7f's blind-wind correlation with the truth from 0.995 to 0.224 and R6's from 0.556 to 0.554. The z = 1000 scaling kept the released model off that path. R7f passes the rule's numbers but was held, and the exam was not opened."
 next:
-  - "A FireSim persistence knob (burnout, stalls, night inactivity): sims grow on 91 % of half-days vs 50 % real. The same gap drives FireCast's over-prediction."
+  - "Retrain on FireSim with persistence: sims grew on 91 % of half-days vs 50 % real. FireSim's dev fit (persistence.DEV_FIT, 16 Dec 2026) brings its twins to 59.8 % against 59.4 % on the same FEDS window; the frozen sets are not rebuilt yet."
   - "Simulate a dNBR-like severity label (heat per unit area plus crown) instead of crown share, so the dev map is not needed."
   - "Conformal or heteroscedastic severity bands per fuel group, fitted on more dev fires."
   - "Drop live fuel moisture or replace it with a phenology input."
   - "Validate growth against GOFER hourly perimeters."
+  - "Check the dead-fuel moisture against FEMS gravimetric 10-h samples (public download found 11 Dec 2026: 18,842 samples at 412 sites, 1995-2026; whole percent, no time of day)."
+  - "Wind: relabelled as a weather estimate on 16 Dec 2026 after every blind mode was tried (training/rung_R7b.json, rung_R7w.json; fire-only sim R² 0.02). Before claiming a wind read from the fire again, test whether a finer view carries it (GOFER hourly perimeters, 375 m pixels)."
 
 usage:
   install: pip install numpy scipy

@@ -139,3 +139,12 @@ planet (66%).
 ## 27 Nov 2026 — audit resolution
 
 The two-reviewer audit (`docs/audits/`). The reader refuses constant flux (NaN probabilities) and warns when no point falls inside any transit core.
+
+## 12 Dec 2026 — the split will be frozen at the next rebuild
+
+The v1.0 split cannot be recovered: neither the lab page nor `training/ratchet.json` lists exam readings by star or
+name. (QuakeNet's could be, from its lab page; see its notebook.) `split.py` now writes the split it draws, as
+(kind, name) pairs plus the dev stars' TIC ids, to `work/data/split_v2.json`; that file is to be copied to
+`training/split_v2.json` and committed, and later runs read it instead of drawing. Readings in neither list (other
+readings on dev stars, or readings new to the catalogue) enter nothing. Checked on a made-up 95-reading set: the second
+run reads the file and gives the same split. Nothing was rebuilt here: `real_meta.json` needs the ~8,000 light curves.

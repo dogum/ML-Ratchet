@@ -119,3 +119,50 @@ the law on 410 real GB events (NESO outturn inertia). Nothing in `shared/grid/` 
 - The bias by year runs from −83 to −50 GVA·s and shrinks as GB inertia per MW falls in 2023-25.
 - GridPulse already rescales the level in its wrapper; the fix belongs in GridSim. Backlog: `gridsim-gb-inertia`
   (docs/backlog.yaml).
+
+## 2026-12-11 — GridSim 1.3: NESO's GB inertia level (opt-in)
+
+The 22 Nov item above is fixed behind an opt-in physics version. The default (1.1) is unchanged, byte for byte.
+
+- Measured on dev first: at the inverter-based share of 1,000 NESO half hours of 2019 and 2021, 1.1's GB states carry
+  0.698 of NESO's outturn inertia per MW of demand (5.0 vs 7.1 s).
+- `GRIDSIM_PHYSICS=1.3` (or `generate_states(..., version='1.3')`) scales each GB state's synchronous inertia to
+  E = D (9.539 - 6.982 s) exp(0.0588 z), fitted on the NESO half hours of the dev years only. That is GridPulse's
+  wrapper rescale moved into GridSim, with a dev-year law in place of its train-year draw.
+- Dev result: median ratio 1.003, MdAPE 5.6 %. Not a physical commitment fix (see HANDOFF.md and LIMITS.md 13).
+- No model uses it yet: LawFinder's inertia ladder and GridPulse's frozen set are still to re-score.
+
+## 2026-12-11 — GridSim 1.4: coal and gas commitment (opt-in)
+
+The coal/gas gap of HANDOFF P1 is fixed on the dev years behind an opt-in physics version. The default (1.1) is
+unchanged, byte for byte.
+
+- Measured on dev first (MILP, 1.1): coal −50.0 % / −7.2 % (economic, 2019 / 2021), +6.8 % / +17.7 % (calibrated).
+- `GRIDSIM_PHYSICS=1.4` (or `dispatch(..., version='1.4')`) self-commits coal and offers it at θ = 0.540 × the
+  delivered gas price, fitted on 2019 and 2021 with Winter Storm Uri excluded. Units EIA-860 reports out of service
+  are idle.
+- Dev result (MILP): coal −2.1 % / +1.5 % (+2.4 % without Uri), gas +1.2 % / −1.1 %. Each year's θ on the other
+  year: coal −4.7 % / +4.3 %. Target was about 10 %.
+- Left: monthly coal in late 2021 (+10 to +31 %), no training-input-year check, no model uses 1.4 yet (LIMITS.md A).
+
+- 11 Dec 2026: without `highspy`, every LP and MILP `dispatch` failed: the scipy fallback in `dispatch._solve`
+  reported scipy's message as the status, and the caller accepts only "Optimal". The fallback now reports "Optimal"
+  when scipy succeeds (its message is kept as `solver_message`). Nothing changes where `highspy` is installed; the
+  LP tests now also run without it (`test_scipy_fallback_solves_lp`).
+
+## 2026-12-12 — GridSim 1.5: scarcity pricing in dispatch (opt-in)
+
+The scarcity gap of HANDOFF P1 is mostly closed on the dev years behind an opt-in physics version. The default (1.1)
+is unchanged, byte for byte; 1.3 and 1.4 too.
+
+- The target is day-ahead: the ERCOT checks compare with DAM HB_HUBAVG. Nothing was downloaded.
+- Measured on dev first (MILP, 1.4): hours above $1,000 0 / 0 against 35 / 3 real (2019 / 2021 without Winter Storm
+  Uri); above $200 32 / 17 against 119 / 39.
+- `GRIDSIM_PHYSICS=1.5` (or `dispatch(..., version='1.5')`) adds ERCOT's ORDC adder to the dispatch price from each
+  hour's available reserve, after the dispatch. VOLL, X and the 2019-2020 shifts are ERCOT's rules; μ 3,250 MW and
+  σ 2,250 MW are fitted on 2019 and 2021 with Uri excluded. Quantities equal 1.4's.
+- Dev result (MILP): above $1,000 39 / 2 (+11 % / −33 %), above $200 124 / 46, hourly Pearson r 0.311 → 0.513 and
+  0.411 → 0.697. Each year's fit on the other: 45 / 1. Target was ±25 % and timing up: 2019 passes, 2021 without
+  Uri is one hour short.
+- Left: Uri (21 against 160 hours; r falls 0.384 → 0.206 with it), forced-outage events, post-2021 ORDC rules, no
+  model uses 1.5 yet (LIMITS.md C).

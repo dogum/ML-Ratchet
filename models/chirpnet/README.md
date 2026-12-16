@@ -168,7 +168,6 @@ Aligned-spin waveforms from general relativity (IMRPhenomD for black holes, IMRP
 - O3: ship the O3 dev background so scan() reports O3 false-alarm rates from O3 noise, then retrain with O3-like glitches next to gates.
 - A coincidence checker for the neutron-star model.
 - Spin-aligned templates for the matched filter, and a range from a likelihood over spin instead of a widening factor.
-- Live posterior sampling in the browser.
 
 ## Files
 

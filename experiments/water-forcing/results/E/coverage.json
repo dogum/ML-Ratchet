@@ -1,0 +1,17 @@
+{
+ "tag": "E",
+ "window": [
+  "1980-10-01",
+  "2014-12-31"
+ ],
+ "n_days": 12510,
+ "n_basins": 671,
+ "n_exam_basins": 619,
+ "basins_with_missing_P_Tmean_PET": {},
+ "exam_basins_with_missing_P_Tmean_PET": [],
+ "flowcast_window": [
+  "1988-10-01",
+  "1999-10-01"
+ ],
+ "basins_with_missing_flowcast_inputs": {}
+}

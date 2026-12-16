@@ -88,3 +88,40 @@ def majority_guess(dev_labels):
     vals, counts = np.unique(np.asarray(dev_labels), return_counts=True)
     c = vals[counts.argmax()]
     return lambda n: np.full(n, c)
+
+
+# ---- case keys -------------------------------------------------------------------------------
+def unique_keys(keys, what: str = "case") -> list:
+    """Refuse a set whose case keys repeat, and return the keys as a list.
+
+    Per-case results are usually kept in a dict keyed by case id. If two cases share an id, the last one
+    written wins and a model can be graded against the other case's baseline. HybridPilot's exam held two
+    trips under one id this way (found 15 Nov 2026). Call this on every set before scoring it.
+    """
+    keys = list(keys)
+    seen, dups = set(), []
+    for k in keys:
+        if k in seen and k not in dups:
+            dups.append(k)
+        seen.add(k)
+    if dups:
+        shown = ", ".join(repr(k) for k in dups[:5]) + (" ..." if len(dups) > 5 else "")
+        raise ValueError(f"{len(keys) - len(seen)} duplicate {what} keys ({len(dups)} distinct): {shown}")
+    return keys
+
+
+def paired(*results: dict, what: str = "case"):
+    """Line up per-case results (dicts keyed by case id) for a paired comparison.
+
+    Every dict must hold exactly the same keys: a case scored by the model but not the baseline (or the
+    reverse) is an error, not something to drop quietly. Returns (keys, [values of each dict in key order]).
+    """
+    if not results:
+        raise ValueError("paired() needs at least one dict of results")
+    base = set(results[0])
+    for i, r in enumerate(results[1:], 1):
+        if set(r) != base:
+            missing, extra = sorted(map(repr, base - set(r)))[:5], sorted(map(repr, set(r) - base))[:5]
+            raise ValueError(f"result set {i} does not match set 0: missing {what}s {missing}, extra {extra}")
+    keys = sorted(base, key=repr)
+    return keys, [[r[k] for k in keys] for r in results]
