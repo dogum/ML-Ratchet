@@ -58,8 +58,9 @@ PLAN = [
      "0 conflicting greens, 0 short intergreens, 0 short greens", "checks/shield.json"),
     (2, "Determinism: Windows and Linux", "Checks", "done",
      "MSVC /O2 and /Od, gcc -O2 and -O0, Python harness: same sha256", "checks/determinism.json"),
-    (2, "Determinism: macOS and browser", "Checks", "not started",
-     "No Mac here; a GitHub Actions macOS runner can do it. Browser after the emscripten build", ""),
+    (2, "Determinism: macOS and browser", "Checks", "partial",
+     "Browser (emscripten wasm32, 13 Dec): the same sha256 as gcc, MSVC and the Python harness; libm differences "
+     "measured and harmless. No Mac here; a GitHub Actions macOS runner can do it", "checks/determinism_browser.json"),
     (3, "Twin test on January", "The twin test", "done",
      "p1 passes; p0, p0.1 and p0.2 failed. p1 was fitted on January, so the pass is partly a fit; no "
      "within-January holdout yet", "checks/" + TWIN),
@@ -122,17 +123,20 @@ PLAN = [
     (6, "numpy export and checkpoint parity", "Guardrails", "partial",
      "r1 in numpy (mingru_np.py, 116,736 weights; the 50 k budget was lifted): 14.43 +/- 0.08 s vs PufferLib's 14.34 s "
      "on the same 1,024 hours. r6: 20.11 vs 20.05 s; signalpilot.py gives the same logits as mingru_np.py. Not yet: "
-     "action-by-action parity with PufferLib's own forward pass; site/src/lib/nn has no MinGRU layer",
+     "action-by-action parity with PufferLib's own forward pass. The browser port matches numpy on 10,800 of 10,800 "
+     "decisions (#43)",
      "puffer/rungs/r6_numpy_val_checkin220_north20.json"),
     (6, "Card and lab page", "Done when", "partial",
      "Model card, notebook and a numpy demo on three simulated val hours (February is unread). No lab page",
      "models/signalpilot/MODEL_CARD.md"),
     (6, "ml-audit information-boundary check", "Guardrails", "not started", "", ""),
-    (7, "Browser build (emscripten, at most 300 KB gzipped) and parity", "TrafficSim v1", "not started",
-     "sp_lib.c exports are ready; emscripten is not installed (PufferLib's build.sh has a --web mode)",
-     "puffer/signalpilot/sp_lib.c"),
-    (7, "\"Run the lights\" instrument and live scoreboard", "Done when", "owner",
-     "The licence bars replaying a real Zurich morning: ask the authors, or replay a simulated one", ""),
+    (7, "Browser build (emscripten, at most 300 KB gzipped) and parity", "TrafficSim v1", "done",
+     "emscripten 7.0.5, built in a cloud session (13 Dec): 23 kB gzipped. Ten seeded golden hours match the Python "
+     "harness bit for bit (npm test)", "wasm/README.md"),
+    (7, "\"Run the lights\" instrument and live scoreboard", "Done when", "partial",
+     "Built and merged (#43, 15 Dec): the visitor, SignalPilot and actuated on the same simulated hour, delay in "
+     "s/vehicle; a recorded hour replays Python's numbers exactly. Simulated hours (the licence bars a real morning). "
+     "Shown on the site once SignalPilot leaves in-progress", "wasm/README.md"),
     (8, "February exam, once: 7 arms, day-block bootstrap", "The exam", "owner",
      "After the release choice is committed, with the owner's go-ahead", ""),
     (8, "Out-of-site exam", "The exam", "owner", "None unless Hamburg (or Brockton) passes a gate before training",
@@ -152,9 +156,11 @@ DECISIONS = [
      "chosen after training", "2026-12-10"),
     ("Brockton (near Boston): ask for its phase/detector assignments?", "open",
      "Without them it cannot be a site. The spec's later SignalDetective could recover them", ""),
-    ("Zurich licence and the site instrument", "open",
-     "Ask the ETH authors for permission, or replay a simulated morning calibrated on January", ""),
-    ("Merge PR 41 (stage 1 foundation)", "open", "CI green; later work can stack on main", ""),
+    ("Zurich licence and the site instrument", "decided",
+     "The instrument runs simulated hours from January's hourly averages; the real controller shows only as January's "
+     "published 40.6 s/veh. Asking the ETH authors for a real morning stays possible", "2026-12-13"),
+    ("Merge PR 41 into main", "open",
+     "#43 (the instrument) merged into it on 15 Dec; it merges cleanly into main. Waits on CI and the owner's yes", ""),
     ("p1's gate rule: best fit that passes every check", "open",
      "Written after the first freeze (no flare, cars at a 3.5) failed three checks; it chose a 30 m flare with the "
      "textbook car. Logged as post hoc in P1_PLAN.md; the owner may reverse it", "2026-12-10"),
@@ -169,8 +175,8 @@ DECISIONS = [
      "Budget lifted by the owner: 'i feel like the spec was arbitrary... allow for a bigger ai brain'. The spec's only "
      "reason was the runtimes; numpy and site/src/lib/nn gain a MinGRU layer, and r1's network (116,736 weights) "
      "stays", "2026-12-11"),
-    ("Install emscripten (emsdk, a user-local download) for the browser build", "open",
-     "CUDA and clang were already there, in the micromamba env `puffer`; only the browser build waits on this", ""),
+    ("Install emscripten (emsdk, a user-local download) for the browser build", "decided",
+     "Installed in a cloud session instead, while the PC was busy: nothing was downloaded here", "2026-12-13"),
     ("February exam go-ahead", "later", "Only after the release choice is committed", ""),
 ]
 
@@ -223,7 +229,9 @@ def main():
                    f"{ev['demand']['ratio_total']:.3f} of expected", "physics": ev["physics"]},
         {"check": "SUMO, full intersection", "target": "delay and discharge within stated tolerances, N seeds",
          "status": "not run", "result": "", "physics": ""},
-        {"check": "Determinism, macOS and browser", "target": "identical detector trace", "status": "not run",
+        {"check": "Determinism, browser", "target": "identical detector trace", "status": "pass",
+         "result": "emscripten wasm32: sha256 5b6cad75… as gcc and MSVC", "physics": "trafficsim-physics-p1"},
+        {"check": "Determinism, macOS", "target": "identical detector trace", "status": "not run",
          "result": "", "physics": ""},
     ], meta("discharge.json", "webster.json", "sumo.json", "stress.json", "shield.json", "determinism.json",
             "env.json"))
