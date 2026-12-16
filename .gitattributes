@@ -14,6 +14,7 @@ models/*/lab/index.html linguist-generated=true -diff
 tests/golden/*.txt linguist-generated=true
 
 *.bin binary
+*.wasm binary
 *.parquet binary
 site/public/instruments/** linguist-generated=true
 site/src/data/observatory.json linguist-generated=true -diff

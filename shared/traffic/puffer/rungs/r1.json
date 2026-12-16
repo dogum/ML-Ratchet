@@ -1,0 +1,131 @@
+{
+ "rung": "r1",
+ "what": "SignalPilot policy rung r1: PufferLib 5.0 defaults, one short training round, approved by the owner on 10 Dec 2026 for a go/no-go",
+ "date_trained": "2026-12-10",
+ "date_scored": "2026-12-11",
+ "physics": "trafficsim-physics-p1",
+ "generator": "g1 (Poisson arrivals from January hourly means)",
+ "pufferlib_commit": "64e45702080a4fd60873ba0fbd0de6f08a16520b",
+ "machine": "RTX 3080 10 GB through WSL2 Ubuntu 24.04; env on 8 CPU threads",
+ "network": "PufferLib 5.0 default policy: linear encoder, 2 MinGRU layers of 128, linear decoder; 116,736 weights. Not the spec's MLP of at most ~50 k weights, and not runnable on the site as it is",
+ "config": "puffer/signalpilot/signalpilot.ini at this commit; PufferLib defaults otherwise (learning rate 0.015, gamma 0.995, horizon 64, minibatch 8192, 1024 envs, base seed 73)",
+ "training_episodes": "train seeds 1000 * 1000003 + i (i < 1024), each env resetting with its own stream",
+ "steps": 49938432,
+ "wall_s": 324,
+ "steps_per_s": 170400,
+ "train_curve_delay_s": [
+  139.4,
+  68.0,
+  29.0,
+  18.6,
+  15.9,
+  15.0,
+  15.2,
+  14.9,
+  14.6,
+  14.6,
+  14.4,
+  14.4,
+  14.5
+ ],
+ "train_curve_note": "per-episode mean delay of each batch of 1,024 finished training episodes, in order",
+ "end_of_training_eval_train_seeds": {
+  "delay_s": 14.317,
+  "tram_delay_s": 25.052,
+  "max_wait_s": 85.213
+ },
+ "val": {
+  "delay_s": 14.34,
+  "tram_delay_s": 25.672,
+  "stops_per_veh": 0.495,
+  "max_wait_s": 85.225,
+  "shield_share": 0.0,
+  "override_share": 0.092,
+  "conflicts": 0.0,
+  "illegal": 0.0,
+  "throughput": 316.269,
+  "score": -14.34,
+  "perf": 0.679,
+  "games": 1024,
+  "params": 116736
+ },
+ "val_episodes": "9000 * 1000003 + i, i < 1024",
+ "val_eval_command": "./puffer eval CHECKPOINT --headless --env.seed=9000 --base.eval_episodes=1024 (25 s)",
+ "baselines_on_same_episodes": {
+  "actuated": {
+   "episodes": 1024,
+   "delay_s_episode_mean": 20.494,
+   "delay_s_se": 0.148,
+   "delay_s_vehicle_weighted": 23.399,
+   "tram_delay_s": 23.688,
+   "stops_per_veh": 0.616,
+   "max_wait_s_mean": 79.16,
+   "max_wait_s_p95": 108.0,
+   "shield_share": 0.0,
+   "override_share": 0.0517,
+   "throughput_veh_h": 315.564,
+   "conflicts": 0,
+   "illegal": 0
+  },
+  "january_fixed": {
+   "episodes": 1024,
+   "delay_s_episode_mean": 22.967,
+   "delay_s_se": 0.212,
+   "delay_s_vehicle_weighted": 26.924,
+   "tram_delay_s": 23.289,
+   "stops_per_veh": 0.663,
+   "max_wait_s_mean": 78.09,
+   "max_wait_s_p95": 108.0,
+   "shield_share": 0.0,
+   "override_share": 0.0088,
+   "throughput_veh_h": 315.185,
+   "conflicts": 0,
+   "illegal": 0
+  },
+  "hold": {
+   "episodes": 1024,
+   "delay_s_episode_mean": 53.357,
+   "delay_s_se": 0.396,
+   "delay_s_vehicle_weighted": 60.741,
+   "tram_delay_s": 49.154,
+   "stops_per_veh": 0.656,
+   "max_wait_s_mean": 136.79,
+   "max_wait_s_p95": 138.0,
+   "shield_share": 0.0114,
+   "override_share": 0.0137,
+   "throughput_veh_h": 312.38,
+   "conflicts": 0,
+   "illegal": 0
+  }
+ },
+ "actuated_settings": {
+  "gap_s": 6.0,
+  "max_green_scale": 3.0,
+  "tuned_on": "1000 * 1000003 + i, i < 128 (tuning)"
+ },
+ "delay_skill_vs_actuated": 0.3003,
+ "delay_skill_vs_january_fixed": 0.3756,
+ "go_nogo_rule": "puffer/rungs/go_nogo_rule.md (written before r1's validation numbers were read)",
+ "go_nogo": {
+  "1_delay_skill_ge_0.05": true,
+  "2_worst_wait_within_10s": true,
+  "3_tram_delay_within_10pct": true,
+  "worst_wait_s_policy_vs_actuated": [
+   85.225,
+   79.16
+  ],
+  "tram_delay_s_policy_vs_actuated": [
+   25.672,
+   23.688
+  ],
+  "go": true
+ },
+ "same_episodes_check": "PufferLib numbers env i as i before puf_init (pufferl.cu), so env i's first episode is seed 9000 * 1000003 + i, as score_val.py replays; mean throughput 316.3 veh/h for r1 against 315.6 for actuated on those seeds",
+ "what_went_wrong": "The first validation eval was run without --headless. PufferLib's eval then renders a window and never stops on its own: it sat on the owner's desktop from 20:46 on 10 Dec to 11:16 on 11 Dec (about 14.5 h) until it was closed, and gave no numbers. The second run, headless, took 25 s.",
+ "checkpoint": "work/puffer/r1/r1.bin (git-ignored; also in WSL ~/sp_runs/r1)",
+ "not_this": [
+  "not the spec's frozen val1 bank (not built)",
+  "not the dev gate on January's real demand (not built)",
+  "not the exam: February not read"
+ ]
+}
