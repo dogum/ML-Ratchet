@@ -18,7 +18,7 @@ HERE = Path(__file__).resolve().parent
 TRAFFIC = HERE.parent
 CHECKS = TRAFFIC / "checks"
 OUT = TRAFFIC / "work" / "tracker"
-AS_OF = "2026-12-11"
+AS_OF = "2026-12-16"
 TWIN = "twin_january__trafficsim-physics-p1.json"   # the current physics
 # the p1 rungs, in order (checks/rungs/twin_january__<label>.json; P1_PLAN.md says what each changed)
 RUNGS = ["p1a-south-split", "p1b-tram-stop", "p1c-tram-det-len", "p1d-tram-stop-south", "p1e-east-swap",
@@ -77,10 +77,10 @@ PLAN = [
     (4, "Banks: train1, sel1, val1", "The ratchet", "not started", "Seeds 1000+, 7000+, 9000+ reserved",
      "trafficdata/splits.json"),
     (4, "Baselines: actuated (tuned on January), fixed time, max-pressure, equal splits, logged replay",
-     "The exam", "partial",
-     "Built: actuated (January greens; gap 6 s and max x3 tuned on train seeds) 20.5 s delay, January fixed 23.0 s, "
-     "hold 53.4 s on 1,024 validation hours; the logged timing, replayed on January's demand (dev gate). Not built: "
-     "Webster, max-pressure",
+     "The exam", "done",
+     "Actuated (January greens; gap and maxima tuned on train seeds), January fixed, hold; the logged timing replayed "
+     "on real demand; for the exam (15 Dec): Webster per clock hour from January's flows, max-pressure on loop-based "
+     "queue estimates (10 s slot tuned on train seeds), equal 12 s splits",
      "puffer/baselines.py"),
     (4, "Clairvoyant tripwire (rolling-horizon search)", "The ratchet", "done",
      "Searches from actuated knowing the future arrivals (horizon 90 s, chosen on train seeds): 11.3 s on the 1,024 "
@@ -127,7 +127,8 @@ PLAN = [
      "decisions (#43)",
      "puffer/rungs/r6_numpy_val_checkin220_north20.json"),
     (6, "Card and lab page", "Done when", "partial",
-     "Model card, notebook and a numpy demo on three simulated val hours (February is unread). No lab page",
+     "Model card (with the exam), notebook and a numpy demo on three simulated val hours (the licence bars "
+     "committing February's hours). No lab page",
      "models/signalpilot/MODEL_CARD.md"),
     (6, "ml-audit information-boundary check", "Guardrails", "not started", "", ""),
     (7, "Browser build (emscripten, at most 300 KB gzipped) and parity", "TrafficSim v1", "done",
@@ -137,8 +138,10 @@ PLAN = [
      "Built and merged (#43, 15 Dec): the visitor, SignalPilot and actuated on the same simulated hour, delay in "
      "s/vehicle; a recorded hour replays Python's numbers exactly. Simulated hours (the licence bars a real morning). "
      "Shown on the site once SignalPilot leaves in-progress", "wasm/README.md"),
-    (8, "February exam, once: 7 arms, day-block bootstrap", "The exam", "owner",
-     "After the release choice is committed, with the owner's go-ahead", ""),
+    (8, "February exam, once: 7 arms, day-block bootstrap", "The exam", "done",
+     "Run once 16 Dec (UTC), rule and harness pushed first. Delay 23.8 s/veh against Webster 26.9, actuated 28.2, "
+     "max-pressure 30.3, logged 72.7 (inflated by the simulated west approach), equal splits 97.3, ceiling 18.3: "
+     "win. Trams mixed (+4.9 % vs logged, -0.8 % vs actuated). Tripwire quiet", "puffer/rungs/exam.json"),
     (8, "Out-of-site exam", "The exam", "owner", "None unless Hamburg (or Brockton) passes a gate before training",
      ""),
     (9, "The corridor: Hamburg, multi-agent", "If it works", "later", "", ""),
@@ -159,8 +162,10 @@ DECISIONS = [
     ("Zurich licence and the site instrument", "decided",
      "The instrument runs simulated hours from January's hourly averages; the real controller shows only as January's "
      "published 40.6 s/veh. Asking the ETH authors for a real morning stays possible", "2026-12-13"),
-    ("Merge PR 41 into main", "open",
-     "#43 (the instrument) merged into it on 15 Dec; it merges cleanly into main. Waits on CI and the owner's yes", ""),
+    ("Merge PR 41 into main", "decided",
+     "Merged on the owner's yes after CI passed (fa20d10), with #43's instrument in it", "2026-12-15"),
+    ("SignalPilot's status after the exam", "open",
+     "in-progress for now. Released would show 'Run the lights' on the site; the exam PR (#44) waits on the owner", ""),
     ("p1's gate rule: best fit that passes every check", "open",
      "Written after the first freeze (no flare, cars at a 3.5) failed three checks; it chose a 30 m flare with the "
      "textbook car. Logged as post hoc in P1_PLAN.md; the owner may reverse it", "2026-12-10"),
@@ -177,7 +182,8 @@ DECISIONS = [
      "stays", "2026-12-11"),
     ("Install emscripten (emsdk, a user-local download) for the browser build", "decided",
      "Installed in a cloud session instead, while the PC was busy: nothing was downloaded here", "2026-12-13"),
-    ("February exam go-ahead", "later", "Only after the release choice is committed", ""),
+    ("February exam go-ahead", "decided", "'let's just get this done now' (15 Dec), after PR 41 merged",
+     "2026-12-15"),
 ]
 
 

@@ -1,4 +1,4 @@
-# SignalPilot model card (v0.1, before the exam)
+# SignalPilot model card (v0.1)
 
 **What it does.** SignalPilot runs the signals of one four-leg intersection in Zurich. Every second it decides
 whether to hold the current stage or ask for one of the other four. It reads only what the real controller reads:
@@ -9,7 +9,8 @@ intergreens, minimum greens, a maximum wait and tram priority, and overrides any
 There are no real labels. The real controller's logged timing is a baseline, never a teacher.
 
 **Graded in simulation.** SignalPilot has never run a real signal. Every number below replays real or simulated
-demand in TrafficSim. The one exam, on February 2019, **has not run**: it needs the owner's go-ahead.
+demand in TrafficSim. The one exam ran on 16 Dec 2026 (UTC), on February 2019's real demand. On delay it is a
+**win**; on trams it is **mixed** (below).
 
 ## Inputs
 
@@ -124,17 +125,68 @@ The instrument's data (`site/public/instruments/signalpilot/`, 1.11 MB) is writt
 
 ## Final exam
 
-Not run. Planned (`docs/signalpilot-spec.md`): February 2019's real demand rebuilt with January's rules, graded once
-in TrafficSim against the logged February timing, actuated, fixed time (Webster), max-pressure, equal fixed splits
-(the dumb baseline) and the clairvoyant reference. Mean delay, 95th-percentile and worst group wait, stops, tram
-delay, pedestrian wait and the shield's share, with day-block bootstrap intervals.
+Run once, on 16 Dec 2026 at 02:33 UTC, at commit 8c38e37 (`shared/traffic/puffer/rungs/exam_attempts.json`). The
+rule (`rungs/exam_rule.md`), the harness (`exam.py`) and the new baselines were committed and pushed first, after a
+dry run on January that reproduced the dev gate (logged 40.63, actuated 26.91, SignalPilot 22.81 s/veh). The record
+is `rungs/exam.json`.
+
+**The test.** February 2019's real demand, rebuilt from each day's loops with January's rules: 28 days, 558 hours of
+active control, 236,372 arrivals. Seven controllers met the same arrivals in TrafficSim p1, all but the logged replay
+under shield v3. Scoring skips each stretch's first 15 minutes. Intervals are 95 %, from a day-block bootstrap over
+the 28 days (4,000 resamples).
+
+| Controller | Delay (s/veh) | Skill of SignalPilot (95 %) | Trams (s) | Worst group p95 (s) | Stops/veh | Pedestrian wait (s) | Shield |
+|---|---|---|---|---|---|---|---|
+| **SignalPilot r6 (argmax)** | **23.8** | - | **31.0** | **69.7 (sg1)** | **0.702** | **9.7** | **4.9 %** |
+| Webster fixed time (per clock hour, January's flows) | 26.9 | 0.101 to 0.129 | 31.2 | 95.5 (sg2) | 0.698 | 11.1 | 0.8 % |
+| Actuated (gap 8 s, maxima x3, tuned on train seeds) | 28.2 | 0.128 to 0.183 | 31.3 | 92.3 (sg1) | 0.756 | 10.3 | 0.7 % |
+| Max-pressure (10 s slot, tuned on train seeds) | 30.3 | 0.179 to 0.251 | 31.3 | 126.0 (sg2) | 0.824 | 9.5 | 0.8 % |
+| Logged February timing (the real controller) | 72.7 | 0.559 to 0.747 | 29.6 | 875.0 (sg1) | 1.363 | 8.6 | - |
+| Equal fixed splits, 12 s (the dumb baseline) | 97.3 | 0.677 to 0.806 | 30.8 | 1116.6 (sg1) | 1.607 | 10.5 | 0.7 % |
+| Clairvoyant reference (a ceiling: knows arrivals 60 s ahead) | 18.3 | -0.347 to -0.264 | 29.4 | 59.5 (sg2) | 0.557 | 9.0 | 0.4 % |
+
+**Verdicts, as the rule sets them.**
+- **Mean delay: win.** SignalPilot's skill interval is above zero against all five controllers. It beats actuated on
+  26 of 28 days and Webster on 27. On weekends it is only 2 % ahead of actuated (24.6 against 25.2 s), and behind it
+  on 16 and 24 Feb.
+- **Trams: mixed.** 4.9 % slower than under the logged timing (4.3 to 5.5 %), 0.8 % faster than under actuated
+  (-1.2 to -0.4 %). Northbound trams lose most: 37.9 s against 34.4 s logged. Equal splits' trams were 0.5 % faster
+  than SignalPilot's (the rule judges trams against the logged timing and actuated only).
+- **Information:**
+  - January's four dev-gate tests, re-applied to February, all pass.
+  - No group's 95th percentile is more than 1.0 s above the logged timing's (sg6).
+  - The longest wait for green was 99 s.
+  - Webster stops slightly fewer vehicles.
+  - Pedestrians wait 1.1 s longer than under the logged timing.
+  - The shield acts in 4.9 % of SignalPilot's seconds (the table's Shield column: it forced a stage or refused a
+    request).
+  - The rule's wording also covers the stage controller holding a request until minimum greens have run. The
+    harness did not count those holds (Codex review of PR 44). From the record's whole-run totals, the holds take
+    13.7 % of SignalPilot's seconds, 5.6 % of actuated's, 3.0 % of Webster's and 16.9 % of the clairvoyant's: an
+    early request just waits. The per-second union of both was not recorded for February. On January (dev,
+    `rungs/exam_shield_share_january.json`) it is 18.2 % for SignalPilot against 6.1 % for actuated and 17.2 % for
+    the clairvoyant. Counting it on February would be a labelled re-score.
+- **Tripwire:** SignalPilot is 30 % above the clairvoyant ceiling, so the tripwire (which flags a candidate more
+  than 5 % below it) does not fire. It closes 45 % of the gap from actuated to the ceiling.
+- **Safety:** no conflicting green, no illegal action, no arrival held back, in 558 hours.
+
+**The logged figure is not a real-world estimate.** The logged arm's 72.7 s comes mostly from the west approach (sg1).
+sg1 has no working loop, so its arrivals are simulated from January's averages for the hour. Replayed open-loop, the
+real timing cannot clear them on busy weekdays: sg1's mean is 143 s and its worst vehicle waits 52 minutes. The same
+happened on January, less often (sg1 mean 62 s). This points at the simulated west demand, not at the real controller,
+and it is listed as a limit. Computed after the run, to explain the figure: without sg1, SignalPilot gets 21.7 s/veh,
+the logged timing 28.2, actuated 24.4 and Webster 26.4. The fairer comparisons are actuated and Webster, which meet
+the same simulated traffic.
 
 ## Limits
 
 - Graded in simulation; the real controller was never replaced. Undetected movements are simulated.
-- The January pass is partly chosen on January (three values of one reward setting).
-- The shield forces a stage in about 5 % of seconds on January, against 0.7 % for actuated: the policy leans on it
-  to serve groups near their maximum wait.
+- The January pass is partly chosen on January (three values of one reward setting); February was not.
+- The shield forces a stage or refuses a request in about 5 % of seconds (January and February), against 0.7 % for
+  actuated: the policy leans on it to serve groups near their maximum wait. With minimum-green holds, 18 % against
+  6 % on January.
+- The gain over the logged timing is inflated by the west approach (no loop, simulated demand): see the exam.
+- The example hours are simulated: the licence bars committing rows, even rebuilt ones.
 - Two of four car approaches have no working loop; one intersection; two months of data; no out-of-site exam.
 - The site's instrument runs simulated hours only (g1, January's hourly averages); the real controller appears there
   only as its January figure.

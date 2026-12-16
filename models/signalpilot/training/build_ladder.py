@@ -47,7 +47,8 @@ def main():
             decision, why = "released", (
                 f"Passes all four January tests; skill {skill:.3f} over actuated on the frozen set. The release choice, "
                 "committed before the exam as the spec requires; ships with argmax actions (chosen on train seeds, "
-                "rungs/r6_ship_rule.md). The exam has not run.")
+                "rungs/r6_ship_rule.md). Graded once on February 2019 (rungs/exam.json): 23.8 s/veh against 28.2 for "
+                "actuated and 26.9 for Webster, a win on delay; trams mixed.")
         else:
             why = "Fails the January dev gate: " + "; ".join(TESTS[k] for k in failed) + (
                 f" (worst group {worst[0]} {worst[1]:+.1f} s)" if "2" in failed else "") + "."

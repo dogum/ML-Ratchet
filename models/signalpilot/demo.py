@@ -1,8 +1,8 @@
 """SignalPilot on three recorded hours. Runs in seconds with numpy only:  python demo.py
 
-Until the one exam has run, the examples are simulated val hours (TrafficSim p1, shield v3), one per time of day,
-drawn by a fixed seed (shared/traffic/puffer/rungs/r6_ship_rule.md). February 2019 is read only by the exam; its
-hours replace these afterwards. Each example holds what the policy saw every second while it drove the simulated
+The examples are simulated val hours (TrafficSim p1, shield v3), one per time of day, drawn by a fixed seed
+(shared/traffic/puffer/rungs/r6_ship_rule.md). The exam ran on February 2019, but the data's licence bars committing
+its hours (examples/README.md). Each example holds what the policy saw every second while it drove the simulated
 intersection. The demo feeds those observations through the shipped weights, checks that it makes the same decision
 every second, and prints the hour's outcome as TrafficSim recorded it, next to actuated control on the same arrivals.
 """
