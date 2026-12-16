@@ -329,7 +329,7 @@ No new physics: the collection's shared simulators are used unchanged (WaterSim 
 
 ## Next rungs
 
-- Fire: add a persistence module to FireSim (stall and burnout probability by fuel and weather) and re-run the search; the law ladder shows exactly where FireSim's growth departs from reality. A draft is in FireSim since 11 Dec 2026 (firesim.persistence, off by default and not yet calibrated).
+- Fire: add a persistence module to FireSim (stall and burnout probability by fuel and weather) and re-run the search; the law ladder shows exactly where FireSim's growth departs from reality. A draft is in FireSim since 11 Dec 2026 (firesim.persistence, off by default); fitted on the 40 dev fires on 16 Dec 2026 (persistence.DEV_FIT, opt-in).
 - Grid inertia: a commitment model in GridSim that commits NESO's inertia from units (the 1.3 rescale is a level fix); then the law would read physics, not the dev-year regression. Widen the bar on 2023-2025-like shares.
 - Water: a recession law −dQ/dt = a Q^b on the same banks, and a Daymet/NLDAS exam to separate law skill from ERA5-Land bias.
 - Road: give the law the car's engine size or label fuel economy, cold start and trip length as inputs (RoadData has them), and widen the generator toward lighter cars.

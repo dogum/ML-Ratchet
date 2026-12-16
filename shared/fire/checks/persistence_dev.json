@@ -1,0 +1,345 @@
+{
+ "what": "Fit firesim.persistence on the 40 DEV fires (16 Dec 2026; HANDOFF section 7 item 1; owner task 3). Exam fires never\ntouched (firedata's guard; replay_dev.fire_days asserts it).",
+ "generated": "2026-12-16 05:34 UTC",
+ "real_t1": {
+  "n_steps": 399,
+  "share": 0.5939849624060151,
+  "AM": 0.6614583333333334,
+  "PM": 0.5314009661835749,
+  "per_fire_median": 0.5714285714285714
+ },
+ "off": {
+  "t1": {
+   "n_fires": 40,
+   "n_steps": 399,
+   "share": 0.974937343358396,
+   "share_AM": 0.9947916666666666,
+   "share_PM": 0.9565217391304348,
+   "real_share": 0.5939849624060151,
+   "real_AM": 0.6614583333333334,
+   "real_PM": 0.5314009661835749
+  },
+  "t2": {
+   "n_fire_days": 470,
+   "n_fires": 40,
+   "log10_area_ratio_median": 0.6435318511725456,
+   "ratio_median": 4.400802221514081,
+   "share_zero_pred": 0.0,
+   "f1_median": 0.15543994151850146
+  },
+  "errors": []
+ },
+ "first_sweep": {
+  "s30": {
+   "t1": {
+    "n_fires": 40,
+    "n_steps": 399,
+    "share": 0.7468671679197995,
+    "share_AM": 0.8072916666666666,
+    "share_PM": 0.6908212560386473,
+    "real_share": 0.5939849624060151,
+    "real_AM": 0.6614583333333334,
+    "real_PM": 0.5314009661835749
+   },
+   "t2": {
+    "n_fire_days": 470,
+    "n_fires": 40,
+    "log10_area_ratio_median": 0.34225796261628083,
+    "ratio_median": 2.199165747308597,
+    "share_zero_pred": 0.0,
+    "f1_median": 0.12744055772236684
+   },
+   "errors": []
+  },
+  "s50": {
+   "t1": {
+    "n_fires": 40,
+    "n_steps": 399,
+    "share": 0.6265664160401002,
+    "share_AM": 0.6770833333333334,
+    "share_PM": 0.5797101449275363,
+    "real_share": 0.5939849624060151,
+    "real_AM": 0.6614583333333334,
+    "real_PM": 0.5314009661835749
+   },
+   "t2": {
+    "n_fire_days": 470,
+    "n_fires": 40,
+    "log10_area_ratio_median": 0.2789786658306247,
+    "ratio_median": 1.9009848941411926,
+    "share_zero_pred": 0.0,
+    "f1_median": 0.12206534767073954
+   },
+   "errors": []
+  },
+  "s50n50": {
+   "t1": {
+    "n_fires": 40,
+    "n_steps": 399,
+    "share": 0.5714285714285714,
+    "share_AM": 0.6458333333333334,
+    "share_PM": 0.5024154589371981,
+    "real_share": 0.5939849624060151,
+    "real_AM": 0.6614583333333334,
+    "real_PM": 0.5314009661835749
+   },
+   "t2": {
+    "n_fire_days": 470,
+    "n_fires": 40,
+    "log10_area_ratio_median": 0.14906002245929045,
+    "ratio_median": 1.4094835852052972,
+    "share_zero_pred": 0.00851063829787234,
+    "f1_median": 0.11068503425041039
+   },
+   "errors": []
+  },
+  "s70": {
+   "t1": {
+    "n_fires": 40,
+    "n_steps": 399,
+    "share": 0.45112781954887216,
+    "share_AM": 0.453125,
+    "share_PM": 0.4492753623188406,
+    "real_share": 0.5939849624060151,
+    "real_AM": 0.6614583333333334,
+    "real_PM": 0.5314009661835749
+   },
+   "t2": {
+    "n_fire_days": 470,
+    "n_fires": 40,
+    "log10_area_ratio_median": 0.1296595147247207,
+    "ratio_median": 1.3479057151187603,
+    "share_zero_pred": 0.002127659574468085,
+    "f1_median": 0.11665150607532965
+   },
+   "errors": []
+  }
+ },
+ "grid": [
+  {
+   "options": {
+    "p_stall_day": 0.5,
+    "p_stall_night": 0.5,
+    "night_ros": 0.7
+   },
+   "n_seeds": 2,
+   "share": 0.6015037593984962,
+   "share_AM": 0.6614583333333333,
+   "share_PM": 0.5458937198067633,
+   "loss": 0.00021003990758243932
+  },
+  {
+   "options": {
+    "p_stall_day": 0.55,
+    "p_stall_night": 0.55,
+    "night_ros": 1.0
+   },
+   "n_seeds": 2,
+   "share": 0.5939849624060151,
+   "share_AM": 0.6484375,
+   "share_PM": 0.5434782608695652,
+   "loss": 0.0003154031476266945
+  },
+  {
+   "options": {
+    "p_stall_day": 0.45,
+    "p_stall_night": 0.45,
+    "night_ros": 0.5
+   },
+   "n_seeds": 2,
+   "share": 0.6065162907268171,
+   "share_AM": 0.6796875,
+   "share_PM": 0.538647342995169,
+   "loss": 0.0003848124942567188
+  },
+  {
+   "options": {
+    "p_stall_day": 0.5,
+    "p_stall_night": 0.5,
+    "night_ros": 0.5
+   },
+   "n_seeds": 2,
+   "share": 0.5701754385964912,
+   "share_AM": 0.6458333333333334,
+   "share_PM": 0.5,
+   "loss": 0.001230161302262015
+  },
+  {
+   "options": {
+    "p_stall_day": 0.55,
+    "p_stall_night": 0.55,
+    "night_ros": 0.7
+   },
+   "n_seeds": 2,
+   "share": 0.5701754385964912,
+   "share_AM": 0.6197916666666667,
+   "share_PM": 0.5241545893719807,
+   "loss": 0.0017886210880067187
+  },
+  {
+   "options": {
+    "p_stall_day": 0.5,
+    "p_stall_night": 0.5,
+    "night_ros": 1.0
+   },
+   "n_seeds": 2,
+   "share": 0.6240601503759398,
+   "share_AM": 0.6875,
+   "share_PM": 0.5652173913043479,
+   "loss": 0.0018217190107266221
+  },
+  {
+   "options": {
+    "p_stall_day": 0.45,
+    "p_stall_night": 0.45,
+    "night_ros": 0.7
+   },
+   "n_seeds": 2,
+   "share": 0.6340852130325815,
+   "share_AM": 0.6979166666666666,
+   "share_PM": 0.5748792270531401,
+   "loss": 0.0032195692376864025
+  },
+  {
+   "options": {
+    "p_stall_day": 0.55,
+    "p_stall_night": 0.55,
+    "night_ros": 0.5
+   },
+   "n_seeds": 2,
+   "share": 0.5288220551378446,
+   "share_AM": 0.5989583333333334,
+   "share_PM": 0.463768115942029,
+   "loss": 0.008480452431795377
+  },
+  {
+   "options": {
+    "p_stall_day": 0.45,
+    "p_stall_night": 0.45,
+    "night_ros": 1.0
+   },
+   "n_seeds": 2,
+   "share": 0.662907268170426,
+   "share_AM": 0.7291666666666667,
+   "share_PM": 0.6014492753623188,
+   "loss": 0.009491184021578686
+  }
+ ],
+ "split_half": [
+  {
+   "n_fit": 19,
+   "n_test": 21,
+   "picked": {
+    "p_stall_day": 0.5,
+    "p_stall_night": 0.5,
+    "night_ros": 0.5
+   },
+   "test_real_AM_PM": [
+    0.6470588235294118,
+    0.5428571428571428
+   ],
+   "test_twin_AM_PM": [
+    0.6127450980392157,
+    0.49523809523809526
+   ]
+  },
+  {
+   "n_fit": 21,
+   "n_test": 19,
+   "picked": {
+    "p_stall_day": 0.5,
+    "p_stall_night": 0.5,
+    "night_ros": 0.7
+   },
+   "test_real_AM_PM": [
+    0.6777777777777778,
+    0.5196078431372549
+   ],
+   "test_twin_AM_PM": [
+    0.6833333333333333,
+    0.5588235294117647
+   ]
+  }
+ ],
+ "fit": {
+  "options": {
+   "p_stall_day": 0.5,
+   "p_stall_night": 0.5,
+   "night_ros": 0.7
+  },
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "runs": [
+   {
+    "t1": {
+     "n_fires": 40,
+     "n_steps": 399,
+     "share": 0.606516290726817,
+     "share_AM": 0.640625,
+     "share_PM": 0.5748792270531401,
+     "real_share": 0.5939849624060151,
+     "real_AM": 0.6614583333333334,
+     "real_PM": 0.5314009661835749
+    },
+    "t2": {
+     "n_fire_days": 470,
+     "n_fires": 40,
+     "log10_area_ratio_median": 0.20224892738800898,
+     "ratio_median": 1.593121605260427,
+     "share_zero_pred": 0.00425531914893617,
+     "f1_median": 0.11346027772811251
+    },
+    "errors": []
+   },
+   {
+    "t1": {
+     "n_fires": 40,
+     "n_steps": 399,
+     "share": 0.5964912280701754,
+     "share_AM": 0.6822916666666666,
+     "share_PM": 0.5169082125603864,
+     "real_share": 0.5939849624060151,
+     "real_AM": 0.6614583333333334,
+     "real_PM": 0.5314009661835749
+    },
+    "t2": {
+     "n_fire_days": 470,
+     "n_fires": 40,
+     "log10_area_ratio_median": 0.17425620102819817,
+     "ratio_median": 1.4936753056315741,
+     "share_zero_pred": 0.00851063829787234,
+     "f1_median": 0.11225893769725831
+    },
+    "errors": []
+   },
+   {
+    "t1": {
+     "n_fires": 40,
+     "n_steps": 399,
+     "share": 0.5914786967418546,
+     "share_AM": 0.6510416666666666,
+     "share_PM": 0.5362318840579711,
+     "real_share": 0.5939849624060151,
+     "real_AM": 0.6614583333333334,
+     "real_PM": 0.5314009661835749
+    },
+    "t2": {
+     "n_fire_days": 470,
+     "n_fires": 40,
+     "log10_area_ratio_median": 0.24609730393843177,
+     "ratio_median": 1.762370862426436,
+     "share_zero_pred": 0.00851063829787234,
+     "f1_median": 0.11225893769725831
+    },
+    "errors": []
+   }
+  ],
+  "t1_share_mean": 0.5981620718462823,
+  "t2_ratio_median_mean": 1.6163892577728125,
+  "t2_f1_median_mean": 0.1126593843742097
+ },
+ "python": "3.12.16"
+}

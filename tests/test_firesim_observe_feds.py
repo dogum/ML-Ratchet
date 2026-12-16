@@ -396,6 +396,14 @@ def test_persistence_defaults_are_off_and_checked():
                                          "age_ros", "waf", "p_burnout, n_sectors"}
 
 
+def test_persistence_dev_fit_is_opt_in_and_valid():
+    """The 16 Dec 2026 dev fit passes options(), needs segments, and leaves the defaults off."""
+    P = PS.options(**PS.DEV_FIT)
+    assert PS.needs_segments(P) and not PS.is_off(P)
+    assert PS.is_off(PS.options())
+    assert PS.DEV_FIT == dict(p_stall_day=0.5, p_stall_night=0.5, night_ros=0.7)
+
+
 def test_persistence_off_is_exactly_simulate(grass):
     ls, w = grass
     ref = fs.simulate(ls, w, {"rowcol": [(20, 20)]}, P_START, P_START + pd.Timedelta(hours=24), rng=0, spotting=False,

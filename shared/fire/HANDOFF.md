@@ -202,6 +202,10 @@ From `checks/*.json`.
 
 1. **Fix U1 and add a persistence module.** Then physics p2, rebuild the frozen sets and re-score every rung. This one physics change touches all four models.
    - *Status, 11 Dec 2026:* U1 was fixed in physics p2 on 22 Nov (`STATUS.md`). A persistence module is drafted, not calibrated and off by default: `firesim/persistence.py`. It covers night fine-fuel recovery, one WAF for every cell, ROS factors by fire age and at night, stalls and burnout. Off, `persistence.run()` is exactly `simulate()`. `CALIBRATION_NEEDS` lists the dev data each knob needs. Its half-day knobs chain 12-h segments, which lose sub-cell progress at each restart (8 % of a 24 h grass test fire's area); a solver-side fix waits for the next physics version. Details: `docs/fire-platform.md`, 11 Dec 2026.
+   - *Status, 16 Dec 2026:* fitted on the 40 dev fires as `persistence.DEV_FIT` (opt-in): stalls 0.5 by day and
+     night, night ROS x 0.7. Twins grow on 59.8 % of half-days (real 59.4 %, off 97.5 %); next-day growth 1.6x real
+     at the median (off 4.4x); next-day F1 0.155 -> 0.113. Defaults unchanged. `checks/persistence_dev.json`,
+     `STATUS.md` 16 Dec 2026. Next: p3 = p2 + DEV_FIT, rebuild the frozen sets, re-score.
 2. **Merge the FEDS emulator into `firesim.observe`,** and add agriculture fuel and ignition relocation.
    - *Status, 11 Dec 2026:* the FEDS emulator merge is done, opt-in. The code is in `firesim/feds.py`, reached by `observe(..., feds=...)` or `firesim.feds.perimeters()`. Presets `'firecast'` (the default) and `'firedetective'` reproduce each model's emulator bit for bit (`tests/test_firesim_observe_feds.py`). FireSim's default output is unchanged. The models were not rewired; that happens at their next retrain. Agriculture fuel and ignition relocation are not done. Differences and the choice of default: `docs/fire-platform.md`, 11 Dec 2026.
 3. **FireCast calibration rule change** (monotone, on dev), logged as a method decision. *Decided 12 Dec 2026: allowed

@@ -176,8 +176,10 @@ of `shared/fire/HANDOFF.md`):
 1. **Calibrate fire persistence** (backlog `firesim-p2`). Simulated fires grow on 91 % of half-days against 50 % for
    real ones, and p2 did not change that. Since 11 Dec 2026 the module exists, off by default: `firesim.persistence`
    holds stalls, burnout, night moisture and spread, fire age and the wind adjustment, with the models' values as
-   priors and the dev data each knob needs in `CALIBRATION_NEEDS`. Next: fit it on the 40 dev fires, adopt it as p3,
-   retrain and re-take every ratchet decision. This one change touches all four models.
+   priors and the dev data each knob needs in `CALIBRATION_NEEDS`. Fitted on the 40 dev fires on 16 Dec 2026
+   (`DEV_FIT`, opt-in: stalls 0.5, night ROS × 0.7): twins grow on 59.8 % of half-days against 59.4 % real, and
+   next-day growth is 1.6× real at the median (4.4× before). Next: adopt it as p3, retrain and re-take every ratchet
+   decision. This one change touches all four models.
 2. **Agriculture fuel** (LANDFIRE 93 burns) with ignition relocation to the nearest burnable cell, FireSize's biggest
    gain. The FEDS emulator merge is done: `firesim.feds`, with presets that reproduce FireCast's and FireDetective's
    own emulators exactly (11 Dec 2026).

@@ -1,4 +1,10 @@
-"""Fire persistence: DRAFT interface, OFF by default, NOT calibrated (11 Dec 2026; HANDOFF section 7 item 1).
+"""Fire persistence: OFF by default; a dev fit is available as DEV_FIT (16 Dec 2026; HANDOFF section 7 item 1).
+
+16 Dec 2026: three knobs fitted on the 40 dev fires only (checks/persistence_dev.py -> checks/persistence_dev.json):
+p_stall_day = p_stall_night = 0.5 and night_ros = 0.7, on top of the dev ROS factors (checks/replay_calibration.json).
+Twins then grow on 59.8 % of FEDS half-day steps (real 59.4 %, persistence off 97.5 %) and next-day growth is
+1.6x real at the median (off: 4.4x). Opt-in: persistence.run(..., persistence=DEV_FIT). DEFAULTS stay the identity,
+so FireSim's default results, and the 436 published checks, do not change.
 
 Why. Simulated fires do not stop. FireDetective's dev twins grow on 91 % of half-days; real FEDS fires on 50 %.
 LawFinder found FireSim's implied next-day growth a median 36x the real one (physics p1). The models each found part
@@ -15,7 +21,7 @@ of the missing physics and wrapped FireSim with it in their own training code:
 This module unifies them behind one option dict. With the defaults every knob is the identity, `is_off()` is True and
 `run()` calls `simulate()` once with the caller's arguments: FireSim's default results do not change. No FireSim
 function calls this module. The values above are the models' priors, recorded in MODEL_PRIORS for reference; no
-default uses them, and nothing here was fitted.
+default uses them. DEV_FIT (below) is the only fitted set.
 
 Night moisture and WAF act inside one simulate() call (adjusted weather columns, params['waf']). The other knobs
 change the fire from one half-day to the next, so `run()` then chains half-day segments split at local solar
@@ -38,7 +44,8 @@ test_segmented_runner_restart_loss checks the loss stays between 0 and 20 %). Th
 (restart from the arrival-time raster, not the mask) or an hourly ROS multiplier inside the solver. Both change the
 kernel, so they wait for the next physics version.
 
-Calibration is not done. CALIBRATION_NEEDS lists, knob by knob, the dev data it needs (dev split only).
+Calibration: DEV_FIT covers stalls and the night ROS factor. night_moisture, age_ros, waf and burnout are not fitted;
+CALIBRATION_NEEDS lists, knob by knob, the dev data each needs (dev split only).
 """
 import numpy as np
 import pandas as pd
@@ -65,8 +72,9 @@ MODEL_PRIORS = {
 # calibration only). Every comparison is twin vs real: simulate each dev fire-day from its observed perimeter on its
 # own LANDFIRE and HRRR, view it through firesim.observe and firesim.feds, and compare with the real FEDS record.
 CALIBRATION_NEEDS = {
-    'targets': 'dev twins grow on about half of half-days (real 50 %, sim 91 % today); implied next-day growth within '
-               'a factor of 3 of real dev fire-days at the median (36x in p1); both from backlog firesim-p2',
+    'targets': 'dev twins grow on about half of half-days (real 50 %, sim 91 % on 11 Dec); implied next-day growth '
+               'within a factor of 3 of real dev fire-days at the median (36x in p1); both from backlog firesim-p2. '
+               'Met by DEV_FIT on 16 Dec 2026 (59.8 % vs real 59.4 % on the first 12 FEDS steps; next-day 1.6x)',
     'p_stall_day, p_stall_night': 'FEDS-MTBS 12-h perimeters of the 40 dev fires (1,646 half-day steps with area > '
                                   '0): share of AM and PM steps with no new area, against dev twins; HRRR hourly '
                                   'RH, wind and precipitation at the same steps to see what stalls depend on',
@@ -89,6 +97,14 @@ CALIBRATION_NEEDS = {
                            '(daytime only); ICS-209-PLUS suppression records are a public download, not yet fetched '
                            '(backlog fire-data)',
 }
+
+# The dev fit (16 Dec 2026). Grid p_stall (day = night) in {0.45, 0.5, 0.55} x night_ros in {0.5, 0.7, 1.0}, 2 seeds
+# each, chosen by squared error on the real AM and PM growth shares of the 40 dev fires' first 12 FEDS steps (66.1 %,
+# 53.1 %); next-day growth was a check, not a target. Split-half (19/21 fires): both halves pick p 0.5, night_ros
+# 0.5 or 0.7 (the two knobs trade off; weakly identified). Cost: median next-day F1 0.155 -> 0.113 (stalls remove
+# growth at random). Base: FireSim p2, dev ROS factors by fuel group, crown on, no spotting, Nelson moisture.
+DEV_FIT = dict(p_stall_day=0.5, p_stall_night=0.5, night_ros=0.7)
+DEV_FIT_RECORD = 'shared/fire/checks/persistence_dev.json'
 
 _PROB = ('p_stall_day', 'p_stall_night', 'p_burnout')
 
