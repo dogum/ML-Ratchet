@@ -1,6 +1,7 @@
-# LawFinder v1.1: what each simulator believes, in one line
+# LawFinder v1.2: what each simulator believes, in one line
 
-*v1.1 (27 Nov 2026) changes only the road law (section "Road law v1.1" below); the other five laws are v1.0.*
+*v1.1 (27 Nov 2026) changes only the road law (section "Road law v1.1" below). v1.2 (16 Dec 2026) changes only the
+grid inertia law (section "Grid inertia law v1.2" below). The other four laws are v1.0.*
 
 LawFinder fills the symbolic-regression slot on the Model families page. It asks four of the collection's shared
 simulators thousands of questions, searches for the shortest equation that answers them, keeps an equation only if
@@ -28,7 +29,8 @@ repository on 22 Nov 2026 (section "The road law" below).
 
 - **Water** (w2-c13): Q/P = 1.84 · (3.733 + δ)^(0.364 f_s − φ − 0.299). WaterSim's simplest strong belief (w2-c3): Q/P = 0.338 / φ.
 - **Fire** (f2-c3): log₁₀ G = −0.559 / P. FireSim's own belief (f2-c6): log₁₀ G = 0.698 ln(0.320 P), i.e. G ≈ (0.32 P)^1.61 km²/day.
-- **Inertia** (i1-c7): E = D · (6.603 − 5.617 s). Same as GridSim's own pick.
+- **Inertia** (v1.2, i2-c6): E = 9.816 · D · e^(−s). Same as GridSim's own pick on bank i2 (physics 1.3). v1.0 (i1-c7):
+  E = D · (6.603 − 5.617 s).
 - **Nadir** (g1-c12): Δf = (ΔP + 2)² / (52,940 E − 3.54·10⁶)^0.208. GridSim (g2, GridPulse's release physics) alone (g2-c3): Δf = 0.433 ΔP.
 - **Homes** (b2-c13): EUI = 186.5 / 1.926^A + HDD · (2022 − Y). BuildingSim's simplest strong belief (b2-c9): EUI ≈ HDD · (2021 − Y).
 - **Road** (v1.1, p1-c17): E = m · exp[(0.3353·√(Crr×1000) − hybrid) · (2 / v̄^0.6288 − 2·EV)]. It does not read grade.
@@ -43,12 +45,12 @@ repository on 22 Nov 2026 (section "The road law" below).
 1. **Simulators, unchanged.** WaterSim v1 (four runoff models, two snow routines, real ERA5-Land forcing from free
    windows only, 10-year runs). FireSim v1 (Rothermel + Van Wagner crown, Nelson moisture, replay settings, guarded real
    dev LANDFIRE windows or parametric landscapes, real dev HRRR weather, 3-6 day runs, burned masks read at the 13:30
-   overpass). GridSim: `generate_states` GB fleets (inertia); GridPulse's GB sampler `gpsim` p0/p1 for trips, measured
+   overpass). GridSim: `generate_states` GB fleets (inertia; i2 on physics 1.3, GB states rescaled to a NESO 2019/2021 regression); GridPulse's GB sampler `gpsim` p0/p1 for trips, measured
    like GridData's catalogue (1 s means, kept if the 10 s fall is ≤ −0.15 Hz). BuildingSim 1.0 and 1.4 (single-family
    homes from the ResStock-bootstrapped generator, TMYx weather shifted by U(−3, +3) °C).
 2. **Banks** (sim only; frozen val sets per physics version):
    water w1/w2 8,000 train + 3,000 val basins each; fire f1/f2 600 + 240 fires (≈2,000 + 750 fire-days);
-   inertia i1 6,000 + 2,000 states; nadir g1/g2 8,000 + 3,000 states (≈20-30 % pass detection); homes b1/b2 1,000 + 300.
+   inertia i1/i2 6,000 + 2,000 states each; nadir g1/g2 8,000 + 3,000 states (≈20-30 % pass detection); homes b1/b2 1,000 + 300.
 3. **Physics versions (rungs).** w2 = w1 + FlowCast's dev-fitted ERA5-Land water-yield multiplier; f2 = dev-calibrated
    ROS factors (`replay_calibration.json`); g2 = GridPulse's dev-calibrated GB response (its release physics, with
    Dynamic Containment) vs g1 = generic; b2 = BuildingSim physics 1.4 (dev-fitted intensities, heat-pump signature).
@@ -76,7 +78,7 @@ repository on 22 Nov 2026 (section "The road law" below).
 |---|---|---|---|---|---|
 | Water | 27 | 5 | w2-c13 (R² 0.609, dev MAE 0.130) | val_w1, val_w2 | w2 rungs beyond c13 gained < 0.01 or failed the gate |
 | Fire | 28 | 2 | f2-c3 (R² 0.408, dev 1.17) | val_f1, val_f2 | Every law with growth rising in P (R² up to 0.86) made dev worse than the constant (1.39) |
-| Inertia | 10 | 5 | i1-c7 (R² 0.964, dev 37 %) | val_i1 | Bigger laws gained < 0.001 |
+| Inertia | 14 | 7 | i2-c6 (R² 0.989 on val_i2, dev 5.4 %; v1.2) | val_i1, val_i2 | i2-c7 gained 0.003; every i1 rung scores ≤ 0.681 on val_i2 |
 | Nadir | 16 | 3 | g1-c12 (R² 0.259 on g1, −0.005 on g2) | val_g1, val_g2 | g2 laws (R² 0.12-0.20 on g2) read the 4 dev events 2.5-4.5× worse |
 | Homes | 37 | 8 | b2-c13 (R² 0.694, dev MdAPE 39 %) | val_b1, val_b2 | c15+ gained < 0.01 |
 | Road | 53 | 7 | p1-c17 (R² 0.754 on val_p2, dev MdAPE 17.5 %; v1.1) | val_p1, val_p2 | Sign gate (27 Nov 2026): p1-c23 (0.767) and the grade-reading p2 laws let energy fall with grade; nothing that passes beats p1-c17 by 0.01 |
@@ -90,18 +92,18 @@ Full ladders with every decision: `ratchet.yaml`, `training/results/<law>_ratche
 | Water (619 basins) | MAE of Q/P | 0.129 | 0.140 | Fu ω = 2.38: 0.146 (ω = 2.6: 0.141) | FlowCast **0.112** | 0.211 | loss (to FlowCast) |
 | Fire, growth days (25,122) | mean \|log₁₀ ratio\| | **0.693** | 1.132 | Rothermel × P, k = 0.0152: 0.870 | FireCast 0.757 | clim 2.07 | win |
 | Fire, all days (38,599) | mean \|log₁₀ ratio\| | 1.153 | 1.800 | 1.061 | (growth days only) | clim 1.371; yesterday's growth **0.671** | loss |
-| Inertia (410) | MdAPE | 33.0 % | 33.0 % | 7.00 s × D: **15.1 %** | GridPulse 16.4 % | 24.0 % | loss |
+| Inertia (410) | MdAPE | **5.0 %** (v1.0: 33.0) | 5.0 % | 7.00 s × D: 15.1 %; GridSim 1.3's regression used directly: 5.4 % | GridPulse 16.4 % | 24.0 % | win |
 | Nadir (148) | MAE | **0.060 Hz** | 0.106 | k ΔP²/E: 0.173 | GridPulse (5 s of trace) 0.080 | 0.129 | win |
 | Homes (6,019) | MdAPE | 39.3 % | 39.7 % | a + b HDD + c CDD: 35.6 % | none in the collection | **33.4 %** | loss (to dumb) |
 | Road, VED trips (22,877) | MdAPE | 18.7 % (v1.0: 18.6) | 20.9 % | road-load / η: 18.3 % | EnergyNet **10.1 %** | 21.3 %; MOVES-like 11.8 % | loss |
 | Road, EPA tests (52,522) | MdAPE | 19.4 % (v1.0: 17.3) | 15.1 % | road-load / η: 23.8 % | EnergyNet **7.5 %** | 24.6 % | loss |
 
-Also: water R² 0.594 (Fu 0.43, FlowCast 0.64); inertia rank correlation 0.975 (7 s × D 0.60, GridPulse 0.61);
+Also: water R² 0.594 (Fu 0.43, FlowCast 0.64); inertia rank correlation 0.961 (v1.0 0.975; 7 s × D 0.60, GridPulse 0.61);
 homes: BuildingData-style log-linear fit on dev 26.6 % (best).
 
-**Coverage of the 68 % bars on the exam:** water 83 %, fire 69 %, inertia 91 %, nadir 100 %, homes 69 %, road 72 % (VED)
-and 80 % (EPA; v1.0 83 %). Water,
-inertia and nadir bars are too wide (inertia's ×6.7 widening was fitted on 4 dev events).
+**Coverage of the 68 % bars on the exam:** water 83 %, fire 69 %, inertia 56 % (v1.0 91 %), nadir 100 %, homes 69 %,
+road 72 % (VED) and 80 % (EPA; v1.0 83 %). Water and nadir bars are too wide; the v1.2 inertia bar (±12.8 GVA·s, no
+widening: 3 of 4 dev events inside) is too narrow, mostly in 2024-2025.
 
 ## What the simulators believe, and whether it is true
 
@@ -113,9 +115,10 @@ inertia and nadir bars are too wide (inertia's ×6.7 widening was fitted on 4 de
 - **FireSim** believes a fire adds G ≈ (0.32 P)^1.6 km² a day: growth keeps rising with perimeter. On real fires that
   runs a median 36× too high (bias +1.56 decades). FireSim's growth rate in Rothermel × perimeter terms is k = 0.175;
   real dev fires give k = 0.015, 11× lower. This is the platform's known missing process (fires stall and burn out).
-- **GridSim** believes inertia = 6.6 s × synchronous demand, falling as inverter-based share rises. Real GB has the same
-  shape (ρ 0.975) at a higher level: GridSim's raw GB fleets commit ~4.5 s per MW where NESO's outturn shows ~7 s.
-  Bias by year −83 to −50 GVA·s, shrinking as GB inertia per MW falls (2023-25).
+- **GridSim** (physics 1.1) believes inertia = 6.6 s × synchronous demand, falling as inverter-based share rises. Real GB
+  has the same shape (ρ 0.975) at a higher level: GridSim's raw GB fleets commit ~4.5 s per MW where NESO's outturn
+  shows ~7 s. Bias by year −83 to −50 GVA·s, shrinking as GB inertia per MW falls (2023-25). Physics 1.3 rescales
+  each GB state to a regression of NESO's dev-year half hours; the v1.2 law reads that regression back (below).
 - **GridSim's nadir** with generic response: Δf grows roughly with the square of the loss and falls with inertia;
   it beats the swing-equation ramp law (0.060 vs 0.173 Hz) and GridPulse's 5 s forecast (0.080). With GridPulse's
   Dynamic Containment physics the simulator's nadirs are shallower than the 2019 dev events, and the gate refused it.
@@ -242,3 +245,29 @@ Caravan/CAMELS-US (CC BY 4.0) with ERA5-Land; USGS NWIS (public domain); FEDS-MT
 gridMET (US public data); NESO frequency, inertia and generation mix (NESO Open Data Licence); Elexon REMIT/B1610 via
 GridData; EIA RECS 2020 (public domain); TMYx weather (climate.onebuilding.org). Splits: each platform's frozen split,
 copied in `splits.json` (with the platform files' sha256).
+
+## Grid inertia law v1.2 (16 Dec 2026)
+
+Owner decision 3 (move to the new physics one platform at a time, grid first). Bank i2 = GridSim physics 1.3: each GB
+state's synchronous inertia rescaled to E = D (9.539 − 6.982 s) e^(0.0588 z), a least-squares fit to NESO's outturn
+inertia over the 35,040 half hours of the dev years 2019 and 2021 (`shared/grid/checks/fit_gb_inertia.py`).
+
+- **Ladder.** fit_law.py re-scored every rung on val_i2 and re-took every decision. i1-c7 falls to R² 0.676 and is
+  rejected; i2-c3, i2-c5 and i2-c6 are kept; i2-c7 (E = D (9.555 − 6.985 s), R² 0.991) gains 0.003, under the 0.01
+  margin. Released: i2-c6, E = 9.816 D e^(−s) (R² 0.989, dev mean APE 5.4 % against i1-c7's 36.9 %).
+- **Gate, like with like** (12 Dec 2026 rules). Three searches per bank (`gate_seeds_grid_inertia.py`): the i1 recipe's
+  three released laws score 0.676 on val_i2 and 36.9 % on dev; the i2 recipe's three, 0.989 and 5.4 %. Dev is four
+  2019 events (one year) and inertia is the law's only output, so the per-year and per-output rules add nothing here.
+- **Exam, once** (`exam_grid_inertia_i2.py`, 410 GB events): 5.0 % MdAPE against 15.1 % for 7.00 s × demand, 16.4 % for
+  GridPulse and 24.0 % for the dev median; 33.0 % for i1-c7. Every year 2018-2025 is the law's best row (2.6-4.0 % to
+  2023, 11.1 % in 2024, 13.8 % in 2025). The i1-c7, k × demand, GridPulse and dumb rows reproduce `exam_grid.json`.
+- **What the skill is** (addendum, after the exam, chooses nothing). GridSim 1.3's regression used directly scores
+  5.4 % (6.4 % outside 2019/2021, law 6.2 %). The law adds 0.2-0.4 points of shape (e^(−s) instead of a straight line)
+  over the calibration it was read from. The handoff expected v1.0's shape term (1 − 0.85 s) to survive; it did not:
+  i2's linear rung has 1 − 0.73 s, the slope of the regression GridSim 1.3 was given.
+- **Overlap found.** GridData's time split makes 2019 and 2021 dev years, but its event split puts 102 of the 410 exam
+  events in those years, so their truth was among the regression's half hours. Refitted without them the coefficients
+  move by 0.005 % and 0.009 % and the regression row by 0.01 points; on the 308 events outside 2019/2021 the law still
+  wins (6.2 % against 18.7 % for 7 s × demand and 20.1 % for GridPulse).
+- **Bars.** σ = 12.8 GVA·s (frozen-set residual sd); 3 of 4 dev events inside, so no widening. 56 % of exam events
+  inside: too narrow. Not narrowed or widened on 4 events.

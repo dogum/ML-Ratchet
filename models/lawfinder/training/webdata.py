@@ -36,6 +36,9 @@ def law_block(name):
     E = json.load(open(f'{ROOT}/results/{exf}')) if os.path.exists(f'{ROOT}/results/{exf}') else None
     if E is not None and name.startswith('grid_'):
         E = dict(E[name.split('_')[1]], k_demand_GVAs_per_GW=E['k_demand_GVAs_per_GW'], k_swing=E['k_swing'])
+    i2 = f'{ROOT}/results/exam_grid_inertia_i2.json'   # 16 Dec 2026: the inertia ladder re-taken with bank i2
+    if name == 'grid_inertia' and os.path.exists(i2):
+        E = dict(json.load(open(i2)), k_swing=(E or {}).get('k_swing'))
     ver = L.VERSIONS[-1]
     va = L.load_bank(ver, 'val')
     Xv, yv = L.X_of(va), L.target(va)
@@ -56,6 +59,8 @@ def law_block(name):
     pts = None
     if E is not None:
         pf = {'grid_inertia': 'exam_grid_inertia_points', 'grid_nadir': 'exam_grid_nadir_points'}.get(name, f'exam_{name}_points')
+        if name == 'grid_inertia' and os.path.exists(i2):
+            pf = 'exam_grid_inertia_i2_points'
         P = pd.read_parquet(f'{ROOT}/results/{pf}.parquet')
         if name == 'grid_inertia':
             P = P.rename(columns={'inertia_GVAs': 'inertia_GVAs'})

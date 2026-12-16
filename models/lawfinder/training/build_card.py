@@ -23,6 +23,9 @@ KIND = {'fu_dev': 'classical', 'fu_2.6': 'classical', 'fu_sim': 'classical', 'fl
 
 
 def exam(name):
+    i2 = f'{ROOT}/results/exam_grid_inertia_i2.json'   # 16 Dec 2026: the inertia ladder re-taken with bank i2
+    if name == 'grid_inertia' and os.path.exists(i2):
+        return json.load(open(i2))
     if name.startswith('grid_'):
         p = f'{ROOT}/results/exam_grid.json'
         return json.load(open(p))[name.split('_')[1]] if os.path.exists(p) else None
@@ -45,7 +48,7 @@ def collect():
         R = json.load(open(p))
         rel = next(r for r in R['rungs'] if r['id'] == R['released'])
         kn = lr.knee(R)
-        txt = lambda r: pretty.text(ls.from_json(r['tree']), np.array(r['consts']), L.VARS)
+        txt = lambda r, L=L: pretty.text(ls.from_json(r['tree']), np.array(r['consts']), L.VARS)   # bind this law's L (was late-bound: every ladder printed the last law's variable names)
         out[n] = dict(L=L, R=R, E=E, rel=rel, kn=kn, rel_text=txt(rel), kn_text=txt(kn), txt=txt)
     return out
 

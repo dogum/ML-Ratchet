@@ -1,8 +1,8 @@
 id: lawfinder
 name: LawFinder
-version: '1.1'
+version: '1.2'
 status: released
-released: '2026-11-27'
+released: '2026-12-16'
 order: 33
 domain: Method
 tags:
@@ -38,13 +38,14 @@ returns:
 - 'Trip energy per km: energy per km, fuel at LHV or DC battery (MJ/km), with a 68 % bar (frozen-set residual sd, dev-widened)'
 physics:
   summary: 'No new physics: the collection''s shared simulators are used unchanged (WaterSim v1, FireSim v1, GridSim 1.1 via
-    GridPulse''s GB state sampler, BuildingSim 1.0/1.4, RoadSim physics v1/v2). Each law is a statement about what one simulator implies.'
+    GridPulse''s GB state sampler, GridSim 1.3 for the inertia law''s i2 bank, BuildingSim 1.0/1.4, RoadSim physics v1/v2). Each law is a statement about what one simulator implies.'
   simulator:
   - 'WaterSim: 16,000 generated basins (two physics versions), 4 runoff models, 2 snow routines, real ERA5-Land forcing from
     free windows, 10-year runs; w2 adds FlowCast''s dev-fitted ERA5 water-yield multiplier'
   - 'FireSim: 1,680 multi-day fires on guarded real dev LANDFIRE windows or parametric landscapes, real dev HRRR weather;
     f2 uses the dev-calibrated ROS factors'
-  - 'GridSim: generate_states GB fleets (inertia law); GridPulse''s GB sampler p0/p1 for trips, measured like GridData''s
+  - 'GridSim: generate_states GB fleets (inertia law; i1 = physics 1.1, i2 = physics 1.3, whose GB states are rescaled to
+    a NESO 2019/2021 regression); GridPulse''s GB sampler p0/p1 for trips, measured like GridData''s
     catalogue (1 s means, 10 s fall <= -0.15 Hz)'
   - 'BuildingSim: 2,600 single-family homes from the ResStock-bootstrapped generator, TMYx weather shifted by U(-3, 3) C;
     b2 = physics 1.4'
@@ -198,11 +199,14 @@ exam:
   - metric: 'GB system inertia: MdAPE of inertia (410 real exam units)'
     better: lower
     unit: '%'
-    model: 33.0
+    model: 5.01
     baselines:
-    - name: GridSim's law (i1-c7)
+    - name: LawFinder law released before (i1-c7)
       kind: classical
       value: 33.0
+    - name: GridSim 1.3's dev-year regression E = D (9.54 - 6.98 s), used directly (added after the exam)
+      kind: classical
+      value: 5.38
     - name: 7.00 s x demand (dev fit)
       kind: classical
       value: 15.1
@@ -212,8 +216,13 @@ exam:
     - name: Dev median inertia
       kind: dumb
       value: 24.0
-    verdict: loss
-    note: 'Released law i1-c7: E = D·(6.603 - 5.617·s). GridSim''s own law (i1-c7): D·(6.603 - 5.617·s).'
+    verdict: win
+    note: 'Released law i2-c6 (v1.2, 16 Dec 2026): E = 9.816·D·exp(-s), also GridSim''s own law on bank i2 (physics 1.3).
+      Exam taken once (training/results/exam_grid_inertia_i2.json); the v1.0 law i1-c7 scored 33.0 % (verdict loss).
+      The skill is GridSim 1.3''s calibration: its regression of NESO''s 2019 and 2021 half hours, used directly, scores
+      5.38 %. That regression''s fit held the half hours of the 102 exam events in 2019 and 2021; refitted without them its
+      coefficients move by 0.01 % and the row by 0.01 points. On the 308 events outside 2019 and 2021: law 6.2 %, regression
+      6.4 %, 7 s x demand 18.7 %, GridPulse 20.1 % (training/results/exam_grid_inertia_i2_addendum.json).'
   - metric: 'GB frequency nadir: MAE of the nadir depth (148 real exam units)'
     better: lower
     unit: Hz
@@ -423,7 +432,7 @@ exam:
   - output: Daily fire growth
     actual: 69.1
   - output: GB system inertia
-    actual: 91.2
+    actual: 55.9
   - output: GB frequency nadir
     actual: 100.0
   - output: Home energy signature
@@ -440,9 +449,10 @@ limits:
   law survives only because the dev gate cut it down to a saturating curve. Over all fire-days it loses to FireData''s yesterday''s-growth
   baseline (1.15 vs 0.67 mean |log₁₀|); on growth days it is the best row (0.69 vs FireCast 0.76). FireSim has no fire persistence
   (stalls, burnout), the platform''s known gap. Slope was not an input: real exam fires have no landscape.'
-- <b>Grid inertia:</b> GridSim's raw GB fleets commit about 4.5 s of inertia per MW of demand where NESO's outturn shows about
-  7, so the law is 33 % low (MdAPE) and loses to 7 s × demand (15.1 %) and to the dev median (24 %). Its ranking is the best
-  of all rows (ρ 0.975).
+- <b>Grid inertia:</b> the v1.2 law (5.0 % MdAPE on 410 exam events) is a one-line copy of GridSim 1.3's dev-year regression
+  of NESO inertia on demand and inverter-based share (5.4 % used directly). It is 11-14 % off in 2024-2025, where the share
+  runs past the dev years', and its 68 % bar (±12.8 GVA·s) covers 56 % of exam events. GridSim's own GB fleets still commit
+  about 4.5 s per MW (v1.0's law, 33 % low).
 - '<b>Grid nadir:</b> the loss labels are noisy (REMIT/FUELINST matches); 148 events. The dev gate had only 4 events, one
   of them (9 Aug 2019) a cascade. The 68 % bar (±0.31 Hz) is far too wide: it covers 100 % of exam events.'
 - <b>Homes:</b> the law loses to the dumb dev median (MdAPE 39.3 % vs 33.4 %) and to a log-linear fit on dev (26.6 %). BuildingSim's
@@ -453,13 +463,13 @@ limits:
   front. Dev sets are small (4 grid events, 40 fires, 52 basins), so the gate is coarse. The road law (RoadSim trip energy)
   was added on 22 Nov 2026, after the other four.
 - "<b>Road, grade:</b> the released law (v1.1, p1-c17) does not read grade, so it gives the same energy on a climb as on the flat. RoadSim's battery energy on one BEV drive goes from 0.332 to 0.659 MJ/km between flat and +2 %. v1.0's law (p1-c23) read grade with the wrong sign for every electric car (0.408 to 0.324 MJ/km on the same drive); since 27 Nov 2026 a road law whose energy falls as net grade rises at any frozen-set row cannot be released. No law that reads grade with the right sign has been found yet (sign-checked search, rungs p2s-*)."
-- "<b>Input ranges:</b> each law is fitted inside its bank's input ranges (var_info in lawfinder_laws.json) and extrapolates freely outside them. The homes law's heating slope turns negative for homes built after 2020 (+1.87 at 2020, -3.13 at 2025, kWh/m² per 1000 K·d). Chaining the two grid laws, 615 of 2,356 inertia predictions on a regular grid fall below the nadir law's 90 GVA·s floor. Since 27 Nov 2026 predict() warns outside the declared ranges (strict=True raises). One of the demo's real grid events is outside them (a loss above 2 GW)."
+- "<b>Input ranges:</b> each law is fitted inside its bank's input ranges (var_info in lawfinder_laws.json) and extrapolates freely outside them. The homes law's heating slope turns negative for homes built after 2020 (+1.87 at 2020, -3.13 at 2025, kWh/m² per 1000 K·d). Chaining the two grid laws, 68 of 2,356 inertia predictions on a regular grid (demand 16-46 GW, share 0.05-0.80) fall below the nadir law's 90 GVA·s floor (615 with v1.0's inertia law). Since 27 Nov 2026 predict() warns outside the declared ranges (strict=True raises). One of the demo's real grid events is outside them (a loss above 2 GW)."
 next:
 - 'Fire: add a persistence module to FireSim (stall and burnout probability by fuel and weather) and re-run the search; the
   law ladder shows exactly where FireSim''s growth departs from reality. A draft is in FireSim since 11 Dec 2026
   (firesim.persistence, off by default and not yet calibrated).'
-- 'Grid inertia: build the i2 bank on GridSim physics 1.3 (11 Dec 2026, GRIDSIM_PHYSICS=1.3: GB inertia rescaled to a
-  NESO dev-year law, 1.003 of NESO on dev) and re-take the ladder; the shape term (1 − 0.85 s) should survive.'
+- 'Grid inertia: a commitment model in GridSim that commits NESO''s inertia from units (the 1.3 rescale is a level fix);
+  then the law would read physics, not the dev-year regression. Widen the bar on 2023-2025-like shares.'
 - 'Water: a recession law −dQ/dt = a Q^b on the same banks, and a Daymet/NLDAS exam to separate law skill from ERA5-Land bias.'
 - 'Road: give the law the car''s engine size or label fuel economy, cold start and trip length as inputs (RoadData has them), and widen the generator toward lighter cars.'
 - 'Road: a law that reads grade with the right sign. Since v1.1 (27 Nov 2026) the sign gate keeps grade-inverting laws out, and the released p1-c17 ignores grade; the sign-checked search (rungs p2s-*) found no law that uses grade correctly. Next: a search seeded with a road-load grade term per powertrain, or a squared-log loss on a bank weighted toward real routes.'

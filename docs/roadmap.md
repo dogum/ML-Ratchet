@@ -95,8 +95,9 @@ v1.3.1 plans wear from temperatures known at issue. Status and the full list:
    Uri itself is still missed (21 of 160 hours). Still open: forced-outage price events, ERCOT's ORDC rules after 2021,
    low-net-load inertia and era-aware frequency response; one more region dispatched and calibrated like ERCOT. Then every grid model's frozen set rebuilt and every rung re-scored, each with a published
    win/loss table. GB inertia is done in GridSim as opt-in physics 1.3 (11 Dec 2026): each GB state is rescaled to a
-   NESO law fitted on dev 2019 and 2021, 1.003 of NESO on dev against 0.698 before. LawFinder's i2 ladder is the
-   first re-score waiting on it.
+   NESO law fitted on dev 2019 and 2021, 1.003 of NESO on dev against 0.698 before. LawFinder's inertia ladder was re-taken on it
+   (16 Dec 2026, v1.2): 5.0 % MdAPE on 410 GB exam events against 33.0 % before and 15.1 % for 7 s × demand, nearly
+   all of it GridSim 1.3's dev-year regression (5.4 % used directly).
 4. **Data:** sub-second frequency (no open GB or ERCOT PMU archive; Fingrid's 10 Hz Nordic and Ireland's 0.1 s are
    open but other grids), CAISO prices before 2023-08, the 17 missing ERCOT monthly reports, CAMPD for more states
    than Texas.

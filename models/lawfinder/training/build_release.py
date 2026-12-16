@@ -21,6 +21,9 @@ STRATA_N = 5
 
 
 def exam_of(name):
+    i2 = f'{ROOT}/results/exam_grid_inertia_i2.json'   # 16 Dec 2026: the inertia ladder re-taken with bank i2
+    if name == 'grid_inertia' and os.path.exists(i2):
+        return json.load(open(i2))
     f = 'exam_grid.json' if name.startswith('grid_') else ('exam_road_reported.json' if name == 'road' else f'exam_{name}.json')
     p = f'{ROOT}/results/{f}'
     if not os.path.exists(p):
@@ -54,7 +57,10 @@ def law_entry(name, laws):
         G = json.load(open(f'{ROOT}/results/exam_grid.json'))
         laws[name]['textbook']['const'] = G[key]
     # examples: fixed random draw within strata (terciles of the first input), never picked by result
-    P = pd.read_parquet(f"{ROOT}/results/{POINTS.get(name, f'exam_{name}_points')}.parquet")
+    pf = POINTS.get(name, f'exam_{name}_points')
+    if name == 'grid_inertia' and os.path.exists(f'{ROOT}/results/exam_grid_inertia_i2_points.parquet'):
+        pf = 'exam_grid_inertia_i2_points'
+    P = pd.read_parquet(f"{ROOT}/results/{pf}.parquet")
     X = L.X_of(P); y = L.target(P)
     df = pd.DataFrame(X, columns=L.VARS); df['truth'] = y
     df['textbook'] = P[f'pred_{row}'].values
