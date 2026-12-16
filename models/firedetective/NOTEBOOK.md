@@ -320,3 +320,46 @@ it: its headline gain (blind wind) is already beaten on dev by a plain weather b
 so an exam run would spend the one-shot set on a rung we know is not worth studying for that output. For the owner:
 open the exam for R7fb (with the weather fit pre-registered as a baseline), or first try a blind mode that blanks all
 weather, so the fire is the only source. v1.0 is unchanged.
+
+## 16 Dec 2026 — weather-blind and fire-only blind mode: the fire's growth carries almost no wind; no exam
+
+The owner chose this over opening the exam for R7fb: blank all weather in blind mode, so the fire is the only source.
+`train.py --blind-blank tmmx,rmin,rmax,fm100,fm1000,erc,bi,pr,vpd` (wind was already hidden). That pair (R6cw, R7fw)
+read the wind from the static inputs instead (fuel, canopy, terrain, season), so I added `--blind-static`, which also
+sets the static inputs to their training mean on blind rows, and ran a second pair (R6cx, R7fx). Without the flag
+training is unchanged (blind rows then use the same static tensor as before). Same 27 Nov banks (built before the
+FireSim persistence fit) and recipe, 3 seeds per arm (`training/run_R7w.sh`, `run_R7x.sh`), scored by
+`training/rung_R7w.py` -> `training/rung_R7w.json`. One gate was added before any score was seen: the dev blind wind
+must beat the least-squares weather fit from the BI ladder on both ρ and MAE. R6 is scored on each arm's definition.
+
+| | blanked in blind mode | sim primary | sim blind-wind R² | dev ρ severity | dev ρ blind wind | dev wind MAE | dev composite |
+|---|---|---|---|---|---|---|---|
+| R6 (released) | weather | 0.3622 | 0.266 | 0.581 | 0.185 | 1.19 m/s | 0.383 |
+| R6cw (control) | weather | 0.3464 | 0.244 | 0.607 | 0.207 | 1.09 m/s | 0.407 |
+| R7fw | weather | 0.3927 | 0.316 | 0.534 | 0.373 | 1.48 m/s | 0.453 |
+| R6 (released) | weather, static | 0.2736 | -0.077 | 0.581 | -0.007 | 1.13 m/s | 0.287 |
+| R6cx (control) | weather, static | 0.2596 | 0.000 | 0.596 | -0.067 | 1.10 m/s | 0.265 |
+| R7fx | weather, static | 0.2822 | 0.022 | 0.581 | 0.131 | 1.09 m/s | 0.356 |
+| least squares on the weather (sim-trained) | | | 0.330 | | 0.500 | 0.93 m/s | |
+
+**Gates.** R7fw passes the rule, each headline and seeds vs control (+0.041), but fails each dev year (2020: -0.494
+vs -0.442; 2021: -0.10 vs 0.60, 5 fires) and the weather baseline (ρ 0.373 vs 0.500, MAE 1.48 vs 0.93 m/s; its seeds'
+MAE is 2.08, 1.43 and 1.21, so one seed carries a large bias). R7fx fails the rule (+0.0086, margin 0.01), sim LFMC
+(-0.013), two years and the weather baseline (ρ 0.131). Both controls fail the rule.
+
+**Where the blind wind comes from** (val_v3, correlation with the sim truth, inputs set to the training mean). R7fw:
+0.563 as is, 0.546 with every fire input blanked, 0.136 with the static inputs blanked, 0.011 with both. R6cw: 0.495,
+0.495, 0.056, 0.055. So with the weather gone, the networks read a wind climatology from place and season (the
+simulator draws real gridMET days for real places and dates). With static gone as well, R7fx's blind wind correlates
+0.161 with the truth, and that drops to -0.084 without the fire inputs: this is all the fire's own sequence gives,
+and it is about R² 0.02.
+
+**What this means.** At FireDetective's view (half-day steps, 180 m grid, area, growth, distance, FRP, growth
+direction), the fire's growth in FireSim carries almost no information about wind speed that this network can find.
+Every blind wind so far, R6's included, came from BI, the other weather or the place and season. R6's sim blind-wind
+R² falls from 0.307 as shipped to 0.266 without the weather and -0.077 without the static inputs too. A plain weather
+fit beats every arm on the dev fires. The blind-wind output is a weather estimate, not detective work.
+
+**Decision: all four rejected, exam not opened.** v1.0 is unchanged. For the owner: relabel the blind wind as a
+weather estimate (or drop it), or test whether the fire carries wind at a finer view (hourly GOFER perimeters, VIIRS
+375 m pixels) before trying again.

@@ -82,7 +82,7 @@ Coverage of the 68% error bars on the exam: Severity, forest fires, ±1 sigma (f
 - The dev set is small (40 fires; 16 forest with severity, 9 with LFMC) and fed the emulator tuning, the physics knobs, the gate, the severity map and the widening: the gate is partly in-sample.
 - Inputs follow FEDS-MTBS (MTBS-sized fires, ≥ 1,000 acres in the West, 500 in the East), CONUS 2017-23, S-NPP overpasses on a 180 m grid; LANDFIRE fuels can be stale or post-fire for later fire years.
 - Rule note: the exam input build, with the truths in the same records, ran before the ratchet closed (nothing was scored or opened before the close).
-- Blind mode is not fully blind: the matched retrain of 27 Nov 2026 showed that BI (computed from gridMET wind) carries the wind into blind mode once the flag is scaled normally. With BI blanked too (16 Dec 2026), a network that uses the flag reads the wind from the rest of the weather, not from the fire, and a plain least-squares fit on the same weather does better on the dev fires (blind-wind ρ 0.500 vs 0.398). The released v1.0 is unchanged.
+- Blind mode is not fully blind: the matched retrain of 27 Nov 2026 showed that BI (computed from gridMET wind) carries the wind into blind mode once the flag is scaled normally. With BI blanked too (16 Dec 2026), a network that uses the flag reads the wind from the rest of the weather, not from the fire, and a plain least-squares fit on the same weather does better on the dev fires (blind-wind ρ 0.500 vs 0.398). Blanking all weather (16 Dec 2026) moves the source to the fuel, terrain and season inputs; with those blanked too, the network reads almost no wind from the fire's own growth (sim blind-wind R² 0.02). The blind wind is a weather and climatology estimate, not a reading of the fire. The released v1.0 is unchanged.
 
 ## The ratchet
 
@@ -136,6 +136,22 @@ R6's training bank was not shipped; it was rebuilt with the shipped simbank.py c
 
 Owner decision 7: in blind mode BI is blanked as well as the wind (set to its training mean on every blind sequence; train.py --blind-blank). Same banks as 27 Nov, copied unchanged (R6, R6c and R7f re-score to the recorded numbers), so no rebuild was needed. Four arms of R6's recipe, 3 seeds each (run_R7b.sh). R6 hardly moves under the new definition (dev composite 0.344 to 0.343). Log: training/rung_R7b.json.
 
+### FireDetective weather-blind and fire-only blind mode: matched retrain (16 Dec 2026)
+
+**Objective:** As above, on val_v3; the blind task now blanks all weather (and, in the second pair, the static inputs too)  
+**Rule:** As above, with R6 scored on the arm's blind definition, plus one gate fixed before any score was seen: the arm's dev blind wind must beat a least-squares fit of log wind on the other weather (trained on the bank) on both Spearman ρ and MAE.
+
+| Rung | Change | Frozen-set score | Decision | Why | Frozen set | Sim primary | Incumbent sim (same set) | Sim R² crown share | Sim R² blind wind | Sim R² LFMC | Dev ρ severity, all fuels (30) | Dev ρ severity, forest (16) | Dev ρ blind wind (40) | Dev ρ LFMC (9) | Dev composite |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| R6cw | Control: R6's recipe, flag scaled as shipped, all weather blanked in blind mode | 0.346 | ○ rejected | Not a candidate: the matched control. sim 0.3464 vs R6 0.3622 on the same definition. | val_v3 | 0.3464 | 0.3622 | 0.654 | 0.244 | 0.141 | 0.607 | 0.781 | 0.207 | 0.633 | 0.407 |
+| R7fw | Flag at sd 1, all weather blanked in blind mode | 0.393 | ○ rejected | Passes the rule (sim +0.031, dev composite +0.071), each headline and seeds vs control (+0.041), but fails each dev year (2020 -0.494 vs -0.442; 2021 -0.10 vs 0.60, 5 fires) and the weather baseline (dev blind-wind ρ 0.373 vs 0.500, MAE 1.48 vs 0.93 m/s; seed 0 has MAE 2.08). Its blind wind comes from the static inputs, not the fire: blanking every fire input moves its sim blind-wind correlation from 0.563 to 0.546, blanking fuel, terrain and season drops it to 0.136. | val_v3 | 0.3927 | 0.3622 | 0.722 | 0.316 | 0.14 | 0.534 | 0.741 | 0.373 | 0.6 | 0.453 |
+| R6cx | Control, weather and static inputs blanked in blind mode (fire sequence only) | 0.260 | ○ rejected | Not a candidate: the matched control. Its sim blind-wind R² is 0.000. | val_v3 | 0.2596 | 0.2736 | 0.658 | 0.0 | 0.121 | 0.596 | 0.708 | -0.067 | 0.633 | 0.265 |
+| R7fx | Flag at sd 1, weather and static inputs blanked in blind mode (fire sequence only) | 0.282 | ○ rejected | Fails the rule (sim +0.0086 vs R6 0.2736 on the same definition, margin 0.01), each headline (sim LFMC -0.013), two dev years (2020, 2021) and the weather baseline (dev ρ 0.131 vs 0.500). From the fire's own sequence the network reads almost no wind: sim blind-wind R² 0.022 (3 seeds 0.009-0.019). | val_v3 | 0.2822 | 0.2736 | 0.699 | 0.022 | 0.126 | 0.581 | 0.769 | 0.131 | 0.533 | 0.356 |
+
+<sub>Columns after *Why*: training/rung_R7w.json.</sub>
+
+The owner's choice after the BI ladder: blind mode blanks every weather input (tmmx, rmin, rmax, fm100, fm1000, ERC, BI, precipitation, VPD) so the blind wind cannot come from the weather. That pair read the wind from the static inputs (fuel, terrain, season) instead, so a second pair also blanks those in blind mode (train.py --blind-static) and the fire's own sequence is the only source. Same banks and recipe, 3 seeds per arm (run_R7w.sh, run_R7x.sh). Exam not opened. Log: training/rung_R7w.json.
+
 Raw per-rung logs are in [`training/`](training/).
 
 ## Physics
@@ -169,7 +185,7 @@ FireSim, the shared fire platform's simulator (ML Ratchet Wildfire Phase 1, shar
 - Drop live fuel moisture or replace it with a phenology input.
 - Validate growth against GOFER hourly perimeters.
 - Check the dead-fuel moisture against FEMS gravimetric 10-h samples (public download found 11 Dec 2026: 18,842 samples at 412 sites, 1995-2026; whole percent, no time of day).
-- Blind wind from the fire, not the weather: done on 16 Dec 2026 with BI blanked, the best network (R7fb) passes the dev gate but its blind wind comes from the other weather and loses on dev to a least-squares weather fit (training/rung_R7b.json). Next: score that fit as a baseline, and make the network beat it, e.g. by blanking all weather in blind mode, so the fire's growth is the only source.
+- Blind wind: on 16 Dec 2026 every blind mode was tried (BI, all weather, all weather plus static inputs; training/rung_R7b.json, rung_R7w.json). From the fire's own sequence the best network reads sim blind-wind R² 0.02, and a least-squares weather fit beats every arm on dev. Owner's call: relabel the output as a weather estimate or drop it, or test a finer view of the fire (GOFER hourly perimeters, 375 m pixels) first.
 
 ## Files
 

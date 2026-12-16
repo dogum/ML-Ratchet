@@ -222,7 +222,7 @@ limits:
   - "Inputs follow FEDS-MTBS (MTBS-sized fires, ≥ 1,000 acres in the West, 500 in the East), CONUS 2017-23, S-NPP overpasses on a 180 m grid; LANDFIRE fuels can be stale or post-fire for later fire years."
   - "Rule note: the exam input build, with the truths in the same records, ran before the ratchet closed (nothing was scored or opened before the close)."
 
-  - "Blind mode is not fully blind: the matched retrain of 27 Nov 2026 showed that BI (computed from gridMET wind) carries the wind into blind mode once the flag is scaled normally. With BI blanked too (16 Dec 2026), a network that uses the flag reads the wind from the rest of the weather, not from the fire, and a plain least-squares fit on the same weather does better on the dev fires (blind-wind ρ 0.500 vs 0.398). The released v1.0 is unchanged."
+  - "Blind mode is not fully blind: the matched retrain of 27 Nov 2026 showed that BI (computed from gridMET wind) carries the wind into blind mode once the flag is scaled normally. With BI blanked too (16 Dec 2026), a network that uses the flag reads the wind from the rest of the weather, not from the fire, and a plain least-squares fit on the same weather does better on the dev fires (blind-wind ρ 0.500 vs 0.398). Blanking all weather (16 Dec 2026) moves the source to the fuel, terrain and season inputs; with those blanked too, the network reads almost no wind from the fire's own growth (sim blind-wind R² 0.02). The blind wind is a weather and climatology estimate, not a reading of the fire. The released v1.0 is unchanged."
 help_wanted:
   - "Per-fire MTBS burn-severity mosaics (dNBR thematic rasters) are behind an e-mail order queue; LANDFIRE Annual Disturbance codes were used instead, which lag (only 15 recent forest fires have severity). Since 11 Dec 2026 the annual 6-class thematic mosaics (1984-2024) can be read without the queue from the USFS ImageServer USFS_EDW_MTBS_CONUS; continuous dNBR still needs the queue."
   - "More dev fires with severity and LFMC truth, for the severity map, the widening and the gate."
@@ -233,7 +233,7 @@ next:
   - "Drop live fuel moisture or replace it with a phenology input."
   - "Validate growth against GOFER hourly perimeters."
   - "Check the dead-fuel moisture against FEMS gravimetric 10-h samples (public download found 11 Dec 2026: 18,842 samples at 412 sites, 1995-2026; whole percent, no time of day)."
-  - "Blind wind from the fire, not the weather: done on 16 Dec 2026 with BI blanked, the best network (R7fb) passes the dev gate but its blind wind comes from the other weather and loses on dev to a least-squares weather fit (training/rung_R7b.json). Next: score that fit as a baseline, and make the network beat it, e.g. by blanking all weather in blind mode, so the fire's growth is the only source."
+  - "Blind wind: on 16 Dec 2026 every blind mode was tried (BI, all weather, all weather plus static inputs; training/rung_R7b.json, rung_R7w.json). From the fire's own sequence the best network reads sim blind-wind R² 0.02, and a least-squares weather fit beats every arm on dev. Owner's call: relabel the output as a weather estimate or drop it, or test a finer view of the fire (GOFER hourly perimeters, 375 m pixels) first."
 
 usage:
   install: pip install numpy scipy

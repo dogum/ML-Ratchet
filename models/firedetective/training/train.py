@@ -11,6 +11,9 @@ Checkpoints now also hold the torch and numpy RNG states, so a resumed run conti
 set to its training mean (0 after normalisation) on every blind sequence: training, val and dev. The banks are
 unchanged (they store the raw blind sequence); the list is kept in ns['blind_blank'] and saved with the weights.
 Without the flag nothing changes.
+16 Dec 2026 (weather-blind mode): --blind-static also sets the static inputs (fuel, canopy, terrain, season, n_steps)
+to their training mean on blind sequences, so a blind estimate can only use the fire's own sequence. Saved as
+ns['blind_static']; without the flag nothing changes (the blind rows then share the visible rows' static inputs).
 """
 from common import *
 import argparse, glob, time
@@ -63,6 +66,8 @@ def prep(S, St, ns, blind=False):
         for j in ns.get('blind_blank', []):     # blind mode also hides these inputs (training mean)
             X[..., j] = 0.0
     T = (St - ns['st_mu']) / ns['st_sd']
+    if blind and ns.get('blind_static'):
+        T = np.zeros_like(T)
     return X.astype(np.float32), T.astype(np.float32), mask
 
 
@@ -145,7 +150,8 @@ def train(args):
     ns['blind_blank'] = [feats.SEQ_NAMES.index(c) for c in args.blind_blank.split(',') if c]
     Y, B = M.targets(Lb, labels)
     X, T, mk = prep(S, St, ns)
-    Xh, _, _ = prep(Sh, St, ns, blind=True)
+    ns['blind_static'] = bool(args.blind_static)
+    Xh, Th, _ = prep(Sh, St, ns, blind=True)
     n = len(X)
     print('train n', n, 'val n', len(val[0]), flush=True)
     net = M.Net(X.shape[2], T.shape[1], args.h, args.c, args.d)
@@ -168,7 +174,7 @@ def train(args):
         wts = np.clip(wts / wts.mean(), 0, 5).astype(np.float32); wts /= wts.mean()
         print('prior weights: effective n', float(wts.sum() ** 2 / (wts ** 2).sum()), flush=True)
     tW = torch.from_numpy(wts)
-    tX, tXh, tT, tm, tY, tB = (torch.from_numpy(a) for a in (X, Xh, T, mk, Y, B))
+    tX, tXh, tT, tTh, tm, tY, tB = (torch.from_numpy(a) for a in (X, Xh, T, Th, mk, Y, B))
     w_reg = torch.tensor([float(x) for x in args.wreg.split(',')]) if args.wreg else torch.ones(len(M.REG))
     for ep in range(ep0, args.epochs):
         net.train()
@@ -178,7 +184,8 @@ def train(args):
             idx = perm[i:i + args.bs]
             hid = (torch.rand(len(idx)) < args.hidden_p)[:, None, None]
             xb = torch.where(hid, tXh[idx], tX[idx])
-            mu, ls, bl = net(xb, tT[idx], tm[idx])
+            tb = torch.where(hid[:, 0], tTh[idx], tT[idx])
+            mu, ls, bl = net(xb, tb, tm[idx])
             nll = 0.5 * ((mu - tY[idx]) / ls.exp()) ** 2 + ls
             wb = tW[idx][:, None]
             loss = (nll * w_reg * wb).mean() + 0.3 * (torch.nn.functional.binary_cross_entropy_with_logits(
@@ -212,5 +219,6 @@ if __name__ == '__main__':
     ap.add_argument('--drop-feats', default='')
     ap.add_argument('--prior', action='store_true')
     ap.add_argument('--flag-sd1', action='store_true')
+    ap.add_argument('--blind-static', action='store_true')   # 16 Dec 2026: blind rows also lose the static inputs
     ap.add_argument('--blind-blank', default='')   # 16 Dec 2026: e.g. bi or bi,erc
     train(ap.parse_args())
