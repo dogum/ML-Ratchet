@@ -138,6 +138,7 @@ def run_env(seg, name, cfg):
     green = np.zeros((seg["n"], 12), np.int8)
     sig = (spenv.C.c_int * 12)()
     p, held, forced0 = 0, 0, 0.0
+    f_prev, o_prev, union, ov_scored = 0, 0, 0, 0
     for k in range(seg["n"]):
         if k == WARM:
             forced0 = env.stats()["shield_forced"]
@@ -153,8 +154,14 @@ def run_env(seg, name, cfg):
         env.drain()
         env.L.spx_signals(env.ptr, sig)
         green[k] = np.frombuffer(sig, np.int32) == ts.GREEN
+        st = env.stats()   # per second: did the shield act, or the stage controller hold a request for min greens?
+        if k >= WARM:
+            union += int(st["shield_forced"] > f_prev or st["overrides"] > o_prev)
+            ov_scored += st["overrides"] - o_prev
+        f_prev, o_prev = st["shield_forced"], st["overrides"]
     s = env.stats()
     info = {"max_wait_s": s["max_wait"], "shield_forced_scored": s["shield_forced"] - forced0,
+            "overrides_scored": ov_scored, "shield_or_min_green_scored": union,
             "scored_s": seg["n"] - WARM, "overrides": s["overrides"], "conflicts": s["conflicts"] + s["ig_violations"],
             "illegal": s["illegal"], "arrivals_held_steps": held, "not_pushed": int(len(arr) - p)}
     if name == "clairvoyant":
@@ -218,7 +225,14 @@ def pool_arm(rows, names):
            "info": {k: (round(v, 3) if isinstance(v, float) else v) for k, v in info.items()},
            "seconds": round(sum(r["seconds"] for r in rows))}
     if "shield_forced_scored" in info:
+        # shield_share: seconds in which sp_shield_request forced a stage or refused a request (the exam's record).
+        # The rule's wording ("forced or refused a stage") also covers the stage controller holding a requested change
+        # until minimum greens have run (TSStageState.overrides); added after the exam (Codex review of PR 44), with
+        # the per-second union of the two.
         out["shield_share"] = round(info["shield_forced_scored"] / max(1, info["scored_s"]), 4)
+        if "shield_or_min_green_scored" in info:
+            out["min_green_hold_share"] = round(info["overrides_scored"] / max(1, info["scored_s"]), 4)
+            out["shield_or_min_green_share"] = round(info["shield_or_min_green_scored"] / max(1, info["scored_s"]), 4)
     return out
 
 
@@ -385,7 +399,7 @@ def main():
     for nm, r in res.items():
         print(f"{nm:>13}: delay {r['mean_delay_s']:6.2f} s  trams {r['tram_delay_s']:6.2f} s  worst p95 "
               f"{r['worst_group_p95']}  stops {r['stops_per_veh']:.3f}  ped {r['pedestrian_wait_s']['mean']:.1f} s  "
-              f"shield {r.get('shield_share', '-')}  inside {r['inside_at_end_share']:.4f}", flush=True)
+              f"shield {r.get('shield_share', '-')} (with min-green holds {r.get('shield_or_min_green_share', '-')})  inside {r['inside_at_end_share']:.4f}", flush=True)
     if "verdicts" in out:
         print(json.dumps({"verdicts": out["verdicts"], "skill_ci": out["day_block_95ci"]["skill"],
                           "tram_ci": out["day_block_95ci"]["tram_ratio_minus_1"],
