@@ -176,29 +176,53 @@ def label_corrections():
 
 def apply_label_corrections(d):
     """Apply label_corrections() to a GB events frame (the shipped v1.0 parquet or a rebuild; idempotent).
-    Adds loss_MW_v1 (the v1.0 label, as shipped) and loss_corrected (bool); a corrected row gets the new value,
-    loss_source from the table and the table's note + source in loss_note. A row whose current value is neither the
-    table's old nor new value is left alone with a warning."""
+    Adds loss_MW_v1 and loss_confidence_v1 (the v1.0 labels, as shipped) and loss_corrected (bool). A corrected row
+    gets the new value, loss_source from the table and the table's note + source in loss_note.
+    column loss_MW: numeric old -> new; an empty `new` removes the label (no loss identified: loss_MW and
+    loss_confidence become missing). column loss_confidence: a tier change (e.g. medium -> low).
+    A row whose current value is neither the table's old nor new value is left alone with a warning."""
     import warnings
     d = d.copy()
     if 'loss_MW_v1' not in d.columns: d['loss_MW_v1'] = d['loss_MW']
+    if 'loss_confidence' in d.columns and 'loss_confidence_v1' not in d.columns: d['loss_confidence_v1'] = d['loss_confidence']
     if 'loss_corrected' not in d.columns: d['loss_corrected'] = False
-    for c in ('loss_source', 'loss_note'):
+    for c in ('loss_source', 'loss_note', 'loss_confidence', 'loss_confidence_v1'):
         if c in d.columns: d[c] = d[c].astype(object)
+    notes = {}
     for _, r in label_corrections().iterrows():
         m = (d.event_id == r.event_id).values
         if not m.any(): continue
-        col, old, new = r['column'], float(r.old), float(r.new)
-        cur = float(d.loc[m, col].iloc[0])
-        if not (abs(cur - old) < 0.05 or abs(cur - new) < 0.05):
-            warnings.warn(f'label correction {r.event_id} {col}: value {cur} is neither {old} (old) nor {new} (new); not applied')
-            continue
-        d.loc[m, col] = new
-        if col == 'loss_MW':
-            d.loc[m, 'loss_MW_v1'] = old
-            if r.loss_source: d.loc[m, 'loss_source'] = r.loss_source
-        d.loc[m, 'loss_note'] = f'{col} corrected {old:g} -> {new:g}. {r.note} Source: {r.source}'
+        col = r['column']
+        if col not in d.columns: continue
+        if col == 'loss_confidence':
+            old, new = r.old, r.new
+            cur = d.loc[m, col].iloc[0]
+            if cur not in (old, new):
+                warnings.warn(f'label correction {r.event_id} {col}: value {cur} is neither {old} (old) nor {new} (new); not applied')
+                continue
+            d.loc[m, col] = new
+            txt = f'{col} corrected {old} -> {new}.'
+            if r.note: txt += f' {r.note}'
+        else:
+            old = float(r.old)
+            new = float(r.new) if str(r.new).strip() else np.nan
+            cur = float(d.loc[m, col].iloc[0])
+            done = (np.isnan(cur) and np.isnan(new)) or abs(cur - new) < 0.05
+            if not (abs(cur - old) < 0.05 or done):
+                warnings.warn(f'label correction {r.event_id} {col}: value {cur} is neither {old} (old) nor {new} (new); not applied')
+                continue
+            d.loc[m, col] = new
+            if col == 'loss_MW':
+                d.loc[m, 'loss_MW_v1'] = old
+                if np.isnan(new) and 'loss_confidence' in d.columns: d.loc[m, 'loss_confidence'] = None
+                if r.loss_source: d.loc[m, 'loss_source'] = r.loss_source
+            txt = f'{col} corrected {old:g} -> ' + ('no label' if np.isnan(new) else f'{new:g}') + '.'
+            if r.note: txt += f' {r.note}'
+            if r.source: txt += f' Source: {r.source}'
+        notes.setdefault(r.event_id, []).append(txt)
         d.loc[m, 'loss_corrected'] = True
+    for eid, t in notes.items():
+        d.loc[(d.event_id == eid).values, 'loss_note'] = ' '.join(t)
     return d
 
 

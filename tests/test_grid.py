@@ -131,3 +131,19 @@ def test_physics_1_2_is_1_1_plus_rt_scarcity_only():
     a = market.rt_scarcity(times, version="1.2", seed=3)
     assert market.enabled("1.2") and a.min() >= 0.0 and a.max() > 0.0
     assert np.array_equal(a, market.rt_scarcity(times, version="1.2", seed=3))   # own random stream: reproducible
+
+
+def test_gb_label_corrections_remove_labels_and_change_tiers():
+    """16 Dec 2026 (owner decision 2): an empty new value removes a label; a loss_confidence row changes the tier."""
+    import numpy as np
+    import pandas as pd
+    import griddata as gd
+    d = pd.DataFrame(dict(event_id=["GB_20200522T185814", "GB_20240828T195646", "GB_X"], loss_MW=[343.0, 1154.0, 500.0],
+                          loss_confidence=["medium", "medium", "low"], loss_source=["v1"] * 3, loss_note=[None] * 3))
+    a = gd.apply_label_corrections(d)
+    assert np.isnan(a.loss_MW[0]) and a.loss_confidence[0] is None
+    assert a.loss_MW[1] == 645.0 and a.loss_confidence[1] == "low"
+    assert a.loss_MW_v1.tolist() == [343.0, 1154.0, 500.0] and a.loss_confidence_v1.tolist() == ["medium", "medium", "low"]
+    assert a.loss_corrected.tolist() == [True, True, False]
+    b = gd.apply_label_corrections(a)                                              # idempotent
+    assert np.isnan(b.loss_MW[0]) and b.loss_MW[1] == 645.0 and b.loss_confidence[1] == "low"

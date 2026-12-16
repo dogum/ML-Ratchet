@@ -181,7 +181,8 @@ Disk: about 1.7 GB in total (budget 6 GB).
     are mostly coincidental), not from the frequency response. REMIT times are often rounded (Hornsea's 9 Aug message
     says 16:00 for a 15:52 trip). Labels remain noisy: implied inertia E = loss f0 / (2 RoCoF) differs from NESO's
     outturn by a median 37% on the exam events (1 s RoCoF smoothing explains part of this).
-- **Exam subsets:** 412 exam events (2018-2025 minus dev), 150 with a loss label (86 medium), 410 with NESO inertia.
+- **Exam subsets:** 412 exam events (2018-2025 minus dev), 410 with NESO inertia. As shipped (v1.0) 150 have a loss
+  label (86 medium, 64 low); after the 16 Dec 2026 corrections below, 146 (80 medium, 66 low).
 - **Label corrections** (`data/sources/gb_event_label_corrections.csv`, committed; applied by `gd.events` to the
   shipped v1.0 parquet and by `gb_events.py build` to a rebuild; `loss_MW_v1` keeps the v1.0 label, `loss_corrected`
   marks the row, `loss_note` gives the reason and source; the v1.0 files are not edited, MANIFEST.json still matches).
@@ -196,13 +197,30 @@ Disk: about 1.7 GB in total (budget 6 GB).
     BMRS REMIT, B1610, FUELINST (data.elexon.co.uk/bmrs/api/v1/datasets), re-queried 14 Nov 2026. Confidence stays
     *medium*; the splits are unchanged (`make_splits.py` chose this event as one of the three largest medium losses
     of 2019/2021 using the v1.0 label; the frozen split is kept).
-  - Same failure mode, **not corrected** (exam events; listed for a later check): the FUELINST rule also fires on
-    hour-boundary ramps and on exports that grow (it tests `before - after >= 300` and `after <= 0.3 x before`, which
-    a negative `before` passes). FUELINST shows ramps or reversals, not steps, at GB_20200214T085638 (INTNED 650 ->
-    -511, INTNEM 307 -> -590 MW), GB_20200522T185814 (INTFR export -183 -> -561), GB_20200810T195818 (INTNEM export
-    -439 -> -805), GB_20220625T230149 (INTFR export -581 -> -1,031), GB_20230707T005707 (INTNEM export -252 -> -713),
-    GB_20240828T195646 (INTFR 549 -> -239 over 15 min). Interconnector-only labels of ~1,000 MW that drop in one
-    5-min slot to ~0 look like real trips.
+  - Six exam events with the same failure mode, **corrected 16 Dec 2026** (owner decision 2, 12 Dec 2026). The
+    FUELINST rule also fires on hour-boundary ramps and on exports that grow: it tests `before - after >= 300` and
+    `after <= 0.3 x before`, which a negative `before` passes. Each event was re-queried in Elexon FUELINST (the whole
+    day), REMIT (-3 h .. +6 h) and B1610 and decided from the raw flows alone, before GridPulse's score on it was looked
+    at. In all six the interconnector part is not a trip: the flow changes over 10-15 min across the hour boundary,
+    every interconnector step of 100 MW or more within 12 h of the onset falls at HH:55-HH:10, and REMIT has no
+    interconnector message. One cited row per change in the corrections file.
+
+    | Event | v1.0 label | Interconnector flows (5-min slots) | Corrected |
+    |---|---|---|---|
+    | GB_20200214T085638 | 1,556 MW, medium (interconnectors only) | INTNED 650 -> -511, INTNEM 307 -> -590 MW | no label |
+    | GB_20200522T185814 | 343 MW, medium (INTFR only) | INTFR export -183 -> -561 MW | no label |
+    | GB_20200810T195818 | 970.2 MW, medium (Drax-4 638.2 + INTNEM 332) | INTNEM export -440 -> -805 MW | 638.2 MW, low |
+    | GB_20220625T230149 | 371 MW, medium (INTFR only) | INTFR export -581 -> -1,031 MW | no label |
+    | GB_20230707T005707 | 410 MW, medium (INTNEM only) | INTNEM export -252 -> -713 MW | no label |
+    | GB_20240828T195646 | 1,154 MW, medium (Drax-4 645 + INTFR 509) | INTFR 549 -> -239 MW over 15 min | 645 MW, low |
+
+    - "No label" events stay in the exam for inertia and the forecasts; they leave the MW-lost scoring.
+    - The two Drax-4 outages are real. B1610 in the half hour containing the onset (601.5 and 576.6 MW against 638.2
+      and 645.0 MW the half hour before) fits a trip about 2 and 3 minutes before the half hour ended, which is the
+      onset. But the REMIT start is 4.8 and 3.3 min after the onset, so the v1.0 tier rule (every match within 2 min)
+      makes them low once the interconnector part is gone.
+    - Not checked: the other 57 exam labels with an interconnector part (52 of them interconnector-only). Labels of
+      ~1,000 MW that drop in one 5-min slot to ~0 look like real trips, but none was re-queried.
 
 ### ERCOT events
 - From ERCOT's public monthly Operations Reports ("Frequency Events"): 85 of 102 months 2018-01 .. 2026-06 were found
