@@ -202,3 +202,38 @@ The two-reviewer audit (`docs/audits/gridpulse-v1.0.md`) found that `window()` f
 window and needed 60 s after the onset. A reading at N s could change with data after N s (+100.6 MW at N = 10), and a
 true live record ending at +N s was refused. `window(f, i0, N)` now reads only up to onset + N. Complete traces give
 identical outputs. None of the 412 GB exam traces or 4 dev traces has a missing second, so the exam is unchanged.
+
+## 16 Dec 2026 — GB exam re-scored on six corrected loss labels (owner decision 2; no retrain)
+
+GridData corrected six GB exam loss labels (commit a380551, `shared/grid/data/DATA.md` "GB events"). In each, the
+"interconnector import lost" was an hour-boundary schedule change, not a trip. The labels were settled from Elexon
+FUELINST, REMIT and B1610 before GridPulse's score on any of these events was looked at.
+
+- Removed (interconnector-only): 14 Feb 2020 (1,556 MW), 22 May 2020 (343), 25 Jun 2022 (371), 7 Jul 2023 (410).
+- Cut to their Drax-4 outage and moved from medium to low: 10 Aug 2020 (970.2 -> 638.2 MW), 28 Aug 2024 (1,154 ->
+  645 MW).
+
+`training/rescore_gb_labels.py` read the 412 exam traces once with the released numpy weights. On the v1.0 labels it
+reproduces `checks/exam.json` (medium 25.91 %, low 34.78 %, 148-event inertia 15.31 %), so the predictions are the
+released ones and only the labels differ. Output: `training/checks/exam_gb_labels_rescore.json`.
+
+| GB MW lost, MdAPE | v1.0 labels | corrected labels |
+|---|---|---|
+| Medium: events | 86 | 80 |
+| Medium: GridPulse (N = 60 s) | 25.9 % | 25.1 % |
+| Medium: RoCoF formula at 230 GVA s | 27.1 % | 25.1 % |
+| Medium: RoCoF formula at NESO outturn inertia | 27.6 % | 25.7 % |
+| Medium: dev median (dev label as used for each set) | 32.7 % | 24.8 % |
+| Low: events | 64 | 66 |
+| Low: GridPulse | 34.8 % | 33.4 % |
+| Low: RoCoF formula at NESO outturn inertia | 29.3 % | 27.4 % |
+| Inertia on labelled events: GridPulse / RoCoF with label loss | 15.3 % / 37.4 % (148) | 15.0 % / 35.8 % (144) |
+
+- On corrected medium labels GridPulse's lead is gone. It ties the RoCoF formula at 230 GVA s and loses to the dev
+  median by 0.3 points. The removed labels were wrong by a large factor, and those errors had hurt the baselines more
+  than GridPulse.
+- Coverage on medium labels is 49 % inside 1 sigma (48 % before): the error bars are still too narrow.
+- The released rows and verdicts stay as scored; `model.yaml` notes carry the corrected numbers. Nothing was
+  retrained or tuned on these events.
+- Not checked: 57 other exam labels with an interconnector part (52 interconnector-only). A full re-check could move
+  these numbers again.
