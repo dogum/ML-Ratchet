@@ -111,17 +111,24 @@ class CompiledFleet:
         return ok @ df.pmax_MW.values
 
 
-def availability(cf: CompiledFleet, times, mode="expected", seed=0, mttr_h=60.0):
+def availability(cf: CompiledFleet, times, mode="expected", seed=0, mttr_h=60.0, out_mask=None):
     """Available units (T, C) and derate factor (T, C) for each cluster.
 
     expected: all units online, capacity derated by (1 - EFOR - planned share x seasonal weight).
     random: two-state Markov forced outages (EFOR, MTTR) + planned outages placed in low-season weeks, per unit.
+    out_mask: {cluster index: (T, n) bool}, units that are out of service (physics 1.4, coal_oos_mask). In random
+    mode they are removed unit by unit after the draws, so a unit already sampled down is not removed twice and the
+    random stream is unchanged; in expected mode their count is subtracted.
     """
     times = pd.DatetimeIndex(times)
     n_on = cf.online_count(times)
     month = times.tz_localize(None).month.values - 1 if times.tz is not None else times.month.values - 1
     if mode == "expected":
         der = 1.0 - cf.efor[None, :] - cf.planned[None, :] * PLANNED_SEASON[month][:, None]
+        if out_mask:
+            n_on = n_on.copy()
+            for j, m in out_mask.items():
+                n_on[:, j] = np.maximum(n_on[:, j] - m.sum(1), 0)
         return n_on, np.clip(der, 0.2, 1.0)
     rng = np.random.default_rng(seed)
     T = len(times)
@@ -145,6 +152,8 @@ def availability(cf: CompiledFleet, times, mode="expected", seed=0, mttr_h=60.0)
             for i in range(n):
                 s0 = rng.choice(T, p=p)
                 state[s0:s0 + dur, i] = False
+        if out_mask and j in out_mask:
+            state &= ~out_mask[j]
         avail[:, j] = state.sum(1)
     return np.minimum(avail, n_on), np.ones((T, cf.C))
 
@@ -398,11 +407,14 @@ def dispatch(fleet, demand_MW, wind_cf=None, solar_cf=None, prices=None, network
     # fuel price used in the offers: the fuel price itself, except under the 1.4 coal model (coal offers follow gas)
     fpo = fpc if cm is None else coal_offer_prices(cf, fpc, cm)
 
-    navail, derate = availability(cf, times, mode="expected" if outages == "none" else outages, seed=seed)
+    oos_mask = coal_oos_mask(cf, times, cm["out_of_service"]) if cm is not None and cm.get("out_of_service") else {}
+    amode = "expected" if outages == "none" else outages
+    if oos_mask:      # passed only when set, so wrappers with the old signature (PlantDetective's gswrap) still work
+        navail, derate = availability(cf, times, mode=amode, seed=seed, out_mask=oos_mask)
+    else:
+        navail, derate = availability(cf, times, mode=amode, seed=seed)
     if outages == "none":
         derate = np.ones_like(derate)
-    if cm is not None and cm.get("out_of_service"):
-        navail = coal_out_of_service(cf, times, navail, cm["out_of_service"])
     pmax_eff = cf.pmax[None, :] * derate                         # (N, C)
     if reserves == "auto":
         big = np.where(navail > 0, cf.pmax[None, :], 0).max(1)
@@ -739,14 +751,15 @@ def coal_offer_prices(cf, fpc, cm):
     return out
 
 
-def coal_out_of_service(cf, times, navail, oos):
+def coal_oos_mask(cf, times, oos):
     """Physics 1.4: coal units that EIA-860 reports out of service (OS or OA) at the end of both the previous and the
-    current year are unavailable in that year. oos: {unit id: [years]} (data/coal_commitment_v1_4.json). Returns a
-    copy of navail (hours x clusters) with those units removed from their cluster's count."""
+    current year are unavailable in that year. oos: {unit id: [years]} (data/coal_commitment_v1_4.json). Returns
+    {cluster index: (hours, units) bool}, True where unit k (the cluster's ids[k]) is live but out of service; only
+    clusters with such a unit appear."""
     tt = pd.DatetimeIndex(times)
     yr = (tt.tz_convert("UTC") if tt.tz is not None else tt).year.values
     tn = (tt.tz_localize(None) if tt.tz is not None else tt).values
-    out = np.array(navail, float, copy=True)
+    masks = {}
     for j, c in enumerate(cf.clusters):
         if c["tech"] != "coal_steam":
             continue
@@ -757,7 +770,18 @@ def coal_out_of_service(cf, times, navail, oos):
             on, rt = c["online"][k], c["retired"][k]
             live = (pd.isna(on) | (on <= tn)) & (pd.isna(rt) | (rt > tn))
             m = np.isin(yr, list(years)) & live
-            out[m, j] = np.maximum(out[m, j] - 1, 0)
+            if m.any():
+                masks.setdefault(j, np.zeros((len(tn), len(c["ids"])), bool))[:, k] = m
+    return masks
+
+
+def coal_out_of_service(cf, times, navail, oos):
+    """Physics 1.4: a copy of navail (hours x clusters) with the out-of-service coal units (coal_oos_mask) removed
+    from their cluster's count. Right for expected availability; random draws take the mask unit by unit instead
+    (availability(..., out_mask=...)), so a unit already sampled down is not removed twice."""
+    out = np.array(navail, float, copy=True)
+    for j, m in coal_oos_mask(cf, times, oos).items():
+        out[:, j] = np.maximum(out[:, j] - m.sum(1), 0)
     return out
 
 

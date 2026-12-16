@@ -140,6 +140,26 @@ def test_out_of_service_units_idle_only_in_their_years():
     assert nav.tolist() == [[2.0, 1.0]] * 3                     # input untouched
 
 
+def test_random_outages_do_not_remove_an_out_of_service_unit_twice():
+    """Codex, PR #45: with random outages the out-of-service unit is masked unit by unit after the draws."""
+    from gridsim.dispatch import availability, coal_oos_mask
+    nat = np.datetime64("NaT", "ns")
+    t = pd.date_range("2019-01-01", periods=400, freq="h", tz="UTC")
+    cf = SimpleNamespace(C=1, clusters=[dict(tech="coal_steam", ids=["1_1", "1_2"], n=2, efor=0.3, planned=0.0,
+                         online=np.array([nat, nat], "datetime64[ns]"), retired=np.array([nat, nat], "datetime64[ns]"))])
+    cf.efor, cf.planned = np.array([0.3]), np.array([0.0])
+    cf.online_count = lambda times: np.full((len(times), 1), 2.0)
+    mask = coal_oos_mask(cf, t, {"1_2": [2019]})
+    assert list(mask) == [0] and mask[0][:, 1].all() and not mask[0][:, 0].any()
+    raw, _ = availability(cf, t, mode="random", seed=1)
+    fixed, _ = availability(cf, t, mode="random", seed=1, out_mask=mask)
+    # unit 1_1 alone decides: the fixed count is never below the raw count minus one, and is 1 whenever 1_1 is up
+    assert (fixed <= 1).all() and (fixed >= raw - 1).all()
+    assert ((raw == 1) & (fixed == 1)).any()                    # the double removal would have made these 0
+    exp, _ = availability(cf, t, mode="expected", out_mask=mask)
+    assert (exp == 1).all()
+
+
 def test_packaged_parameters_are_a_dev_fit():
     from gridsim import fleet
     d = json.load(open(fleet.COAL_FILE))

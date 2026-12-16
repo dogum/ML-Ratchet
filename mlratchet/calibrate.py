@@ -65,21 +65,21 @@ def isotonic_map(prob, outcome, weight=None):
     p, t, w = p[ok], t[ok], w[ok]
     if p.size == 0:
         return np.array([0.0, 1.0]), np.array([0.0, 1.0])
-    o = np.argsort(p, kind="mergesort")
-    p, t, w = p[o], t[o], w[o]
-    # blocks: [sum w*t, sum w, first index, last index]
+    # pool tied raw values first (weighted), so the fit does not depend on the order of tied rows
+    x, inv = np.unique(p, return_inverse=True)
+    tw = np.bincount(inv, weights=t * w, minlength=x.size)
+    ws = np.bincount(inv, weights=w, minlength=x.size)
+    # pool-adjacent-violators over the distinct values; blocks: [sum w*t, sum w, first index, last index]
     vals, wts, lo, hi = [], [], [], []
-    for i in range(p.size):
-        vals.append(t[i] * w[i]); wts.append(w[i]); lo.append(i); hi.append(i)
+    for i in range(x.size):
+        vals.append(tw[i]); wts.append(ws[i]); lo.append(i); hi.append(i)
         while len(vals) > 1 and vals[-2] / wts[-2] > vals[-1] / wts[-1]:
             v, ww, h = vals.pop(), wts.pop(), hi.pop(); lo.pop()
             vals[-1] += v; wts[-1] += ww; hi[-1] = h
-    y = np.empty(p.size)
+    y = np.empty(x.size)
     for v, ww, a_, b_ in zip(vals, wts, lo, hi):
         y[a_:b_ + 1] = v / ww
-    x, idx = np.unique(p, return_index=True)          # one breakpoint per distinct raw value
-    yy = np.array([y[i:j].mean() for i, j in zip(idx, list(idx[1:]) + [p.size])])
-    return x, np.maximum.accumulate(yy)
+    return x, y
 
 
 def conformal_quantile(

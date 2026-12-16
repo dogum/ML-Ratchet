@@ -217,3 +217,9 @@ def test_isotonic_map_is_monotone_and_fixes_overconfidence():
     assert np.all(np.diff(x) > 0) and np.all(np.diff(m) >= 0)
     assert abs(np.interp(0.8, x, m) - 0.4) < 0.06
     assert np.allclose(calibrate.isotonic_map([0.2, 0.8], [0, 1])[1], [0, 1])
+    # tied raw values are pooled before the fit (Codex, PR #45): the order of tied rows does not matter
+    for t_ in ([0, 1, 0], [1, 0, 0]):
+        x, m = calibrate.isotonic_map([0.2, 0.2, 0.8], t_)
+        assert np.allclose(x, [0.2, 0.8]) and np.allclose(m, [1 / 3, 1 / 3])
+    x, m = calibrate.isotonic_map([0.2, 0.2, 0.8], [1, 0, 1], weight=[3, 1, 1])
+    assert np.allclose(m, [0.75, 1.0])
