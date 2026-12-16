@@ -11,16 +11,27 @@ Built (10 Dec 2026, for the first go/no-go):
   train seeds (score_val.py).
 - JanuaryFixed: the same stage order and tram priority, with every main stage held for its January median green.
 - Hold: never asks; the shield alone changes stage (a floor, not a controller anyone would run).
-Not built yet: the logged-timing replay (the spec's main baseline, which needs real demand: the exam), Webster fixed
-time and max-pressure.
+Added for the exam (15 Dec 2026, rule: rungs/exam_rule.md, before February was read):
+- Webster: fixed time, one plan per clock hour and day type from January's mean arrivals (sp_site.h, aggregates) and
+  TrafficSim's saturation flow; JanuaryFixed's stage order and tram priority.
+- EqualSplits: the dumb baseline; both main stages held for the same green (12 s), otherwise JanuaryFixed.
+- MaxPressure (Varaiya 2013): the main stage whose approaches hold more estimated queue, decided every `slot` s after
+  the actuated controller's minimum greens. Queues are estimated from what a controller has: loop actuations on the
+  north (d4) and east (d5) approaches, January's mean rates on the west and south approaches (no working loop),
+  and discharge at the saturation flow while green.
+The logged-timing replay needs real demand and is in devgate_january.py and exam.py.
 """
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SITE = json.loads((HERE.parent / "trafficdata" / "site_zurich.json").read_text(encoding="utf-8"))
+SAT_FLOW = float(json.loads((HERE.parent / "checks" / "discharge.json").read_text(encoding="utf-8"))
+                 ["sim_saturation_flow_veh_h"])   # veh/h per lane, TrafficSim p1 (checks/discharge.json)
+GREEN = 2                                          # trafficsim.GREEN
 
 # Stages, 0-indexed as in sp_site.h: S0 = 2+3+6+7+9+11 (north-south), S1 = 1+4+5+8+10 (east-west),
 # S2 = 7+9+11+12 (both trams), S3 = 8+9+10 (pedestrians), S4 = 8+9+12 (northern tram). Groups 0-indexed (sg1 = 0).
@@ -54,7 +65,7 @@ class _Base:
         self.last_main = EW
 
     def observe(self, env):
-        st = env.state()
+        st = self.st = env.state()
         occ = st["loops"]
         for k, d in STAGE_LOOP.items():
             on = occ[d] and not (self.prev_occ and self.prev_occ[d])
@@ -128,3 +139,140 @@ class JanuaryFixed(_Base):
 class Hold:
     def __call__(self, env, mask):
         return 0
+
+
+# --- the exam's extra baselines (rungs/exam_rule.md) -------------------------------------------------------------
+
+APPROACH_GREEN = {"W": (0,), "N": (1, 2), "E": (3, 4), "S": (5,)}   # vehicle groups (0-indexed) that empty each one
+APPROACH_LOOP = {"N": 3, "E": 4}                                     # d4, d5; west and south have no working loop
+STAGE_APPROACHES = {NS: ("N", "S"), EW: ("W", "E")}
+EQUAL_GREEN = (MEDIAN_GREEN[NS] + MEDIAN_GREEN[EW]) / 2.0            # 12 s: January's cycle, equal splits
+
+
+def january_rates():
+    """January's mean arrivals per hour by approach, {(weekend, hour): {approach: veh/h}}, cars and bicycles only.
+    Read from signalpilot/sp_site.h (SP_RATE, SP_MOVE_NAMES): the same aggregates generator g1 draws from."""
+    txt = (HERE / "signalpilot" / "sp_site.h").read_text(encoding="utf-8")
+    names = re.findall(r'"([^"]+)"', re.search(r"SP_MOVE_NAMES\[SP_N_MOVES\] = \{(.*?)\};", txt, re.S).group(1))
+    body = txt.split("SP_RATE[2][24][SP_N_MOVES] = {", 1)[1].split("};", 1)[0]
+    vals = [float(x) for x in re.findall(r"\d+\.\d+", body)]
+    n = len(names)
+    assert len(vals) == 2 * 24 * n, "SP_RATE has an unexpected shape"
+    out = {}
+    for w in (0, 1):
+        for h in range(24):
+            row = vals[(w * 24 + h) * n:(w * 24 + h + 1) * n]
+            r = {"W": 0.0, "N": 0.0, "E": 0.0, "S": 0.0}
+            for nm, v in zip(names, row):
+                if "tram" not in nm:
+                    r[nm[0]] += v
+            out[(w, h)] = r
+    return out
+
+
+def _change_s(frm, to):
+    """The longest intergreen from a group the stage change ends to a group it starts (site_zurich.json)."""
+    a, b = set(SITE["stages"][frm]["groups"]), set(SITE["stages"][to]["groups"])
+    ig = [SITE["intergreens"][f"{i}->{j}"]["intergreen_s"] for i in a - b for j in b - a if f"{i}->{j}" in SITE["intergreens"]]
+    return float(max(ig)) if ig else 0.0
+
+
+LOST_S = _change_s(NS, EW) + _change_s(EW, NS)
+
+
+def webster_plans(rates=None):
+    """Webster (1958) per clock hour and day type: {(weekend, hour): {cycle_s, Y, y, green_s}}."""
+    rates = rates or january_rates()
+    out = {}
+    for key, r in rates.items():
+        y = {k: max(r[a] for a in STAGE_APPROACHES[k]) / SAT_FLOW for k in (NS, EW)}
+        Y = y[NS] + y[EW]
+        c = 120.0 if Y >= 0.9 else min(120.0, max(30.0, (1.5 * LOST_S + 5.0) / (1.0 - Y)))
+        g = {k: (c - LOST_S) * (y[k] / Y if Y > 0 else 0.5) for k in (NS, EW)}
+        out[key] = {"cycle_s": round(c, 3), "Y": round(Y, 4), "y": {k: round(v, 4) for k, v in y.items()},
+                    "green_s": {k: round(v, 3) for k, v in g.items()}}
+    return out
+
+
+def _clock(st):
+    return int(st["weekend"]), int((st["hour0"] + int(st["t"] // 3600)) % 24)
+
+
+class _Fixed(_Base):
+    """JanuaryFixed's logic with the main-stage greens given by green(state) -> {NS: s, EW: s}."""
+
+    def green(self, st):
+        raise NotImplementedError
+
+    def __call__(self, env, mask):
+        settled, tram11, tram12 = self.observe(env)
+        if not settled or self.stage is None:
+            return 0
+        k, t = self.stage, self.t
+        if k in (NS, EW):
+            return 0 if t < self.green(self.st)[k] else self.request(mask, self.next_stage(tram12))
+        if (tram11 or tram12) and t < TRAM_MAX:
+            return 0
+        return self.request(mask, self.next_stage(False))
+
+
+class Webster(_Fixed):
+    _PLANS = None
+
+    def __init__(self):
+        super().__init__()
+        if Webster._PLANS is None:
+            Webster._PLANS = webster_plans()
+
+    def green(self, st):
+        return Webster._PLANS[_clock(st)]["green_s"]
+
+
+class EqualSplits(_Fixed):
+    def green(self, st):
+        return {NS: EQUAL_GREEN, EW: EQUAL_GREEN}
+
+
+class MaxPressure(_Base):
+    """Max-pressure on loop-based queue estimates (Varaiya 2013), with the actuated controller's minimum greens and
+    tram handling. Downstream space counts as free: TrafficSim's exits do not back up."""
+    _RATES = None
+
+    def __init__(self, slot: float = 5.0):
+        super().__init__()
+        self.slot = int(slot)
+        self.x = {a: 0.0 for a in APPROACH_GREEN}
+        if MaxPressure._RATES is None:
+            MaxPressure._RATES = january_rates()
+
+    def pressure(self, k):
+        return sum(self.x[a] for a in STAGE_APPROACHES[k])
+
+    def __call__(self, env, mask):
+        prev = self.prev_occ
+        settled, tram11, tram12 = self.observe(env)
+        st = self.st
+        occ, sig, rate = st["loops"], st["signals"], MaxPressure._RATES[_clock(st)]
+        for a, groups in APPROACH_GREEN.items():
+            if a in APPROACH_LOOP:
+                d = APPROACH_LOOP[a]
+                self.x[a] += 1.0 if (occ[d] and not (prev and prev[d])) else 0.0
+            else:
+                self.x[a] += rate[a] / 3600.0
+            if any(sig[g] == GREEN for g in groups):
+                self.x[a] = max(0.0, self.x[a] - SAT_FLOW / 3600.0)
+        if not settled or self.stage is None:
+            return 0
+        k, t = self.stage, self.t
+        if k in (NS, EW):
+            if t < MIN_GREEN[k]:
+                return 0
+            if (tram12 and SG12 not in STAGE_SERVES[k]) or (tram11 and SG11 not in STAGE_SERVES[k]):
+                return self.request(mask, self.next_stage(tram12))
+            if int(t - MIN_GREEN[k]) % self.slot:
+                return 0
+            other = EW if k == NS else NS
+            return self.request(mask, other) if self.pressure(other) > self.pressure(k) else 0
+        if (tram11 or tram12) and t < TRAM_MAX:
+            return 0
+        return self.request(mask, NS if self.pressure(NS) > self.pressure(EW) else EW)

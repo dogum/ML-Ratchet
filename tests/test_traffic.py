@@ -427,3 +427,45 @@ def test_browser_build_matches_its_sources():
         assert hashlib.sha256((ROOT / rel).read_bytes()).hexdigest() == sha, f"{rel} changed since the wasm build: rebuild"
     wasm = (ROOT / rec["output"]).read_bytes()
     assert len(wasm) == rec["bytes"] and hashlib.sha256(wasm).hexdigest() == rec["sha256"]
+
+
+def test_exam_baselines_and_clairvoyant_at_horizon_zero():
+    """The exam's extra baselines (shared/traffic/puffer/baselines.py; rule: puffer/rungs/exam_rule.md) run under the
+    shield with no conflict or illegal request; the committed Webster plans are what baselines.py computes; and the
+    clairvoyant reference's per-step export (sp_oracle.c spo_decide) with a 0 s horizon is the actuated controller,
+    action for action."""
+    puffer = TRAFFIC / "puffer"
+    if str(puffer) not in sys.path:
+        sys.path.insert(0, str(puffer))
+    import baselines as B
+    import spenv
+    try:
+        spenv.lib()
+        import oracle as O
+        O.lib()
+    except Exception as e:  # no compiler
+        pytest.skip(f"the SignalPilot env could not be built: {e}")
+    plans = json.loads((puffer / "rungs" / "exam_webster_plan.json").read_text(encoding="utf-8"))["plans"]
+    for (w, h), v in B.webster_plans().items():
+        assert plans[f"{'weekend' if w else 'weekday'} {h:02d}:00"] == json.loads(json.dumps(v))
+    v3 = json.loads((puffer / "rungs" / "val_shield3.json").read_text(encoding="utf-8"))
+    shield = {"tram_checkin_m": 220.0, "tram_north_m": 20.0, "episode_s": 1800, "hour": 8}
+    for ctl in (B.Webster(), B.EqualSplits(), B.MaxPressure(slot=10)):
+        env = spenv.Env(seed=11, **shield)
+        o, m = env.reset()
+        d = False
+        while not d:
+            o, m, r, d = env.step(ctl(env, m))
+        s = env.stats()
+        assert s["n_exit"] > 100 and s["conflicts"] + s["ig_violations"] == 0 and s["illegal"] == 0, (ctl, s)
+    acts = []
+    for ctl in (B.Actuated(v3["actuated_gap_s"], v3["actuated_max_scale"]),
+                O.Clairvoyant(0, O.params(v3["actuated_gap_s"], v3["actuated_max_scale"]))):
+        env = spenv.Env(seed=12, **shield)
+        o, m = env.reset()
+        a, d = [], False
+        while not d:
+            a.append(ctl(env, m))
+            o, m, r, d = env.step(a[-1])
+        acts.append(a)
+    assert acts[0] == acts[1]
