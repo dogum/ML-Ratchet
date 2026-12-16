@@ -363,3 +363,16 @@ fit beats every arm on the dev fires. The blind-wind output is a weather estimat
 **Decision: all four rejected, exam not opened.** v1.0 is unchanged. For the owner: relabel the blind wind as a
 weather estimate (or drop it), or test whether the fire carries wind at a finer view (hourly GOFER perimeters, VIIRS
 375 m pixels) before trying again.
+
+## 16 Dec 2026 — the wind output relabelled as a weather estimate (owner's decision)
+
+After the blind-mode tests above, the owner chose to relabel the wind output rather than test a finer view of the
+fire first. Nothing was retrained and no number changed: the weights, the output name (`wind`, `wind_lo`, `wind_hi`)
+and the exam results are as released. What changed is what the output is said to be. It is a weather estimate of the
+fire-day wind, made with the wind columns blanked; it comes from BI, the other weather, the place and the season, not
+from the fire's growth. Edited: `model.yaml` (question, disclaimer, summary, returns, the win and loss lines, limits,
+next), `MODEL_CARD.md` (target 2 gets a dated note; the exam table's heading), `demo.py` (the printed label, so
+`tests/golden/firedetective.txt` changes in that label only), the site instrument's text (`ui.ts`) and the fire
+handoff table. Left as they are: the lab page (`lab/index.html`, the original self-contained page, not reformatted),
+the audits and the ladder history, which record what was believed at the time. Not done: the exam never scored a plain
+weather fit, which beats the network on the dev fires (ρ 0.500 vs 0.108 for R6 as shipped).

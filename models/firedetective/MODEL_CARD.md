@@ -16,7 +16,7 @@ NOTEBOOK.md and `model.yaml`):
 - **Verdicts with intervals** (paired bootstrap over the shipped per-fire exam rows, or Zou's interval from the
   shipped 95 % intervals; `training/import_check.py`): forest severity rank is a tie with FWI and ERC
   (+0.04 [-0.06, +0.15]); its error is a narrow win (vs ERC -0.004 [-0.008, -0.001]). Across all fuels the crown-fire
-  potential ranks higher but not decisively (-0.067 [-0.146, +0.013]): a tie, not a loss. Blind wind rank wins (vs
+  potential ranks higher but not decisively (-0.067 [-0.146, +0.013]): a tie, not a loss. The wind estimate's rank wins (vs
   back-calculation +0.16 [+0.07, +0.25]); its error loses to the dev median (+0.12 [+0.06, +0.18]). Live moisture
   loses on error (+6.4 [+2.0, +10.6] % vs climatology); its rank difference is not decisive. The recent-fire wind
   rho below is 0.1349 in `training/results/exam.json` (0.13, not 0.14). Globe-LFMC 2.0, which FireData used, is CC0.
@@ -43,7 +43,8 @@ It outputs, per fire:
 
 Most fire "drivers" have no field truth. We picked targets that are measured independently of the inputs:
 1. **MTBS burn severity.** High severity is the closest real proxy for crown fire. It comes from Landsat dNBR, not from VIIRS or FEDS. Fetched per fire from LANDFIRE Annual Disturbance (LFPS; MTBS codes 11–14 and 111–114), because the per-fire MTBS mosaics need an e-mail queue.
-2. **gridMET wind on the fire days.** The network gets the wind columns blanked ("wind-blind mode") and must read the wind from the fire's growth, shape and FRP. Rothermel back-calculation is the classical rival.
+2. **gridMET wind on the fire days.** The network gets the wind columns blanked ("wind-blind mode"). It was meant to read the wind from the fire's growth, shape and FRP. Rothermel back-calculation is the classical rival.
+   *Relabelled 16 Dec 2026:* matched retrains showed the blind wind comes from BI (computed from gridMET wind), the other weather, the place and the season, not from the fire. From the fire's own sequence the best network reads sim R² 0.02 (`training/rung_R7b.json`, `rung_R7w.json`). The output is a weather estimate; the exam numbers below are unchanged.
 3. **Globe-LFMC** live fuel moisture within 25 km and ±10 days.
 
 Rejected: suppression truth (FEDS growth stopping is confounded with weather), GOFER (4 dev / 24 exam fires, too few).
@@ -120,7 +121,7 @@ Twin findings that became rungs: night slow-down and control lines (v2), and a w
 
 All fuels (n = 531): FireDetective ρ 0.48 [0.42, 0.55], **Van Wagner crown potential 0.55** [0.48, 0.61], ERC 0.39. MAE 0.080 vs dumb 0.090, crown potential 0.085. Coverage 77 %.
 
-**Wind on the fire days, read blind, n = 944**
+**Wind on the fire days, estimated with the wind inputs removed (a weather estimate), n = 944**
 
 | Method | Spearman ρ | MAE (m/s) |
 |---|---|---|

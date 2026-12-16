@@ -154,7 +154,7 @@ From `checks/*.json`.
 | Target | FireDetective | Best classical | Notes |
 |---|---|---|---|
 | Burn severity, forest fires (Spearman ρ) | **0.58** | FWI 0.54, ERC 0.53 | Across all fuels the Van Wagner crown-fire potential wins: 0.55 vs 0.48 |
-| Wind on fire days, read without wind inputs (ρ) | **0.30** | Rothermel back-calculation 0.13 | Level wrong; recent fires 0.14 vs 0.21 |
+| Wind on fire days, read without wind inputs (ρ) | **0.30** | Rothermel back-calculation 0.13 | Level wrong; recent fires 0.14 vs 0.21. A weather estimate, not read from the fire (16 Dec 2026, FireDetective NOTEBOOK) |
 | Live fuel moisture (ρ) | 0.17 | Climatology **0.34** | **Fails** |
 
 - **Error bars:** severity bands too narrow (80 % band covers 69 %).
