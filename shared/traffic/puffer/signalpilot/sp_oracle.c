@@ -115,5 +115,36 @@ SPO_API int spo_run(const SPConfig *cfg, unsigned long long seed, int horizon, c
     return 1;
 }
 
+/* One decision for a live env (puffer/exam.py, the exam's ceiling on real demand): the same search as spo_run from
+ * e's current state, or the actuated controller alone with horizon 0. The caller has pushed the true arrivals of the
+ * next horizon + 1 s into e's buffer, so a copy sees them (in replay mode the env draws no arrivals of its own).
+ * *last_main carries SPOMem between calls: start it at 1 (east-west), as spo_run does. info as in spo_run, summed. */
+SPO_API int spo_decide(SPEnv *e, int horizon, const double *par, int *last_main, long *info) {
+    static SPEnv *w = NULL;
+    SPOParams p;
+    SPOMem m;
+    int a, c;
+    if (!w && !(w = sp_alloc())) return -1;
+    p.min_green[0] = par[0]; p.min_green[1] = par[1]; p.max_green[0] = par[2]; p.max_green[1] = par[3];
+    p.tram_max = par[4]; p.gap = par[5];
+    m.last_main = *last_main;
+    a = spo_actuated(e, &p, &m);
+    if (horizon > 0 && e->Z.target == e->Z.stage) {
+        int best = a;
+        double best_cost = spo_rollout(w, e, a, horizon, &p, &m, &info[1]);
+        for (c = 0; c < SP_N_ACT; c++) {
+            double cost;
+            if (c == a || !e->mask[c]) continue;
+            cost = spo_rollout(w, e, c, horizon, &p, &m, &info[1]);
+            if (cost < best_cost) { best_cost = cost; best = c; }
+        }
+        info[0]++;
+        if (best != a) info[2]++;
+        a = best;
+    }
+    *last_main = m.last_main;
+    return a;
+}
+
 SPO_API int spo_sizeof_config(void) { return (int)sizeof(SPConfig); }
 SPO_API int spo_sizeof_stats(void) { return (int)sizeof(SPStats); }

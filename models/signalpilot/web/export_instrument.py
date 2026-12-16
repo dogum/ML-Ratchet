@@ -189,6 +189,19 @@ def january():
             "logged": row("logged"), "actuated": row("actuated"), "signalpilot": row("r6_argmax")}
 
 
+def exam():
+    """The February exam's figures (rungs/exam.json, run once on 16 Dec 2026): real demand rebuilt from February's loops
+    and replayed in TrafficSim, the same arrivals for every controller."""
+    d = json.load(open(os.path.join(RUNGS, "exam.json"), encoding="utf-8"))["results"]
+    row = lambda k: {"delay_s": d[k]["mean_delay_s"], "tram_delay_s": d[k]["tram_delay_s"]}  # noqa: E731
+    return {"what": "February 2019, the exam (run once): 558 hours of real demand rebuilt from the loops and replayed in "
+                    "TrafficSim p1 (shared/traffic/puffer/rungs/exam.json)",
+            "logged_inflated_by": "the west approach (sg1): it has no working loop, so its demand is simulated from "
+                                  "January's averages, and the replayed real timing cannot clear it on busy weekdays",
+            **{k: row(k) for k in ("signalpilot", "logged", "actuated", "webster", "max_pressure", "equal_splits",
+                                   "clairvoyant")}}
+
+
 LICENSE = """# Data in this folder
 
 **Everything here is simulated or aggregate. No row of the Zurich dataset is in this folder.**
@@ -255,7 +268,7 @@ def main():
 
     write_pack(OUT / "weights", W, dtype="f32", meta=meta)
     write_pack(OUT / "examples", xs, dtype="f32", meta={
-        "site": site_meta(), "examples": ex_meta, "january": january(), "actuated": actuated_params(),
+        "site": site_meta(), "examples": ex_meta, "january": january(), "exam": exam(), "actuated": actuated_params(),
         "sandbox": {"seed_base": SANDBOX_S * MULT, "rule": f"hour k of the page is seed {SANDBOX_S} * {MULT} + k; "
                     "no training, selection or validation bank uses that range (train 1000, sel 7000, val 9000)"},
         "shield": {"tram_checkin_m": 220.0, "tram_north_m": 20.0, "max_wait_s": 120.0, "max_wait_tram_s": 90.0},

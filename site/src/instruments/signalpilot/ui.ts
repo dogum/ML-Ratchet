@@ -18,6 +18,8 @@ interface ExMeta {
   site: SiteMeta;
   examples: { file: string; stratum: string; seed: number; start_hour: number; weekend: boolean; demand_scale: number; signalpilot: Score; actuated: Score }[];
   january: { what: string; logged: Jan; actuated: Jan; signalpilot: Jan };
+  exam: { what: string; logged_inflated_by: string; logged: Jan; actuated: Jan; signalpilot: Jan; webster: Jan;
+          max_pressure: Jan; equal_splits: Jan; clairvoyant: Jan };
   actuated: ActuatedParams;
   sandbox: { seed_base: number; rule: string };
   shield: { max_wait_s: number; max_wait_tram_s: number };
@@ -278,11 +280,14 @@ function show(ctx: InstrumentContext, sim: SimModule, net: Net, M: ExMeta, nWeig
   ui.readout.append(board, msg, advice);
   if (!ctx.compact) ui.readout.append(janBox);
   ui.readout.append(simNote);
-  const J0 = M.january;
-  janBox.innerHTML = `<div class="sp-h">January, real demand (published)</div>
-    <p class="sp-note">On 616 hours of January 2019 demand rebuilt from the loops and replayed in the simulator, the same arrivals for each:
-    the real controller (its logged signals) <b>${J0.logged.delay_s.toFixed(1)}</b>, actuated <b>${J0.actuated.delay_s.toFixed(1)}</b>,
-    SignalPilot <b>${J0.signalpilot.delay_s.toFixed(1)}</b> s per vehicle. Development figures; the February exam has not been run.</p>`;
+  const J0 = M.january, X = M.exam;
+  janBox.innerHTML = `<div class="sp-h">Real demand, replayed (published)</div>
+    <p class="sp-note">The exam, run once on 558 hours of February 2019 demand rebuilt from the loops and replayed in the simulator,
+    the same arrivals for each: SignalPilot <b>${X.signalpilot.delay_s.toFixed(1)}</b>, Webster fixed time <b>${X.webster.delay_s.toFixed(1)}</b>,
+    actuated <b>${X.actuated.delay_s.toFixed(1)}</b>, max-pressure <b>${X.max_pressure.delay_s.toFixed(1)}</b> s per vehicle.
+    January (development): SignalPilot <b>${J0.signalpilot.delay_s.toFixed(1)}</b>, actuated <b>${J0.actuated.delay_s.toFixed(1)}</b>.
+    The real controller’s own logged timing, replayed, gets ${J0.logged.delay_s.toFixed(1)} in January and ${X.logged.delay_s.toFixed(1)} in February,
+    but those figures are inflated by ${X.logged_inflated_by}.</p>`;
   simNote.innerHTML = `These hours are <b>simulated</b>: arrivals are drawn from January 2019’s hourly averages at this junction
     (aggregate counts per movement), not replayed from the logs. The Zurich data’s licence (in copyright, non-commercial) keeps
     the raw records off this site, so the real controller cannot run here; its row is January’s published figure, not this hour.
@@ -362,7 +367,7 @@ function show(ctx: InstrumentContext, sim: SimModule, net: Net, M: ExMeta, nWeig
     board.innerHTML = `<div class="sp-h">Average delay per vehicle so far · ${fmtDur(run.t)}</div>
       <table class="sp-tbl"><tr><th></th><th>s/veh</th><th>out</th><th>queue</th><th>tram</th><th>shield</th></tr>${rows}
       <tr class="real"><td><i style="background:none;border-top:1px dashed var(--scr-2ink)"></i>Real controller*</td><td class="big">${M.january.logged.delay_s.toFixed(1)}</td><td></td><td></td><td>${M.january.logged.tram_delay_s.toFixed(1)}</td><td></td></tr></table>
-      <p class="sp-note" style="margin-top:4px">* January’s published figure on real demand: it did not run this hour.</p>
+      <p class="sp-note" style="margin-top:4px">* January’s published figure on real demand: it did not run this hour, and it is inflated: the west approach has no working loop, so its traffic is simulated.</p>
       <p class="sp-note" style="margin-top:6px">Delay: seconds lost against free flow by each car and bicycle that has left, from the
       first arrival. Queue: vehicles stopped on the approaches now. Shield: decisions it overrode. Trams are scored apart.</p>`;
     if (!ctx.compact) {

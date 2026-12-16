@@ -58,8 +58,27 @@ def lib():
         assert L.spo_sizeof_config() == C.sizeof(spenv.SPConfig) and L.spo_sizeof_stats() == C.sizeof(spenv.SPStats)
         L.spo_run.argtypes = [C.POINTER(spenv.SPConfig), C.c_ulonglong, C.c_int, C.POINTER(C.c_double),
                               C.POINTER(spenv.SPStats), C.POINTER(C.c_long)]
+        L.spo_decide.argtypes = [C.c_void_p, C.c_int, C.POINTER(C.c_double), C.POINTER(C.c_int), C.POINTER(C.c_long)]
+        L.spo_decide.restype = C.c_int
         _L = L
     return _L
+
+
+class Clairvoyant:
+    """The reference as a controller of a live spenv.Env in replay mode (exam.py): the caller pushes the true arrivals
+    of the next horizon + 1 s before each call. Horizon 0 is the C port of the tuned actuated controller."""
+
+    def __init__(self, horizon, par):
+        self.L, self.h = lib(), int(horizon)
+        self.par = (C.c_double * 6)(*par)
+        self.last = C.c_int(1)
+        self.info = (C.c_long * 3)()
+
+    def __call__(self, env, mask):
+        a = self.L.spo_decide(env.ptr, self.h, self.par, C.byref(self.last), self.info)
+        if a < 0:
+            raise MemoryError("spo_decide")
+        return a
 
 
 def params(gap, max_scale):
