@@ -7,6 +7,10 @@ Writes models/<rung>.pt, models/<rung>.json (sim + dev metrics).
 27 Nov 2026 (audit follow-up): --flag-sd1 stores the blind-wind flag (wind_hidden) with scale 1 instead of the 1e-3
 floor (the flag is 0 on every wind-visible row the scaler sees, so the floor made a blind row enter at z = 1000).
 Checkpoints now also hold the torch and numpy RNG states, so a resumed run continues the same random stream.
+16 Dec 2026 (owner decision 7): --blind-blank bi[,erc] also blanks those inputs in blind mode. A blanked input is
+set to its training mean (0 after normalisation) on every blind sequence: training, val and dev. The banks are
+unchanged (they store the raw blind sequence); the list is kept in ns['blind_blank'] and saved with the weights.
+Without the flag nothing changes.
 """
 from common import *
 import argparse, glob, time
@@ -51,16 +55,19 @@ def norm_stats(S, St):
     return dict(seq_mu=mu, seq_sd=sd, st_mu=St.mean(0), st_sd=St.std(0) + 1e-3)
 
 
-def prep(S, St, ns):
+def prep(S, St, ns, blind=False):
     X = (S - ns['seq_mu']) / ns['seq_sd']
     mask = (S[..., 0] > 0).astype(np.float32)
     X = X * mask[..., None]
+    if blind:
+        for j in ns.get('blind_blank', []):     # blind mode also hides these inputs (training mean)
+            X[..., j] = 0.0
     T = (St - ns['st_mu']) / ns['st_sd']
     return X.astype(np.float32), T.astype(np.float32), mask
 
 
-def predict(net, ns, S, St, bs=1024):
-    X, T, mk = prep(S, St, ns)
+def predict(net, ns, S, St, bs=1024, blind=False):
+    X, T, mk = prep(S, St, ns, blind)
     net.eval()
     out_mu, out_ls, out_b = [], [], []
     with torch.no_grad():
@@ -74,7 +81,7 @@ def sim_metrics(net, ns, val):
     S, Sh, St, Lb, labels = val
     Y, B = M.targets(Lb, labels)
     mu, sd, pb = predict(net, ns, S, St)
-    muh, sdh, _ = predict(net, ns, Sh, St)
+    muh, sdh, _ = predict(net, ns, Sh, St, blind=True)
     out = {}
     for j, k in enumerate(M.REG):
         for tag, m_, s_ in (('', mu, sd), ('_hidden', muh, sdh)):
@@ -100,7 +107,7 @@ def real_arrays(recs):
 def real_predict(net, ns, recs):
     S, Sh, St = real_arrays(recs)
     mu, sd, pb = predict(net, ns, S, St)
-    muh, sdh, _ = predict(net, ns, Sh, St)
+    muh, sdh, _ = predict(net, ns, Sh, St, blind=True)
     return dict(crown=M.i_crown(mu[:, 0]), crown_y=mu[:, 0], crown_sd=sd[:, 0], wind=np.exp(muh[:, 1]),
                 wind_y=muh[:, 1], wind_sd=sdh[:, 1], lfmc=mu[:, 2] * 100, lfmc_sd=sd[:, 2] * 100,
                 ros=np.exp(mu[:, 3]), m1=np.exp(mu[:, 4]), regime=mu[:, 6], spot=pb[:, 0], ia=pb[:, 1],
@@ -135,9 +142,10 @@ def train(args):
         ns['seq_mu'][j] = 0.0; ns['seq_sd'][j] = 1e9
     if args.flag_sd1:
         ns['seq_sd'][feats.SEQ_NAMES.index('wind_hidden')] = 1.0
+    ns['blind_blank'] = [feats.SEQ_NAMES.index(c) for c in args.blind_blank.split(',') if c]
     Y, B = M.targets(Lb, labels)
     X, T, mk = prep(S, St, ns)
-    Xh, _, _ = prep(Sh, St, ns)
+    Xh, _, _ = prep(Sh, St, ns, blind=True)
     n = len(X)
     print('train n', n, 'val n', len(val[0]), flush=True)
     net = M.Net(X.shape[2], T.shape[1], args.h, args.c, args.d)
@@ -204,4 +212,5 @@ if __name__ == '__main__':
     ap.add_argument('--drop-feats', default='')
     ap.add_argument('--prior', action='store_true')
     ap.add_argument('--flag-sd1', action='store_true')
+    ap.add_argument('--blind-blank', default='')   # 16 Dec 2026: e.g. bi or bi,erc
     train(ap.parse_args())

@@ -82,7 +82,7 @@ Coverage of the 68% error bars on the exam: Severity, forest fires, ±1 sigma (f
 - The dev set is small (40 fires; 16 forest with severity, 9 with LFMC) and fed the emulator tuning, the physics knobs, the gate, the severity map and the widening: the gate is partly in-sample.
 - Inputs follow FEDS-MTBS (MTBS-sized fires, ≥ 1,000 acres in the West, 500 in the East), CONUS 2017-23, S-NPP overpasses on a 180 m grid; LANDFIRE fuels can be stale or post-fire for later fire years.
 - Rule note: the exam input build, with the truths in the same records, ran before the ratchet closed (nothing was scored or opened before the close).
-- Blind mode is not fully blind: the matched retrain of 27 Nov 2026 showed that BI (computed from gridMET wind) and ERC carry the wind into blind mode once the flag is scaled normally.
+- Blind mode is not fully blind: the matched retrain of 27 Nov 2026 showed that BI (computed from gridMET wind) carries the wind into blind mode once the flag is scaled normally. With BI blanked too (16 Dec 2026), a network that uses the flag reads the wind from the rest of the weather, not from the fire, and a plain least-squares fit on the same weather does better on the dev fires (blind-wind ρ 0.500 vs 0.398). The released v1.0 is unchanged.
 
 ## The ratchet
 
@@ -120,6 +120,22 @@ Physics versions (training/simbank.py wrappers around FireSim, no edit to the sh
 
 R6's training bank was not shipped; it was rebuilt with the shipped simbank.py commands, cut to the shards R6's log implies (train_v1 shards 0-30 = 1,340 sims, train_v2 0-2 = 108, train_v3 0-59 = 2,652: all three counts exact). Both arms are R6's recipe (3 seeds 0-2, elongation dropped); checkpoints now also store the torch and numpy RNG states. R6c (the shipped 1e-3 floor) is the control: it does not reproduce R6 exactly (sim primary 0.390 vs 0.376, dev composite 0.325 vs 0.344), so the rebuild alone moves these scores by about that much. R7f stores the flag with sd 1. Log: training/rung_R7f.json.
 
+### FireDetective blind mode without BI: matched retrain (16 Dec 2026)
+
+**Objective:** As above, on val_v3; the blind task now also blanks BI (and, as a test, ERC)  
+**Rule:** As above, with R6 scored on the arm's blind definition. Owner gates (16 Dec 2026) on top: each headline output on its own (crown, blind wind, LFMC: sim R² no more than 0.01 below R6, dev ρ no more than 0.05 below); 3 seeds vs 3 seeds (the arm's seed-mean sim primary beats its matched control's by more than 0.01); each dev year (dev composite no more than 0.05 below R6's in every year).
+
+| Rung | Change | Frozen-set score | Decision | Why | Frozen set | Sim primary | Incumbent sim (same set) | Sim R² crown share | Sim R² blind wind | Sim R² LFMC | Dev ρ severity, all fuels (30) | Dev ρ severity, forest (16) | Dev ρ blind wind (40) | Dev ρ LFMC (9) | Dev composite |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| R6cb | Control: R6's recipe, flag scaled as shipped (sd floor 1e-3), BI blanked in blind mode | 0.368 | ○ rejected | Not a candidate: the matched control. sim 0.3683 vs R6 0.3754 (-0.007). | val_v3 | 0.3683 | 0.3754 | 0.668 | 0.309 | 0.128 | 0.549 | 0.726 | 0.17 | 0.617 | 0.359 |
+| R7fb | R6's recipe, flag at sd 1, BI blanked in blind mode | 0.543 | ○ rejected | Not promoted, held for the owner although it passes the rule (sim 0.5432 vs 0.3754, +0.168; dev composite 0.506 vs 0.343) and every owner gate (seed means 0.529 vs control 0.355; each headline and each year inside tolerance). The exam was not opened. Its blind wind does not come from the fire: blanking every fire input changes its blind-wind correlation with the sim truth from 0.884 to 0.879, blanking the other weather drops it to 0.513. A least-squares fit of wind on the same weather (9 inputs, trained on the bank) beats it on dev: blind-wind ρ 0.500 vs 0.398, MAE 0.93 vs 1.17 m/s. | val_v3 | 0.5432 | 0.3754 | 0.712 | 0.78 | 0.138 | 0.613 | 0.766 | 0.398 | 0.717 | 0.506 |
+| R6cbe | Control, BI and ERC blanked in blind mode | 0.369 | ○ rejected | Not a candidate: the matched control of the ERC test. sim 0.3693 vs R6 0.3739. | val_v3 | 0.3693 | 0.3739 | 0.677 | 0.295 | 0.136 | 0.535 | 0.729 | 0.189 | 0.6 | 0.362 |
+| R7fbe | Flag at sd 1, BI and ERC blanked in blind mode | 0.550 | ○ rejected | Fails the owner's each-headline gate: dev severity ρ 0.502 vs R6 0.581 (-0.078, tolerance 0.05). Blanking ERC as well does not change where the blind wind comes from (fire inputs 0.888 to 0.881, weather to 0.503). | val_v3 | 0.5504 | 0.3739 | 0.716 | 0.786 | 0.149 | 0.502 | 0.73 | 0.347 | 0.8 | 0.425 |
+
+<sub>Columns after *Why*: training/rung_R7b.json.</sub>
+
+Owner decision 7: in blind mode BI is blanked as well as the wind (set to its training mean on every blind sequence; train.py --blind-blank). Same banks as 27 Nov, copied unchanged (R6, R6c and R7f re-score to the recorded numbers), so no rebuild was needed. Four arms of R6's recipe, 3 seeds each (run_R7b.sh). R6 hardly moves under the new definition (dev composite 0.344 to 0.343). Log: training/rung_R7b.json.
+
 Raw per-rung logs are in [`training/`](training/).
 
 ## Physics
@@ -147,13 +163,13 @@ FireSim, the shared fire platform's simulator (ML Ratchet Wildfire Phase 1, shar
 
 ## Next rungs
 
-- A FireSim persistence knob (burnout, stalls, night inactivity): sims grow on 91 % of half-days vs 50 % real. The same gap drives FireCast's over-prediction.
+- Retrain on FireSim with persistence: sims grew on 91 % of half-days vs 50 % real. FireSim's dev fit (persistence.DEV_FIT, 16 Dec 2026) brings its twins to 59.8 % against 59.4 % on the same FEDS window; the frozen sets are not rebuilt yet.
 - Simulate a dNBR-like severity label (heat per unit area plus crown) instead of crown share, so the dev map is not needed.
 - Conformal or heteroscedastic severity bands per fuel group, fitted on more dev fires.
 - Drop live fuel moisture or replace it with a phenology input.
 - Validate growth against GOFER hourly perimeters.
 - Check the dead-fuel moisture against FEMS gravimetric 10-h samples (public download found 11 Dec 2026: 18,842 samples at 412 sites, 1995-2026; whole percent, no time of day).
-- Blind mode without fire-danger indices: blank BI (and test ERC) in blind mode, then repeat the matched pair R6c / R7f on the same banks. This changes the blind task's definition and needs the owner's decision.
+- Blind wind from the fire, not the weather: done on 16 Dec 2026 with BI blanked, the best network (R7fb) passes the dev gate but its blind wind comes from the other weather and loses on dev to a least-squares weather fit (training/rung_R7b.json). Next: score that fit as a baseline, and make the network beat it, e.g. by blanking all weather in blind mode, so the fire's growth is the only source.
 
 ## Files
 

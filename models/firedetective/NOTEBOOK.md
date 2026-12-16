@@ -280,3 +280,43 @@ from BI, not a better blind estimate, so it does not answer the audit's question
 row meaningless. The exam was not opened. For the owner: blank BI (and test ERC) in blind mode and repeat the matched
 pair on the same banks; that changes the blind task's definition. The released v1.0 is unaffected (it does not use
 BI in blind mode).
+
+
+## 16 Dec 2026 — blind mode without BI: R7fb held (its wind comes from the weather); no exam
+
+Owner decision 7: blind mode also blanks BI, and ERC is tested. `train.py --blind-blank bi[,erc]` sets those inputs to
+their training mean on every blind sequence (training, val_v3, dev). The 27 Nov banks were copied unchanged; R6, R6c
+and R7f re-score to the recorded numbers, so no rebuild was needed and the banks are byte-identical. Four arms of R6's
+recipe, 3 seeds each (`training/run_R7b.sh`, about a minute per seed on this machine), scored by
+`training/rung_R7b.py` -> `training/rung_R7b.json`. R6 is scored on each arm's blind definition (it barely moves: dev
+composite 0.344 -> 0.343 with BI blanked).
+
+| | flag sd | blanked | sim primary | sim blind-wind R² | dev ρ severity | dev ρ blind wind | dev wind MAE | dev composite |
+|---|---|---|---|---|---|---|---|---|
+| R6 (released) | 1e-3 | BI | 0.3754 | 0.305 | 0.581 | 0.105 | 1.21 m/s | 0.343 |
+| R6cb (control) | 1e-3 | BI | 0.3683 | 0.309 | 0.549 | 0.170 | 1.20 m/s | 0.359 |
+| R7fb | 1 | BI | 0.5432 | 0.780 | 0.613 | 0.398 | 1.17 m/s | 0.506 |
+| R6cbe (control) | 1e-3 | BI, ERC | 0.3693 | 0.295 | 0.535 | 0.189 | 1.21 m/s | 0.362 |
+| R7fbe | 1 | BI, ERC | 0.5504 | 0.786 | 0.502 | 0.347 | 1.16 m/s | 0.425 |
+| least squares on the other weather (sim-trained) | | | | 0.330 | | 0.500 | 0.93 m/s | |
+
+**Gates.** R7fb passes the shipped rule (sim +0.168, dev composite +0.162) and every owner gate: seed means 0.529 vs
+its control's 0.355; each headline output inside tolerance (crown +0.03 sim / +0.03 dev, blind wind +0.48 / +0.29,
+LFMC 0.00 / +0.17); each dev year inside 0.05 of R6 (2019: 0.30 vs 0.35; the other years higher). R7fbe fails the
+each-headline gate (dev severity ρ 0.502 vs 0.581). Both controls fail the rule.
+
+**Where the blind wind comes from** (val_v3, blind-wind correlation with the sim truth, inputs set to the training
+mean in blind mode). R7fb: 0.884 as is, 0.879 with every fire input blanked (area, growth, distance, FRP, growth
+direction), 0.513 with the other weather blanked (tmmx, rmin, rmax, fm100, fm1000, ERC, precipitation, VPD), 0.498
+with both. One at a time, tmmx (-0.16), rmax (-0.14) and fm1000 (-0.12) matter most. R6cb: 0.558 / 0.557 / 0.520.
+Without BI there is no wind-derived input left, so this is not a leak: the simulator draws real gridMET days, where
+wind does vary with temperature and humidity. But it is not detective work either: the fire's growth adds nothing,
+and a 10-number least-squares fit of log wind on the same weather, trained on the bank, beats R7fb on the dev fires
+(ρ 0.500 vs 0.398, MAE 0.93 vs 1.17 m/s; better in 3 of 5 years, tied in 2021, worse in 2018). R7fb's per-seed dev blind-wind ρ is 0.49, 0.29,
+0.32. Blanking ERC changes neither the source nor the sim score and costs dev severity.
+
+**Decision: held, exam not opened.** R7fb passes the gate as written, so the handoff allowed the exam. I did not open
+it: its headline gain (blind wind) is already beaten on dev by a plain weather baseline that the exam does not score,
+so an exam run would spend the one-shot set on a rung we know is not worth studying for that output. For the owner:
+open the exam for R7fb (with the weather fit pre-registered as a baseline), or first try a blind mode that blanks all
+weather, so the fire is the only source. v1.0 is unchanged.
