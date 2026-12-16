@@ -539,6 +539,55 @@ before its run.
   gets 21.6, 18.5 and 29.7 s a vehicle against actuated's 23.9, 21.0 and 37.1 s.
 - `puffer/train_rung.sh`: the launcher r2-r6 were trained with, now in the repository.
 
+### The exam on February 2019 (16 Dec 2026)
+
+Run once at 02:33 UTC, at 8c38e37. The owner gave the go-ahead on 15 Dec.
+- **Before the run.** The rule (`puffer/rungs/exam_rule.md`), the harness (`puffer/exam.py`) and three new baselines
+  were committed and pushed first.
+  - Webster: a plan per clock hour and day type from January's mean flows and TrafficSim's 1,633.5 veh/h, written to
+    `exam_webster_plan.json`.
+  - Max-pressure: queues estimated from the loops, and from January's rates where there is no loop. Its 10 s slot
+    was chosen on 128 train-seed hours (`exam_maxpressure_tune.json`).
+  - Equal splits: 12 s each.
+- **The clairvoyant reference on real demand.** `sp_oracle.c`'s `spo_decide` drives a live env, and the harness
+  pushes the true arrivals 60 s ahead. At a 0 s horizon it is actuated, action for action.
+- **The January dry run** (`exam_january_dryrun.json`) reproduced the dev gate: logged 40.63, actuated 26.91,
+  SignalPilot 22.81 s/veh.
+
+February: 28 days, 558 h, 236,372 arrivals. 95 % day-block intervals. Record: `puffer/rungs/exam.json`.
+
+| Arm | Delay (s/veh) | SignalPilot's skill | Trams (s) | Worst p95 (s) | Stops | Ped. wait (s) | Shield |
+|---|---|---|---|---|---|---|---|
+| SignalPilot (r6, argmax) | 23.77 | - | 31.01 | 69.7 sg1 | 0.702 | 9.7 | 4.9 % |
+| Webster | 26.87 | 0.101 to 0.129 | 31.22 | 95.5 sg2 | 0.698 | 11.1 | 0.8 % |
+| Actuated | 28.23 | 0.128 to 0.183 | 31.26 | 92.3 sg1 | 0.756 | 10.3 | 0.7 % |
+| Max-pressure | 30.25 | 0.179 to 0.251 | 31.33 | 126.0 sg2 | 0.824 | 9.5 | 0.8 % |
+| Logged February timing | 72.72 | 0.559 to 0.747 | 29.56 | 875.0 sg1 | 1.363 | 8.6 | - |
+| Equal splits | 97.25 | 0.677 to 0.806 | 30.84 | 1116.6 sg1 | 1.607 | 10.5 | 0.7 % |
+| Clairvoyant (ceiling) | 18.27 | -0.347 to -0.264 | 29.35 | 59.5 sg2 | 0.557 | 9.0 | 0.4 % |
+
+Verdicts:
+- **Delay: win.** Every skill interval is above zero.
+- **Trams: mixed.** +4.9 % against the logged timing (4.3 to 5.5 %), -0.8 % against actuated (-1.2 to -0.4 %).
+- **Tripwire:** it does not fire; SignalPilot is 30 % above the ceiling.
+- **January's four tests** all pass on February.
+
+Per day, SignalPilot beats actuated on 26 of 28 days, losing on 16 and 24 Feb (weekends), and Webster on 27.
+
+**The Shield column** counts seconds in which `sp_shield_request` forced a stage or refused a request. The rule's
+wording ("forced or refused a stage") also covers the stage controller holding a request until minimum greens have
+run (`TSStageState.overrides`), which the harness did not count (Codex review of PR 44). The holds' whole-run totals
+are in the record: SignalPilot 13.7 %, actuated 5.6 %, Webster 3.0 %, max-pressure 6.1 %, equal splits 2.0 %,
+clairvoyant 16.9 % of seconds. `exam.py` now records the per-second union. On January (dev,
+`exam_shield_share_january.json`, every other number unchanged) it is 18.2 % for SignalPilot, 6.1 % for actuated,
+3.5 % for Webster, 6.6 % for max-pressure, 2.4 % for equal splits and 17.2 % for the clairvoyant. February's union
+would need a labelled re-score.
+
+**The logged arm's west approach.** sg1 has no working loop, so its demand is simulated from January's averages.
+The open-loop real timing can't clear it on busy weekdays: sg1 mean 143 s, worst vehicle 52 minutes. Equal splits
+fail on the same days. Without sg1 the logged timing gets 28.2 s/veh (SignalPilot 21.7). It is a twin limit, not
+the real controller's fault. The fairer comparisons are actuated and Webster.
+
 ## TrafficSim, physics p0.2
 
 Two code reviews on 6 Dec 2026 changed p0. Every check below was re-run on p0.2.
@@ -628,12 +677,10 @@ What it says, largest first:
 - A within-January holdout for p1; the merge braking, lockstep discharge and night d5 gap (`P1_PLAN.md`).
 - Full-intersection SUMO scenarios; macOS determinism. (Browser determinism: done, `checks/determinism_browser.json`;
   musl's `exp` is 1 ulp off glibc's for 0.057 % of rates, which could change a Poisson draw about 3e-15 times an hour.)
-- The env's other baselines (Webster, max-pressure), generators g2 and g3, the val1 bank.
-- The exam. r6 passes the dev gate, the tripwire under shield v3 does not fire, and the model folder exists. The one
-  February exam needs the owner's go-ahead, and its harness (February's demand rebuilt with January's rules,
-  Webster and max-pressure baselines) is not written yet.
-- The site does not show the instrument yet: SignalPilot is in progress until its exam. The browser build (`wasm/`)
-  and the instrument (`site/src/instruments/signalpilot/`, its MinGRU port in that folder) are done and tested.
+- Generators g2 and g3, the val1 bank.
+- The west approach's simulated demand: on busy February weekdays the replayed real timing can't clear it (see the
+  exam). Worth a check against anything that sees that approach.
+- Real exam example hours: the licence bars committing them; a script that rebuilds them locally is not written.
 - Action-by-action parity with PufferLib's own forward pass (today: matching delay on the val hours).
 
 Credit: Genser, Makridis, Yang, Ambühl, Menendez and Kouvelas (ETH Zurich) for the data; Treiber, Hennecke and

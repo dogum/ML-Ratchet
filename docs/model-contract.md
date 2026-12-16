@@ -39,6 +39,7 @@ Key fields:
 | `tagline`, `question`, `summary` | Plain words. The question is the one thing it answers. |
 | `question_short` | Optional: the question in a few words, for the root README table. A trailing `*(…)*` qualifier ("research only", "graded in simulation") also shows as a badge on the site's model cards. |
 | `disclaimer` | Optional: what the model must not be used for, or where its grade comes from. Shown as a warning at the top of the README and the model page; its first sentence is the site badge when `question_short` has none. |
+| `live` | Optional: `title` and `note` for the model page's live instrument, when the default heading ("Run it on a real record", real exam examples with error bars) is not true for it |
 | `reads`, `returns` | Inputs with units; each output with its error bar |
 | `physics.summary/simulator/checks` | The governing physics, what the simulator includes, and independent checks **with numbers** |
 | `noise`, `network` | Where the noise came from; the architecture |

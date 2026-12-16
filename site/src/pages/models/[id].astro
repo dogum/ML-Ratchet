@@ -81,8 +81,10 @@ const released = m.released ? new Date(m.released as string).toLocaleDateString(
         <div class="wrap">
           <div class="live-head">
             <p class="kicker tick-label">Live · the real network, in your browser</p>
-            <h2 class="section">Run it on a <em>real</em> record.</h2>
-            <p class="muted">These are real exam examples the model never trained on, drawn by a fixed seed. Change the input and watch the reading — and its error bars — respond. Nothing is precomputed: every number below comes from the network running on your device.</p>
+            {m.live?.title
+              ? <h2 class="section">{m.live.title}</h2>
+              : <h2 class="section">Run it on a <em>real</em> record.</h2>}
+            <p class="muted">{m.live?.note ?? 'These are real exam examples the model never trained on, drawn by a fixed seed. Change the input and watch the reading — and its error bars — respond. Nothing is precomputed: every number below comes from the network running on your device.'}</p>
           </div>
           <Instrument id={m.id} accent={m.accent} name={m.name} />
         </div>

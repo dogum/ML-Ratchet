@@ -25,6 +25,7 @@ export interface Card {
   id: string; name: string; version: string; status: 'released' | 'partial' | 'in-progress' | 'idea';
   released?: string | Date | null; order?: number; domain: string; tags?: string[]; accent: string;
   tagline: string; question: string; question_short?: string; summary: string; disclaimer?: string;
+  live?: { title?: string; note?: string };
   reads: string; returns: string[];
   physics: { summary: string; simulator: string[]; checks: string[] };
   noise?: string; network?: string;

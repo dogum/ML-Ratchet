@@ -1,0 +1,59 @@
+{
+ "what": "max-pressure's decision slot, chosen on the 128 train-seed episodes that tuned actuated control (simulated, generator g1, shield v3), before February was read",
+ "rule": "rungs/exam_rule.md",
+ "train_seeds": "1000 * 1000003 + i, i < 128",
+ "tram_checkin_m": 220.0,
+ "tram_north_m": 20.0,
+ "by_slot": {
+  "1": {
+   "delay_s": 21.9,
+   "tram_delay_s": 19.334,
+   "max_wait_s_mean": 100.89,
+   "shield_share": 0.0079
+  },
+  "2": {
+   "delay_s": 21.891,
+   "tram_delay_s": 19.359,
+   "max_wait_s_mean": 101.1,
+   "shield_share": 0.0079
+  },
+  "3": {
+   "delay_s": 21.839,
+   "tram_delay_s": 19.341,
+   "max_wait_s_mean": 101.1,
+   "shield_share": 0.0079
+  },
+  "5": {
+   "delay_s": 21.772,
+   "tram_delay_s": 19.395,
+   "max_wait_s_mean": 100.95,
+   "shield_share": 0.0077
+  },
+  "8": {
+   "delay_s": 21.795,
+   "tram_delay_s": 19.43,
+   "max_wait_s_mean": 101.03,
+   "shield_share": 0.0079
+  },
+  "10": {
+   "delay_s": 21.729,
+   "tram_delay_s": 19.305,
+   "max_wait_s_mean": 101.22,
+   "shield_share": 0.008
+  },
+  "15": {
+   "delay_s": 21.742,
+   "tram_delay_s": 19.245,
+   "max_wait_s_mean": 101.97,
+   "shield_share": 0.0079
+  },
+  "20": {
+   "delay_s": 21.734,
+   "tram_delay_s": 19.375,
+   "max_wait_s_mean": 103.09,
+   "shield_share": 0.0077
+  }
+ },
+ "chosen_slot_s": 10,
+ "seconds": 19
+}

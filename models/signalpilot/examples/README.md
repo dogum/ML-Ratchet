@@ -1,8 +1,9 @@
 # Examples
 
-Until the exam: three **simulated** val hours, not real data. February 2019 is read once, by the exam, and its hours
-replace these afterwards. The raw Zurich data's licence (InC-NC) does not allow redistributing it, so real examples
-will be aggregates or a fetch script.
+Three **simulated** val hours, not real data. The exam has run (16 Dec 2026, on February 2019), but its hours are not
+here. The raw Zurich data's licence (InC-NC) does not allow redistributing it, and an exam hour's observations are
+rebuilt from those rows. Real exam examples would need a script that rebuilds them from the fetched data on your own
+machine. That script is not written yet.
 
 One val hour per time-of-day stratum by start hour (morning 6-9 h, daytime 10-15 h, evening 16-19 h), drawn with
 `numpy.random.default_rng(2026)` from that stratum's episodes in seed order, never by result
