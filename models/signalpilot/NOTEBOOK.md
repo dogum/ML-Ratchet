@@ -82,6 +82,9 @@ The detailed log, with every number, is `shared/traffic/README.md` (the traffic 
   refusals, not the stage controller's minimum-green holds (`overrides`), which the rule's wording also covers.
   Reported from the record's whole-run totals (SignalPilot 13.7 %, actuated 5.6 %). `exam.py` now records the
   per-second union: January (dev) 18.2 % against 6.1 %. February's union would need a labelled re-score.
-- Not done: the status (the owner's call; released makes the site instrument public); real exam example hours (the
-  licence bars committing them: needs a local rebuild script); a check of the west approach's simulated demand;
-  action-level parity with PufferLib.
+- Released as v1.0 (owner, 15 Dec: "i feel like we can still release... a project that's meant to build and expand
+  over time"). Released here means graded once with wins and losses published, not finished. The model page's live
+  section gained an optional `live` title and note in model.yaml: the default ("real exam examples", "error bars")
+  is not true for a controller run on simulated hours.
+- Not done: real exam example hours (the licence bars committing them: needs a local rebuild script); a check of the
+  west approach's simulated demand; action-level parity with PufferLib.

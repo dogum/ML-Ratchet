@@ -134,10 +134,10 @@ PLAN = [
     (7, "Browser build (emscripten, at most 300 KB gzipped) and parity", "TrafficSim v1", "done",
      "emscripten 7.0.5, built in a cloud session (13 Dec): 23 kB gzipped. Ten seeded golden hours match the Python "
      "harness bit for bit (npm test)", "wasm/README.md"),
-    (7, "\"Run the lights\" instrument and live scoreboard", "Done when", "partial",
+    (7, "\"Run the lights\" instrument and live scoreboard", "Done when", "done",
      "Built and merged (#43, 15 Dec): the visitor, SignalPilot and actuated on the same simulated hour, delay in "
      "s/vehicle; a recorded hour replays Python's numbers exactly. Simulated hours (the licence bars a real morning). "
-     "Shown on the site once SignalPilot leaves in-progress", "wasm/README.md"),
+     "On SignalPilot's page since the v1.0 release (16 Dec)", "wasm/README.md"),
     (8, "February exam, once: 7 arms, day-block bootstrap", "The exam", "done",
      "Run once 16 Dec (UTC), rule and harness pushed first. Delay 23.8 s/veh against Webster 26.9, actuated 28.2, "
      "max-pressure 30.3, logged 72.7 (inflated by the simulated west approach), equal splits 97.3, ceiling 18.3: "
@@ -164,8 +164,9 @@ DECISIONS = [
      "published 40.6 s/veh. Asking the ETH authors for a real morning stays possible", "2026-12-13"),
     ("Merge PR 41 into main", "decided",
      "Merged on the owner's yes after CI passed (fa20d10), with #43's instrument in it", "2026-12-15"),
-    ("SignalPilot's status after the exam", "open",
-     "in-progress for now. Released would show 'Run the lights' on the site; the exam PR (#44) waits on the owner", ""),
+    ("SignalPilot's status after the exam", "decided",
+     "Released as v1.0: 'i feel like we can still release... meant to build and expand over time'. The instrument "
+     "goes on the site when #44 merges", "2026-12-15"),
     ("p1's gate rule: best fit that passes every check", "open",
      "Written after the first freeze (no flare, cars at a 3.5) failed three checks; it chose a 30 m flare with the "
      "textbook car. Logged as post hoc in P1_PLAN.md; the owner may reverse it", "2026-12-10"),

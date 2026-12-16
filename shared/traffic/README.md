@@ -680,8 +680,6 @@ What it says, largest first:
 - Generators g2 and g3, the val1 bank.
 - The west approach's simulated demand: on busy February weekdays the replayed real timing can't clear it (see the
   exam). Worth a check against anything that sees that approach.
-- The site does not show the instrument yet: SignalPilot stays in progress until the owner decides its status. The
-  browser build (`wasm/`) and the instrument (`site/src/instruments/signalpilot/`) are done and tested.
 - Real exam example hours: the licence bars committing them; a script that rebuilds them locally is not written.
 - Action-by-action parity with PufferLib's own forward pass (today: matching delay on the val hours).
 

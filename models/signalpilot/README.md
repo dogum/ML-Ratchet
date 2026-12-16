@@ -1,5 +1,5 @@
 <!-- Generated from model.yaml and ratchet.yaml by `mlratchet readme --write`. Edit those, not this file. -->
-# SignalPilot <sub>v0.1</sub>
+# SignalPilot <sub>v1.0</sub>
 
 > **A learned signal controller for one real Zurich intersection, trained only in simulation.**
 
@@ -78,6 +78,7 @@ Graded once, on 16 Dec 2026 (UTC), in TrafficSim. February 2019's real demand wa
 - TrafficSim p1 was calibrated on January and the twin test replays January, so most loops are partly fitted.
 - One intersection, two months of data, no out-of-site exam: no second site passed the data gate.
 - The example hours are simulated: the data's licence bars committing rows, even rebuilt ones.
+- The site's instrument runs simulated hours from January's hourly averages; the real controller appears there only as its January figure.
 
 ## The ratchet
 
@@ -121,7 +122,6 @@ TrafficSim (shared/traffic): every vehicle follows the Intelligent Driver Model 
 
 ## Next rungs
 
-- The owner's call on the status: released would show the site instrument ("Run the lights", built and tested in site/src/instruments/signalpilot)
 - Real exam example hours, rebuilt locally by a script from the fetched data (the licence bars committing them)
 - Check the west approach's simulated demand against the logged timing, the cause of the logged arm's long queues
 - Action-by-action parity with PufferLib's own forward pass (today: matching delay on 1,024 val hours)

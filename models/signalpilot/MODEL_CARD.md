@@ -1,4 +1,4 @@
-# SignalPilot model card (v0.1)
+# SignalPilot model card (v1.0, released 16 Dec 2026)
 
 **What it does.** SignalPilot runs the signals of one four-leg intersection in Zurich. Every second it decides
 whether to hold the current stage or ask for one of the other four. It reads only what the real controller reads:
@@ -91,13 +91,12 @@ searches 60 s ahead, gets 13.70 s. SignalPilot is 45 % above it. The tripwire fi
 5 % below it, a sign of a look-ahead leak or a simulator exploit; it does not fire (`tripwire_r6_rule.md`,
 `tripwire_r6.json`).
 
-## In the browser (built, not yet shown on the site)
+## In the browser
 
 `site/src/instruments/signalpilot/` is the site's live instrument, "Run the lights". The visitor runs the junction
 for one hour, second by second: hold, or ask for one of the 5 stages, through the same action mask and shield as the
 network. SignalPilot and actuated control run the same hour on identical arrivals, and a scoreboard shows the
-average delay per vehicle of all three. The site shows in-progress models nowhere, so the instrument appears only
-when SignalPilot leaves that status; `npm test` in `site/` checks it.
+average delay per vehicle of all three. It is on SignalPilot's page on the site; `npm test` in `site/` checks it.
 
 **The hours are simulated.** The licence of the Zurich data (In Copyright - Non-Commercial) keeps the logged signals
 and loop pulses out of git and off the site. The visitor's hours are drawn by generator g1 (January's hourly mean
