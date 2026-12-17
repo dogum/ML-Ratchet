@@ -635,3 +635,83 @@ sets a floor under the orbit's size: a ≥ 1/(2/r − v_t²/GM). A Trojan needs 
 
 **Also changed.** `pipeline/curve_scan.py` now saves `theta`, the cutout centre it is measured from, and the χ²
 curve. #75's scan was rerun, and every earlier field is identical.
+
+## 2026-12-16/17 · Could any track be a known body on a poorly known orbit?
+
+The roadmap item: "A ranked list of possible associations with uncertainties", starting from the 2020 KO54
+ambiguity. The first JPL check (`known_objects.py`) compared nominal positions only. A body with a short arc can
+be in the field while its nominal position is degrees away.
+
+**Three tools, built in this order.**
+- `pipeline/known_orbits.py`, covariance clouds. TNOs and Centaurs (9,653) were screened on orbit plane, sky
+  motion and along-track reach (317 left), then each JPL covariance was sampled 100,000 times and propagated. It
+  ran, but it failed as a decider. 175 of the 317 had no usable covariance (106 none, 69 not positive definite;
+  mostly 1-day and few-week arcs). For the rest, the "chance" baseline could not separate tracks lying along one
+  cloud's streak. The 101 near-field main-belt bodies match no track within 120″ and 0.15″/h, even with their
+  full covariances. That part stands.
+- `pipeline/link_orbits.py`, an n-body joint fit. It uses REBOUND IAS15 with the Sun (plus inner planets) and
+  the four giants, positions from DE440s, MPC OBS80 observations with site positions, and our three Roman
+  positions at 0.05″. Checked against JPL Horizons on our night: 2010 RF43 0.027″, 2002 GB10 0.04″, 2001 QR322
+  0.2″ (that one is the orbit solution, not the force model; DE440s changed nothing).
+- `pipeline/rangelink.py`, ranging. It needs no covariance. Our fit fixes each track's position and rate; its
+  distance range and the unknown radial velocity span a grid (41 × the fit's distances). Each grid orbit is run
+  back to a body's MPC observation times (two-body about the barycentre). The best one starts a six-parameter
+  fit to everything. If no orbit through the track passes through a body's archived positions, the body is not
+  the track, whatever its catalogue orbit says.
+
+**Control first** (`pipeline/link_control.py`, `results/link_control.json`). I took 13 well-observed TNOs within
+12° of the field, cut each one's archive to a 28-day window (two windows where possible, 22 trials), and planted
+a track at JPL Horizons' own position for it on our night. Horizons' position is independent of our model; it
+differs from it by 0.01–0.11″.
+- All 22 planted tracks were recovered: our positions fit within 0.074″.
+- Night-binned Δχ²: 0.07–12.7 in 21 trials, 21.5 in one.
+- False links to real tracks (other bodies) came only from one-night arcs: 11, 1 and 5 links in three trials.
+  Arcs of 2 or more nights gave none in 19 trials, about 2,200 body–track tests.
+
+**Night binning, a change made after seeing KO54.** KO54's 15 positions are 5 nights × 3. Within a night they
+agree to about 0.005″, so they behave like one position and rate per night, not 3 independent points. With
+0.15″ per point, its best link (track #20) had Δχ² = 11.5 (p = 0.07). So I added a night-binned test
+(`link_orbits.nightly`): night means per coordinate, with a per-night error from the catalogue-only fit (at
+least 0.03″; 0.1″ for 3 nights or fewer). I ran the control again with it before judging any real pair. The
+thresholds come from the control: link below 16.8 (p > 0.01 on 6 dof), tension 16.8–36, rejected above.
+
+**2020 KO54 and track #20 (WFI05).**
+- The joint orbit fits our three positions to 0.02–0.05″. It has a = 39.7 AU, e = 0.27, i = 6.3°, and puts
+  #20 at 28.7 AU from Roman. That is inside #20's own Δχ² ≤ 9 range (1.5σ below its best 34 AU).
+- The predicted F146 is about 25.7 (V 26.3 − 0.6). #20 measures 26.38.
+- The cost falls on the DECam nights: their night means must move by ±0.14″ in RA in a smooth pattern. The
+  catalogue alone fits them to 0.032″ rms. Night-binned Δχ² = 30.3 (p = 3.5 × 10⁻⁵ on 6 dof), above every
+  planted value (largest 21.5).
+- Every other track fails by far more (Δχ² 70–150 on all points).
+- Verdict: in tension. Not claimable, not excluded.
+- A test: if #20 is KO54, Roman would see it at RA 308.83°, Dec −18.85° on 22 April 2027 and RA 306.13°,
+  Dec −19.63° on 24 October 2027. That is 12–16′ from where KO54's own orbit puts it.
+
+**The full search** (`pipeline/rangelink.py`, then `pipeline/known_links.py`; `results/known_links.json`).
+- Bodies: every TNO and Centaur with orbit code 4 or worse, screened on reach (codes 4–7 only), distance and
+  brightness. That left 3,621 bodies and 63,848 body–track pairs. MPC observations were fetched one designation
+  per call (the API's limit). 19 bodies had fewer than 2 usable observations.
+- Ranging (two-body) passed 618 pairs to the n-body fit: 57 "link", 34 "tension", the rest rejected.
+- None of the 57 links means anything. They come from 14 bodies, and 9 of those link 3–12 tracks each.
+  - Arcs of 2–3 nights at 0.1″: 52 links.
+  - 1995 FB21: 5 nights, but 1995 astrometry good only to about 1″ per night. It links 5 tracks, and all of
+    them are 1.8–6.1 mag fainter than its H predicts.
+  - The median brightness difference over all 57 links is 1.8 mag. Only 2002 PL153 ↔ #8 (2 nights) links a
+    single track within 1.5 mag, and #8 is 1.1 mag brighter than predicted.
+  The control saw no false links from 2-night arcs in 6 trials; here 2-night arcs link many tracks. The
+  difference is probably the 0.1″ per-night error I assume for short arcs; old 2-night arcs are worse.
+- Tension, with brightness consistent:
+  - 2020 KO54 ↔ #20: Δχ² 30.3, F146 0.7 mag fainter than predicted. KO54's other 39 tracks are rejected
+    (Δχ² 79 and up).
+  - 2004 LX32 ↔ #5 (WFI07): Δχ² 22.9, 0.6 mag fainter than predicted. LX32 has 7 positions on 5 nights in
+    2004, scatter 0.32″ per night. The joint orbit is a = 56 AU, e = 0.30, i = 3.1°; our positions fit within
+    0.17″. Its other 17 tracks are rejected (Δχ² 69 and up).
+
+**Verdict for the roadmap item.** No Blink track can be identified with a catalogued body. Two pairs are left in
+tension and are worth a 2027 look: KO54 ↔ #20 (prediction above) and LX32 ↔ #5 (not yet computed). The
+weak-arc flag should also catch bodies that link several tracks, and imprecise arcs. That change and the
+RESULTS/roadmap text are next. They are not done yet.
+
+**Environment.** Added jplephem 2.22 to `work/env` and DE440s (`work/ephem/de440s.bsp`, sha256 c1c7feea…49f2,
+from ssd.jpl.nasa.gov). The container restarted during the first ranging run, so `rangelink.py` now
+checkpoints each body to `<out>.partial.jsonl` and resumes from it.
