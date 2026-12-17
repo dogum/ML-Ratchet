@@ -5,8 +5,9 @@ Usage (from experiments/blink; network to the MPC and JPL on first use, cached i
 
 For each TNO or Centaur with orbit quality code 2 or better whose position on Blink's night is within 12 deg of
 the field and 18-65 AU from Roman (13 bodies):
-  1. Truth: an n-body fit to all its MPC observations (link_orbits.Problem), giving its positions from Roman at the
-     three stops of a Blink track (0, 4.86 and 10.71 h after the reference epoch), plus 0.03" of Gaussian noise.
+  1. Truth: JPL Horizons' barycentric positions (its own orbit, full force model) at the three stops of a Blink
+     track (0, 4.86 and 10.71 h after the reference epoch), seen from Roman, plus 0.03" of Gaussian noise.
+     (--truth model uses our own n-body fit to all its MPC observations instead.)
   2. A planted track there: the true distance with a parallax-fit profile chi^2 = (ln D/D_true / 0.14)^2 (the width
      of object 20's), and the true heliocentric velocity across the line of sight.
   3. Its archive cut to 28 days: the 28-day window with the most observations among those starting 2014-2021
@@ -32,21 +33,15 @@ TAUS = [0.0, 4.8638591067137895, 10.713084801165678]
 CUT2 = dict(cat_rms=2.0, ours_max=1.0)                   # two-body cut for the n-body step (arcsec)
 
 
-def nbody(obs, tr, x0_km):
-    """n-body fits: catalogue alone and joint with a track's positions; x0 barycentric km, km/s"""
-    from astropy.time import Time
-    jd = np.array([o["jd_utc"] for o in obs]); tm = Time(jd, format="jd", scale="utc").tdb.jd
-    Om = L.sites([o["code"] for o in obs], jd); sg = np.array([o["sig"] for o in obs])
-    ra = np.array([o["ra"] for o in obs]); de = np.array([o["dec"] for o in obs])
-    x0 = np.r_[np.array(x0_km[:3]) / R.AU, np.array(x0_km[3:]) * R.DAY / R.AU]
-    J = L.Problem(np.vstack([Om, tr["O"] / R.AU]), np.r_[tm, tr["tdb"]], np.r_[ra, np.degrees(tr["ra"])], np.r_[de, np.degrees(tr["de"])],
-                  np.r_[sg, np.full(len(tr["ra"]), L.SIG_OURS)])
-    rj = J.fit(x0); A = L.Problem(Om, tm, ra, de, sg); ra_ = A.fit(rj.x)
-    n, m = len(obs), len(tr["ra"]); f = rj.fun
-    ours = np.hypot(f[n:n + m], f[2 * n + m:]) * L.SIG_OURS
-    return dict(chi2=round(float(np.sum(f ** 2)), 2), chi2_alone=round(float(np.sum(ra_.fun ** 2)), 2),
-                dchi2=round(float(np.sum(f ** 2) - np.sum(ra_.fun ** 2)), 2), ours_max=round(float(ours.max()), 3),
-                cat_rms=round(float(np.sqrt(np.mean((np.r_[f[:n], f[n + m:2 * n + m]] * np.r_[sg, sg]) ** 2))), 3))
+def horizons_vectors(des, tdb):
+    """barycentric ICRF positions (au) from JPL Horizons at TDB Julian dates"""
+    import urllib.parse
+    q = urllib.parse.urlencode({"format": "json", "COMMAND": f"'{des};'" if des.isdigit() else f"'DES={des};'", "EPHEM_TYPE": "VECTORS",
+                                "CENTER": "'500@0'", "REF_PLANE": "FRAME", "REF_SYSTEM": "ICRF", "TLIST": " ".join(f"'{t:.9f}'" for t in tdb),
+                                "TLIST_TYPE": "JD", "TIME_TYPE": "TDB", "VEC_TABLE": "1", "OUT_UNITS": "AU-D", "CSV_FORMAT": "YES"})
+    h = L.fetch(f"https://ssd.jpl.nasa.gov/api/horizons.api?{q}", f"{L.CACHE}/horizons_vec_{des.replace(' ', '_')}.json")["result"]
+    rows = [r.split(",") for r in h.split("$$SOE")[1].split("$$EOE")[0].strip().splitlines()]
+    return np.array([[float(r[2]), float(r[3]), float(r[4])] for r in rows])
 
 
 def windows(obs):
@@ -65,15 +60,11 @@ def windows(obs):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--out", default=f"{root}/results/link_control.json"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--out", default=f"{root}/results/link_control.json")
+    ap.add_argument("--truth", choices=["horizons", "model"], default="horizons"); a = ap.parse_args()
     from astropy.time import Time
     rng = np.random.default_rng(20261216)
-    S0 = R.sun_bary(); inputs, objs, _ = N.load(select=lambda o: True, select_flagged=lambda c: True)
-    tr = {}
-    for inp in inputs:
-        o = objs[inp["id"]]; ok = [k for k, q in enumerate(o["sky"]) if None not in q]; jd = L.T0_UTC.jd + np.array(o["taus"])[ok] / 24
-        tr[inp["id"]] = dict(grid=R.track_grid(inp, S0), tdb=Time(jd, format="jd", scale="utc").tdb.jd, O=L.roman(jd) * R.AU,
-                             ra=np.radians([o["sky"][k][0] for k in ok]), de=np.radians([o["sky"][k][1] for k in ok]))
+    S0 = R.sun_bary(); tr, inputs = R.build_tracks(S0)
     grid_D = [D for D, _ in inputs[0]["curve"]]
     jd3 = L.T0_UTC.jd + np.array(TAUS) / 24; tdb3 = Time(jd3, format="jd", scale="utc").tdb.jd; Ro = L.roman(jd3)
     results = []
@@ -85,6 +76,12 @@ def main():
         rec = L.sbdb(des); _, x, _ = L.oc.elements_from_sbdb(rec); truth = P.fit(L.state_from_elements(x[None])[0]).x
         T = L.Problem(Ro, tdb3, np.zeros(3), np.zeros(3), np.ones(3)); _, _, D = T.model(truth[None]); T.tau = D[0] / L.C
         ra, de, D = T.model(truth[None]); ra, de, Dt = np.degrees(ra[0]) % 360, np.degrees(de[0]), float(D[0, 0])
+        if a.truth == "horizons":                         # JPL's own full-force positions at the emission times
+            Pb = horizons_vectors(rec["object"]["des"], tdb3 - D[0] / L.C); d = Pb - Ro
+            ra_m, de_m = ra, de; ra = np.degrees(np.arctan2(d[:, 1], d[:, 0])) % 360; de = np.degrees(np.arcsin(d[:, 2] / np.linalg.norm(d, axis=1)))
+            model_vs_horizons = float(np.max(np.degrees(L.oc_sep(ra, de, ra_m, de_m))) * 3600)
+        else:
+            model_vs_horizons = None
         ra = ra + rng.normal(0, 0.03, 3) / 3600 / np.cos(np.radians(de)); de = de + rng.normal(0, 0.03, 3) / 3600
         u, e1, e2 = N.basis(ra[0], de[0]); vh = (truth[3:] * R.AU / R.DAY) - S0[1]          # heliocentric km/s (approx.)
         inp = dict(id="planted", radec=[ra[0], de[0]], D=Dt, th=[0.0, 0.0, float(vh @ e1), float(vh @ e2)],
@@ -100,16 +97,18 @@ def main():
             nb = {}
             for p in passed:
                 try:
-                    nb[p["track"]] = nbody(cut, tracks[p["track"]], p["fit_state"])
+                    nb[p["track"]] = L.joint_fit(cut, tracks[p["track"]], p["fit_state"])
                 except Exception as err:                       # noqa: BLE001
                     nb[p["track"]] = dict(error=str(err)[:120])
             pl = next(p for p in r["pairs"] if p["track"] == "planted")
             real_nb = {t: v for t, v in nb.items() if t != "planted" and "dchi2" in v}
-            out = dict(body=des, window=key, n_obs=len(cut), D_true=round(Dt, 2),
+            out = dict(body=des, window=key, n_obs=len(cut), D_true=round(Dt, 2), truth=a.truth,
+                       model_vs_horizons_arcsec=None if model_vs_horizons is None else round(model_vs_horizons, 3),
                        planted=dict(two_body={k: v for k, v in pl.items() if k != "fit_state"}, nbody=nb.get("planted")),
                        real_tracks_tested=len(r["pairs"]) - 1, real_pass_two_body=len(passed) - (pl in passed),
                        real_nbody={str(t): v for t, v in real_nb.items()},
-                       real_link_p01=sum(1 for v in real_nb.values() if v["dchi2"] < 16.8 and v["ours_max"] < 0.2))
+                       real_link_p01=sum(1 for v in real_nb.values() if v["dchi2"] < 16.8 and v["ours_max"] < 0.2),
+                       real_link_nights_p01=sum(1 for v in real_nb.values() if v["dchi2_nights"] < 16.8))
             results.append(out); print(json.dumps({k: v for k, v in out.items() if k != "real_nbody"}), flush=True)
     json.dump(dict(note=__doc__.split("\n\n")[1].replace("\n", " "), cut_two_body=CUT2, results=results), open(a.out, "w"), indent=1)
 

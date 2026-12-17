@@ -8,8 +8,9 @@ Model:
   * Parameters: the body's barycentric position and velocity (ICRS, au, au/day) at Blink's reference epoch,
     2026-09-30T17:24:54.276 UTC.
   * Forces: REBOUND, IAS15, Sun plus Jupiter, Saturn, Uranus and Neptune; the inner planets' masses are added to the
-    Sun, placed at their common barycentre. Planet states at the epoch come from ERFA's analytic theories
-    (astropy's builtin ephemeris, arcseconds), which is plenty for perturbations.
+    Sun, placed at their common barycentre. Planet and Earth states come from JPL's DE440s
+    (work/ephem/de440s.bsp, from ssd.jpl.nasa.gov, read with jplephem 2.22); without it, from ERFA's analytic
+    theories, which put Neptune 110,000 km off.
   * Observations: the MPC's OBS80 records (satellite, radar and roving lines dropped), with each site's position
     from the MPC's observatory table and Earth from ERFA epv00; our three Roman positions (F146, F106, F158
     stacks), with Roman's barycentric position from the frames' ephemeris (results/observer.json).
@@ -48,6 +49,8 @@ GM = dict(sun=2.9591220828559115e-4, jupiter=2.825345909524226e-07, saturn=8.459
           mercury=4.912480450364760e-11, venus=7.243452486162703e-10, earth=8.887692446707102e-10, mars=9.549548695550771e-11)
 T0_UTC = Time(61313.725628, format="mjd", scale="utc"); T0 = T0_UTC.tdb.jd
 SIG_OURS = 0.05
+EPH = f"{root}/work/ephem/de440s.bsp"                  # JPL DE440s (jplephem); ERFA's analytic theories if absent
+EPH = EPH if os.path.exists(EPH) else "builtin"
 
 
 def fetch(url, path, data=None):
@@ -87,7 +90,7 @@ def mpc_obs(desig):
 def sites(codes, jd_utc):
     tab = fetch("https://data.minorplanetcenter.net/api/obscodes", f"{CACHE}/mpc/obscodes.json", b"{}")
     t = Time(jd_utc, format="jd", scale="utc")
-    with solar_system_ephemeris.set("builtin"):
+    with solar_system_ephemeris.set(EPH):
         E = get_body_barycentric_posvel("earth", t)[0].xyz.to(u.au).value.T
     out = np.zeros_like(E)
     for c in set(codes):
@@ -108,7 +111,7 @@ def roman(jd_utc):
 
 def planets():
     t = Time(T0, format="jd", scale="tdb"); st = {}
-    with solar_system_ephemeris.set("builtin"):
+    with solar_system_ephemeris.set(EPH):
         for b in GM:
             p, v = get_body_barycentric_posvel(b, t); st[b] = (p.xyz.to(u.au).value, v.xyz.to(u.au / u.day).value)
     inner = ["sun", "mercury", "venus", "earth", "mars"]; m = sum(GM[b] for b in inner)
@@ -168,6 +171,46 @@ class Problem:
             _, _, D = self.model(x0[None]); self.tau = D[0] / C
             r = least_squares(self.resid, x0, jac=self.jac, method="lm", xtol=1e-12, ftol=1e-12, max_nfev=200); x0 = r.x
         return r
+
+
+def nightly(jd_utc, f_alone, f_joint, sig, m):
+    """Night-binned test. Positions from one night are often reduced together (shift-and-stack, a per-night fit),
+    so their errors are not independent. Residuals (arcsec) are averaged per night and per coordinate; the
+    per-night error comes from the catalogue-only fit's night means (sum of squares over 2 x nights - 6), at
+    least 0.03"; 0.1" when there are 3 nights or fewer. Returns the night-binned
+    Delta chi^2 (catalogue part, joint minus alone, plus our m positions at SIG_OURS) and its pieces.
+    f_alone: 2n normalised residuals; f_joint: 2(n+m), ours after the catalogue in each coordinate."""
+    n = len(jd_utc); night = np.floor(np.asarray(jd_utc) - 0.5 + 0.3).astype(int)     # civil nights, any longitude
+    a = f_alone * np.r_[sig, sig]; j = f_joint * np.r_[sig, np.full(m, SIG_OURS), sig, np.full(m, SIG_OURS)]
+    ja = np.r_[j[:n], j[n + m:2 * n + m]]; ours = np.r_[j[n:n + m], j[2 * n + m:]]
+    nights = np.unique(night); A, J = [], []
+    for c in range(2):
+        for nt in nights:
+            k = np.where(night == nt)[0]; A.append(a[c * n + k].mean()); J.append(ja[c * n + k].mean())
+    A, J = np.array(A), np.array(J); dof = len(A) - 6
+    sn = max(0.03, float(np.sqrt(np.sum(A ** 2) / dof))) if dof > 0 else 0.1   # too few nights to tell: 0.1"
+    d = float(np.sum(J ** 2 - A ** 2) / sn ** 2 + np.sum((ours / SIG_OURS) ** 2))
+    return dict(n_nights=len(nights), sigma_night=round(sn, 3), dchi2_nights=round(d, 2),
+                night_rms_alone=round(float(np.sqrt(np.mean(A ** 2))), 3), night_rms_joint=round(float(np.sqrt(np.mean(J ** 2))), 3))
+
+
+def joint_fit(obs, tr, x0_km):
+    """n-body fits of a body's observations alone and jointly with a track's positions (tr: O km, tdb, ra and de in
+    radians, as rangelink.build_tracks gives them); x0: barycentric km, km/s at T0 (rangelink's two-body fit)"""
+    from astropy.time import Time
+    jd = np.array([o["jd_utc"] for o in obs]); tm = Time(jd, format="jd", scale="utc").tdb.jd
+    Om = sites([o["code"] for o in obs], jd); sg = np.array([o["sig"] for o in obs])
+    ra = np.array([o["ra"] for o in obs]); de = np.array([o["dec"] for o in obs])
+    x0 = np.r_[np.array(x0_km[:3]) / AU_KM, np.array(x0_km[3:]) * 86400.0 / AU_KM]
+    J = Problem(np.vstack([Om, tr["O"] / AU_KM]), np.r_[tm, tr["tdb"]], np.r_[ra, np.degrees(tr["ra"])], np.r_[de, np.degrees(tr["de"])],
+                  np.r_[sg, np.full(len(tr["ra"]), SIG_OURS)])
+    rj = J.fit(x0); A = Problem(Om, tm, ra, de, sg); ra_ = A.fit(rj.x)
+    n, m = len(obs), len(tr["ra"]); f = rj.fun
+    ours = np.hypot(f[n:n + m], f[2 * n + m:]) * SIG_OURS
+    _, _, Dj = J.model(rj.x[None]); rh = float(np.linalg.norm(positions(rj.x[None], np.array([T0]))[0, 0] - planets()[0][1]))
+    return dict(**nightly(jd, ra_.fun, f, sg, m), D_track=[float(Dj[0, n]), rh], a_e_i=[round(v, 4) for v in elements_bary(rj.x)], chi2=round(float(np.sum(f ** 2)), 2), chi2_alone=round(float(np.sum(ra_.fun ** 2)), 2),
+                dchi2=round(float(np.sum(f ** 2) - np.sum(ra_.fun ** 2)), 2), ours_max=round(float(ours.max()), 3),
+                cat_rms=round(float(np.sqrt(np.mean((np.r_[f[:n], f[n + m:2 * n + m]] * np.r_[sg, sg]) ** 2))), 3))
 
 
 def state_from_elements(X):
@@ -233,6 +276,7 @@ def run_body(desig, tids, n_cloud, seed):
                  chi2=round(float(np.sum(f ** 2)), 2), dchi2=round(dchi, 2), p_6dof=float(f"{chi2d.sf(max(dchi, 0), 6):.3g}"),
                  ours_resid_arcsec=[round(float(v), 3) for v in ours], catalogue_rms_arcsec=round(float(np.sqrt(np.mean((cat * np.r_[sg, sg]) ** 2))), 3),
                  D_au=round(float(Dl[0, -2]), 3), V_pred=Vp, a=round(a_, 3), e=round(e_, 4), i=round(i_, 3), nfev=int(r.nfev))
+        L.update(nightly(jd, ra_.fun, f, sg, 3)); L["p_nights_6dof"] = float(f"{chi2d.sf(max(L['dchi2_nights'], 0), 6):.3g}")
         res["links"].append(L); print(json.dumps(L), flush=True)
     return res
 
@@ -257,7 +301,7 @@ def check(desig):
     rec = sbdb(desig); _, x, _ = oc.elements_from_sbdb(rec)
     P = Problem(Om, tm, np.array([o["ra"] for o in obs]), np.array([o["dec"] for o in obs]), np.array([o["sig"] for o in obs]))
     r = P.fit(state_from_elements(x[None])[0]); sg = np.r_[P.sig, P.sig]
-    with solar_system_ephemeris.set("builtin"):
+    with solar_system_ephemeris.set(EPH):
         E = get_body_barycentric_posvel("earth", T0_UTC)[0].xyz.to(u.au).value
     G = Problem(E[None], np.array([T0]), np.zeros(1), np.zeros(1), np.ones(1)); _, _, D = G.model(r.x[None]); G.tau = D[0] / C
     ra, de, D = G.model(r.x[None]); ra, de = float(np.degrees(ra[0, 0]) % 360), float(np.degrees(de[0, 0]))

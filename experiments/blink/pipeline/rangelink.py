@@ -188,19 +188,24 @@ def build_bodies():
     return out
 
 
-def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--bodies", default=f"{root}/work/known/rangelink_bodies.json")
-    ap.add_argument("--out", default=f"{root}/work/known/rangelink_stage1.json"); ap.add_argument("--jobs", type=int, default=4)
-    ap.add_argument("--limit", type=int, default=0); ap.add_argument("--only", default=""); a = ap.parse_args()
+def build_tracks(S0):
+    """every track with a distance profile: grid orbits, observation times (TDB), Roman (km), positions (rad)"""
     from astropy.time import Time
-    S0 = sun_bary(); inputs, objs, _ = N.load(select=lambda o: True, select_flagged=lambda c: True)
-    tr = {}
+    inputs, objs, _ = N.load(select=lambda o: True, select_flagged=lambda c: True); tr = {}
     for inp in inputs:
         o = objs[inp["id"]]; ok = [k for k, q in enumerate(o["sky"]) if None not in q]     # stops with a position
         jd = L.T0_UTC.jd + np.array(o["taus"])[ok] / 24
         tr[inp["id"]] = dict(grid=track_grid(inp, S0), tdb=Time(jd, format="jd", scale="utc").tdb.jd, O=L.roman(jd) * AU,
                              ra=np.radians([o["sky"][k][0] for k in ok]), de=np.radians([o["sky"][k][1] for k in ok]),
-                             mag=o["mag"], D=(inp["lo"], inp["D"], inp["hi"]))
+                             mag=o["mag"], D=(inp["lo"], inp["D"], inp["hi"]), det=o["det"])
+    return tr, inputs
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("--bodies", default=f"{root}/work/known/rangelink_bodies.json")
+    ap.add_argument("--out", default=f"{root}/work/known/rangelink_stage1.json"); ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--limit", type=int, default=0); ap.add_argument("--only", default=""); a = ap.parse_args()
+    S0 = sun_bary(); tr, _ = build_tracks(S0)
     print(len(tr), "tracks with a distance profile;", sum(len(t["grid"][2]) for t in tr.values()), "grid orbits", flush=True)
     B = build_bodies() if not os.path.exists(a.bodies) else json.load(open(a.bodies))
     json.dump(B, open(a.bodies, "w")); B = B[:a.limit] if a.limit else B
@@ -216,12 +221,20 @@ def main():
         if ids:
             pairs[b["des"]] = ids
     print(len(pairs), "bodies,", sum(len(v) for v in pairs.values()), "pairs", flush=True)
-    t0 = time.time(); res = []
-    with Pool(a.jobs, initializer=init, initargs=(dict(tracks=tr, pairs=pairs),)) as P:
-        for k, r in enumerate(P.imap_unordered(one_body, list(pairs), chunksize=4)):
-            res.append(r)
+    t0 = time.time(); ck = a.out + ".partial.jsonl"; res = []          # checkpoint: one line per finished body
+    if os.path.exists(ck):
+        for ln in open(ck):
+            try:
+                res.append(json.loads(ln))
+            except ValueError:
+                pass                                       # a line cut off by a restart
+    done = {r["body"] for r in res}; todo = [d for d in pairs if d not in done]
+    print(len(done), "bodies from the checkpoint,", len(todo), "to go", flush=True)
+    with Pool(a.jobs, initializer=init, initargs=(dict(tracks=tr, pairs=pairs),)) as P, open(ck, "a") as fo:
+        for k, r in enumerate(P.imap_unordered(one_body, todo, chunksize=4)):
+            res.append(r); fo.write(json.dumps(r) + "\n"); fo.flush()
             if k % 100 == 0:
-                print(k, len(pairs), f"{time.time() - t0:.0f}s", flush=True)
+                print(k, len(todo), f"{time.time() - t0:.0f}s", flush=True)
     json.dump(dict(n_tracks=len(tr), n_bodies=len(pairs), results=res), open(a.out, "w"))
     print("done", f"{time.time() - t0:.0f}s")
 
